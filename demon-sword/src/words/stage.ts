@@ -128,13 +128,14 @@ const nightLamps = (xs: number[]): Item[] => LAMPS.filter((p) => xs.some((x) => 
 // ================================================================== key places
 const K_ST: [number, number] = [1.2, 14.6]; // Kai in the street (A, B)
 /** the walk home at night: they walk west along the road at z 14.5 */
-const HOME_X0 = 15.5, HOME_V = 0.82, T_WALK = 55.0;
+const HOME_V = 0.82, T_WALK = ST("L01") - 0.75;
+const STOP_X = 10.27; // where they stop (by the lamp at x 10)
+const HOME_X0 = STOP_X + HOME_V * (W(15, "I") - T_WALK);
 const walkX = (t: number) => HOME_X0 - HOME_V * (Math.min(t, W(15, "I")) - T_WALK);
-const STOP_X = HOME_X0 - HOME_V * (61.38 - T_WALK); // where they stop (~10.3)
 const KZ = 14.35, MZ = 14.95; // Kai on the north side, Mom on his left (south)
 /** the hooded man running at them from the east along z 14.1 */
 const MAN_Z = 14.1;
-const T_REACH = 69.6;
+const T_REACH = ST("N01") + 0.1;
 const manX = (t: number) => STOP_X + 0.9 + 2.9 * Math.max(0, T_REACH - t);
 /** the truck (no lights) coming from the west along the road at 18 m/s; it reaches the man at T_HIT */
 const MAN_HIT_X = STOP_X + 0.7;
