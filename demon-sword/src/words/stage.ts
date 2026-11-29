@@ -26,7 +26,7 @@ export type Item =
   | { k: "blob"; p: V3; sx: number; sz: number; op: number }
   | { k: "glow"; p: V3; s: number; c: string; op: number }
   | { k: "lamp"; p: V3; c: string; i: number; d?: number }
-  | { k: "bus"; p: V3 }
+  | { k: "bus"; p: V3; yaw?: number }
   | { k: "truck"; p: V3 }
   | { k: "wordSparks"; p: V3; u: number; c?: string }
   | { k: "motes"; p: V3; u: number }
@@ -153,7 +153,7 @@ const KAI_FL: [number, number] = [FLOWERS[0] - 1.6, 17.45];
 const TREE_MAN: [number, number] = [18.3, 9.95];
 /** the bus stop and the bus (pulls in along the south lane, heading +x) */
 const BUS_Z = 15.75;
-const busX = (t: number) => BUS_STOP[0] + 0.6 - 9 * Math.pow(Math.max(0, 1 - (t - ST("H04")) / 1.4), 2);
+const busX = (t: number) => BUS_STOP[0] + 4.2 + 12 * Math.pow(Math.max(0, 1 - (t - ST("H04")) / 1.4), 2);
 const STOP_M: [number, number] = [BUS_STOP[0] + 0.5, 17.75];
 const STOP_K: [number, number] = [BUS_STOP[0] + 1.3, 17.7];
 /** the market: Mom at the apple stall */
@@ -167,16 +167,20 @@ const KIT_M: [number, number] = [0.5, -1.85];
 const KIT_K: [number, number] = [-2.0, 2.05];
 /** Kai's bedroom: the bed, the mirror */
 const BED_K: [number, number] = [BR.bed[0], BR.bed[1] - 0.05];
-const BED_M: [number, number] = [BR.bed[0] + 0.72, BR.bed[1] - 0.35];
+const BED_M: [number, number] = [BR.bed[0] + 0.73, BR.bed[1] + 0.25];
 const MIR_K: [number, number] = [BR.mirror[0] - 0.95, BR.mirror[2]];
 
 // ================================================================== A, B: the words over everyone
+const LANES_S: Lane[] = [
+  { i: 0, x0: -3.0, z: 12.2, dir: 1 }, { i: 1, x0: 6.5, z: 13.0, dir: -1 }, { i: 2, x0: -1.5, z: 16.3, dir: 1 }, { i: 3, x0: 8.0, z: 17.2, dir: -1 },
+  { i: 4, x0: 3.2, z: 13.2, dir: -1 }, { i: 5, x0: 4.4, z: 17.0, dir: -1 }, { i: 6, x0: -0.6, z: 18.3, dir: 1 }, { i: 9, x0: 10.5, z: 11.4, dir: -1 }, { i: 8, x0: 11.0, z: 17.6, dir: -1 },
+];
 const LANES_A: Lane[] = [
   { i: 0, x0: -3.6, z: 12.0, dir: 1 }, { i: 1, x0: 5.4, z: 12.9, dir: -1 }, { i: 2, x0: -1.8, z: 16.6, dir: 1 }, { i: 3, x0: 4.0, z: 17.6, dir: -1 },
   { i: 4, x0: -5.4, z: 13.3, dir: 1 }, { i: 5, x0: 7.6, z: 16.2, dir: -1 }, { i: 6, x0: -7.0, z: 15.4, dir: 1 },
 ];
-SHOT.A01 = ({ t, u }) => ({ set: "out", hums: [kai(stand(K_ST[0], K_ST[1], 0.25, KS, { headPitch: lerp(-0.1, -0.32, u), headYaw: lerp(-0.3, 0.2, u) }), emo(t, [[0, "curious"], [ST("A01") + 1.2, "smile"]])), ...strollers(LANES_A, t, ST("A01"))] });
-SHOT.A02 = ({ t, u }) => ({ set: "out", hums: [kai(stand(K_ST[0], K_ST[1], 0.1, KS, { headPitch: -0.35, headYaw: lerp(0.35, -0.2, u) }), "curious"), ...strollers(LANES_A, t, ST("A01"))] });
+SHOT.A01 = ({ t, u }) => ({ set: "out", hums: [kai(stand(K_ST[0], K_ST[1], -PI / 2 + 0.25, KS, { headPitch: lerp(-0.1, -0.32, u), headYaw: lerp(-0.3, 0.2, u) }), emo(t, [[0, "curious"], [ST("A01") + 1.2, "smile"]])), ...strollers(LANES_S, t, ST("A01"))] });
+SHOT.A02 = ({ t, u }) => ({ set: "out", hums: [kai(stand(K_ST[0], K_ST[1], -PI / 2 + 0.2, KS, { headPitch: -0.35, headYaw: lerp(0.35, -0.2, u) }), "curious"), ...strollers(LANES_S, t, ST("A01"))] });
 SHOT.A03 = ({ t }) => ({
   set: "out",
   hums: [
@@ -186,9 +190,9 @@ SHOT.A03 = ({ t }) => ({
   ],
 });
 SHOT.A04 = ({ t }) => ({ set: "out", hums: [kai(walkReal(K_ST[0] + 0.3, K_ST[1], -PI / 2 + 0.1, t, ST("A04") - 0.3, 0.7, KS, { headPitch: -0.15 }), "smile"), ...strollers(LANES_A.filter((l) => Math.abs(l.z - K_ST[1]) > 1.6), t, ST("A01"))] });
-SHOT.B01 = ({ t }) => ({ set: "out", hums: strollers([{ i: 0, x0: -6.0, z: 13.2, dir: 1 }, { i: 9, x0: -4.2, z: 15.2, dir: 1 }, { i: 6, x0: 2.5, z: 14.0, dir: -1 }, { i: 1, x0: 4.4, z: 16.6, dir: -1 }, { i: 3, x0: -2.4, z: 17.4, dir: 1 }], t, ST("B01")) });
+SHOT.B01 = ({ t }) => ({ set: "out", hums: strollers([...LANES_S, { i: 7, x0: 2.0, z: 14.1, dir: 1 }, { i: 9, x0: 7.0, z: 15.5, dir: -1 }], t, ST("B01")) });
 SHOT.B02 = ({ t }) => ({ set: "out", hums: [kai(stand(K_ST[0] - 1.2, K_ST[1], 0.0, KS, { headPitch: -0.12, headYaw: -0.2, armL: 0.08, armR: 0.08 }), emo(t, [[0, "smile"], [ST("B02") + 0.5, "sad"]])), ...strollers(LANES_A.slice(3), t, ST("B02"))] });
-SHOT.B03 = ({ t }) => ({ set: "out", hums: strollers(LANES_A, t, ST("B03")) });
+SHOT.B03 = ({ t }) => ({ set: "out", hums: strollers([...LANES_S, { i: 7, x0: 3.0, z: 14.4, dir: 1 }], t, ST("B03")) });
 SHOT.B03b = ({ t, u }) => ({
   set: "out",
   hums: [
@@ -251,17 +255,17 @@ SHOT.D03 = ({ t, u }) => ({
 SHOT.D04 = ({ t }) => ({ set: "out", hums: [gran(lookAt(sitAt(GRAN_P[0], GRAN_P[1], PI, OS, 0.49, { armR: 0.9, outR: 0.2, armL: 0.5 }), OS, [KAI_GR[0], 1.0, KAI_GR[1]], 0.8), "smile", { talk: talkAt(t, ...span(6, "There", "are")) })] });
 
 // ================================================================== E: they never change
-SHOT.E01 = ({ t }) => ({ set: "out", hums: strollers([...LANES_A, { i: 8, x0: 9, z: 13.6, dir: -1 }], t, ST("E01")) });
+SHOT.E01 = ({ t }) => ({ set: "out", hums: strollers([...LANES_S, { i: 7, x0: 1.0, z: 14.1, dir: 1 }, { i: 9, x0: 6.0, z: 15.5, dir: -1 }], t, ST("E01")) });
 SHOT.E02 = ({ t }) => ({ set: "out", hums: [kai(walkReal(K_ST[0] + 1.5, K_ST[1] + 0.2, -PI / 2, t, ST("E02") - 0.3, 0.6, KS, { armL: 0.05, armR: 0.05, outL: -0.1, outR: -0.1, headPitch: 0.3 }), "gloom"), ...strollers(LANES_A.slice(0, 5), t, ST("E01"))] });
 
 // ================================================================== F: every night, Mom's words
 const kaiInBed = (e: Emotion | Emo, o: Partial<Pose> = {}) => kai(lieAt(BED_K[0], BED_K[1], 0, KS, 0.72, { armL: 0.2, armR: 0.2, headPitch: -0.25, ...o }), e, {}, KAI_PJ);
 const momOnBed = (t: number, e: Emotion | Emo, words: Words, o: Partial<Pose> = {}) =>
-  mom(lookAt(sitAt(BED_M[0], BED_M[1], -PI / 2 + 0.25, 1.06, 0.5, { armR: 0.9 + 0.1 * Math.sin(t * 2), outR: 0.25, armL: 0.4, pitch: 0.1, ...o }), 1.06, [BED_K[0], 0.8, BED_K[1] - 0.5], 0.9), e, words);
+  mom(lookAt(sitAt(BED_M[0], BED_M[1], PI + 0.25, 1.06, 0.5, { armR: 0.9 + 0.1 * Math.sin(t * 2), outR: 0.25, armL: 0.4, pitch: 0.1, ...o }), 1.06, [BED_K[0], 0.8, BED_K[1] - 0.5], 0.9), e, words);
 SHOT.F01 = ({ t, u }) => ({ set: "bedroom", env: { night: true }, hums: [kaiInBed("smile"), momOnBed(t, "smile", { ...LOVE, op: ss(0.2, 0.7, u) })] });
 SHOT.F02 = ({ t }) => {
-  const m = momOnBed(t, "love", LOVE, { armR: 0.5 });
-  return { set: "bedroom", env: { night: true }, hums: [kaiInBed("smile"), { ...m, pose: lookAt(m.pose, 1.06, [-1.9, 1.0, 0.6], 0.9) }] };
+  const m = momOnBed(t, "smile", LOVE, { armR: 0.5 });
+  return { set: "bedroom", env: { night: true }, hums: [kaiInBed("smile"), { ...m, pose: lookAt(m.pose, 1.06, [0.2, 1.3, -1.6], 0.5) }] };
 };
 SHOT.F03 = ({ t }) => ({ set: "bedroom", env: { night: true }, hums: [kaiInBed(emo(t, [[0, "smile"], [ST("F03") + 0.7, "happy"]]), { headPitch: -0.4, headYaw: 0.5 }), momOnBed(t, "smile", LOVE, { armR: 0.4 })] });
 
@@ -269,14 +273,14 @@ SHOT.F03 = ({ t }) => ({ set: "bedroom", env: { night: true }, hums: [kaiInBed(e
 const MUG = { side: "R" as const, kind: "mug" as const };
 SHOT.G01 = ({ t }) => ({ set: "home", hums: [mom(stand(KIT_M[0], KIT_M[1], PI, 1.06, { armR: 0.9 + 0.1 * Math.sin(t * 5), armL: 0.8, outL: -0.1, outR: -0.1 }), "smile", RUN, { held: MUG })] });
 SHOT.G02 = ({ t, u }) => ({ set: "home", hums: [kai(stand(KIT_K[0], KIT_K[1], PI + 0.35, KS, { armL: 0.1, armR: 0.1 }), emo(t, [[0, "smile"], [ST("G02") + 0.35, "shock"]]), {}, { ...KAI, acc: { ...KAI.acc, backpack: ["#e84a3a", "#2a2a30"] } })] });
-SHOT.G03 = ({ t, u }) => ({ set: "home", hums: [mom(stand(KIT_M[0], KIT_M[1], lerp(PI, PI - 2.45, ss(0, 0.45, u)), 1.06, { armR: 1.15, outR: -0.1, armL: 0.15 }), "smile", { ...RUN, shiver: 0.6 }, { held: MUG, talk: talkAt(t, ST("G03") + 0.4, ST("G03") + 1.1) })] });
+SHOT.G03 = ({ t, u }) => ({ set: "home", hums: [mom(stand(KIT_M[0], KIT_M[1], lerp(PI, PI - 2.45, ss(0, 0.45, u)), 1.06, { armR: 0.75, outR: -0.3, armL: 0.15 }), "smile", { ...RUN, shiver: 0.6 }, { held: MUG, talk: talkAt(t, ST("G03") + 0.4, ST("G03") + 1.1) })] });
 SHOT.G04 = ({ t }) => ({ set: "home", hums: [kai(stand(KIT_K[0], KIT_K[1], PI + 0.35, KS, { armL: 0.15, armR: 0.15, pitch: -0.04 }), emo(t, [[0, "shock"], [ST("G04") + 0.8, "nervous"]]), {}, { ...KAI, acc: { ...KAI.acc, backpack: ["#e84a3a", "#2a2a30"] } })] });
 
 // ================================================================== H: everywhere she goes
 SHOT.H01 = ({ t, u }) => ({
   set: "out",
   hums: [
-    kai(stand(5.2, 10.35, lerp(-PI / 2 - 0.4, PI / 2 - 0.2, ss(0.25, 0.75, u)), KS, { armL: 0.1, armR: 0.1 }), "nervous", {}, { ...KAI, acc: { ...KAI.acc, backpack: ["#e84a3a", "#2a2a30"] } }),
+    kai(stand(6.2, 10.5, lerp(-PI / 2 - 0.4, PI / 2 - 0.2, ss(0.25, 0.75, u)), KS, { armL: 0.1, armR: 0.1 }), "nervous", {}, { ...KAI, acc: { ...KAI.acc, backpack: ["#e84a3a", "#2a2a30"] } }),
     kid(0, walkReal(2.0, 11.4, PI, t, ST("H01") - 1.4, 0.9, KS), "happy"),
     kid(4, walkReal(0.8, 12.4, PI - 0.1, t, ST("H01") - 1.0, 0.9, KS), "smile"),
     kid(1, walkReal(-1.2, 10.9, PI + 0.3, t, ST("H01") - 1.2, 0.9, KS), "joy"),
@@ -300,7 +304,7 @@ SHOT.H03 = ({ t }) => ({
 SHOT.H04 = ({ t }) => ({
   set: "out",
   hums: [mom(stand(STOP_M[0], STOP_M[1], -PI / 2 - 0.4, 1.06, { armL: 0.15 }), "smile", RUN), kai(lookAt(stand(STOP_K[0], STOP_K[1], -PI / 2 - 0.3, KS), KS, [STOP_M[0], 1.6, STOP_M[1]], 0.6), "nervous")],
-  items: [{ k: "bus", p: [busX(t), 0, BUS_Z] }],
+  items: [{ k: "bus", p: [busX(t), 0, BUS_Z], yaw: PI }],
 });
 const momFlowers = (t: number, e: Emotion | Emo, words: Words, o: Partial<Pose> = {}, h: Partial<Hum> = {}) =>
   mom(stand(MOM_FL[0], MOM_FL[1], PI + 0.6, 1.06, { armL: 0.75 + 0.1 * Math.sin(t * 2.3), armR: 0.85 + 0.1 * Math.sin(t * 2.7 + 1), outL: -0.12, outR: -0.12, headPitch: 0.3, ...o }), e, words, h, MOM_WORK);
@@ -313,7 +317,7 @@ SHOT.J01 = ({ t, u }) => ({
   hums: [
     mom(stand(MKT_M[0], MKT_M[1], 0, 1.06, { armR: 1.0, outR: -0.1, headPitch: 0.25 }), "smile", RUN, { held: { side: "R", kind: "apple" } }),
     kai(stand(MKT_K[0], MKT_K[1], lerp(0.3, PI - 0.6, ss(0.3, 0.7, u)), KS, { armL: 0.1, armR: 0.2 }), emo(t, [[0, "nervous"], [ST("J01") + 1.4, "shock"]])),
-    man(stand(MARKET[0] - 7.2, MARKET[2] - 6.4, 0.5, AS, { armL: 0.05, armR: 0.05 }), "flat"),
+    man(stand(MARKET[0] - 5.4, MARKET[2] - 4.6, 0.6, AS, { armL: 0.05, armR: 0.05 }), "flat"),
     folk(4, stand(MARKET[0] + 2.8, MARKET[2] - 1.5, 0.2, AS, { armL: 0.6 }), "smile"),
     folk(1, walkReal(MARKET[0] - 0.5, MARKET[2] - 3.6, -PI / 2, t, ST("J01"), 0.7, AS), "happy"),
   ],
@@ -458,7 +462,7 @@ SHOT.Q06 = ({ t }) => ({ set: "out", env: NIGHT, hums: [kneelKai("cry", { armL: 
 // ================================================================== R: his last words; gone like light
 const ME: Words = { text: "Mom... it was me.", style: "gold" };
 SHOT.R01 = ({ t, u }) => ({ set: "out", env: NIGHT, hums: [kneelKai("cry"), man(lieMan({ headYaw: 0.35 }), emo(t, [[0, "sad"], [ST("R01") + 0.6, "smile"]]), { words: { ...DOTS, op: 1 - ss(0.6, 1, u) }, shade: 0 }, OLD_KAI_DOWN)], items: nightLamps([MAN_LIE[0]]) });
-const momBehind = (e: Emotion | Emo, o: Partial<Pose> = {}) => mom(lookAt(stand(MOM_BEHIND[0], MOM_BEHIND[1], PI + 0.6, 1.06, { armR: 2.45, outR: -0.55, armL: 0.4, ...o }), 1.06, [MAN_LIE[0] - 0.8, 0.2, MAN_LIE[1]], 0.9), e, LOVE);
+const momBehind = (e: Emotion | Emo, o: Partial<Pose> = {}) => mom(lookAt(stand(MOM_BEHIND[0], MOM_BEHIND[1], PI + 0.6, 1.06, { armR: 1.75, outR: -0.75, armL: 0.4, ...o }), 1.06, [MAN_LIE[0] - 0.8, 0.2, MAN_LIE[1]], 0.9), e, LOVE);
 SHOT.R02 = ({ t, u }) => ({ set: "out", env: NIGHT, hums: [kneelKai("cry"), man(lieMan({ headYaw: 0.35 }), "smile", { words: { ...ME, op: ss(0.05, 0.4, u) }, shade: 0, talk: talkAt(t, ...span(23, "Mom", "me")) }, OLD_KAI_DOWN), momBehind("shock")], items: nightLamps([MAN_LIE[0]]) });
 SHOT.R03 = ({ t }) => ({ set: "out", env: NIGHT, hums: [momBehind(emo(t, [[0, "shock"], [ST("R03") + 0.4, "cry"]])), kneelKai("cry"), man(lieMan({ headYaw: 0.35 }), "smile", { words: ME, shade: 0 }, OLD_KAI_DOWN)], items: nightLamps([MAN_LIE[0]]) });
 const lightK = (t: number) => ss(ST("R04") + 0.1, SE_R05(), t);
@@ -484,7 +488,7 @@ SHOT.T01 = ({ t, u }) => ({ set: "bedroom", env: { night: true }, hums: [kai(sit
 SHOT.T01b = ({ t, u }) => ({ set: "bedroom", env: { night: true }, hums: [kai(sitAt(BR.bed[0] + 0.5, BR.bed[1] + 0.45, PI / 2 - 0.3, KS, 0.55, { armL: 0.5, armR: lerp(1.9, 0.5, ss(0.2, 0.6, u)), outR: -0.4, headPitch: lerp(0.2, -0.05, u) }), emo(t, [[0, "sad"], [ST("T01b") + 0.6, "brave"]]), {}, KAI_PJ)] });
 SHOT.T02 = ({ t }) => ({
   set: "bedroom", env: { night: true, mom: true, lamp: 0.45 },
-  hums: [mom(lieAt(BED_K[0], BED_K[1], 0, 1.06, 0.74, { armL: 0.2, armR: 0.3, headYaw: 0.4 }), "sleep", LOVE, { blink: false }), kai(lookAt(stand(BR.door[0] - 0.05, 1.75, PI + 0.4, KS), KS, [BED_K[0], 0.8, BED_K[1] - 0.6], 0.8), emo(t, [[0, "smile"], [ST("T02") + 0.8, "brave"]]), {}, KAI_PJ)],
+  hums: [mom(lieAt(BED_K[0], BED_K[1], 0, 1.06, 0.74, { armL: 0.2, armR: 0.3, headYaw: 0.4 }), "sleep", undefined, { blink: false }), kai(lookAt(stand(BR.door[0] - 0.05, 1.6, PI + 0.4, KS), KS, [BED_K[0], 0.8, BED_K[1] - 0.6], 0.8), emo(t, [[0, "smile"], [ST("T02") + 0.8, "brave"]]), {}, KAI_PJ)],
 });
 SHOT.T03 = () => ({ set: "out", env: NIGHT, hums: [], items: nightLamps([-3]) });
 

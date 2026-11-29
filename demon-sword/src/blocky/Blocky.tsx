@@ -1019,7 +1019,7 @@ const AnimeHair2: React.FC<{ look: Look; noFringe?: boolean }> = ({ look, noFrin
     for (const [x, a] of [[-0.3, 0.5], [0, 0.35], [0.3, 0.15]] as [number, number][]) P.push({ r: 0.2 * U, l: 0.36 * U, p: [x * U, top + 0.1 * U, hd - 0.04 * U], rx: F - 0.75, rz: a * 0.5, bend: -0.5, flat: 0.55 });
     // the crown: big soft locks lying back, tips curling up
     for (const [x, z, l, rz] of [[-0.36, 0.2, 0.6, 0.5], [-0.12, 0.26, 0.64, 0.15], [0.14, 0.24, 0.62, -0.15], [0.38, 0.18, 0.58, -0.5], [-0.26, -0.16, 0.66, 0.35], [0.06, -0.2, 0.7, 0.0], [0.3, -0.14, 0.62, -0.35], [-0.12, -0.42, 0.6, 0.15], [0.18, -0.42, 0.58, -0.2]] as [number, number, number, number][])
-      P.push({ r: 0.21 * U, l: l * U, p: [x * U, top - 0.01 * U, z * U], rx: -1.3, rz, bend: 0.62, flat: 0.52 });
+      P.push({ r: 0.22 * U, l: l * U, p: [x * U, top - 0.02 * U, z * U], rx: -1.43, rz, bend: 0.42, flat: 0.5 });
     // the cowlick
     P.push({ r: 0.07 * U, l: 0.42 * U, p: [-0.08 * U, top + 0.08 * U, -0.1 * U], rx: -0.5, rz: 0.25, bend: 1.1, flat: 0.5 });
     for (const sx of [-1, 1]) {
@@ -1031,8 +1031,8 @@ const AnimeHair2: React.FC<{ look: Look; noFringe?: boolean }> = ({ look, noFrin
   } else if (st === "wave") {
     // long, soft waves with curtain bangs parted in the middle; layered lengths falling past the shoulders
     for (const sx of [-1, 1])
-      for (const [x, l, a] of [[0.06, 0.5, 0.55], [0.2, 0.58, 0.45], [0.34, 0.62, 0.3], [0.47, 0.6, 0.18]] as [number, number, number][])
-        P.push({ r: 0.14 * U, l: l * U, p: [sx * x * U, top + 0.04 * U, hd + 0.05 * U], rx: F - 0.34, rz: -sx * a * 0.75, bend: -0.45, flat: 0.45 });
+      for (const [x, l, a] of [[0.1, 0.3, 1.0], [0.24, 0.36, 0.85], [0.37, 0.42, 0.6], [0.49, 0.48, 0.35]] as [number, number, number][])
+        P.push({ r: 0.14 * U, l: l * U, p: [sx * x * U, top + 0.05 * U, hd + 0.05 * U], rx: F - 0.5, rz: -sx * a * 0.8, bend: -0.5, flat: 0.45 });
     for (const [x, rz] of [[-0.3, 0.3], [0, 0], [0.3, -0.3]] as [number, number][]) P.push({ r: 0.21 * U, l: 0.48 * U, p: [x * U, top - 0.01 * U, 0.08 * U], rx: -1.42, rz, bend: 0.42, flat: 0.55 });
     for (const sx of [-1, 1]) {
       // front locks falling over the shoulders, each in two waves (a lock bending out, a lock bending back under it)

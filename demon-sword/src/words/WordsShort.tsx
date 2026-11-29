@@ -66,7 +66,11 @@ const ItemView: React.FC<{ it: Item; t: number }> = ({ it, t }) => {
     case "lamp":
       return <pointLight position={it.p} color={it.c} intensity={it.i} distance={it.d ?? 12} decay={2} />;
     case "bus":
-      return <Bus p={it.p} />;
+      return (
+        <group position={it.p} rotation={[0, it.yaw ?? 0, 0]}>
+          <Bus p={[0, 0, 0]} />
+        </group>
+      );
     case "truck":
       return <Truck p={it.p} />;
     case "wordSparks":
