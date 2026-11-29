@@ -178,7 +178,7 @@ def music(S, total):
             if tk < S["N05"]:
                 add(orch, S_.string_stab([NOTE(n) for n in (59, 62, 66)], 0.18), tk, 0.22, pan=0.2 * ((k % 2) * 2 - 1))
         t += 4 * 60 / B2
-    add(orch, S_.choir([NOTE(n) for n in (59, 62, 66)], S["N05"] - S["M04"], AH), S["M04"], 0.5)
+    add(orch, T.strings([NOTE(n) for n in (47, 59, 62, 66)], S["N05"] - S["M04"]), S["M04"], 0.55)
     # --- after the truck: silence, then a high ringing tone fading under the first sad chord
     ring_t = S["N05"] + 0.62
     n = int(4.5 * SR)
@@ -200,7 +200,7 @@ def music(S, total):
         t += 4 * 60 / B3
         i += 1
     lead_line(lead_b, S["R01"], S["S01"], 4, LEAD_B, B3, gain=0.42)
-    add(orch, S_.choir([NOTE(n) for n in (62, 66, 71)], S["S01"] - S["R02"], OO), S["R02"], 0.4)
+    add(orch, T.strings([NOTE(n) for n in (62, 66, 71)], S["S01"] - S["R02"]), S["R02"], 0.4)
     # the light: a warm shimmer
     add(orch, CM.shimmer(2.2), S["R04"], 0.35)
     # --- S: the mirror: the music thins to the music box (the opening's sparkle, now sad)
