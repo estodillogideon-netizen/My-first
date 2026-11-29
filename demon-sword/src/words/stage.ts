@@ -316,10 +316,10 @@ SHOT.J01 = ({ t, u }) => ({
   set: "out",
   hums: [
     mom(stand(MKT_M[0], MKT_M[1], 0, 1.06, { armR: 1.0, outR: -0.1, headPitch: 0.25 }), "smile", RUN, { held: { side: "R", kind: "apple" } }),
-    kai(stand(MKT_K[0], MKT_K[1], lerp(0.3, PI - 0.6, ss(0.3, 0.7, u)), KS, { armL: 0.1, armR: 0.2 }), emo(t, [[0, "nervous"], [ST("J01") + 1.4, "shock"]])),
-    man(stand(MARKET[0] - 5.4, MARKET[2] - 4.6, 0.6, AS, { armL: 0.05, armR: 0.05 }), "flat"),
+    kai(stand(MKT_K[0], MKT_K[1], lerp(0.9, -PI / 2 + 0.3, ss(0.3, 0.7, u)), KS, { armL: 0.1, armR: 0.2 }), emo(t, [[0, "nervous"], [ST("J01") + 1.4, "shock"]])),
+    man(stand(MARKET[0] - 7.0, MARKET[2] - 2.3, PI / 2 + 0.2, AS, { armL: 0.05, armR: 0.05 }), "flat"),
     folk(4, stand(MARKET[0] + 2.8, MARKET[2] - 1.5, 0.2, AS, { armL: 0.6 }), "smile"),
-    folk(1, walkReal(MARKET[0] - 0.5, MARKET[2] - 3.6, -PI / 2, t, ST("J01"), 0.7, AS), "happy"),
+    folk(1, walkReal(MARKET[0] + 1.5, MARKET[2] - 4.4, PI / 2, t, ST("J01"), 0.7, AS), "happy"),
   ],
 });
 SHOT.J02 = ({ t }) => ({

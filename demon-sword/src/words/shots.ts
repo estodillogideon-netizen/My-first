@@ -93,7 +93,7 @@ export const LENSES: Record<string, Lens> = {
   E01: R(sweep("E01", [-6.8, 1.75, 15.5], [-5.8, 1.75, 15.4]), at([4.0, 2.0, 14.5]), 42),
   E02: R(walker("kai", -2.7, 1.25, -0.7), head("kai"), 42),
   // F: the bedroom at night
-  F01: X([-1.85, 1.75, -2.1], mid(hw("mom"), head("kai"), 0.3), 50, 0.5),
+  F01: X([-1.85, 1.75, -2.1], mid(hw("mom"), head("kai"), 0.3), 52, 0.57),
   F02: X([0.95, 1.6, -2.1], hw("mom"), 46, 0.5),
   F03: X([-1.45, 2.15, -0.45], at([-1.45, 0.8, -1.35]), 48, 0.5),
   // G: the kitchen
@@ -108,7 +108,7 @@ export const LENSES: Record<string, Lens> = {
   H04: X([BUS_STOP[0] - 4.6, 1.55, 17.55], at([BUS_STOP[0] + 0.6, 1.6, 17.3]), 48, 0.5),
   H05: X([MOM_FL[0] - 0.9, 1.5, MOM_FL[1] - 3.9], mid(hw("mom"), head("kai"), 0.35), 46, 0.5),
   // J: the hood
-  J01: X([MKT_M[0] + 2.4, 1.6, MKT_M[1] + 2.85], mid(head("kai"), head("man"), 0.45), 46, 0.5),
+  J01: X([MKT_M[0] + 2.2, 1.6, MKT_M[1] - 2.2], mid(head("kai"), head("man"), 0.4), 44, 0.5),
   J02: X([4.4, 1.3, 19.15], at([8.2, 1.75, 10.35]), 40, 0.5),
   J03: X([BUS_STOP[0] - 4.8, 1.55, 17.5], at([BUS_STOP[0] + 2.6, 1.65, 17.7]), 44, 0.5),
   J04: X([KAI_FL[0] - 0.9, 1.2, 18.45], at([TREE_MAN[0], 1.5, TREE_MAN[1]]), 40, 0.5),
@@ -122,7 +122,7 @@ export const LENSES: Record<string, Lens> = {
   L03: R((_st, t) => [walkX(t) - 2.5, 1.45, 12.6], mid(hw("mom"), head("kai"), 0.45), 46),
   L04: R((_st, t) => [walkX(t) + 4.0, 0.4, 13.0], (_st, t) => [walkX(t) + 6.5, 0.55, 14.1], 48),
   // M: he runs at them
-  M01: X([STOP_X + 2.5, 1.25, KZ - 0.8], head("kai"), 42, 0.5),
+  M01: X([STOP_X + 3.4, 1.45, KZ - 1.2], mid(hw("kai"), hw("mom"), 0.5), 46, 0.5),
   M02: X([STOP_X + 1.0, 1.6, 14.5], head("man"), 30, 0.5),
   M03: X([STOP_X + 2.0, 1.15, KZ + 0.2], head("kai"), 40, 0.52),
   M04: X([STOP_X + 2.6, 1.55, MZ + 1.0], hw("mom"), 44, 0.5),
