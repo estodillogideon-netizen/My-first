@@ -420,11 +420,11 @@ SHOT.N05 = ({ t, u }) => {
 };
 
 // ================================================================== P: Mom is alive, her words change back
-const huddle = (t: number, eM: Emotion | Emo, words: Words, eK: Emotion | Emo = "cry"): Hum[] => [
+const huddle = (t: number, eM: Emotion | Emo, words: Words, eK: Emotion | Emo = "sob"): Hum[] => [
   mom(sitFloor(FALL_M[0], FALL_M[1], PI + 0.55, 1.06, { armR: 1.3, outR: -0.55, armL: 1.2, outL: -0.6, pitch: 0.05 }), eM, words),
   kai(kneel(FALL_M[0] - 0.55, FALL_M[1] - 0.45, PI - 0.5, KS, 1, { armL: 0.8, outL: -0.3, armR: 0.7, outR: -0.3 }), eK),
 ];
-SHOT.P01 = ({ t }) => ({ set: "out", env: NIGHT, hums: huddle(t, "cry", { ...RUN, shiver: 0.3 }), items: nightLamps([STOP_X]) });
+SHOT.P01 = ({ t }) => ({ set: "out", env: NIGHT, hums: huddle(t, "sob", { ...RUN, shiver: 0.3 }), items: nightLamps([STOP_X]) });
 SHOT.P02 = ({ t, u }) => ({ set: "out", env: NIGHT, hums: huddle(t, "sad", { ...RUN, shiver: lerp(0.3, 1.5, u), op: 1 - ss(0.75, 1, u) }) });
 const momWordsP = (st: Hum[]): V3 => {
   const m = st.find((h) => h.key === "mom")!;
@@ -432,15 +432,15 @@ const momWordsP = (st: Hum[]): V3 => {
   return [f[0], f[1] + wordLift(m.s, 1.0), f[2]];
 };
 SHOT.P02b = ({ t, u }) => {
-  const hs = huddle(t, emo(t, [[0, "sad"], [ST("P02b") + 0.4, "cry"]]), { ...LOVE, op: ss(0.35, 0.9, u) });
+  const hs = huddle(t, emo(t, [[0, "sad"], [ST("P02b") + 0.4, "sob"]]), { ...LOVE, op: ss(0.35, 0.9, u) });
   return { set: "out", env: NIGHT, hums: hs, items: [{ k: "wordSparks", p: momWordsP(hs), u: clamp(u * 1.4), c: "#ff6050" }, { k: "wordSparks", p: momWordsP(hs), u: clamp(u * 1.2 - 0.1), c: "#ffd070" }, ...nightLamps([STOP_X])] };
 };
-SHOT.P03 = ({ t }) => ({ set: "out", env: NIGHT, hums: huddle(t, emo(t, [[0, "cry"], [ST("P03") + 0.8, "love"]]), LOVE, "sad"), items: nightLamps([STOP_X]) });
+SHOT.P03 = ({ t }) => ({ set: "out", env: NIGHT, hums: huddle(t, emo(t, [[0, "sob"], [ST("P03") + 0.8, "love"]]), LOVE, "sad"), items: nightLamps([STOP_X]) });
 
 // ================================================================== Q: his hood falls off
 SHOT.Q01 = ({ t }) => ({
   set: "out", env: NIGHT,
-  hums: [kai(walkAB([FALL_K[0] + 0.3, FALL_K[1] - 0.4], [KNEEL[0], KNEEL[1] + 0.35], t, ST("Q01") - 0.1, ST("Q01") + 1.0, KS, {}, 1), "shock"), man(lieMan(), "sleep", { words: undefined }), mom(sitFloor(FALL_M[0], FALL_M[1], PI + 0.2, 1.06, { armR: 0.5 }), "cry", LOVE)],
+  hums: [kai(walkAB([FALL_K[0] + 0.3, FALL_K[1] - 0.4], [KNEEL[0], KNEEL[1] + 0.35], t, ST("Q01") - 0.1, ST("Q01") + 1.0, KS, {}, 1), "shock"), man(lieMan(), "sleep", { words: undefined }), mom(sitFloor(FALL_M[0], FALL_M[1], PI + 0.2, 1.06, { armR: 0.5 }), "sob", LOVE)],
   items: nightLamps([MAN_LIE[0]]),
 });
 const kneelKai = (e: Emotion | Emo, o: Partial<Pose> = {}) => kai(kneel(KNEEL[0], KNEEL[1], PI + 0.25, KS, 1, { armL: 0.7, outL: -0.1, armR: 0.6, outR: -0.1, headPitch: 0.4, pitch: 0.25, ...o }), e);
@@ -453,22 +453,22 @@ SHOT.Q02 = ({ t, u }) => {
   };
 };
 SHOT.Q03 = ({ t, u }) => ({ set: "out", env: NIGHT, hums: [kneelKai("shock"), man(lieMan({ headYaw: 0.3 }), emo(t, [[0, "sleep"], [ST("Q03") + 0.5, "sad"]]), { words: undefined, shade: 0 }, OLD_KAI_DOWN)], items: nightLamps([MAN_LIE[0]]) });
-SHOT.Q04 = ({ t }) => ({ set: "out", env: NIGHT, hums: [kneelKai(emo(t, [[0, "shock"], [ST("Q04") + 1.2, "cry"]]), { headPitch: 0.3 }), man(lieMan({ headYaw: 0.3 }), "sad", { words: undefined, shade: 0 }, OLD_KAI_DOWN)], items: nightLamps([MAN_LIE[0]]) });
+SHOT.Q04 = ({ t }) => ({ set: "out", env: NIGHT, hums: [kneelKai(emo(t, [[0, "shock"], [ST("Q04") + 1.2, "sob"]]), { headPitch: 0.3 }), man(lieMan({ headYaw: 0.3 }), "sad", { words: undefined, shade: 0 }, OLD_KAI_DOWN)], items: nightLamps([MAN_LIE[0]]) });
 /** his left hand lifted a little off the road (the bracelet), Kai's left hand held out next to it */
-SHOT.Q05 = ({ t }) => ({ set: "out", env: NIGHT, hums: [kneelKai("cry"), man(lieMan({ armL: 0.75, outL: 0.05, headYaw: 0.3 }), "sad", { words: undefined, shade: 0 }, OLD_KAI_DOWN)], items: nightLamps([MAN_LIE[0]]) });
-SHOT.Q05b = ({ t, u }) => ({ set: "out", env: NIGHT, hums: [kneelKai("cry", { armL: lerp(0.7, 1.55, ss(0, 0.5, u)), outL: lerp(-0.1, -0.55, ss(0, 0.5, u)), headPitch: lerp(0.4, 0.55, u), headYaw: 0.35 }), man(lieMan({ armL: 0.75, outL: 0.05, headYaw: 0.3 }), "sad", { words: undefined, shade: 0 }, OLD_KAI_DOWN)], items: nightLamps([MAN_LIE[0]]) });
-SHOT.Q06 = ({ t }) => ({ set: "out", env: NIGHT, hums: [kneelKai("cry", { armL: 1.05, outL: -0.25 }), man(lieMan({ armL: 0.75, outL: 0.05, headYaw: 0.3 }), "sad", { words: undefined, shade: 0 }, OLD_KAI_DOWN)], items: nightLamps([MAN_LIE[0]]) });
+SHOT.Q05 = ({ t }) => ({ set: "out", env: NIGHT, hums: [kneelKai("sob"), man(lieMan({ armL: 0.75, outL: 0.05, headYaw: 0.3 }), "sad", { words: undefined, shade: 0 }, OLD_KAI_DOWN)], items: nightLamps([MAN_LIE[0]]) });
+SHOT.Q05b = ({ t, u }) => ({ set: "out", env: NIGHT, hums: [kneelKai("sob", { armL: lerp(0.7, 1.55, ss(0, 0.5, u)), outL: lerp(-0.1, -0.55, ss(0, 0.5, u)), headPitch: lerp(0.4, 0.55, u), headYaw: 0.35 }), man(lieMan({ armL: 0.75, outL: 0.05, headYaw: 0.3 }), "sad", { words: undefined, shade: 0 }, OLD_KAI_DOWN)], items: nightLamps([MAN_LIE[0]]) });
+SHOT.Q06 = ({ t }) => ({ set: "out", env: NIGHT, hums: [kneelKai("sob", { armL: 1.05, outL: -0.25 }), man(lieMan({ armL: 0.75, outL: 0.05, headYaw: 0.3 }), "sad", { words: undefined, shade: 0 }, OLD_KAI_DOWN)], items: nightLamps([MAN_LIE[0]]) });
 
 // ================================================================== R: his last words; gone like light
 const ME: Words = { text: "Mom... it was me.", style: "gold" };
-SHOT.R01 = ({ t, u }) => ({ set: "out", env: NIGHT, hums: [kneelKai("cry"), man(lieMan({ headYaw: 0.35 }), emo(t, [[0, "sad"], [ST("R01") + 0.6, "smile"]]), { words: { ...DOTS, op: 1 - ss(0.6, 1, u) }, shade: 0 }, OLD_KAI_DOWN)], items: nightLamps([MAN_LIE[0]]) });
+SHOT.R01 = ({ t, u }) => ({ set: "out", env: NIGHT, hums: [kneelKai("sob"), man(lieMan({ headYaw: 0.35 }), emo(t, [[0, "sad"], [ST("R01") + 0.6, "smile"]]), { words: { ...DOTS, op: 1 - ss(0.6, 1, u) }, shade: 0 }, OLD_KAI_DOWN)], items: nightLamps([MAN_LIE[0]]) });
 const momBehind = (e: Emotion | Emo, o: Partial<Pose> = {}) => mom(lookAt(stand(MOM_BEHIND[0], MOM_BEHIND[1], PI + 0.6, 1.06, { armR: 1.75, outR: -0.75, armL: 0.4, ...o }), 1.06, [MAN_LIE[0] - 0.8, 0.2, MAN_LIE[1]], 0.9), e, LOVE);
-SHOT.R02 = ({ t, u }) => ({ set: "out", env: NIGHT, hums: [kneelKai("cry"), man(lieMan({ headYaw: 0.35 }), "smile", { words: { ...ME, op: ss(0.05, 0.4, u) }, shade: 0, talk: talkAt(t, ...span(23, "Mom", "me")) }, OLD_KAI_DOWN), momBehind("shock")], items: nightLamps([MAN_LIE[0]]) });
-SHOT.R03 = ({ t }) => ({ set: "out", env: NIGHT, hums: [momBehind(emo(t, [[0, "shock"], [ST("R03") + 0.4, "cry"]])), kneelKai("cry"), man(lieMan({ headYaw: 0.35 }), "smile", { words: ME, shade: 0 }, OLD_KAI_DOWN)], items: nightLamps([MAN_LIE[0]]) });
+SHOT.R02 = ({ t, u }) => ({ set: "out", env: NIGHT, hums: [kneelKai("sob"), man(lieMan({ headYaw: 0.35 }), "smile", { words: { ...ME, op: ss(0.05, 0.4, u) }, shade: 0, talk: talkAt(t, ...span(23, "Mom", "me")) }, OLD_KAI_DOWN), momBehind("shock")], items: nightLamps([MAN_LIE[0]]) });
+SHOT.R03 = ({ t }) => ({ set: "out", env: NIGHT, hums: [momBehind(emo(t, [[0, "shock"], [ST("R03") + 0.4, "sob"]])), kneelKai("sob"), man(lieMan({ headYaw: 0.35 }), "smile", { words: ME, shade: 0 }, OLD_KAI_DOWN)], items: nightLamps([MAN_LIE[0]]) });
 const lightK = (t: number) => ss(ST("R04") + 0.1, SE_R05(), t);
 const SE_R05 = () => shot("R05").end - 0.15;
 const manChest = (): V3 => [MAN_LIE[0], 0.35, MAN_LIE[1]];
-SHOT.R04 = ({ t }) => ({ set: "out", env: NIGHT, hums: [kneelKai("cry", { headPitch: 0.2 }), man(lieMan({ headYaw: 0.35 }), "smile", { words: { ...ME, op: 1 - lightK(t) }, shade: 0, light: lightK(t) }, OLD_KAI_DOWN), momBehind("cry")], items: [{ k: "motes", p: manChest(), u: lightK(t) }, ...nightLamps([MAN_LIE[0]])] });
+SHOT.R04 = ({ t }) => ({ set: "out", env: NIGHT, hums: [kneelKai("sob", { headPitch: 0.2 }), man(lieMan({ headYaw: 0.35 }), "smile", { words: { ...ME, op: 1 - lightK(t) }, shade: 0, light: lightK(t) }, OLD_KAI_DOWN), momBehind("sob")], items: [{ k: "motes", p: manChest(), u: lightK(t) }, ...nightLamps([MAN_LIE[0]])] });
 SHOT.R05 = ({ t }) => ({ set: "out", env: NIGHT, hums: lightK(t) < 0.98 ? [man(lieMan({ headYaw: 0.35 }), "smile", { words: undefined, shade: 0, light: lightK(t) }, OLD_KAI_DOWN)] : [], items: [{ k: "motes", p: manChest(), u: lightK(t) }, ...nightLamps([MAN_LIE[0]])] });
 
 // ================================================================== S: the mirror
@@ -481,7 +481,7 @@ SHOT.S01 = ({ t }) => ({ set: "bedroom", env: { night: true }, hums: [kai(walkAB
 SHOT.S02 = ({ t }) => ({ set: "bedroom", env: { night: true, noMirror: true }, hums: [kaiMirror(t, "sad")] });
 SHOT.S03 = ({ t, u }) => ({ set: "bedroom", env: { night: true, noMirror: true }, hums: [kaiMirror(t, emo(t, [[0, "sad"], [ST("S03") + 1.2, "shock"]]), { headPitch: lerp(0, -0.2, ss(0.4, 1, u)) })], items: myWords(ss(0.25, 0.9, u)) });
 SHOT.S03b = ({ t }) => ({ set: "bedroom", env: { night: true, noMirror: true }, hums: [kaiMirror(t, "shock", { headPitch: -0.28 })], items: myWords(1) });
-SHOT.S04 = ({ t }) => ({ set: "bedroom", env: { night: true, noMirror: true }, hums: [kaiMirror(t, emo(t, [[0, "shock"], [ST("S04") + 0.6, "cry"]]), { headPitch: -0.1 })], items: myWords(1) });
+SHOT.S04 = ({ t }) => ({ set: "bedroom", env: { night: true, noMirror: true }, hums: [kaiMirror(t, emo(t, [[0, "shock"], [ST("S04") + 0.6, "sob"]]), { headPitch: -0.1 })], items: myWords(1) });
 
 // ================================================================== T: who I'm going to save
 SHOT.T01 = ({ t, u }) => ({ set: "bedroom", env: { night: true }, hums: [kai(sitAt(BR.bed[0] + 0.5, BR.bed[1] + 0.45, PI / 2 - 0.3, KS, 0.55, { armL: lerp(0.5, 1.35, ss(0, 0.4, u)), outL: -0.45, armR: 0.5, headPitch: 0.42, headYaw: 0.3 }), "sad", {}, KAI_PJ)] });

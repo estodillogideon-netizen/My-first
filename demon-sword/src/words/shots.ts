@@ -141,7 +141,7 @@ export const LENSES: Record<string, Lens> = {
   P03: X([FALL_M[0] + 0.5, 1.35, 15.5], hw("mom"), 44, 0.5),
   // Q: the hood falls
   Q01: X([MAN_LIE[0] + 2.5, 1.6, 17.0], at([KNEEL[0] - 0.8, 0.8, 15.6]), 46, 0.5),
-  Q02: X([KNEEL[0] - 1.2, 1.4, 12.5], at([MAN_LIE[0] - 0.7, 0.55, MAN_LIE[1] + 0.3]), 44, 0.5),
+  Q02: X([MAN_LIE[0] + 0.7, 1.7, MAN_LIE[1] - 0.6], at([MAN_LIE[0] - 0.8, 0.55, MAN_LIE[1] + 0.35]), 46, 0.5),
   Q03: X([MAN_LIE[0] + 0.3, 1.65, MAN_LIE[1] + 0.1], head("man"), 44, 0.5),
   Q04: X([KNEEL[0] - 0.3, 1.0, 12.3], head("kai"), 42, 0.5),
   Q05: R(off(hand("man", "L"), [0.5, 0.6, -0.55]), hand("man", "L"), 40, { push: 0.03 }),
