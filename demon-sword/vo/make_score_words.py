@@ -340,10 +340,79 @@ def sfx(ws, S, total):
     return buf[: int(total * SR)]
 
 
+# ------------------------------------------------------------------ ambience: a continuous bed under the effects, per place
+def crickets(dur):
+    out = np.zeros(int(dur * SR))
+    t, k = 0.0, 0
+    while t < dur - 0.2:
+        f = 4200 + 500 * hash_(k * 1.7)
+        for j in range(3):
+            n = int(0.028 * SR)
+            tt = np.arange(n) / SR
+            i = int((t + j * 0.045) * SR)
+            out[i: i + n] += np.sin(2 * np.pi * f * tt) * np.sin(np.pi * tt / tt[-1]) * (0.5 + 0.5 * hash_(k))
+        t += 0.35 + 0.5 * hash_(k * 3.3)
+        k += 1
+    return out * 0.5
+
+
+def room(dur):
+    n = int(dur * SR)
+    tt = np.arange(n) / SR
+    return lowpass(noise(n), 250) * 0.5 + np.sin(2 * np.pi * 58 * tt) * 0.08
+
+
+def bed(buf, t0, t1, kind):
+    d = t1 - t0
+    if d <= 0.1:
+        return
+    n = int(d * SR)
+    fade = np.minimum(1, np.arange(n) / (0.4 * SR)) * np.minimum(1, (n - np.arange(n)) / (0.4 * SR))
+    def put(x, g, pan=0.0):
+        add(buf, x[:n] * fade[: len(x[:n])], t0, g, pan=pan)
+    if kind in ("day", "dusk", "school", "market"):
+        put(S_.wind(d), 0.14 if kind != "dusk" else 0.2)
+        k = 0
+        tt = t0 + 0.3
+        while tt < t1 - 0.3:
+            add(buf, S_.bird(2400 + 900 * hash_(k * 2.3)), tt, 0.09 if kind != "dusk" else 0.05, pan=0.6 * (hash_(k) - 0.5))
+            tt += (0.9 if kind != "dusk" else 1.8) + 0.8 * hash_(k * 5.1)
+            k += 1
+        put(S_.murmur(d), {"day": 0.16, "dusk": 0.08, "school": 0.26, "market": 0.32}[kind])
+    elif kind == "home":
+        put(room(d), 0.08)
+        k, tt = 0, t0 + 0.5
+        while tt < t1 - 0.3:
+            add(buf, S_.bird(3000 + 600 * hash_(k)), tt, 0.04, pan=0.5)
+            tt += 1.4 + hash_(k * 3)
+            k += 1
+    elif kind == "bedroom":
+        put(room(d), 0.07)
+        put(crickets(d), 0.05, pan=-0.3)
+        tt = t0 + 0.2
+        while tt < t1 - 0.1:
+            add(buf, MR.tick(), tt, 0.16, pan=0.3)
+            tt += 1.0
+    elif kind == "night":
+        put(crickets(d), 0.12, pan=0.2)
+        put(crickets(d * 1.0 + 0.3)[: n], 0.08, pan=-0.4)
+        put(S_.wind(d), 0.2)
+
+
+def ambience(S, total):
+    buf = np.zeros((int((total + 4) * SR), 2))
+    plan = [("A01", "C01", "day"), ("C01", "D01", "school"), ("D01", "F01", "day"), ("F01", "G01", "bedroom"), ("G01", "H01", "home"),
+            ("H01", "H03", "school"), ("H03", "H04", "market"), ("H04", "H05", "day"), ("H05", "J01", "dusk"), ("J01", "J02", "market"),
+            ("J02", "J04", "day"), ("J04", "L01", "dusk"), ("L01", "S01", "night"), ("S01", "T03", "bedroom"), ("T03", None, "night")]
+    for a, b, kind in plan:
+        bed(buf, max(0.0, S[a] - 0.3), (S[b] + 0.3) if b else total, kind)
+    return buf[: int(total * SR)]
+
+
 if __name__ == "__main__":
     root = Path(__file__).resolve().parent.parent
     ws = words(root / "vo/w1/timings.json")
     S, total = H.shots(root / "src/planW.gen.ts")
     T.write(root / "vo/w1/music.wav", music(S, total), 0.85)
-    T.write(root / "vo/w1/sfx.wav", sfx(ws, S, total), 0.85)
+    T.write(root / "vo/w1/sfx.wav", sfx(ws, S, total) + ambience(S, total) * 0.6, 0.85)
     print(f"wrote vo/w1/music.wav + sfx.wav ({total:.2f} s)")
