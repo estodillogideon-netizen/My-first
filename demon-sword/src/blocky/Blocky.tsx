@@ -13,7 +13,7 @@ import { mix } from "../engine/util";
 export const CastCtx = React.createContext(true);
 
 export type Fabric = "knit" | "denim" | "plaid" | "cord" | "cotton";
-export type HairStyle = "shaggy" | "puffs" | "antennae" | "antenna1" | "bald" | "tuft" | "spiky" | "swept" | "pony" | "twin" | "long" | "ren" | "haru" | "bob" | "flow" | "bun" | "pony2" | "sora";
+export type HairStyle = "shaggy" | "puffs" | "antennae" | "antenna1" | "bald" | "tuft" | "spiky" | "swept" | "pony" | "twin" | "long" | "ren" | "haru" | "bob" | "flow" | "bun" | "pony2" | "sora" | "kai" | "wave";
 export type Look = {
   skin: string;
   shirt: string;
@@ -46,7 +46,7 @@ export type Look = {
   /** sneakers: a coloured stripe on each side */
   kicks?: string;
   /** accessories (colours): a hat with a band, a shoulder bag, an apron, tiny round glasses, a rocket backpack */
-  acc?: { hat?: [string, string]; bag?: string; apron?: string; glasses?: string; backpack?: [string, string]; nose?: string; mustache?: string; helmet?: [string, string]; cap?: [string, string]; beard?: string; hood?: [string, string]; tie?: string; cape?: [string, string]; collar?: string; necklace?: string; crest?: string; keys?: boolean; bows?: string; skirt?: string; scarf?: string; coat?: string; headband?: string; horns?: string; hornK?: number };
+  acc?: { hat?: [string, string]; bag?: string; apron?: string; glasses?: string; backpack?: [string, string]; nose?: string; mustache?: string; helmet?: [string, string]; cap?: [string, string]; beard?: string; hood?: [string, string]; tie?: string; cape?: [string, string]; collar?: string; necklace?: string; crest?: string; keys?: boolean; bows?: string; skirt?: string; scarf?: string; coat?: string; headband?: string; horns?: string; hornK?: number; bracelet?: string; hoodUp?: [string, string]; necklace2?: string };
 };
 /** something held in one hand (kept upright in the world, like the cone) or hugged against the chest */
 export type Held = { side: "L" | "R"; node: React.ReactNode; tilt?: [number, number] };
@@ -810,7 +810,7 @@ const Hair: React.FC<{ look: Look; ant?: number; wob?: number; noFringe?: boolea
   }
   const m = plastic(look.hair, { rough: 0.62 });
   if (["spiky", "swept", "pony", "twin", "long"].includes(look.hairStyle)) return <AnimeHair look={look} m={m} />;
-  if (["ren", "haru", "bob", "flow", "bun", "pony2", "sora"].includes(look.hairStyle)) return <AnimeHair2 look={look} noFringe={noFringe} />;
+  if (["ren", "haru", "bob", "flow", "bun", "pony2", "sora", "kai", "wave"].includes(look.hairStyle)) return <AnimeHair2 look={look} noFringe={noFringe} />;
   const shaggy = look.hairStyle === "shaggy";
   const kx = (shaggy ? 0.85 : 0.92) * (H.w / 1.1);
   // the cap is built at the real head size (never narrower than the head); the other pieces are authored for a
@@ -976,7 +976,7 @@ const AnimeHair2: React.FC<{ look: Look; noFringe?: boolean }> = ({ look, noFrin
   const P: Lock[] = [];
   const shellH = st === "bun" ? 0.3 : 0.4;
   const shell = rbox((H.w + 0.1) * U, shellH * U, (H.d + 0.1) * U, 0.17 * U);
-  const backL = st === "flow" ? 1.9 : st === "bob" ? 1.05 : st === "sora" ? 1.05 : st === "haru" ? 0.95 : st === "ren" ? 0.85 : st === "pony2" ? 0.7 : 0.6;
+  const backL = st === "wave" ? 1.95 : st === "kai" ? 0.95 : st === "flow" ? 1.9 : st === "bob" ? 1.05 : st === "sora" ? 1.05 : st === "haru" ? 0.95 : st === "ren" ? 0.85 : st === "pony2" ? 0.7 : 0.6;
   const back = rbox((H.w + 0.1) * U, backL * U, 0.2 * U, 0.09 * U);
   const F = Math.PI;
   if (st === "ren") {
@@ -1010,6 +1010,41 @@ const AnimeHair2: React.FC<{ look: Look; noFringe?: boolean }> = ({ look, noFrin
       P.push({ r: 0.15 * U, l: 0.6 * U, p: [sx * 0.2 * U, -0.12 * U, -hd - 0.09 * U], rx: F + 0.4, rz: sx * 0.3, bend: 0.25, flat: 0.5 });
     }
     P.push({ r: 0.15 * U, l: 0.62 * U, p: [0, -0.14 * U, -hd - 0.1 * U], rx: F + 0.3, rz: 0, bend: 0.2, flat: 0.5 });
+  } else if (st === "kai") {
+    // soft, fluffy, layered: a side-parted fringe swept to his left with pointed tips (eyes clear), a full crown with
+    // lifted, curling tips, a cowlick, cheek-length side locks and a flicked-out nape
+    const fr: [number, number, number][] = [[-0.45, 0.4, 0.55], [-0.3, 0.5, 0.5], [-0.15, 0.56, 0.42], [0.0, 0.58, 0.35], [0.15, 0.54, 0.25], [0.29, 0.48, 0.14], [0.43, 0.4, 0.0], [0.53, 0.32, -0.12]];
+    for (const [x, l, a] of fr) P.push({ r: 0.14 * U, l: l * U, p: [x * U, top + 0.05 * U, hd + 0.05 * U], rx: F - 0.42, rz: a * 0.62, bend: -0.42, flat: 0.45 });
+    // a second, shorter fringe layer behind (volume above the brow)
+    for (const [x, a] of [[-0.3, 0.5], [0, 0.35], [0.3, 0.15]] as [number, number][]) P.push({ r: 0.2 * U, l: 0.36 * U, p: [x * U, top + 0.1 * U, hd - 0.04 * U], rx: F - 0.75, rz: a * 0.5, bend: -0.5, flat: 0.55 });
+    // the crown: big soft locks lying back, tips curling up
+    for (const [x, z, l, rz] of [[-0.36, 0.2, 0.6, 0.5], [-0.12, 0.26, 0.64, 0.15], [0.14, 0.24, 0.62, -0.15], [0.38, 0.18, 0.58, -0.5], [-0.26, -0.16, 0.66, 0.35], [0.06, -0.2, 0.7, 0.0], [0.3, -0.14, 0.62, -0.35], [-0.12, -0.42, 0.6, 0.15], [0.18, -0.42, 0.58, -0.2]] as [number, number, number, number][])
+      P.push({ r: 0.21 * U, l: l * U, p: [x * U, top - 0.01 * U, z * U], rx: -1.3, rz, bend: 0.62, flat: 0.52 });
+    // the cowlick
+    P.push({ r: 0.07 * U, l: 0.42 * U, p: [-0.08 * U, top + 0.08 * U, -0.1 * U], rx: -0.5, rz: 0.25, bend: 1.1, flat: 0.5 });
+    for (const sx of [-1, 1]) {
+      P.push({ r: 0.14 * U, l: 0.74 * U, p: [sx * (hw + 0.04 * U), top - 0.02 * U, 0.26 * U], rx: F - 0.1, rz: sx * 0.1, bend: -0.35, flat: 0.48 });
+      P.push({ r: 0.15 * U, l: 0.66 * U, p: [sx * (hw + 0.035 * U), top - 0.07 * U, -0.06 * U], rx: F - 0.18, rz: sx * 0.2, bend: 0.3, flat: 0.5 });
+      P.push({ r: 0.16 * U, l: 0.52 * U, p: [sx * 0.22 * U, -0.08 * U, -hd - 0.09 * U], rx: F + 0.5, rz: sx * 0.35, bend: 0.45, flat: 0.5 });
+    }
+    P.push({ r: 0.16 * U, l: 0.56 * U, p: [0, -0.1 * U, -hd - 0.1 * U], rx: F + 0.38, rz: 0, bend: 0.4, flat: 0.5 });
+  } else if (st === "wave") {
+    // long, soft waves with curtain bangs parted in the middle; layered lengths falling past the shoulders
+    for (const sx of [-1, 1])
+      for (const [x, l, a] of [[0.06, 0.5, 0.55], [0.2, 0.58, 0.45], [0.34, 0.62, 0.3], [0.47, 0.6, 0.18]] as [number, number, number][])
+        P.push({ r: 0.14 * U, l: l * U, p: [sx * x * U, top + 0.04 * U, hd + 0.05 * U], rx: F - 0.34, rz: -sx * a * 0.75, bend: -0.45, flat: 0.45 });
+    for (const [x, rz] of [[-0.3, 0.3], [0, 0], [0.3, -0.3]] as [number, number][]) P.push({ r: 0.21 * U, l: 0.48 * U, p: [x * U, top - 0.01 * U, 0.08 * U], rx: -1.42, rz, bend: 0.42, flat: 0.55 });
+    for (const sx of [-1, 1]) {
+      // front locks falling over the shoulders, each in two waves (a lock bending out, a lock bending back under it)
+      P.push({ r: 0.16 * U, l: 1.15 * U, p: [sx * (hw + 0.05 * U), top - 0.04 * U, 0.26 * U], rx: F - 0.06, rz: sx * 0.08, bend: -0.22, flat: 0.5 });
+      P.push({ r: 0.15 * U, l: 1.0 * U, p: [sx * (hw + 0.09 * U), -0.95 * U, 0.12 * U], rx: F + 0.1, rz: sx * 0.16, bend: 0.32, flat: 0.5 });
+      P.push({ r: 0.17 * U, l: 1.7 * U, p: [sx * (hw + 0.05 * U), top - 0.1 * U, -0.1 * U], rx: F - 0.05, rz: sx * 0.12, bend: 0.12, flat: 0.5 });
+      P.push({ r: 0.13 * U, l: 0.8 * U, p: [sx * (hw + 0.14 * U), -1.45 * U, -0.05 * U], rx: F - 0.12, rz: sx * 0.32, bend: -0.4, flat: 0.5 });
+    }
+    for (const x of [-0.36, -0.12, 0.12, 0.36]) {
+      P.push({ r: 0.17 * U, l: 1.95 * U, p: [x * U, top - 0.12 * U, -hd - 0.09 * U], rx: F - 0.06, rz: x * 0.14, bend: 0.1 + 0.08 * Math.sign(x), flat: 0.45 });
+      P.push({ r: 0.12 * U, l: 0.7 * U, p: [x * 1.15 * U, -1.95 * U, -hd - 0.2 * U], rx: F + 0.08, rz: x * 0.5, bend: -0.35, flat: 0.45 });
+    }
   } else if (st === "haru") {
     // soft fringe swept to one side, covering the brow (not the eyes)
     const fr: [number, number, number][] = [[-0.42, 0.34, 0.6], [-0.26, 0.4, 0.55], [-0.1, 0.44, 0.45], [0.06, 0.46, 0.35], [0.22, 0.44, 0.25], [0.38, 0.4, 0.1], [0.5, 0.36, -0.05]];
@@ -1131,6 +1166,7 @@ export const Blocky: React.FC<{ pose: Pose; look: Look; emotion: Emotion; blink?
           <mesh geometry={rbox((S.arm.w + 0.06) * U, sl, (S.arm.d + 0.06) * U, EDGE)} material={shirt} position={[0, top - sl / 2, 0]} castShadow={cs} receiveShadow />
           {look.cuffs ? <mesh geometry={rbox((S.arm.w + 0.1) * U, 0.14 * U, (S.arm.d + 0.1) * U, EDGE)} material={plastic(look.cuffs, { rough: 0.5 })} position={[0, top - sl + 0.05 * U, 0]} castShadow={cs} /> : null}
           <mesh geometry={rbox(S.arm.w * U, (S.arm.h - S.sleeve + 0.02) * U, S.arm.d * U, EDGE)} material={glove ?? skin} position={[0, top - sl - ((S.arm.h - S.sleeve - 0.02) * U) / 2, 0]} castShadow={cs} receiveShadow />
+          {side === "L" && look.acc?.bracelet ? <mesh geometry={rbox((S.arm.w + 0.09) * U, 0.12 * U, (S.arm.d + 0.09) * U, 0.05 * U)} material={plastic(look.acc.bracelet, { rough: 0.55, map: fabricTex("knit") })} position={[0, -HAND + 0.36 * U, 0]} castShadow={cs} /> : null}
           {/* hand: a lighter end cap, so a raised arm doesn't read as a plain box */}
           <mesh geometry={rbox((S.arm.w + 0.03) * U, 0.26 * U, (S.arm.d + 0.03) * U, EDGE)} material={hand} position={[0, -HAND + 0.12 * U, 0]} castShadow={cs} receiveShadow />
           {cone && cone.side === side ? (
@@ -1235,7 +1271,7 @@ export const Blocky: React.FC<{ pose: Pose; look: Look; emotion: Emotion; blink?
               <mesh geometry={rbox(H.w * U, H.h * U, H.d * U, H.r * U)} material={headSkin} castShadow={cs} receiveShadow />
               <mesh geometry={geoOf("facePlane", () => new THREE.PlaneGeometry(FW * U, FH * U))} material={face} position={[0, 0, (H.d * U) / 2 + DECAL_OFF]} visible={fk < 1} />
               {faceB ? <mesh geometry={geoOf("facePlane", () => new THREE.PlaneGeometry(FW * U, FH * U))} material={faceB} position={[0, 0, (H.d * U) / 2 + DECAL_OFF * 1.6]} /> : null}
-              <Hair look={look} ant={p.ant ?? 0} wob={p.antWob ?? 0} noFringe={noFringe} />
+              {look.acc?.hoodUp ? null : <Hair look={look} ant={p.ant ?? 0} wob={p.antWob ?? 0} noFringe={noFringe} />}
               <HeadAcc look={look} />
               {headNode}
             </group>
@@ -1260,6 +1296,20 @@ const HeadAcc: React.FC<{ look: Look }> = ({ look }) => {
   if (!a) return null;
   return (
     <>
+      {a.hoodUp ? (
+        // a raised hood: a soft shell over the crown, the sides and the back, open at the front, a darker rim
+        <group>
+          <mesh geometry={rbox((H.w + 0.46) * U, 0.3 * U, (H.d + 0.4) * U, 0.14 * U)} material={plastic(a.hoodUp[0], { rough: 0.8, map: fabricTex("knit") })} position={[0, (H.h / 2 + 0.17) * U, -0.06 * U]} castShadow={cs} />
+          {[-1, 1].map((k) => (
+            <mesh key={k} geometry={rbox(0.24 * U, (H.h + 0.36) * U, (H.d + 0.4) * U, 0.1 * U)} material={plastic(a.hoodUp![0], { rough: 0.8, map: fabricTex("knit") })} position={[k * (H.w / 2 + 0.11) * U, 0.02 * U, -0.06 * U]} castShadow={cs} />
+          ))}
+          <mesh geometry={rbox((H.w + 0.46) * U, (H.h + 0.5) * U, 0.24 * U, 0.12 * U)} material={plastic(a.hoodUp[0], { rough: 0.8, map: fabricTex("knit") })} position={[0, -0.02 * U, -(H.d / 2 + 0.16) * U]} castShadow={cs} />
+          <mesh geometry={rbox((H.w + 0.5) * U, 0.12 * U, 0.12 * U, 0.05 * U)} material={plastic(a.hoodUp[1], { rough: 0.8 })} position={[0, (H.h / 2 + 0.27) * U, (H.d / 2 + 0.12) * U]} />
+          {[-1, 1].map((k) => (
+            <mesh key={`r${k}`} geometry={rbox(0.12 * U, (H.h + 0.3) * U, 0.12 * U, 0.05 * U)} material={plastic(a.hoodUp![1], { rough: 0.8 })} position={[k * (H.w / 2 + 0.17) * U, 0.05 * U, (H.d / 2 + 0.12) * U]} />
+          ))}
+        </group>
+      ) : null}
       {a.headband ? (
         <group position={[0, 0.3 * U, 0]}>{/* a knotted cloth band with two tails at the back */}
           <mesh geometry={rbox((H.w + 0.07) * U, 0.17 * U, (H.d + 0.07) * U, 0.05 * U)} material={plastic(a.headband, { rough: 0.8, map: fabricTex("cotton") })} castShadow={cs} />
@@ -1330,6 +1380,17 @@ const BodyAcc: React.FC<{ look: Look }> = ({ look }) => {
   const fz = (S.torso.d * U) / 2;
   return (
     <>
+      {a.hoodUp ? (
+        <>
+          <mesh geometry={rbox(1.36 * U, 0.6 * U, 0.06 * U, 0.03 * U)} material={plastic(a.hoodUp[1], { rough: 0.8 })} position={[0, 0.5 * U, fz + 0.03 * U]} />
+          {[-1, 1].map((k) => (
+            <mesh key={k} geometry={rbox(0.07 * U, 0.55 * U, 0.04 * U, 0.02 * U)} material={plastic("#d8d4cc", { rough: 0.5 })} position={[k * 0.22 * U, 1.62 * U, fz + 0.03 * U]} />
+          ))}
+        </>
+      ) : null}
+      {a.necklace2 ? (
+        <mesh geometry={geoOf("chain2", () => new THREE.TorusGeometry(0.42, 0.03, 6, 24, Math.PI))} material={plastic(a.necklace2, { rough: 0.2 })} position={[0, 1.95 * U, fz + 0.02 * U]} rotation={[0, 0, Math.PI]} scale={[U, U * 0.9, U]} />
+      ) : null}
       {look.belt ? (
         <>
           <mesh geometry={rbox((S.torso.w + 0.04) * U, 0.2 * U, (S.torso.d + 0.04) * U, 0.03 * U)} material={plastic(look.belt, { rough: 0.5 })} position={[0, 0.12 * U, 0]} castShadow={cs} />

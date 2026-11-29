@@ -18,6 +18,8 @@ import { MaskShort } from "./mask/MaskShort";
 import { MirrorShort } from "./mirror/MirrorShort";
 import { FRAMES as MIRROR_FRAMES } from "./mirror/time";
 import { FRAMES as MASK_FRAMES } from "./mask/time";
+import { WordsShort } from "./words/WordsShort";
+import { FRAMES as WORDS_FRAMES } from "./words/time";
 
 // Sword: the Short (sharp, for stills); SwordSub2: 2 sub-frames per output frame at 60 fps for motion blur
 // (tools/render_part.sh averages them). SwordPick: chosen frames in a row (look-dev: --props='{"frames":[10,250,...]}').
@@ -42,6 +44,10 @@ const MaskPick: React.FC = () => {
 const MirrorPick: React.FC = () => {
   const f = useCurrentFrame();
   return <MirrorShort at={PICK[Math.min(f, PICK.length - 1)] ?? 0} />;
+};
+const WordsPick: React.FC = () => {
+  const f = useCurrentFrame();
+  return <WordsShort at={PICK[Math.min(f, PICK.length - 1)] ?? 0} />;
 };
 const SwordPick: React.FC = () => {
   const f = useCurrentFrame();
@@ -74,6 +80,9 @@ export const Root: React.FC = () => (
     <Composition id="Mirror" component={MirrorShort} durationInFrames={MIRROR_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ sub: false }} />
     <Composition id="MirrorSub2" component={MirrorShort} durationInFrames={MIRROR_FRAMES * 2} fps={60} width={1080} height={1920} defaultProps={{ sub: true, subN: 2 }} />
     <Composition id="MirrorPick" component={MirrorPick} durationInFrames={PICK.length || 1} fps={30} width={1080} height={1920} />
+    <Composition id="Words" component={WordsShort} durationInFrames={WORDS_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ sub: false }} />
+    <Composition id="WordsSub2" component={WordsShort} durationInFrames={WORDS_FRAMES * 2} fps={60} width={1080} height={1920} defaultProps={{ sub: true, subN: 2 }} />
+    <Composition id="WordsPick" component={WordsPick} durationInFrames={PICK.length || 1} fps={30} width={1080} height={1920} />
     <Composition id="SwordPick" component={SwordPick} durationInFrames={PICK.length || 1} fps={30} width={1080} height={1920} />
   </>
 );

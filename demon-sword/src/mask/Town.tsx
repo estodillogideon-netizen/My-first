@@ -567,7 +567,7 @@ const Rope: React.FC<{ a: V3; b: V3; sag: number; lanterns: boolean }> = ({ a, b
   );
 };
 /** the stalls of the festival: a counter, an awning, a sign, a light */
-const Stall: React.FC<{ p: V3; yaw: number; c: string; night: boolean; seed: number }> = ({ p, yaw, c, night, seed }) => (
+export const Stall: React.FC<{ p: V3; yaw: number; c: string; night: boolean; seed: number }> = ({ p, yaw, c, night, seed }) => (
   <group position={p} rotation={[0, yaw, 0]}>
     <B s={[2.6, 0.95, 1.2]} p={[0, 0.48, 0]} c="#8a6a4a" />
     {[-1.2, 1.2].map((x) => (
