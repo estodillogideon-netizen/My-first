@@ -265,6 +265,23 @@ def hiss(dur=0.7):
     return highpass(noise(n), 2500) * np.exp(-tt * 3) * 0.4
 
 
+def crowd(dur):
+    """a distant crowd: band-limited noise breathing slowly (no synthesized voices)"""
+    n = int(dur * SR)
+    tt = np.arange(n) / SR
+    x = lowpass(highpass(noise(n), 280), 1700)
+    am = 0.7 + 0.18 * np.sin(2 * np.pi * 0.31 * tt + 1.0) + 0.12 * np.sin(2 * np.pi * 0.73 * tt)
+    return x * am * 0.55 * np.minimum(1, tt / 0.5) * np.minimum(1, (dur - tt) / 0.5)
+
+
+def whoom(dur=1.1):
+    """a deep soft swell (the words turning red)"""
+    n = int(dur * SR)
+    tt = np.arange(n) / SR
+    env = np.sin(np.pi * tt / dur) ** 2
+    return (np.sin(2 * np.pi * (55 + 25 * tt / dur) * tt) * 0.6 + lowpass(noise(n), 400) * 0.4) * env
+
+
 def run_steps(t0, t1, buf, rate=0.3, k=0.5, pan=0.0):
     t = t0
     while t < t1:
@@ -275,33 +292,33 @@ def run_steps(t0, t1, buf, rate=0.3, k=0.5, pan=0.0):
 def sfx(ws, S, total):
     buf = np.zeros((int((total + 4) * SR), 2))
     # A-E: a lively town: birds, a soft crowd, footsteps; the school yard (kids); the bakery bell
-    add(buf, S_.murmur(S["C01"] - S["A01"]) if hasattr(S_, "murmur") else S_.wind(S["C01"]), S["A01"], 0.18)
+    add(buf, crowd(S["C01"] - S["A01"]), S["A01"], 0.18)
     for k in range(10):
         add(buf, S_.bird(2600 + 500 * hash_(k)), S["A01"] + 0.6 + k * 1.7, 0.08, pan=0.5 * (hash_(k * 3) - 0.5))
     run_steps(S["A04"], S["B01"], buf, 0.42, 0.12)
-    add(buf, T.clap(8, 2.0) * 0.2 if False else S_.murmur(S["D01"] - S["C01"]), S["C01"], 0.22)
+    add(buf, crowd(S["D01"] - S["C01"]), S["C01"], 0.22)
     run_steps(S["C01"] - 0.1, S["C01"] + 1.3, buf, 0.22, 0.25, pan=0.3)
     add(buf, M2.bell(1.0), S["D01"] + 0.3, 0.3)
-    add(buf, S_.murmur(S["F01"] - S["D01"]), S["D01"], 0.14)
+    add(buf, crowd(S["F01"] - S["D01"]), S["D01"], 0.14)
     run_steps(S["D03"] - 0.2, S["D03"] + 1.3, buf, 0.42, 0.12)
     # F: a quiet room at night: a clock, a blanket rustle
     add(buf, S_.cloth(0.8), S["F01"] + 0.3, 0.3)
-    # G: morning: a mug on the counter, birds outside, the red words appear (a low whoosh + glitch)
+    # G: morning: a mug on the counter, birds outside, the red words appear (a deep whoom)
     add(buf, MR.clink(2200), S["G01"] + 0.5, 0.35)
     add(buf, S_.bird(3000), S["G01"] + 0.2, 0.06, pan=0.5)
-    add(buf, T.glitch(0.9) * 0.5, S["G03"] + 0.3, 0.35)
+    add(buf, whoom(1.1), S["G03"] + 0.25, 0.5)
     add(buf, S_.whoosh(1.0, 300, False), S["G04"], 0.25)
     # H: the school gate (kids), the street, the market (crowd), the bus (engine, air brakes, doors), the shop
-    add(buf, S_.murmur(S["H02"] - S["H01"]), S["H01"], 0.25)
+    add(buf, crowd(S["H02"] - S["H01"]), S["H01"], 0.25)
     run_steps(S["H02"], S["H03"], buf, 0.4, 0.14)
-    add(buf, S_.murmur(S["H04"] - S["H03"]), S["H03"], 0.3)
+    add(buf, crowd(S["H04"] - S["H03"]), S["H03"], 0.3)
     add(buf, engine(S["H05"] - S["H04"] + 0.3, 42, -0.3), S["H04"], 0.25)
     add(buf, hiss(0.8), S["H04"] + 1.0, 0.3)
     add(buf, M2.bell(0.7), S["H05"] + 0.2, 0.2)
     # J: the hood: each time, a low thud
     for k in ("J01", "J02", "J03", "J04"):
         add(buf, S_.taiko(0.9, 44, 1.0), S[k] + 0.25, 0.25)
-    add(buf, S_.murmur(S["J02"] - S["J01"]), S["J01"], 0.22)
+    add(buf, crowd(S["J02"] - S["J01"]), S["J01"], 0.22)
     add(buf, engine(S["J04"] - S["J03"], 40), S["J03"], 0.12)
     add(buf, S_.bird(2400), S["K03"] + 0.4, 0.08, pan=-0.4)
     # L: night: crickets-like hiss, their footsteps, then other footsteps
@@ -378,7 +395,7 @@ def bed(buf, t0, t1, kind):
             add(buf, S_.bird(2400 + 900 * hash_(k * 2.3)), tt, 0.09 if kind != "dusk" else 0.05, pan=0.6 * (hash_(k) - 0.5))
             tt += (0.9 if kind != "dusk" else 1.8) + 0.8 * hash_(k * 5.1)
             k += 1
-        put(S_.murmur(d), {"day": 0.16, "dusk": 0.08, "school": 0.26, "market": 0.32}[kind])
+        put(crowd(d), {"day": 0.16, "dusk": 0.08, "school": 0.26, "market": 0.32}[kind])
     elif kind == "home":
         put(room(d), 0.08)
         k, tt = 0, t0 + 0.5
