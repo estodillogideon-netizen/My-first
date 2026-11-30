@@ -20,6 +20,8 @@ import { FRAMES as MIRROR_FRAMES } from "./mirror/time";
 import { FRAMES as MASK_FRAMES } from "./mask/time";
 import { WordsShort } from "./words/WordsShort";
 import { FRAMES as WORDS_FRAMES } from "./words/time";
+import { StonesShort } from "./stones/StonesShort";
+import { FRAMES as STONES_FRAMES } from "./stones/time";
 
 // Sword: the Short (sharp, for stills); SwordSub2: 2 sub-frames per output frame at 60 fps for motion blur
 // (tools/render_part.sh averages them). SwordPick: chosen frames in a row (look-dev: --props='{"frames":[10,250,...]}').
@@ -48,6 +50,10 @@ const MirrorPick: React.FC = () => {
 const WordsPick: React.FC = () => {
   const f = useCurrentFrame();
   return <WordsShort at={PICK[Math.min(f, PICK.length - 1)] ?? 0} />;
+};
+const StonesPick: React.FC = () => {
+  const f = useCurrentFrame();
+  return <StonesShort at={PICK[Math.min(f, PICK.length - 1)] ?? 0} />;
 };
 const SwordPick: React.FC = () => {
   const f = useCurrentFrame();
@@ -83,6 +89,9 @@ export const Root: React.FC = () => (
     <Composition id="Words" component={WordsShort} durationInFrames={WORDS_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ sub: false }} />
     <Composition id="WordsSub2" component={WordsShort} durationInFrames={WORDS_FRAMES * 2} fps={60} width={1080} height={1920} defaultProps={{ sub: true, subN: 2 }} />
     <Composition id="WordsPick" component={WordsPick} durationInFrames={PICK.length || 1} fps={30} width={1080} height={1920} />
+    <Composition id="Stones" component={StonesShort} durationInFrames={STONES_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ sub: false }} />
+    <Composition id="StonesSub2" component={StonesShort} durationInFrames={STONES_FRAMES * 2} fps={60} width={1080} height={1920} defaultProps={{ sub: true, subN: 2 }} />
+    <Composition id="StonesPick" component={StonesPick} durationInFrames={PICK.length || 1} fps={30} width={1080} height={1920} />
     <Composition id="SwordPick" component={SwordPick} durationInFrames={PICK.length || 1} fps={30} width={1080} height={1920} />
   </>
 );

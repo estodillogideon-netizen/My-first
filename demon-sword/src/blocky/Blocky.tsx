@@ -43,6 +43,8 @@ export type Look = {
   pantsStyle?: "jeans" | "cargo" | "joggers";
   /** an open jacket: the shirt colour is the jacket; tee = the shirt underneath (a strip down the chest) and zip edges */
   tee?: string;
+  /** body build: 1 = the family default; > 1 = broad, muscular (a wider, deeper chest, thicker arms) */
+  build?: number;
   /** sneakers: a coloured stripe on each side */
   kicks?: string;
   /** accessories (colours): a hat with a band, a shoulder bag, an apron, tiny round glasses, a rocket backpack */
@@ -1119,7 +1121,7 @@ export const Cone: React.FC<{ scoops: number; colors: string[]; pop?: [number, n
 };
 
 // ------------------------------------------------------------------ the character
-export const Blocky: React.FC<{ pose: Pose; look: Look; emotion: Emotion; blink?: boolean; cone?: ConeProps; held?: Held; held2?: Held; chest?: React.ReactNode; scale?: number; socks?: string; face2?: { emotion: Emotion; k: number }; headOnly?: boolean; talk?: number; shade?: number; headNode?: React.ReactNode; noFringe?: boolean }> = ({
+export const Blocky: React.FC<{ pose: Pose; look: Look; emotion: Emotion; blink?: boolean; cone?: ConeProps; held?: Held; held2?: Held; chest?: React.ReactNode; scale?: number; socks?: string; face2?: { emotion: Emotion; k: number }; headOnly?: boolean; talk?: number; shade?: number; headNode?: React.ReactNode; noFringe?: boolean; backNode?: React.ReactNode }> = ({
   pose: p,
   look,
   emotion,
@@ -1136,9 +1138,11 @@ export const Blocky: React.FC<{ pose: Pose; look: Look; emotion: Emotion; blink?
   shade = 0,
   headNode,
   noFringe = false,
+  backNode,
 }) => {
   const cs = React.useContext(CastCtx);
   const S = SPEC;
+  const BW = look.build ?? 1, BD = 1 + (BW - 1) * 0.6, AB = 1 + (BW - 1) * 0.9;
   const skin = plastic(look.skin, { rough: 0.42 });
   const glove = look.gloves ? plastic(look.gloves, { rough: 0.5, map: fabricTex("cotton") }) : null;
   const hand = glove ?? plastic(mix(look.skin, "#fff4e8", 0.28), { rough: 0.4 });
@@ -1161,8 +1165,8 @@ export const Blocky: React.FC<{ pose: Pose; look: Look; emotion: Emotion; blink?
     const top = S.arm.up * U; // arm top above the pivot
     const sl = S.sleeve * U;
     return (
-      <group key={side} position={[sx * shoulderXOf(out), SHOULDER_Y, 0]} rotation={[0, 0, sx * out]}>
-        <group rotation={[-raise, 0, 0]}>
+      <group key={side} position={[sx * (shoulderXOf(out) + (BW - 1) * S.torso.w * 0.5 * U), SHOULDER_Y, 0]} rotation={[0, 0, sx * out]}>
+        <group rotation={[-raise, 0, 0]} scale={[AB, 1, AB]}>
           <mesh geometry={rbox((S.arm.w + 0.06) * U, sl, (S.arm.d + 0.06) * U, EDGE)} material={shirt} position={[0, top - sl / 2, 0]} castShadow={cs} receiveShadow />
           {look.cuffs ? <mesh geometry={rbox((S.arm.w + 0.1) * U, 0.14 * U, (S.arm.d + 0.1) * U, EDGE)} material={plastic(look.cuffs, { rough: 0.5 })} position={[0, top - sl + 0.05 * U, 0]} castShadow={cs} /> : null}
           <mesh geometry={rbox(S.arm.w * U, (S.arm.h - S.sleeve + 0.02) * U, S.arm.d * U, EDGE)} material={glove ?? skin} position={[0, top - sl - ((S.arm.h - S.sleeve - 0.02) * U) / 2, 0]} castShadow={cs} receiveShadow />
@@ -1248,7 +1252,16 @@ export const Blocky: React.FC<{ pose: Pose; look: Look; emotion: Emotion; blink?
         <group position={[0, p.bob ?? 0, 0]} rotation={[0, p.twist ?? 0, p.sway ?? 0]}>
         {headOnly ? null : (
           <>
-            <mesh geometry={rbox(S.torso.w * U, S.torso.h * U, S.torso.d * U, EDGE)} material={shirt} position={[0, (S.torso.h * U) / 2, 0]} castShadow={cs} receiveShadow />
+            <mesh geometry={rbox(S.torso.w * U, S.torso.h * U, S.torso.d * U, EDGE)} material={shirt} position={[0, (S.torso.h * U) / 2, 0]} scale={[BW, 1, BD]} castShadow={cs} receiveShadow />
+            {BW > 1.01 ? (
+              // a broad chest: two pectoral pads and a V taper of shade at the waist
+              <>
+                {[-1, 1].map((k) => (
+                  <mesh key={k} geometry={rbox(0.86 * U, 0.6 * U, 0.12 * U, 0.06 * U)} material={shirt} position={[k * 0.48 * BW * U, 1.48 * U, (S.torso.d * BD * U) / 2 + 0.01 * U]} castShadow={cs} />
+                ))}
+              </>
+            ) : null}
+            {backNode ? <group position={[0, 1.05 * U, -(S.torso.d * BD * U) / 2]}>{backNode}</group> : null}
             <mesh geometry={geoOf("printPlane", () => new THREE.PlaneGeometry(1.15 * U, 1.15 * U))} material={print} position={[0, 1.12 * U, (S.torso.d * U) / 2 + DECAL_OFF]} />
             {arm("L")}
             {arm("R")}
