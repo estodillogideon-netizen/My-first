@@ -9,7 +9,6 @@ import type { Look } from "../blocky/Blocky";
 import { clamp, hash, L, lerp, ss } from "../blocky/motion";
 import type { Emotion, Pose, V3 } from "../blocky/motion";
 import { alive, base, blinkAt, facePoint, heldWorld, SINK } from "../library/characters";
-import { groundY } from "../mask/Town";
 import { BR } from "../words/Sets";
 import { BOY, BOY_NIGHT, BOY_PJ, DAD, DAD_WORK, FOLK, HIS_MOM, KIDS, LIAR, LITTLE, OLD_WOMAN, SC, THROWER } from "./cast";
 import { BRIDGE, CAR, RIVER, STEPS, TREE_HIDE, valleyY, WALL } from "./Sets";
@@ -132,21 +131,21 @@ const BOY_W: [number, number] = [1.3, -3.6];
 const HIDE_BOY: [number, number] = [TREE_HIDE[0] + 0.45, TREE_HIDE[2] + 0.75];
 const PUSH_Z = WALL.z + WALL.thick / 2 + 0.42;
 /** where people stand on top of the wall at dawn */
-const WALL_TOP = (x: number) => Math.min(valleyY(x, WALL.z - 0.6), valleyY(x, WALL.z + 0.6)) - 0.15 + 0.22 + 5 * 0.42 + 0.22;
+const WALL_TOP = (x: number) => valleyY(x, WALL.z + 0.6) + WALL.h + 0.12;
 const onWall = (x: number, yaw: number, s: number, o: Partial<Pose> = {}): Pose => ({ ...stand(x, WALL.z, yaw, s, o), y: WALL_TOP(x) + (L - SINK) * s });
 
 // ================================================================== A: the rule
-SHOT.A01 = ({ t, u }) => ({ set: "out", hums: [boy(stand(K_ST[0], K_ST[1], -PI / 2 + 0.25, KS, { headYaw: lerp(-0.3, 0.3, u) }), "curious"), ...strollers(LANES_S, t, ST("A01"))] });
 const liarTalk = (t: number, u: number, held: boolean, e: Emotion | Emo = "sly") => [
-  hum("liar", LIAR, AS, stand(LIAR_P[0], LIAR_P[1], PI / 2 + 0.1, AS, { armR: held ? 0.9 : 0.4 + 0.25 * Math.sin(t * 5), outR: -0.15, armL: 0.15 }), e, 20, { talk: held ? 0 : 1 + Math.round(Math.abs(Math.sin(t * 11))) }),
+  hum("liar", LIAR, AS, stand(LIAR_P[0], LIAR_P[1], 0.95, AS, { armR: held ? 0.9 : 0.4 + 0.25 * Math.sin(t * 5), outR: -0.15, armL: 0.15 }), e, 20, { talk: held ? 0 : 1 + Math.round(Math.abs(Math.sin(t * 11))) }),
   hum("listener", THROWER, AS, lookAt(stand(TALK_P[0], TALK_P[1], -PI / 2 - 0.1, AS, { armL: 0.2, armR: 0.2 }), AS, [LIAR_P[0], 1.9, LIAR_P[1]], 0.9), "curious", 21),
 ];
+SHOT.A02 = ({ t, u }) => ({ set: "out", hums: [boy(stand(K_ST[0], K_ST[1], -PI / 2 + 0.25, KS, { headYaw: lerp(-0.3, 0.3, u) }), "curious"), ...strollers(LANES_S, t, ST("A02"))] });
 const liarHand = (st: Hum[]): V3 => {
   const h = st.find((x) => x.key === "liar")!;
   return heldWorld(h.pose, "R", h.s);
 };
-SHOT.A02 = ({ t, u }) => {
-  const hs = liarTalk(t, u, u > 0.45, emo(t, [[0, "sly"], [ST("A02") + 0.6, "shock"]]));
+SHOT.A01 = ({ t, u }) => {
+  const hs = liarTalk(t, u, u > 0.45, emo(t, [[0, "sly"], [ST("A01") + 0.75, "shock"]]));
   const hp = liarHand(hs);
   const k = ss(0.45, 0.6, u);
   return { set: "out", hums: hs, items: u > 0.45 ? [{ k: "stone", p: [hp[0], hp[1] + 0.06, hp[2]], s: 0.075 * (0.4 + 0.6 * k), seed: 1 }, { k: "sparks", p: hp, u: clamp((u - 0.45) * 2), n: 18, spread: 0.3 }] : [] };
@@ -279,8 +278,8 @@ SHOT.G01b = ({ t, u }) => {
   return { set: "valley", env: NIGHT, hums: [dad(stand(DAD_W[0] + 0.2, DAD_W[1] + 0.3, PI - 0.5, DS, { pitch: 0.45, armL: 1.0, armR: 1.0, outL: -0.2, outR: -0.2 }), "nervous", 0)], items: items.map((it) => (it.k === "pack" ? { ...it, p: [it.p[0], valleyY(it.p[0], it.p[2]), it.p[2]] as V3 } : it)) };
 };
 const groundPack = (): Item => ({ k: "pack", p: [PACK_G[0], valleyY(PACK_G[0], PACK_G[2]), PACK_G[2]], yaw: 0.3 });
-SHOT.G02 = ({ t, u }) => ({ set: "valley", env: NIGHT, hums: [dadAtWall(t, "fierce", { armL: lerp(1.6, 2.1, ss(0, 0.6, u)), armR: lerp(1.6, 2.1, ss(0, 0.6, u)), outL: -0.15, outR: -0.15, headPitch: 0.3 }, 0, { held: { side: "R", kind: "stone" } })], items: [groundPack(), ...stonesOnGrass()] });
-SHOT.G03 = ({ t, u }) => ({ set: "valley", env: NIGHT, hums: [boy(stand(HIDE_BOY[0], HIDE_BOY[1], PI + 0.5, KS, { headYaw: lerp(0.1, -0.35, ss(0.2, 0.8, u)), pitch: 0.06, armL: 0.6, outL: 0.3 }), emo(t, [[0, "nervous"], [ST("G03") + 0.6, "shock"]]), {}, BOY_NIGHT), dadAtWall(t, "fierce", { armL: 1.9, armR: 1.9 }, 0, { held: { side: "R", kind: "stone" } })], items: [groundPack(), ...stonesOnGrass()] });
+SHOT.G02 = ({ t, u }) => ({ set: "valley", env: NIGHT, hums: [dadAtWall(t, "fierce", { armL: lerp(1.15, 1.5, ss(0, 0.6, u)), armR: lerp(1.15, 1.5, ss(0, 0.6, u)), outL: -0.15, outR: -0.15, headPitch: 0.15 }, 0, { held: { side: "R", kind: "stone" } })], items: [groundPack(), ...stonesOnGrass()] });
+SHOT.G03 = ({ t, u }) => ({ set: "valley", env: NIGHT, hums: [boy(stand(HIDE_BOY[0], HIDE_BOY[1], PI + 0.5, KS, { headYaw: lerp(0.1, -0.35, ss(0.2, 0.8, u)), pitch: 0.06, armL: 0.6, outL: 0.3 }), emo(t, [[0, "nervous"], [ST("G03") + 0.6, "shock"]]), {}, BOY_NIGHT), dadAtWall(t, "fierce", { armL: 1.4, armR: 1.4 }, 0, { held: { side: "R", kind: "stone" } })], items: [groundPack(), ...stonesOnGrass()] });
 SHOT.G04 = ({ t }) => ({ set: "valley", env: NIGHT, hums: [dadAtWall(t, "fierce", { armL: 0.4, armR: 1.6 })], items: [groundPack(), ...stonesOnGrass()] });
 SHOT.G05 = ({ t }) => ({ set: "valley", env: NIGHT, hums: [dadAtWall(t, "nervous", { armL: 0.2, armR: 0.3, headPitch: 0.35 })], items: [groundPack(), ...stonesOnGrass()] });
 SHOT.G06 = ({ t }) => ({ set: "valley", env: NIGHT, hums: [dadAtWall(t, "nervous"), boy(stand(HIDE_BOY[0], HIDE_BOY[1], PI + 0.5, KS), "shock", {}, BOY_NIGHT)], items: [groundPack(), ...stonesOnGrass()] });
@@ -308,7 +307,7 @@ const kneelDad = (t: number, e: Emotion | Emo, h: Partial<Hum> = {}) => dad(knee
 SHOT.J01 = ({ t }) => ({ set: "valley", env: NIGHT, hums: [kneelDad(t, "sad", { talk: talkAt(t, ...span(14, "But", "you.")) }), boyFacing("sad", { headPitch: 0.1 })], items: [groundPack()] });
 SHOT.J02 = ({ t }) => ({ set: "valley", env: NIGHT, hums: [boyFacing(emo(t, [[0, "sad"], [ST("J02") + 0.8, "sob"]]), { headPitch: 0.1 }), kneelDad(t, "sad", { talk: talkAt(t, ...span(14, "So", "fine.")) })], items: [groundPack()] });
 SHOT.J02b = ({ t }) => ({ set: "valley", env: NIGHT, hums: [kneelDad(t, emo(t, [[0, "sad"], [ST("J02b") + 0.5, "sob"]]), { talk: talkAt(t, ...span(14, "everything", "fine.")) }), boyFacing("sob")], items: [groundPack()] });
-SHOT.J03 = ({ t, u }) => ({ set: "valley", env: NIGHT, hums: [dadAtWall(t, "sad", { armL: lerp(1.2, 2.0, ss(0, 0.6, u)), armR: lerp(1.2, 2.0, ss(0, 0.6, u)), headPitch: 0.3 }, 0, { held: { side: "R", kind: "stone" }, talk: talkAt(t, ...span(15, "Every", "wall.")) }), boyFacing("sad")], items: [groundPack()] });
+SHOT.J03 = ({ t, u }) => ({ set: "valley", env: NIGHT, hums: [dadAtWall(t, "sad", { armL: lerp(1.05, 1.45, ss(0, 0.6, u)), armR: lerp(1.05, 1.45, ss(0, 0.6, u)), headPitch: 0.15 }, 0, { held: { side: "R", kind: "stone" }, talk: talkAt(t, ...span(15, "Every", "wall.")) }), boyFacing("sad")], items: [groundPack()] });
 SHOT.J04 = ({ t }) => ({ set: "valley", env: NIGHT, hums: [dadAtWall(t, "sad", { armL: 0.4, armR: 0.4 }), boy(stand(DAD_W[0] + 0.75, DAD_W[1] + 0.35, PI - 0.3, KS, { armR: 0.5, outR: -0.25 }), "sad", {}, BOY_NIGHT)], items: [groundPack()] });
 
 // ================================================================== K, L: the storm
@@ -379,7 +378,7 @@ export const stageAt = (t: number, id: string): Stage => {
   const d = row.end - row.t;
   const b = f({ t, u: clamp((t - row.t) / d), d, id });
   const e: Env = { ...ENV0, ...(b.env ?? {}) };
-  const gy = (x: number, z: number) => (b.set === "out" ? groundY(x, z) : b.set === "valley" ? groundV(x, z) : 0);
+  const gy = (x: number, z: number) => (b.set === "valley" ? groundV(x, z) : 0);
   const hums = (b.hums ?? []).map((h0) => {
     const h = h0.abs ? h0 : { ...h0, pose: { ...h0.pose, y: h0.pose.y + gy(h0.pose.x, h0.pose.z) } };
     if (h.still) return { ...h, blink: h.blink ?? false };

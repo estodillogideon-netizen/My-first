@@ -13,7 +13,7 @@ import { hash } from "../blocky/motion";
 import type { V3 } from "../blocky/motion";
 import { Glow } from "../goodbye/Fog";
 import { textTex } from "../library/props";
-import { House } from "../sword/Sets";
+import { TownHouse } from "./Town2";
 import { B } from "../text/Sets";
 
 // ------------------------------------------------------------------ rocks
@@ -71,7 +71,7 @@ export const rockTex = () =>
       g.fillRect(hash(i * 31) * W, hash(i * 37) * H, 3 + 5 * hash(i), 2 + 3 * hash(i * 2));
     }
   });
-const ROCK_TINTS = ["#8e8a82", "#7c766c", "#9c968c", "#6e6a64", "#8a7c6a", "#a49c8e"];
+const ROCK_TINTS = ["#b0aaa0", "#9c958a", "#bcb6aa", "#8e8880", "#ac9c86", "#c4bcae"];
 export const rockMat = (k: number, wet = false) => plastic(ROCK_TINTS[k % ROCK_TINTS.length], { rough: wet ? 0.35 : 0.92, map: rockTex() });
 export const Rock: React.FC<{ p: V3; s: V3 | number; rot?: V3; seed: number; wet?: boolean; cast?: boolean }> = ({ p, s, rot = [0, 0, 0], seed, wet = false, cast = true }) => (
   <mesh geometry={rockGeo(seed % N_SHAPES)} material={rockMat(seed, wet)} position={p} rotation={rot} scale={typeof s === "number" ? [s, s, s] : s} castShadow={cast} receiveShadow />
@@ -81,7 +81,8 @@ export const Rock: React.FC<{ p: V3; s: V3 | number; rot?: V3; seed: number; wet
 export const RIVER = { z: -20, half: 6.5, bank: -12.5 };
 export const CREEK = { z: 15, half: 1.3 };
 export const RIDGE = { z0: -6, z1: -2, y: 5.0 };
-export const WALL = { z: -6.6, x0: -64, x1: 64, h: 2.5, thick: 1.15 };
+export const WALL = { z: -6.6, x0: -64, x1: 64, h: 2.9, thick: 1.15 };
+export const WALL_GAP: [number, number] = [-0.4, 2.2];
 const ss = (a: number, b: number, x: number) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
   return t * t * (3 - 2 * t);
@@ -222,7 +223,7 @@ export const HOUSES_V: [number, number, number][] = [[-14, 22, 1], [-7, 23, 2], 
 const Houses: React.FC<{ night: boolean }> = ({ night }) => (
   <>
     {HOUSES_V.map(([x, z, seed]) => (
-      <House key={seed} x={x} z={z} face={-1} seed={seed} night={night} lit={night ? 1 : 0} />
+      <TownHouse key={seed} x={x} z={z} face={-1} seed={seed} night={night} floors={seed % 3 === 0 ? 3 : 2} />
     ))}
   </>
 );
@@ -236,12 +237,19 @@ export const wallRocks = (): WallRock[] => {
   let k = 0;
   for (let row = 0; row < 2; row++) {
     const z = WALL.z + (row - 0.5) * WALL.thick * 0.5;
-    for (let c = 0; c < 6; c++) {
+    for (let c = 0; c < 11; c++) {
       let x = WALL.x0 + (c % 2) * 0.3 + hash(row * 5 + c) * 0.2;
       while (x < WALL.x1) {
         const w = 0.5 + 0.3 * hash(k * 1.3);
         const h = 0.36 + 0.12 * hash(k * 2.1);
         const base = Math.min(valleyY(x, WALL.z - 0.6), valleyY(x, WALL.z + 0.6)) - 0.15;
+        // the section Dad is still building (x -0.4..2.2) is lower: chest height
+        const top = valleyY(x, WALL.z + 0.6) + (x > WALL_GAP[0] && x < WALL_GAP[1] ? 1.75 : WALL.h);
+        if (base + 0.22 + c * 0.42 > top) {
+          x += w * 0.92;
+          k++;
+          continue;
+        }
         out.push({ x: x + w / 2, y: base + 0.22 + c * 0.42, z: z + (hash(k * 3.7) - 0.5) * 0.12, sx: w / 2 + 0.04, sy: h / 1.44 + 0.02, sz: WALL.thick * 0.3, ry: (hash(k * 4.9) - 0.5) * 0.3, shape: k % N_SHAPES, tint: k % 6 });
         x += w * 0.92;
         k++;
@@ -292,10 +300,10 @@ export const StoneWall: React.FC<{ shake?: number; t?: number; wet?: boolean }> 
 };
 /** a crack across the wall's town face (u 0..1 = how far it has run), and jets of water through the gaps */
 export const Crack: React.FC<{ x: number; u: number; t: number; jets?: number }> = ({ x, u, t, jets = 0 }) => {
-  const zf = WALL.z + WALL.thick * 0.42;
+  const zf = WALL.z + WALL.thick * 0.5 + 0.06;
   const y0 = valleyY(x, WALL.z + 0.6);
   const pts: V3[] = [];
-  for (let i = 0; i <= 8; i++) pts.push([x + (hash(i * 3.3) - 0.5) * 0.5 + i * 0.05, y0 + 0.3 + i * 0.27, zf + 0.02]);
+  for (let i = 0; i <= 8; i++) pts.push([x + (hash(i * 3.3) - 0.5) * 0.5 + i * 0.05, y0 + 0.2 + i * 0.3, zf + 0.02]);
   const n = Math.max(1, Math.round(u * 8));
   const segs: React.ReactNode[] = [];
   for (let i = 0; i < n; i++) {
@@ -452,11 +460,11 @@ export const Steps: React.FC = () => {
   );
 };
 /** the stone backpack on Dad's back (in the torso's frame: +z = his front); n = how full (0 empty .. 1 full) */
-export const StonePack: React.FC<{ n: number }> = ({ n }) => {
+export const StonePack: React.FC<{ n: number; s?: number }> = ({ n, s = 1.55 }) => {
   const canvas = "#6a5a40";
   const full = n > 0.05;
   return (
-    <group position={[0, 0, -0.02]}>
+    <group position={[0, -0.06, -0.02]} scale={s}>
       <mesh geometry={rbox(0.5, full ? 0.62 : 0.5, full ? 0.36 : 0.08, full ? 0.12 : 0.03)} material={plastic(canvas, { rough: 0.9 })} position={[0, full ? 0.02 : -0.1, full ? -0.2 : -0.05]} castShadow />
       <mesh geometry={rbox(0.52, 0.12, 0.38, 0.05)} material={plastic("#4a3e2c", { rough: 0.9 })} position={[0, full ? 0.32 : 0.15, full ? -0.2 : -0.05]} castShadow />
       {full

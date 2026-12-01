@@ -14,13 +14,13 @@ import { clamp, ss } from "../blocky/motion";
 import type { V3 } from "../blocky/motion";
 import { Glow, LensCtx, Sparkles } from "../goodbye/Fog";
 import { HomeM } from "../mask/Rooms";
-import { Town } from "../mask/Town";
 import { Drips } from "../mirror/fx";
 import { Rain } from "../text/Sets";
 import { Bedroom, Lamps } from "../words/Sets";
 import { moodOfShot } from "./mood";
 import { Car, CREEK, Crack, Garage, Pouch, Rock, RIVER, Spray, Steps, StonePack, StoneWall, Valley, WALL, Water } from "./Sets";
 import { camFor } from "./shots";
+import { Town2 } from "./Town2";
 import { DAD_W, stageAt } from "./stage";
 import type { HeldKind, Hum, Item, Stage } from "./stage";
 import { SHOTS, shotAtFrame } from "./time";
@@ -97,7 +97,7 @@ const ShotView: React.FC<{ row: Row; t: number; style?: React.CSSProperties }> =
       <LensCtx.Provider value={cam.pos as V3}>
         {st.set === "out" ? (
           <>
-            <Town night={e.night} t={t} />
+            <Town2 night={e.night} />
             <Lamps night={e.night} />
             <Garage night={e.night} />
             <Steps />

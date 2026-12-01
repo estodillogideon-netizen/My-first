@@ -15,7 +15,8 @@ import type { Stage } from "../src/stones/stage";
 import { FRAMES, SHOTS } from "../src/stones/time";
 import { HOUSES_V, WALL, valleyY, GARAGE, STEPS, CAR } from "../src/stones/Sets";
 import { HM } from "../src/mask/Rooms";
-import { groundY, lots, SCH } from "../src/mask/Town";
+import { lots2, SCH2 } from "../src/stones/Town2";
+const groundY = (_x: number, _z: number) => 0;
 import { BR, LAMPS } from "../src/words/Sets";
 import { L, hash } from "../src/blocky/motion";
 type Bx = { x0: number; x1: number; y0: number; y1: number; z0: number; z1: number; key: string };
@@ -30,20 +31,12 @@ const FURN: Record<string, Bx[]> = {
     { key: "desk", x0: 0.8, x1: 2.0, y0: 0, y1: 0.8, z0: BR.z0, z1: BR.z0 + 0.72 },
   ],
   valley: [
-    { key: "wall", x0: WALL.x0, x1: WALL.x1, y0: 0, y1: 7.45, z0: WALL.z - WALL.thick / 2 - 0.05, z1: WALL.z + WALL.thick / 2 + 0.05 },
+    { key: "wall", x0: WALL.x0, x1: WALL.x1, y0: 0, y1: 8.05, z0: WALL.z - WALL.thick / 2 - 0.05, z1: WALL.z + WALL.thick / 2 + 0.05 },
     ...HOUSES_V.map(([x, z]) => ({ key: "vhouse", x0: x - 2.7, x1: x + 2.7, y0: -1, y1: 6.2, z0: z, z1: z + 4.4 })),
   ],
   out: [
-    ...lots().map((l) => {
-      if (l.kind === "old") {
-        const face = Math.cos(l.yaw) > 0 ? 1 : -1;
-        return { key: "house", x0: l.x - 2.7, x1: l.x + 2.7, y0: -5, y1: 6.2, z0: face > 0 ? l.z - 4.4 : l.z, z1: face > 0 ? l.z : l.z + 4.4 };
-      }
-      const w = 6 + 1.5 * hash(l.seed), d = 6 + hash(l.seed * 2);
-      const sx = Math.abs(Math.sin(l.yaw)) > 0.5;
-      return { key: "mhouse", x0: l.x - (sx ? d : w) / 2, x1: l.x + (sx ? d : w) / 2, y0: -5, y1: 7.2, z0: l.z - (sx ? w : d) / 2, z1: l.z + (sx ? w : d) / 2 };
-    }),
-    { key: "school", x0: SCH.x0, x1: SCH.x1, y0: -1, y1: SCH.roof + 1, z0: SCH.back, z1: SCH.front },
+    ...lots2().map((l) => ({ key: "house", x0: l.x - l.w / 2 - 0.1, x1: l.x + l.w / 2 + 0.1, y0: -5, y1: 10, z0: l.face > 0 ? l.z - 6.5 : l.z, z1: l.face > 0 ? l.z : l.z + 6.5 })),
+    { key: "school", x0: SCH2.x0, x1: SCH2.x1, y0: -1, y1: SCH2.h + 3.4, z0: SCH2.back, z1: SCH2.front },
     { key: "garage", x0: GARAGE.x - 2.8, x1: GARAGE.x + 2.8, y0: 0, y1: 3.6, z0: GARAGE.front - 0.4, z1: GARAGE.front + 5 },
     { key: "car", x0: CAR[0] - 1.95, x1: CAR[0] + 1.95, y0: 0, y1: 1.45, z0: CAR[2] - 0.85, z1: CAR[2] + 0.85 },
     { key: "steps", x0: STEPS.x - 0.9, x1: STEPS.x + 0.9, y0: 0, y1: STEPS.h, z0: STEPS.z0, z1: STEPS.z1 },
