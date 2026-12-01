@@ -322,7 +322,7 @@ SHOT.K04 = ({ t }) => ({ set: "valley", env: { ...stormEnv(t), level: 4.2, spray
 SHOT.K05 = ({ t }) => ({ set: "valley", env: { ...stormEnv(t), level: 5.4, spray: 1.1 }, hums: [] });
 const townsfolkOut = (t: number): Hum[] => [0, 1, 2, 3, 4, 5].map((i) => folk(i, walkAB([-8 + i * 3.2, 24.5], [-6 + i * 2.2, 18.2 + hash(i) * 1.2], t, ST("L01") - 0.2 + i * 0.12, ST("L01") + 2.4, AS, {}, 1), i % 2 ? "shock" : "nervous"));
 SHOT.L01 = ({ t }) => ({ set: "valley", env: { ...stormEnv(t), spray: 0.6, flash: flashAt(t, [ST("L01") + 1.0]) }, hums: townsfolkOut(t) });
-const ridgeCrowd = (t: number, e: Emotion = "shock"): Hum[] => [0, 1, 2, 3, 4, 5, 6].map((i) => folk(i, lookAt(stand(-3.6 + i * 1.25 + (i > 2 ? 1.3 : 0), -2.6 - 0.9 * hash(i * 3), PI + (hash(i) - 0.5) * 0.4, AS, { armL: 0.2, armR: 0.2 }), AS, [0, 7, WALL.z], 0.8), i % 3 ? e : "sob"));
+const ridgeCrowd = (t: number, e: Emotion = "shock"): Hum[] => [0, 1, 2, 3, 4, 5, 6].map((i) => folk(i, lookAt(stand(-2.0 + i * 0.75, -2.7 - 0.8 * hash(i * 3) - (i % 2) * 0.6, PI + (hash(i) - 0.5) * 0.4, AS, { armL: 0.2, armR: 0.2 }), AS, [0, 7, WALL.z], 0.8), i % 3 ? e : "sob"));
 SHOT.L02 = ({ t }) => ({ set: "valley", env: { ...stormEnv(t), spray: 0.8 }, hums: ridgeCrowd(t) });
 const pushing = (x: number, s: number, key: "dad" | "boy" | number, t: number, e: Emotion | Emo): Hum => {
   const p = stand(x, PUSH_Z + (s < 1 ? -0.08 : 0), PI, s, { pitch: 0.38, armL: 1.5 + 0.05 * Math.sin(t * 13 + x), armR: 1.5 + 0.05 * Math.sin(t * 11 + x), outL: -0.05, outR: -0.05, legL: -0.35, legR: 0.35, headPitch: -0.3 });
@@ -337,7 +337,7 @@ SHOT.L06 = ({ t }) => ({ set: "valley", env: { ...stormEnv(t), shake: 1, jets: 1
 SHOT.L07 = ({ t, u }) => ({ set: "valley", env: { ...stormEnv(t), spray: 1.6, shake: 1 - ss(0.4, 1, u), jets: 1 - ss(0.3, 0.9, u), crack: 1, flash: flashAt(t, [ST("L07") + 0.12]) }, hums: [pushing(DAD_W[0], DS, "dad", t, emo(t, [[0, "fierce"], [ST("L07") + 0.5, "shock"]])), pushing(DAD_W[0] + 0.95, KS, "boy", t, "fierce"), pushing(DAD_W[0] - 1.05, AS, 2, t, "fierce")] });
 
 // ================================================================== M, N: morning
-const DAWN: Partial<Env> = { night: false, rain: 0, wet: true, level: 0.55, amp: 0.06, foam: 0.2, crack: 1 };
+const DAWN: Partial<Env> = { night: false, rain: 0, wet: true, level: 0.55, amp: 0.06, foam: 0.2, crack: 0 };
 SHOT.M01 = () => ({ set: "valley", env: DAWN, hums: [] });
 SHOT.M02 = () => ({ set: "valley", env: DAWN, hums: [] });
 SHOT.M03 = ({ t }) => ({

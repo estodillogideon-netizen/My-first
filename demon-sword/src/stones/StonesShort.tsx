@@ -60,7 +60,7 @@ const ItemView: React.FC<{ it: Item; t: number }> = ({ it, t }) => {
       return <Pouch p={it.p} />;
     case "pack":
       return (
-        <group position={[it.p[0], it.p[1] + 0.12, it.p[2]]} rotation={[-Math.PI / 2 + 0.15, it.yaw, 0]} scale={1.16}>
+        <group position={[it.p[0], it.p[1] + 0.42, it.p[2]]} rotation={[-0.35, it.yaw, 0]} scale={1.16}>
           <StonePack n={0} />
         </group>
       );

@@ -1,7 +1,7 @@
 | id | start | len | scene | in | note |
 |---|---|---|---|---|---|
 | A01 | 0.00 | 1.57 | town | cut | the town street: people walking, some bent under sacks of stones; the boy among them |
-| A02 | 1.57 | 1.20 | town | cut | a man at a stall tells a lie: a stone pops into his hand |
+| A02 | 1.57 | 1.20 | town | cut | the hook: a man tells a lie and a stone pops into his hand |
 | A03 | 2.77 | 0.90 | town | cut | insert: the stone dropping into his coat pocket, the pocket sagging |
 | A04 | 3.67 | 1.33 | town | cut | a woman throws a stone away; it is back in her hand |
 | A05 | 5.00 | 1.47 | town | cut | the stone is back in her hand; she stares at it |

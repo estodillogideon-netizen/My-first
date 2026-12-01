@@ -16,6 +16,18 @@ import { textTex } from "../library/props";
 import { TownHouse } from "./Town2";
 import { B } from "../text/Sets";
 
+// a canvas weave for the backpack
+const rockTexCanvas = () =>
+  canvasTexture("canvasWeave", 128, 128, (g, W, H) => {
+    g.fillStyle = "#c8c0b0";
+    g.fillRect(0, 0, W, H);
+    for (let i = 0; i < W; i += 4) {
+      g.fillStyle = "rgba(90,80,60,0.18)";
+      g.fillRect(i, 0, 1, H);
+      g.fillRect(0, i, W, 1);
+    }
+  });
+
 // ------------------------------------------------------------------ rocks
 const N_SHAPES = 6;
 const noise3 = (x: number, y: number, z: number, seed: number) => {
@@ -465,16 +477,16 @@ export const StonePack: React.FC<{ n: number; s?: number }> = ({ n, s = 1.55 }) 
   const full = n > 0.05;
   return (
     <group position={[0, -0.06, -0.02]} scale={s}>
-      <mesh geometry={rbox(0.5, full ? 0.62 : 0.5, full ? 0.36 : 0.08, full ? 0.12 : 0.03)} material={plastic(canvas, { rough: 0.9 })} position={[0, full ? 0.02 : -0.1, full ? -0.2 : -0.05]} castShadow />
+      <mesh geometry={rbox(full ? 0.5 : 0.56, full ? 0.62 : 0.42, full ? 0.36 : 0.2, full ? 0.12 : 0.09)} material={plastic(canvas, { rough: 0.9, map: rockTexCanvas() })} position={[0, full ? 0.02 : -0.12, full ? -0.2 : -0.08]} scale={full ? 1 : [1, 1, 0.75]} castShadow />
       <mesh geometry={rbox(0.52, 0.12, 0.38, 0.05)} material={plastic("#4a3e2c", { rough: 0.9 })} position={[0, full ? 0.32 : 0.15, full ? -0.2 : -0.05]} castShadow />
       {full
         ? Array.from({ length: 6 }, (_, i) => (
             <Rock key={i} p={[(i % 3 - 1) * 0.13, 0.38 + (i < 3 ? 0 : 0.06), -0.2 + (i < 3 ? 0.06 : -0.06)]} s={[0.09, 0.07, 0.08]} rot={[0, i, 0]} seed={i + 3} />
           ))
         : null}
-      {[-1, 1].map((k) => (
-        <mesh key={k} geometry={rbox(0.06, 0.62, 0.05, 0.02)} material={plastic("#3a3024", { rough: 0.8 })} position={[k * 0.15, 0.05, 0.02]} />
-      ))}
+      {full
+        ? [-1, 1].map((k) => <mesh key={k} geometry={rbox(0.06, 0.62, 0.05, 0.02)} material={plastic("#3a3024", { rough: 0.8 })} position={[k * 0.15, 0.05, 0.02]} />)
+        : null}
     </group>
   );
 };
