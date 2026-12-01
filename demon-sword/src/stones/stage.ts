@@ -233,7 +233,7 @@ const BED_K: [number, number] = [BR.bed[0], BR.bed[1] - 0.05];
 const BED_D: [number, number] = [BR.bed[0] + 0.78, BR.bed[1] + 0.25];
 const boyInBed = (e: Emotion | Emo, o: Partial<Pose> = {}) => boy(lieAt(BED_K[0], BED_K[1], 0, KS, 0.72, { armL: 0.2, armR: 0.2, headPitch: -0.25, ...o }), e, {}, BOY_PJ);
 const dadOnBed = (t: number, e: Emotion | Emo, o: Partial<Pose> = {}, h: Partial<Hum> = {}) =>
-  dad(lookAt(sitAt(BED_D[0], BED_D[1], PI + 0.3, DS, 0.5, { armR: 0.55, outR: -0.2, armL: 0.5, pitch: 0.22, ...o }), DS, [BED_K[0], 0.8, BED_K[1] - 0.5], 0.8), e, 1, h);
+  dad(lookAt(sitAt(BED_D[0], BED_D[1], PI + 0.3, DS, 0.5, { armR: 0.55, outR: -0.2, armL: 0.5, pitch: 0.22, ...o }), DS, [BED_K[0], 1.15, BED_K[1] - 0.5], 0.8), e, 1, h);
 SHOT.E01 = ({ t }) => ({ set: "bedroom", env: NIGHT, hums: [boyInBed("smile"), dadOnBed(t, "smile")] });
 SHOT.E02 = ({ t }) => ({ set: "bedroom", env: NIGHT, hums: [boyInBed("curious", { headYaw: 0.5 }), dadOnBed(t, "smile")].map((h) => (h.key === "boy" ? { ...h, talk: talkAt(t, ...span(6, "Dad,", "okay?")) } : h)) });
 SHOT.E03 = ({ t }) => ({ set: "bedroom", env: NIGHT, hums: [boyInBed("curious"), dadOnBed(t, "smile", {}, { talk: talkAt(t, ...span(6, "Everything's", "buddy.")) })] });

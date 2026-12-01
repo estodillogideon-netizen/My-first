@@ -6,7 +6,7 @@ import { aim } from "../engine/core/rig";
 import { clamp, lerp } from "../blocky/motion";
 import type { V3 } from "../blocky/motion";
 import { facePoint, heldWorld } from "../library/characters";
-import { BOY_W, DAD_CAR, DAD_W, HIDE_BOY, humOf, K_ST, LIAR_P, LIT_P, PACK_N, STEPS_X, THROW_P } from "./stage";
+import { BOY_W, DAD_W, HIDE_BOY, humOf, K_ST, LIAR_P, LIT_P, PACK_N, STEPS_X, THROW_P } from "./stage";
 import type { Stage } from "./stage";
 import { CAR } from "./Sets";
 import { shot } from "./time";
@@ -79,19 +79,19 @@ export const LENSES: Record<string, Lens> = {
   B04: X([-8.5, 1.7, 14.9], at([2.0, 1.7, 14.6]), 42, 0.5),
   // C: Dad
   C01: R(walker("dad", -4.4, 1.7, 1.6), head("dad"), 44),
-  C02: R(walker("dad", 2.4, 2.0, 0.6), walker("dad", 0, 1.55, 0), 44),
+  C02: R(walker("dad", 3.3, 2.75, 0.9), walker("dad", -0.6, 1.35, 0), 44),
   C03: R(walker("dad", -2.4, 1.8, 0.8), head("dad"), 42),
   // D: the garage, the steps
   D01: X([15.6, 1.65, 14.4], mid(head("dad"), at([CAR[0] + 1.4, 1.0, CAR[2]]), 0.4), 46, 0.5),
-  D02: X([DAD_CAR[0] - 0.9, 1.35, 12.4], at([CAR[0] + 1.5, 1.0, CAR[2]]), 46, 0.5),
+  D02: X([CAR[0] + 0.9, 1.7, 12.0], at([CAR[0] + 2.1, 1.25, CAR[2]]), 46, 0.5),
   D02b: X([15.1, 1.95, 15.7], head("dad"), 44, 0.5),
   D03: X([STEPS_X - 0.6, 2.7, 19.25], head("dad"), 48, 0.5),
-  D04: X([STEPS_X - 1.9, 1.85, 18.7], head("dad"), 44, 0.5),
+  D04: X([STEPS_X + 1.3, 2.7, 13.2], at([STEPS_X, 1.6, 18.3]), 44, 0.5),
   // E, F: the bedroom
-  E01: X([-1.85, 1.75, -2.1], mid(head("dad"), head("boy"), 0.35), 50, 0.5),
-  E02: X([-1.45, 2.15, -0.45], at([-1.45, 0.8, -1.35]), 48, 0.5),
-  E03: X([-1.7, 1.35, -2.12], head("dad"), 46, 0.5),
-  E03b: X([-1.45, 1.3, -1.95], head("dad"), 42, 0.5),
+  E01: X([-2.2, 2.25, -1.55], mid(head("dad"), head("boy"), 0.5), 64, 0.5),
+  E02: X([-0.95, 2.3, 0.35], at([-1.45, 0.75, -1.45]), 46, 0.5),
+  E03: X([-2.15, 1.75, -2.15], head("dad"), 56, 0.5),
+  E03b: X([-2.1, 1.6, -2.05], head("dad"), 48, 0.5),
   E04: X([0.2, 1.9, 0.4], at([-0.6, 1.5, -0.45]), 46, 0.5, { push: 0.03 }),
   E05: X([-1.2, 2.05, -0.5], at([-1.45, 0.8, -1.35]), 46, 0.5),
   F01: X([-1.45, 2.1, -0.2], at([-1.45, 0.8, -1.35]), 50, 0.5),

@@ -185,11 +185,12 @@ def stone_thud(k=1.0):
 
 def rattle(dur=0.4):
     """stones shifting in a sack"""
-    out = np.zeros(int(dur * SR))
+    n0 = int(dur * SR)
+    out = np.zeros(n0 + int(0.36 * SR))
     for i in range(7):
         c = stone_clink(1200 + 900 * hash_(i * 3.1), 0.35)
-        j = int(hash_(i * 5.7) * (len(out) - len(c)))
-        out[j: j + len(c)] += c[: len(out) - j]
+        j = int(hash_(i * 5.7) * n0)
+        out[j: j + len(c)] += c
     return lowpass(out, 5000)
 
 
@@ -342,6 +343,8 @@ if __name__ == "__main__":
     root = Path(__file__).resolve().parent.parent
     ws = words(root / "vo/s1/timings.json")
     S, total = H.shots(root / "src/planS.gen.ts")
-    T.write(root / "vo/s1/music.wav", music(S, total), 0.85)
+    import sys
+    if "--sfx-only" not in sys.argv:
+        T.write(root / "vo/s1/music.wav", music(S, total), 0.85)
     T.write(root / "vo/s1/sfx.wav", sfx(ws, S, total) + ambience(S, total) * 0.6, 0.85)
     print(f"wrote vo/s1/music.wav + sfx.wav ({total:.2f} s)")
