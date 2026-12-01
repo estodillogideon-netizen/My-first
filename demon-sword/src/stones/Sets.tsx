@@ -249,21 +249,22 @@ export const wallRocks = (): WallRock[] => {
   let k = 0;
   for (let row = 0; row < 2; row++) {
     const z = WALL.z + (row - 0.5) * WALL.thick * 0.5;
-    for (let c = 0; c < 11; c++) {
+    for (let c = 0; c < 14; c++) {
       let x = WALL.x0 + (c % 2) * 0.3 + hash(row * 5 + c) * 0.2;
       while (x < WALL.x1) {
         const w = 0.5 + 0.3 * hash(k * 1.3);
         const h = 0.36 + 0.12 * hash(k * 2.1);
         const base = Math.min(valleyY(x, WALL.z - 0.6), valleyY(x, WALL.z + 0.6)) - 0.15;
         // the section Dad is still building (x -0.4..2.2) is lower: chest height
-        const top = valleyY(x, WALL.z + 0.6) + (x > WALL_GAP[0] && x < WALL_GAP[1] ? 1.75 : WALL.h);
-        if (base + 0.22 + c * 0.42 > top) {
+        const xc = x + w / 2;
+        const top = valleyY(xc, WALL.z + 0.6) + (xc > WALL_GAP[0] && xc < WALL_GAP[1] ? 1.75 : WALL.h);
+        if (base + 0.2 + c * 0.35 > top) {
           x += w * 0.92;
           k++;
           continue;
         }
-        out.push({ x: x + w / 2, y: base + 0.22 + c * 0.42, z: z + (hash(k * 3.7) - 0.5) * 0.12, sx: w / 2 + 0.04, sy: h / 1.44 + 0.02, sz: WALL.thick * 0.3, ry: (hash(k * 4.9) - 0.5) * 0.3, shape: k % N_SHAPES, tint: k % 6 });
-        x += w * 0.92;
+        out.push({ x: x + w / 2, y: base + 0.2 + c * 0.35, z: z + (hash(k * 3.7) - 0.5) * 0.08, sx: w / 2 + 0.13, sy: 0.27 + 0.06 * (h - 0.36) / 0.12, sz: WALL.thick * 0.36, ry: (hash(k * 4.9) - 0.5) * 0.25, shape: k % N_SHAPES, tint: k % 6 });
+        x += w * 0.84;
         k++;
       }
     }
@@ -301,11 +302,24 @@ export const StoneWall: React.FC<{ shake?: number; t?: number; wet?: boolean }> 
     return res;
   }, [wet]);
   React.useEffect(() => () => meshes.forEach((m) => m.dispose()), [meshes]);
+  const core = React.useMemo(() => {
+    const segs: { x: number; y0: number; y1: number }[] = [];
+    for (let x = WALL.x0; x < WALL.x1; x += 0.5) {
+      const xm = x + 0.25;
+      const base = Math.min(valleyY(xm, WALL.z - 0.6), valleyY(xm, WALL.z + 0.6)) - 0.2;
+      const top = valleyY(xm, WALL.z + 0.6) + (xm > WALL_GAP[0] && xm < WALL_GAP[1] ? 1.75 : WALL.h) - 0.3;
+      segs.push({ x: xm, y0: base, y1: top });
+    }
+    return segs;
+  }, []);
   const dx = shake > 0 ? Math.sin(t * 37) * 0.012 * shake : 0;
   return (
     <group position={[dx, 0, 0]}>
       {meshes.map((m, i) => (
         <primitive key={i} object={m} />
+      ))}
+      {core.map((c, i) => (
+        <mesh key={`c${i}`} geometry={geoOf("wallCore", () => new THREE.BoxGeometry(1, 1, 1))} material={plastic("#6e6960", { rough: wet ? 0.45 : 0.95, map: rockTex() })} position={[c.x, (c.y0 + c.y1) / 2, WALL.z]} scale={[0.52, c.y1 - c.y0, WALL.thick * 0.82]} receiveShadow castShadow />
       ))}
     </group>
   );
