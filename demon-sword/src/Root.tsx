@@ -23,6 +23,7 @@ import { FRAMES as WORDS_FRAMES } from "./words/time";
 import { StonesShort } from "./stones/StonesShort";
 import { FRAMES as STONES_FRAMES } from "./stones/time";
 import { RunShort } from "./run/RunShort";
+import { Avatar as RunAvatar } from "./run/Avatar";
 import { FRAMES as RUN_FRAMES } from "./run/time";
 
 // Sword: the Short (sharp, for stills); SwordSub2: 2 sub-frames per output frame at 60 fps for motion blur
@@ -99,6 +100,7 @@ export const Root: React.FC = () => (
     <Composition id="StonesSub2" component={StonesShort} durationInFrames={STONES_FRAMES * 2} fps={60} width={1080} height={1920} defaultProps={{ sub: true, subN: 2 }} />
     <Composition id="Run" component={RunShort} durationInFrames={RUN_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ sub: false }} />
     <Composition id="RunSub2" component={RunShort} durationInFrames={RUN_FRAMES * 2} fps={60} width={1080} height={1920} defaultProps={{ sub: true, subN: 2 }} />
+    <Composition id="RunAvatar" component={RunAvatar} durationInFrames={1} fps={30} width={1080} height={1080} />
     <Composition id="RunPick" component={RunPick} durationInFrames={PICK.length || 1} fps={30} width={1080} height={1920} />
     <Composition id="StonesPick" component={StonesPick} durationInFrames={PICK.length || 1} fps={30} width={1080} height={1920} />
     <Composition id="SwordPick" component={SwordPick} durationInFrames={PICK.length || 1} fps={30} width={1080} height={1920} />
