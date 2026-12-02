@@ -21,6 +21,8 @@ export type Hum = {
   face2?: { emotion: Emotion; k: number }; talk?: number; held?: { side: "L" | "R"; kind: HeldKind; fill?: number }; abs?: boolean; sweat?: boolean;
   /** stands on this floor height instead of the ground of the set (the basement) */
   floor?: number;
+  /** pants "hus, hus, hus" (seed): the mouth opens on every breath, the head nods, a puff of breath */
+  huff?: number;
 };
 export type Item =
   | { k: "blob"; p: V3; sx: number; sz: number; op: number }
@@ -36,7 +38,8 @@ export type Item =
   | { k: "fireworks"; c: V3; u: number; n?: number; seed?: number; R?: number }
   | { k: "goblet"; p: V3; fill: number }
   | { k: "lace"; p: V3; yaw: number }
-  | { k: "drips"; p: V3; t: number };
+  | { k: "drips"; p: V3; t: number }
+  | { k: "puff"; p: V3; dir: V3; u: number; op: number };
 export type SetName = "town" | "kitchen" | "bedroom";
 export type Env = { night: boolean; lamp: number; tip: number; shattered: boolean };
 export type Stage = { set: SetName; env: Env; hums: Hum[]; items: Item[]; id: string };
@@ -108,7 +111,19 @@ const talkAt = (t: number, a: number, b: number, seed = 0): number => {
   return [1, 2, 1, 0, 2, 2, 1, 0, 1, 2][k % 10];
 };
 const span = (turn: number, first: string, last: string, n1 = 1, n2 = 1): [number, number] => [W(turn, first, n1) - 0.03, W(turn, last, n2, true)];
-const pant = (t: number, seed = 0) => (Math.sin(t * 9 + seed) > 0.2 ? 1 : 0);
+/** the narrator's "Hus, hus, hus" (lines 2, 13, 21, 23, 29): everyone on screen huffs exactly on those words */
+let HUS: number[] | null = null;
+const husTimes = () => (HUS ??= [2, 13, 21, 23, 29].flatMap((l) => [1, 2, 3].map((n) => W(l, "hus", n))));
+/** one runner's breathing at t: talk (mouth), nod (head), u (0..1 into the puff of this exhale, or -1) */
+export const breathOf = (t: number, seed: number): { talk: number; nod: number; u: number } => {
+  for (const h of husTimes()) {
+    const d = t - h + 0.03;
+    if (d >= 0 && d < 0.3) return { talk: d < 0.22 ? 2 : 1, nod: 0.16 * Math.sin((Math.PI * d) / 0.3), u: d / 0.3 };
+  }
+  const per = 0.36 + 0.06 * hash(seed * 1.7 + 0.3);
+  const ph = (((t + hash(seed * 7.3) * per) % per) + per) % per / per;
+  return { talk: ph < 0.4 ? 2 : ph < 0.5 ? 1 : 0, nod: ph < 0.4 ? 0.07 * Math.sin((Math.PI * ph) / 0.4) : 0, u: ph < 0.7 ? ph / 0.7 : -1 };
+};
 
 // ------------------------------------------------------------------ cast helpers
 const KS = SC.kid, TS = SC.teen, AS = SC.adult;
@@ -136,7 +151,7 @@ const crowd = (lanes: Lane[], t: number, cx: number, night = false, half = 22): 
     const extra: Partial<Pose> = l.kind === "stroller" ? { armL: 1.15, armR: 1.15, outL: -0.12, outR: -0.12 } : l.kind === "walker" ? { armL: 0.9, armR: 0.9, outL: -0.08, outR: -0.08, pitch: 0.28 } : {};
     const p = gait(x, l.z, yaw, t, -hash(i * 7.1) * 3, 0, AS, extra, f, run);
     const e = RUN_E[i % RUN_E.length];
-    const o: Partial<Hum> = { talk: pant(t, i), sweat: i % 4 === 1 };
+    const o: Partial<Hum> = { huff: i, sweat: i % 4 === 1 };
     if (l.kind === "kid") hums.push(kidR(i, { ...p, ...gait(x, l.z, yaw, t, -hash(i) * 3, 0, KS, {}, 1.2, 1) }, i % 2 ? "happy" : "brave", o));
     else if (l.kind === "walker") {
       hums.push(gramps(i, { ...p, ...gait(x, l.z, yaw, t, -hash(i) * 3, 0, SC.old, extra, 1.5, 0.35) }, "fierce", o));
@@ -150,20 +165,25 @@ const crowd = (lanes: Lane[], t: number, cx: number, night = false, half = 22): 
 };
 const SW_S = RD.z + RD.half + RD.walk / 2; // the south sidewalk, middle (18.5)
 const SW_N = RD.z - RD.half - RD.walk / 2; // the north sidewalk (9.5)
-const LANES_DAY: Lane[] = [
+const LANES_DAY0: Lane[] = [
   { z: SW_S - 0.4, dir: 1, v: 3.0, x0: -8 }, { z: SW_S + 0.4, dir: -1, v: 2.8, x0: 4, kind: "stroller" }, { z: 12.3, dir: 1, v: 3.4, x0: 6 },
   { z: 15.6, dir: -1, v: 3.1, x0: -2 }, { z: SW_N, dir: 1, v: 2.6, x0: 10, kind: "kid" }, { z: SW_N + 0.5, dir: -1, v: 1.3, x0: -10, kind: "walker" },
   { z: 13.2, dir: 1, v: 3.6, x0: -14 }, { z: 16.6, dir: -1, v: 3.3, x0: 14 }, { z: SW_S, dir: 1, v: 2.9, x0: 16 }, { z: SW_N - 0.4, dir: -1, v: 2.7, x0: 2, kind: "kid" },
 ];
-const LANES_NIGHT0: Lane[] = [
+const LANES_NIGHT1: Lane[] = [
   { z: 12.0, dir: 1, v: 3.2, x0: -6 }, { z: 13.0, dir: 1, v: 3.0, x0: -1 }, { z: 14.0, dir: 1, v: 3.4, x0: -9, kind: "stroller" }, { z: 15.0, dir: 1, v: 3.1, x0: 3 },
   { z: 16.0, dir: 1, v: 2.9, x0: -4 }, { z: 11.4, dir: 1, v: 1.6, x0: 1, kind: "walker" }, { z: 16.6, dir: 1, v: 3.3, x0: -12 }, { z: 12.6, dir: 1, v: 3.5, x0: 7 },
   { z: 14.6, dir: 1, v: 3.0, x0: 9 }, { z: 13.6, dir: 1, v: 3.2, x0: -15 }, { z: 15.6, dir: 1, v: 1.7, x0: -7, kind: "walker" }, { z: 12.3, dir: 1, v: 2.8, x0: -18, kind: "stroller" },
   { z: 15.3, dir: 1, v: 3.6, x0: 13 }, { z: 13.3, dir: 1, v: 3.3, x0: 15 },
 ];
 
-/** the whole town at night: the lanes twice over, shifted (28 runners) */
-const LANES_NIGHT: Lane[] = [...LANES_NIGHT0, ...LANES_NIGHT0.map((l, i) => ({ ...l, x0: l.x0 + 5.5 + 2 * hash(i), z: l.z + (hash(i * 3) - 0.5) * 0.5, kind: l.kind === "walker" ? undefined : l.kind }))];
+/** lanes again, shifted along the street and a little across (more runners in the same space) */
+const more = (ls: Lane[], k: number): Lane[] => ls.map((l, i) => ({ ...l, x0: l.x0 + (5.5 + 2 * hash(i + k)) * k, z: l.z + (hash(i * 3 + k) - 0.5) * 0.5, kind: l.kind === "walker" && k > 1 ? undefined : l.kind }));
+/** the daytime street: twenty runners; the whole town at night: forty-two */
+const LANES_DAY: Lane[] = [...LANES_DAY0, ...more(LANES_DAY0, 1)];
+const LANES_NIGHT: Lane[] = [...LANES_NIGHT1, ...more(LANES_NIGHT1, 1), ...more(LANES_NIGHT1, 2)];
+/** runners on the road only (behind characters on the south sidewalk) */
+const ROAD = (ls: Lane[]) => ls.filter((l) => Math.abs(l.z - SW_S) > 1.2);
 
 // ------------------------------------------------------------------ env, places
 const ENV0: Env = { night: false, lamp: 1, tip: 0, shattered: false };
@@ -201,7 +221,7 @@ export const groundT = (x: number, z: number): number => {
 SHOT.A01 = ({ t }) => {
   const c = crowd(LANES_DAY, t, 0);
   const lp = gait(lerp(-6, -1.5, clamp((t - ST("A01")) / 1.6)), 14.6, PI / 2, t, 0, 0, KS, {}, 1.2, 1);
-  return { set: "town", ...merge(c, { hums: [leo(lp, "flat", { talk: pant(t) })], items: [] }) };
+  return { set: "town", ...merge(c, { hums: [leo(lp, "flat", { huff: 0 })], items: [] }) };
 };
 const SUIT_P: [number, number] = [2.2, SW_S];
 SHOT.A02 = ({ t, u }) => {
@@ -214,8 +234,8 @@ SHOT.A02 = ({ t, u }) => {
 };
 SHOT.A03 = ({ t, u }) => {
   const p = walkAB([SUIT_P[0], SUIT_P[1]], [SUIT_P[0] - 2.4, SUIT_P[1] - 0.2], t, ST("A03") + 0.15, SE_("A03") + 0.5, AS, { pitch: 0.36, headPitch: -0.2 }, 0.6);
-  const h = hum("suit", SUIT_OLD, AS, p, "shock", 20, { talk: pant(t) });
-  const c = crowd(LANES_DAY.slice(2, 8), t, 0);
+  const h = hum("suit", SUIT_OLD, AS, p, "shock", 20, { huff: 0 });
+  const c = crowd(ROAD(LANES_DAY), t, 0);
   return { set: "town", hums: [h, ...c.hums], items: [...c.items, { k: "aura", c: [SUIT_P[0], 0.13, SUIT_P[1]], k2: 1 - ss(0, 0.4, u), h: 2.2 }] };
 };
 SHOT.B01 = ({ t }) => {
@@ -233,7 +253,7 @@ SHOT.B03 = ({ t }) => {
   const x = MAIL_X(t);
   const p = gait(x, SW_N - 0.3, PI / 2, t, 0, 0, AS, { armL: 0.75, outL: -0.1 }, 1.05, 0.85);
   const c = crowd(LANES_DAY.slice(0, 4), t, 0);
-  return { set: "town", hums: [hum("mail", MAIL, AS, p, "happy", 25, { talk: pant(t) }), ...c.hums], items: c.items };
+  return { set: "town", hums: [hum("mail", MAIL, AS, p, "happy", 25, { huff: 0 }), ...c.hums], items: c.items };
 };
 SHOT.B04 = ({ t }) => {
   const lanes: Lane[] = [0, 1, 2, 3, 4].map((i) => ({ z: SW_N - 0.6 + (i % 3) * 0.55, dir: 1 as const, v: 2.8 + 0.2 * (i % 2), x0: -6 + i * 1.3, kind: "kid" as const }));
@@ -266,13 +286,13 @@ SHOT.D02 = ({ t, u }) => {
   const lx = lerp(-3.2, -2.6, u);
   const gx = lerp(-5.2, -1.0, u);
   const gp = gait(gx, SW_S + 0.4, PI / 2, t, 0, 0, SC.old, { armL: 0.9, armR: 0.9, outL: -0.08, outR: -0.08, pitch: 0.26 }, 1.5, 0.4);
-  return { set: "town", hums: [leo(lazyLeo(lx, t), "flat"), hum("gran", GRAN, SC.old, gp, "sly", 30, { talk: pant(t) })], items: [{ k: "walker", p: [gx + 0.55, 0.13, SW_S + 0.4], yaw: PI / 2, lift: 0.06 * Math.max(0, Math.sin(t * 9.4)) }] };
+  return { set: "town", hums: [leo(lazyLeo(lx, t), "flat"), hum("gran", GRAN, SC.old, gp, "sly", 30, { huff: 0 })], items: [{ k: "walker", p: [gx + 0.55, 0.13, SW_S + 0.4], yaw: PI / 2, lift: 0.06 * Math.max(0, Math.sin(t * 9.4)) }] };
 };
 SHOT.D03 = ({ t, u }) => {
   const gx = lerp(-0.6, 1.6, u);
   const gp = gait(gx, SW_S + 0.4, PI / 2, t, 0, 0, SC.old, { armL: 0.9, armR: 0.9, outL: -0.08, outR: -0.08, pitch: 0.26 }, 1.5, 0.4);
   const lp = lookAt(lazyLeo(-2.5 + 0.2 * u, t), KS, [gx, 1.2, SW_S + 0.4], 0.8);
-  return { set: "town", hums: [leo(lp, emo(t, [[0, "flat"], [ST("D03") + 0.35, "gloom"]])), hum("gran", GRAN, SC.old, gp, "sly", 30, { talk: pant(t) })], items: [{ k: "walker", p: [gx + 0.55, 0.13, SW_S + 0.4], yaw: PI / 2, lift: 0.06 * Math.max(0, Math.sin(t * 9.4)) }] };
+  return { set: "town", hums: [leo(lp, emo(t, [[0, "flat"], [ST("D03") + 0.35, "gloom"]])), hum("gran", GRAN, SC.old, gp, "sly", 30, { huff: 0 })], items: [{ k: "walker", p: [gx + 0.55, 0.13, SW_S + 0.4], yaw: PI / 2, lift: 0.06 * Math.max(0, Math.sin(t * 9.4)) }] };
 };
 
 // ================================================================== E, F: five seconds tying a shoe
@@ -303,8 +323,8 @@ SHOT.G02 = ({ t, u }) => {
   const p = jogSpot(SIS_P[0], SIS_P[1], PI - 0.5, t, SC.sis, 2, { armL: 1.2, armR: 1.2, outL: -0.2, outR: -0.2, pitch: 0.25 * Math.sin(PI * u), sway: 0.12 * Math.sin(t * 7) }, k);
   return { set: "town", hums: [sis(p, "joy", { talk: (Math.floor(t * 12) % 2) + 1 }), teenAll(t)] };
 };
-SHOT.G03 = ({ t }) => ({ set: "town", hums: [mom(momJog(t, { armR: 2.5, outR: -0.1 }, 0.5), "angry", { talk: talkAt(t, ...span(9, "Never", "said.")) }), teenAll(t)] });
-SHOT.G04 = ({ t }) => ({ set: "town", hums: [mom(momJog(t, {}, 0.5), emo(t, [[0, "angry"], [ST("G04") + 0.5, "sad"]]), { talk: talkAt(t, ...span(9, "Every", "back.\"")) }), teenAll(t)] });
+SHOT.G03 = ({ t }) => ({ set: "town", ...mix([mom(momJog(t, { armR: 2.5, outR: -0.1 }, 0.5), "angry", { talk: talkAt(t, ...span(9, "Never", "said.")) }), teenAll(t)], crowd(ROAD(LANES_DAY), t, -2)) });
+SHOT.G04 = ({ t }) => ({ set: "town", ...mix([mom(momJog(t, {}, 0.5), emo(t, [[0, "angry"], [ST("G04") + 0.5, "sad"]]), { talk: talkAt(t, ...span(9, "Every", "back.\"")) }), teenAll(t)], crowd(ROAD(LANES_DAY), t, -2)) });
 
 // ================================================================== H: the mayor never runs
 const LEO_LOOK: [number, number] = [26, 15.6];
@@ -327,8 +347,8 @@ SHOT.H07 = ({ t }) => ({ set: "town", hums: [leo15(lookAt(jogSpot(GATE_P[0], GAT
 
 // ================================================================== J, K: that night, the basement
 const pair = (t: number, x: number, z: number, e1: Emotion | Emo, e2: Emotion | Emo, yaw = PI / 2, v = 0) => [
-  leo15(gait(x, z - 0.6, yaw, t, 0, v, TS, {}, 1.1, 1), e1, { talk: pant(t) }),
-  maya(gait(x - 0.4, z + 0.6, yaw, t, -0.3, v, KS, {}, 1.2, 1), e2, { talk: pant(t, 1) }),
+  leo15(gait(x, z - 0.6, yaw, t, 0, v, TS, {}, 1.1, 1), e1, { huff: 0 }),
+  maya(gait(x - 0.4, z + 0.6, yaw, t, -0.3, v, KS, {}, 1.2, 1), e2, { huff: 1 }),
 ];
 const night = (b: Omit<Built, "env"> & { env?: Partial<Env> }): Built => ({ ...b, env: { ...NIGHT, ...(b.env ?? {}) } });
 SHOT.J01 = ({ t, u }) => night({ set: "town", hums: pair(t, lerp(22, 27, u), 14.0, "fierce", "brave") });
@@ -336,8 +356,8 @@ SHOT.J02 = ({ t, u }) => night({ set: "town", hums: pair(t, lerp(37.6, 40.6, u),
 SHOT.J03 = ({ t, u }) => night({ set: "town", hums: pair(t, lerp(34.5, 37.8, u), 13.8, "fierce", "brave") });
 const bend = (t: number, x: number, z: number, s: number, seed: number, o: Partial<Pose> = {}) => lookAt(jogSpot(x, z, PI / 2, t, s, seed, { pitch: 0.5, headPitch: 0.25, ...o }, 0.45), s, winTarget, 0.6);
 const atWindow = (t: number, e1: Emotion | Emo, e2: Emotion | Emo, older = false, o: Partial<Pose> = {}) => [
-  leo15(bend(t, WIN_LEO[0], WIN_LEO[1], TS, 0.5, o), e1, { talk: pant(t) }),
-  maya(bend(t, WIN_MAYA[0], WIN_MAYA[1], older ? SC.kid13 : KS, 1.7, o), e2, { talk: pant(t, 1) }, older),
+  leo15(bend(t, WIN_LEO[0], WIN_LEO[1], TS, 0.5, o), e1, { huff: 0 }),
+  maya(bend(t, WIN_MAYA[0], WIN_MAYA[1], older ? SC.kid13 : KS, 1.7, o), e2, { huff: 1 }, older),
 ];
 const BLAMPS: Item[] = [
   { k: "lamp", p: [HG.x - 1.2, 0.6, HG.z], c: "#ffb040", i: 14, d: 9 },
@@ -397,11 +417,11 @@ SHOT.M02 = ({ t }) => night({ set: "town", hums: [mayB(turnMayor(t, 1), emo(t, [
 SHOT.M03 = ({ t, u }) => night({ set: "town", hums: [mayB(turnMayor(t, 1, { armR: lerp(1.1, 1.9, ss(0, 0.4, u)), outR: -0.35 }), "sly", { held: { side: "R", kind: "goblet", fill: 0.4 }, talk: talkAt(t, ...span(20, "Run", "tired.\"")) })], items: BLAMPS });
 SHOT.M04 = ({ t, u }) => {
   const k = ss(0.1, 0.9, u);
-  return night({ set: "town", hums: [leo15(gait(lerp(WIN_LEO[0] - 0.3, WIN_LEO[0] - 2.6, k), WIN_LEO[1] - 0.3 * k, -PI / 2, t, 0, 0, TS, {}, 1.2, 1), "shock", { talk: pant(t) }), maya(gait(lerp(WIN_MAYA[0] - 0.6, WIN_MAYA[0] - 2.9, k), WIN_MAYA[1] + 0.4 * k, -PI / 2, t, -0.4, 0, SC.kid13, {}, 1.3, 1), "shock", { talk: pant(t, 1) }, true)], items: BLAMPS });
+  return night({ set: "town", hums: [leo15(gait(lerp(WIN_LEO[0] - 0.3, WIN_LEO[0] - 2.6, k), WIN_LEO[1] - 0.3 * k, -PI / 2, t, 0, 0, TS, {}, 1.2, 1), "shock", { huff: 0 }), maya(gait(lerp(WIN_MAYA[0] - 0.6, WIN_MAYA[0] - 2.9, k), WIN_MAYA[1] + 0.4 * k, -PI / 2, t, -0.4, 0, SC.kid13, {}, 1.3, 1), "shock", { huff: 1 }, true)], items: BLAMPS });
 };
 
 // ================================================================== N: the whole town runs
-SHOT.N01 = ({ t, u }) => night({ set: "town", hums: [leo15(gait(lerp(14, 7, u), 15.8, -PI / 2, t, 0, 0, TS, {}, 1.2, 1), "fierce", { talk: pant(t) }), maya(gait(lerp(15.2, 8.2, u), 16.9, -PI / 2, t, -0.3, 0, SC.kid13, {}, 1.25, 1), "fierce", { talk: pant(t, 1) }, true)] });
+SHOT.N01 = ({ t, u }) => night({ set: "town", hums: [leo15(gait(lerp(14, 7, u), 15.8, -PI / 2, t, 0, 0, TS, {}, 1.2, 1), "fierce", { huff: 0 }), maya(gait(lerp(15.2, 8.2, u), 16.9, -PI / 2, t, -0.3, 0, SC.kid13, {}, 1.25, 1), "fierce", { huff: 1 }, true)] });
 /** a front door on the north side (house at x 2, front z 4, porch deck to z 6.25): Leo bangs on it */
 const DOOR_N: [number, number] = [2, 4.35];
 SHOT.N02 = ({ t }) => {
@@ -414,7 +434,7 @@ SHOT.N04 = ({ t, u }) => {
     const hx = [2, 2.5, 13, -9][i];
     const t0 = ST("N04") + [-0.25, 0.35, -0.1, 0][i];
     const a: [number, number] = [hx, 4.3], b: [number, number] = [hx + 1.2 - (i === 1 ? 2 : 0), 9.8];
-    return pjR(i, walkAB(a, b, t, t0, t0 + 1.7, AS, {}, 0.8), i % 2 ? "nervous" : "fierce", { talk: pant(t, i) });
+    return pjR(i, walkAB(a, b, t, t0, t0 + 1.7, AS, {}, 0.8), i % 2 ? "nervous" : "fierce", { huff: i });
   });
   return night({ set: "town", hums: hs });
 };
@@ -460,7 +480,7 @@ const ROOF: V3 = [MAN.x, MAN.base + MAN.h + 3, MAN.z];
 SHOT.Q01 = ({ u }) => ({ set: "town", env: DAWN, items: [0, 1, 2, 3, 4].map((i): Item => ({ k: "stream", a: ROOF, b: [MAN.x - 10 - 8 * i, 26 + 4 * hash(i), MAN.z + (i - 2) * 7], u: clamp(u * 1.6 - i * 0.12), arc: 6, n: 40, seed: i })).concat([{ k: "fireworks", c: [MAN.x - 18, 28, MAN.z], u: clamp(u * 1.3 - 0.25), n: 4, seed: 2, R: 12 }]) });
 SHOT.Q01b = ({ u }) => ({ set: "town", env: DAWN, items: [{ k: "fireworks", c: [4, 21, 31], u: 0.25 + 0.75 * u, n: 6, seed: 5, R: 12 }] });
 const DAWN_LANES: Lane[] = [{ z: 12.4, dir: 1, v: 0, x0: 2 }, { z: 15.4, dir: 1, v: 0, x0: 5 }, { z: 13.6, dir: 1, v: 0, x0: 8.4 }, { z: 16.2, dir: 1, v: 0, x0: 11 }, { z: 12.0, dir: 1, v: 0, x0: 13.5 }, { z: 14.8, dir: 1, v: 0, x0: -1 }];
-const dawnCrowd = (t: number) => DAWN_LANES.map((l, i) => pjR(i, lookAt(jogSpot(l.x0, l.z, PI / 2 + (hash(i) - 0.5) * 1.2, t, AS, i, {}, 0.45), AS, [l.x0, 9, l.z - 2], 0.7), i % 2 ? "joy" : "happy", { talk: pant(t, i) }));
+const dawnCrowd = (t: number) => DAWN_LANES.map((l, i) => pjR(i, lookAt(jogSpot(l.x0, l.z, PI / 2 + (hash(i) - 0.5) * 1.2, t, AS, i, {}, 0.45), AS, [l.x0, 9, l.z - 2], 0.7), i % 2 ? "joy" : "happy", { huff: i }));
 SHOT.Q02 = ({ t, u }) => ({ set: "town", env: DAWN, hums: dawnCrowd(t), items: DAWN_LANES.map((l, i): Item => ({ k: "stream", a: [l.x0 + 6, 16, l.z - 3], b: [l.x0, 1.4, l.z], u: clamp(u * 1.5 - 0.1 * i), arc: 0, n: 22, seed: i + 10, w: 0.18 })) });
 const R_P: [number, number] = [6, 15.2];
 SHOT.R01 = ({ t, u }) => {
@@ -477,20 +497,20 @@ SHOT.S02 = ({ t }) => ({ set: "town", env: DAWN, hums: [mayor(stand(PORCH_M[0], 
 SHOT.T01 = ({ t, u }) => {
   const x = lerp(0, 0.7, u);
   const p = gait(x, SW_S - 0.2, PI / 2, t, 0, 0, SC.old, { armL: 0.95, armR: 0.95, outL: -0.08, outR: -0.08, pitch: 0.55, headPitch: -0.4 }, 0.9, 0.25);
-  const c = crowd(LANES_DAY, t, 0);
-  return { set: "town", hums: [mayor(p, "nervous", { talk: pant(t), sweat: true }, true), ...c.hums], items: [...c.items, { k: "walker", p: [x + 0.62, 0.13, SW_S - 0.2], yaw: PI / 2, lift: 0.05 * Math.max(0, Math.sin(t * 5.6)) }] };
+  const c = crowd(ROAD(LANES_DAY), t, 0);
+  return { set: "town", hums: [mayor(p, "nervous", { huff: 0, sweat: true }, true), ...c.hums], items: [...c.items, { k: "walker", p: [x + 0.62, 0.13, SW_S - 0.2], yaw: PI / 2, lift: 0.05 * Math.max(0, Math.sin(t * 5.6)) }] };
 };
 SHOT.T02 = ({ t, u }) => {
   const x = lerp(0.7, 1.1, u);
   const p = gait(x, SW_S - 0.2, PI / 2, t, 0, 0, SC.old, { armL: 0.95, armR: 0.95, outL: -0.08, outR: -0.08, pitch: 0.55, headPitch: -0.4 }, 0.9, 0.25);
-  return { set: "town", hums: [mayor(p, emo(t, [[0, "nervous"], [ST("T02") + 1.0, "gloom"]]), { talk: talkAt(t, W(29, "Hus...", 1), W(29, "hus.", 1, true)), sweat: true }, true)], items: [{ k: "walker", p: [x + 0.62, 0.13, SW_S - 0.2], yaw: PI / 2, lift: 0.05 * Math.max(0, Math.sin(t * 5.6)) }] };
+  return { set: "town", hums: [mayor(p, emo(t, [[0, "nervous"], [ST("T02") + 1.0, "gloom"]]), { huff: 5, sweat: true }, true)], items: [{ k: "walker", p: [x + 0.62, 0.13, SW_S - 0.2], yaw: PI / 2, lift: 0.05 * Math.max(0, Math.sin(t * 5.6)) }] };
 };
-SHOT.U01 = ({ t, u }) => ({ set: "town", ...mix([leo(gait(lerp(-8, -3, u), SW_S - 0.2, PI / 2, t, 0, 0, KS, {}, 1.2, 1), "joy", { talk: talkAt(t, ...span(30, "And", "me?")) })], crowd(LANES_DAY.slice(2, 8), t, -4)) });
+SHOT.U01 = ({ t, u }) => ({ set: "town", ...mix([leo(gait(lerp(-8, -3, u), SW_S - 0.2, PI / 2, t, 0, 0, KS, {}, 1.2, 1), "joy", { talk: talkAt(t, ...span(30, "And", "me?")) })], crowd(ROAD(LANES_DAY), t, -4)) });
 SHOT.U02 = ({ t, u }) => {
   const x = lerp(-2.5, 0.8, u);
   const hop = Math.abs(Math.sin(t * 7.5));
   const p: Pose = { ...stand(x, SW_S - 0.2, PI / 2, KS, { pitch: 0.75, headPitch: 0.35, legL: 0.1, legR: 1.45, armL: 1.25, armR: 1.35, outL: -0.25, outR: 0.05 }) };
-  return { set: "town", ...mix([leo({ ...p, y: p.y + 0.12 * hop - 0.12 }, emo(t, [[0, "silly"], [ST("U02") + 1.2, "joy"]]), { talk: pant(t) })], crowd(LANES_DAY.slice(2, 8), t, 0)) };
+  return { set: "town", ...mix([leo({ ...p, y: p.y + 0.12 * hop - 0.12 }, emo(t, [[0, "silly"], [ST("U02") + 1.2, "joy"]]), { huff: 0 })], crowd(ROAD(LANES_DAY), t, 0)) };
 };
 
 // ================================================================== stageAt
@@ -510,7 +530,13 @@ export const stageAt = (t: number, id: string): Stage => {
     const h = h0.abs ? h0 : { ...h0, pose: { ...h0.pose, y: h0.pose.y + g } };
     if (h.still) return { ...h, blink: h.blink ?? false };
     const live = alive({ key: h.key, look: h.look, pose: h.pose, emotion: h.emotion, s: h.s, blinkSeed: h.seed }, t);
-    return { ...h, pose: live.pose, blink: h.blink ?? (h.emotion !== "sleep" && !h.face2 && blinkAt(t, h.seed)) };
+    let pose = live.pose, talk = h.talk;
+    if (h.huff !== undefined) {
+      const br = breathOf(t, h.huff);
+      talk = Math.max(talk ?? 0, br.talk);
+      pose = { ...pose, headPitch: pose.headPitch + br.nod, pitch: pose.pitch + br.nod * 0.3 };
+    }
+    return { ...h, pose, talk, blink: h.blink ?? (h.emotion !== "sleep" && !h.face2 && blinkAt(t, h.seed)) };
   });
   const items: Item[] = (b.items ?? []).map((it) => {
     if ((it.k === "stroller" || it.k === "walker") && b.set === "town") return { ...it, p: [it.p[0], gy(it.p[0], it.p[2]), it.p[2]] as V3 };
@@ -521,6 +547,15 @@ export const stageAt = (t: number, id: string): Stage => {
     const g0 = h.abs ? (b.set === "town" ? gy(h.pose.x, h.pose.z) : 0) : h.floor ?? gy(h.pose.x, h.pose.z);
     if (!lying && h.pose.y < (L + 0.1) * h.s + g0 + 0.5) items.push({ k: "blob", p: [h.pose.x, g0 + 0.005, h.pose.z], sx: 0.95 * h.s, sz: 0.7 * h.s, op: 0.5 });
     if (h.sweat) items.push({ k: "drips", p: facePoint(h.pose, h.s), t });
+    if (h.huff !== undefined) {
+      const br = breathOf(t, h.huff);
+      if (br.u >= 0 && br.u < 1) {
+        const f = facePoint(h.pose, h.s);
+        const yaw = h.pose.yaw + h.pose.headYaw;
+        const dir: V3 = [Math.sin(yaw), -0.15, Math.cos(yaw)];
+        items.push({ k: "puff", p: [f[0] + dir[0] * 0.17 * h.s, f[1] - 0.09 * h.s, f[2] + dir[2] * 0.17 * h.s], dir, u: br.u, op: e.night ? 0.5 : 0.32 });
+      }
+    }
   }
   return { set: b.set, env: e, hums, items, id };
 };

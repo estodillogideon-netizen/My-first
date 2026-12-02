@@ -97,6 +97,18 @@ const ItemView: React.FC<{ it: Item; t: number }> = ({ it, t }) => {
       return <Lace p={it.p} yaw={it.yaw} />;
     case "drips":
       return <Drips p={it.p} t={it.t} />;
+    case "puff": {
+      // a breath puff out of the mouth: three soft white clouds drifting forward and fading ("hus")
+      const u = it.u;
+      return (
+        <>
+          {[0, 1, 2].map((j) => {
+            const d = (0.06 + 0.32 * u) * (1 + 0.35 * j);
+            return <Glow key={j} p={[it.p[0] + it.dir[0] * d, it.p[1] + it.dir[1] * d + 0.04 * u * j, it.p[2] + it.dir[2] * d]} s={(0.1 + 0.28 * u) * (1 - 0.18 * j)} c="#f4f8ff" op={it.op * Math.sin(Math.PI * Math.min(1, u * 1.15)) * (1 - 0.22 * j)} />;
+          })}
+        </>
+      );
+    }
     default:
       return null;
   }

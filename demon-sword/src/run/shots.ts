@@ -79,8 +79,8 @@ export const LENSES: Record<string, Lens> = {
   // G: Mom and the sister
   G01: X(lp(-1.0, 1.95, -3.3), mid(head("mom"), head("leo"), 0.15), 48),
   G02: X([-4.6, 1.2, 16.0], head("sis"), 44),
-  G03: X([-4.6, 2.35, 19.35], head("mom"), 44),
-  G04: X([-4.2, 2.3, 19.5], head("mom"), 40),
+  G03: X([-4.7, 2.8, 19.4], head("mom"), 44),
+  G04: X([-4.3, 2.75, 19.5], head("mom"), 42),
   // H: the mayor never runs
   H01: X([23.0, 2.5, 15.9], at([44, 4, 14]), 40),
   H02: X([39.4, 2.7, 14.2], head("mayor"), 40),
