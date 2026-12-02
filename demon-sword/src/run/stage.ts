@@ -239,8 +239,8 @@ SHOT.A03 = ({ t, u }) => {
   return { set: "town", hums: [h, ...c.hums], items: [...c.items, { k: "aura", c: [SUIT_P[0], 0.13, SUIT_P[1]], k2: 1 - ss(0, 0.4, u), h: 2.2 }] };
 };
 SHOT.B01 = ({ t }) => {
-  const lanes: Lane[] = [{ z: SW_S - 0.45, dir: -1, v: 3.2, x0: 4.2 }, { z: SW_S + 0.3, dir: 1, v: 3.0, x0: -1.0 }, { z: SW_S - 0.05, dir: -1, v: 3.3, x0: 7.4 }, { z: SW_S + 0.55, dir: 1, v: 2.9, x0: -3.6 }, { z: SW_S - 0.3, dir: -1, v: 3.1, x0: 10.2 }];
-  return { set: "town", ...crowd(lanes, t - ST("B01"), 2, false, 30) };
+  const lanes: Lane[] = [{ z: SW_S - 0.45, dir: -1, v: 3.2, x0: -1.8 }, { z: SW_S + 0.3, dir: 1, v: 3.0, x0: -7.0 }, { z: SW_S - 0.05, dir: -1, v: 3.3, x0: 1.4 }, { z: SW_S + 0.55, dir: 1, v: 2.9, x0: -9.6 }, { z: SW_S - 0.3, dir: -1, v: 3.1, x0: 4.2 }];
+  return { set: "town", ...crowd(lanes, t - ST("B01"), -4, false, 30) };
 };
 SHOT.B02 = ({ t }) => {
   const lanes: Lane[] = [{ z: SW_S - 0.5, dir: -1, v: 3.1, x0: 4 }, { z: SW_S + 0.35, dir: -1, v: 3.0, x0: 5.4 }, { z: SW_S - 0.1, dir: -1, v: 3.2, x0: 7.0 }, ...LANES_DAY.slice(2, 6)];
