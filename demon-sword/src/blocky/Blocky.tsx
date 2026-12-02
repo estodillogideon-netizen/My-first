@@ -24,7 +24,9 @@ export type Look = {
   hairStyle: HairStyle;
   accent: string; // print / hair ties / antenna tips
   print: "bolt" | "heart" | "ring" | "star" | "bow" | "none" | "patch" | "stripe" | "num" | "buttons";
-  cheeks: "freckles" | "blush" | "none";
+  cheeks: "freckles" | "blush" | "none" | "pimples" | "wrinkles" | "ancient";
+  /** pants grown too short: the hem rides up the shins and socks of this colour show above the shoes */
+  highwater?: string;
   /** eye size (1 = the family default) */
   eyeScale?: number;
   /** long eyelashes (cute) */
@@ -73,6 +75,52 @@ const faceTex = (emotion: Emotion, blink: boolean, cheeks: Look["cheeks"], es = 
     // cheeks
     if (cheeks === "none") {
       // no cheek marks
+    } else if (cheeks === "pimples") {
+      // a teenager's spots: little raised red dots on the cheeks, the chin and the forehead
+      const dots: [number, number, number][] = [[-0.3, -0.08, 1], [-0.24, -0.15, 0.8], [-0.34, -0.17, 0.7], [0.28, -0.1, 1], [0.33, -0.18, 0.8], [0.22, -0.2, 0.6], [0.05, 0.3, 0.9], [-0.1, 0.33, 0.7], [0.12, -0.36, 0.8], [-0.05, -0.38, 0.6]];
+      for (const [dx, dy, r] of dots) {
+        g.fillStyle = "rgba(200,60,50,0.5)";
+        g.beginPath();
+        g.arc(X(dx), Y(dy), 0.026 * r * S, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = "rgba(255,200,180,0.8)";
+        g.beginPath();
+        g.arc(X(dx) - 0.006 * S, Y(dy) - 0.006 * S, 0.008 * r * S, 0, Math.PI * 2);
+        g.fill();
+      }
+    } else if (cheeks === "wrinkles" || cheeks === "ancient") {
+      // age lines: forehead lines, crow's feet beside the eyes, smile lines round the mouth; "ancient" doubles them up
+      const k = cheeks === "ancient" ? 1 : 0.6;
+      g.strokeStyle = `rgba(90,50,30,${0.55 * k + 0.15})`;
+      g.lineWidth = 0.011 * S;
+      const n = cheeks === "ancient" ? 4 : 2;
+      for (let i = 0; i < n; i++) {
+        g.beginPath();
+        g.moveTo(X(-0.22), Y(0.3 + i * 0.05));
+        g.quadraticCurveTo(X(0), Y(0.33 + i * 0.05), X(0.22), Y(0.3 + i * 0.05));
+        g.stroke();
+      }
+      for (const s2 of [-1, 1])
+        for (let i = 0; i < (cheeks === "ancient" ? 3 : 2); i++) {
+          g.beginPath();
+          g.moveTo(X(s2 * 0.35), Y(0.08 - i * 0.04));
+          g.lineTo(X(s2 * 0.42), Y(0.11 - i * 0.07));
+          g.stroke();
+        }
+      for (const s2 of [-1, 1]) {
+        g.beginPath();
+        g.moveTo(X(s2 * 0.15), Y(-0.08));
+        g.quadraticCurveTo(X(s2 * 0.22), Y(-0.2), X(s2 * 0.17), Y(-0.32));
+        g.stroke();
+      }
+      if (cheeks === "ancient") {
+        g.fillStyle = "rgba(120,80,50,0.35)";
+        for (const [dx, dy] of [[-0.28, -0.05], [0.3, 0.02], [0.18, 0.36], [-0.12, -0.26]]) {
+          g.beginPath();
+          g.arc(X(dx), Y(dy), 0.022 * S, 0, Math.PI * 2);
+          g.fill();
+        }
+      }
     } else if (cheeks === "blush") {
       g.fillStyle = "rgba(255,110,140,0.55)";
       for (const s of [-1, 1]) {
@@ -1215,26 +1263,36 @@ export const Blocky: React.FC<{ pose: Pose; look: Look; emotion: Emotion; blink?
     const shoeH = S.shoe.h * U;
     return (
       <group key={side} position={[sx * S.hipX * U, 0, 0]} rotation={[-sw, 0, 0]}>
-        <mesh geometry={rbox(S.leg.w * U, pantsH, S.leg.d * U, EDGE)} material={pants} position={[0, -pantsH / 2, 0]} castShadow={cs} receiveShadow />
+        {look.highwater ? (
+          <>
+            {/* pants grown too short: the hem halfway down the shin, a white sock, a strip of skin */}
+            <mesh geometry={rbox(S.leg.w * U, pantsH - 0.62 * U, S.leg.d * U, EDGE)} material={pants} position={[0, -(pantsH - 0.62 * U) / 2, 0]} castShadow={cs} receiveShadow />
+            <mesh geometry={rbox((S.leg.w + 0.05) * U, 0.12 * U, (S.leg.d + 0.05) * U, 0.04 * U)} material={plastic(mix(look.pants, "#000000", 0.2), { rough: 0.85 })} position={[0, -pantsH + 0.62 * U + 0.05 * U, 0]} castShadow={cs} />
+            <mesh geometry={rbox((S.leg.w - 0.04) * U, 0.3 * U, (S.leg.d - 0.04) * U, EDGE)} material={skin} position={[0, -pantsH + 0.62 * U - 0.15 * U, 0]} castShadow={cs} receiveShadow />
+            <mesh geometry={rbox((S.leg.w - 0.02) * U, 0.36 * U, (S.leg.d - 0.02) * U, EDGE)} material={plastic(look.highwater, { rough: 0.85, map: fabricTex("knit") })} position={[0, -S.leg.h * U + shoeH + 0.16 * U, 0]} castShadow={cs} receiveShadow />
+          </>
+        ) : (
+          <mesh geometry={rbox(S.leg.w * U, pantsH, S.leg.d * U, EDGE)} material={pants} position={[0, -pantsH / 2, 0]} castShadow={cs} receiveShadow />
+        )}
         <mesh geometry={rbox(S.shoe.w * U, shoeH * 0.78, S.shoe.d * U, EDGE)} material={shoes} position={[0, -S.leg.h * U + shoeH * 0.22 + (shoeH * 0.78) / 2, 0]} castShadow={cs} receiveShadow />
         <mesh geometry={rbox((S.shoe.w + 0.02) * U, shoeH * 0.24, (S.shoe.d + 0.02) * U, 0.02 * U)} material={sole} position={[0, -S.leg.h * U + (shoeH * 0.24) / 2 + 0.002, 0]} castShadow={cs} receiveShadow />
         {look.kicks && !socks ? (
           <mesh geometry={rbox((S.shoe.w + 0.012) * U, shoeH * 0.16, (S.shoe.d * 0.55) * U, 0.02 * U)} material={plastic(look.kicks, { rough: 0.4 })} position={[0, -S.leg.h * U + shoeH * 0.5, 0.02 * U]} />
         ) : null}
-        {look.pantsStyle === "jeans" ? (
+        {!look.highwater && look.pantsStyle === "jeans" ? (
           <>
             {/* a rolled cuff and the front pocket seam */}
             <mesh geometry={rbox((S.leg.w + 0.06) * U, 0.2 * U, (S.leg.d + 0.06) * U, 0.04 * U)} material={plastic(mix(look.pants, "#ffffff", 0.22), { rough: 0.8, map: fabricTex("denim") })} position={[0, -S.leg.h * U + shoeH + 0.1 * U, 0]} castShadow={cs} />
             <mesh geometry={rbox(0.06 * U, 0.45 * U, 0.02 * U, 0.01 * U)} material={plastic(mix(look.pants, "#f4d080", 0.55), { rough: 0.6 })} position={[sx * 0.28 * U, -0.3 * U, (S.leg.d / 2 + 0.005) * U]} rotation={[0, 0, sx * 0.5]} />
           </>
         ) : null}
-        {look.pantsStyle === "cargo" ? (
+        {!look.highwater && look.pantsStyle === "cargo" ? (
           <>
             <mesh geometry={rbox(0.1 * U, 0.55 * U, 0.6 * U, 0.04 * U)} material={plastic(mix(look.pants, "#000000", 0.12), { rough: 0.85, map: fabricTex("cotton") })} position={[sx * (S.leg.w / 2 + 0.04) * U, -0.95 * U, 0]} castShadow={cs} />
             <mesh geometry={rbox(0.12 * U, 0.12 * U, 0.64 * U, 0.03 * U)} material={plastic(mix(look.pants, "#000000", 0.25), { rough: 0.85 })} position={[sx * (S.leg.w / 2 + 0.05) * U, -0.67 * U, 0]} />
           </>
         ) : null}
-        {look.pantsStyle === "joggers" ? (
+        {!look.highwater && look.pantsStyle === "joggers" ? (
           <>
             <mesh geometry={rbox((S.leg.w + 0.04) * U, 0.22 * U, (S.leg.d + 0.04) * U, 0.05 * U)} material={plastic(mix(look.pants, "#000000", 0.3), { rough: 0.9, map: fabricTex("knit") })} position={[0, -S.leg.h * U + shoeH + 0.11 * U, 0]} castShadow={cs} />
             <mesh geometry={rbox(0.03 * U, (S.leg.h - S.shoe.h - 0.3) * U, 0.12 * U, 0.01 * U)} material={plastic("#f4f4f2", { rough: 0.6 })} position={[sx * (S.leg.w / 2 + 0.012) * U, -((S.leg.h - S.shoe.h - 0.3) * U) / 2 - 0.02 * U, 0]} />
