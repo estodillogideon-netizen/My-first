@@ -343,7 +343,7 @@ SHOT.H04b = ({ t, u }) => ({ set: "town", hums: [mayor(mayorChair(t, { armR: ler
 SHOT.H05 = ({ t }) => ({ set: "town", ...mix([mayor(mayorChair(t, { armL: 2.6 + 0.25 * Math.sin(t * 9), outL: 0.4 + 0.2 * Math.sin(t * 9) }), "sly", { abs: true, held: LEM })], crowd(LANES_DAY.slice(0, 4), t, 34, false, 4)) });
 SHOT.H06 = ({ t, u }) => ({ set: "town", hums: [leo15(lookAt(jogSpot(lerp(GATE_P[0] - 2, GATE_P[0], u), GATE_P[1] + 0.9, PI / 2 + 0.3, t, TS, 1, {}, 0.6), TS, PLAQUE, 0.9), "curious")] });
 SHOT.H06b = ({ t }) => ({ set: "town", hums: [leo15(lookAt(jogSpot(GATE_P[0], GATE_P[1] + 0.9, PI / 2 + 0.3, t, TS, 1, {}, 0.6), TS, PLAQUE, 0.9), "curious")] });
-SHOT.H07 = ({ t }) => ({ set: "town", hums: [leo15(lookAt(jogSpot(GATE_P[0], GATE_P[1] + 0.9, PI / 2 + 0.6, t, TS, 1, {}, 0.6), TS, [PLAQUE[0], 2.0, PLAQUE[2]], 0.6), emo(t, [[0, "curious"], [ST("H07") + 0.3, "shock"]]))] });
+SHOT.H07 = ({ t }) => ({ set: "town", hums: [leo15(jogSpot(GATE_P[0], GATE_P[1] + 0.9, PI - 0.25, t, TS, 1, { headPitch: -0.12 }, 0.6), emo(t, [[0, "curious"], [ST("H07") + 0.3, "shock"]]))] });
 
 // ================================================================== J, K: that night, the basement
 const pair = (t: number, x: number, z: number, e1: Emotion | Emo, e2: Emotion | Emo, yaw = PI / 2, v = 0) => [

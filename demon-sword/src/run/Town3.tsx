@@ -144,9 +144,9 @@ const plaqueTex = () =>
     g.strokeRect(12, 12, W - 24, H - 24);
     g.fillStyle = "#3a2608";
     g.textAlign = "center";
-    g.font = "bold 58px Poppins, sans-serif";
+    g.font = "bold 48px Poppins, sans-serif";
     g.fillText("MAYOR GRIMWOOD", W / 2, H * 0.44);
-    g.font = "bold 50px Poppins, sans-serif";
+    g.font = "bold 46px Poppins, sans-serif";
     g.fillText("BORN 1626", W / 2, H * 0.76);
   });
 
@@ -417,7 +417,7 @@ const Mansion: React.FC<{ night: boolean }> = ({ night }) => {
       })}
       {/* the gate: two open iron leaves with gold tips */}
       {[-1, 1].map((s) => (
-        <group key={s} position={[MAN.fenceX, 0, z + s * (MAN.gateW / 2)]} rotation={[0, s * 1.2, 0]}>
+        <group key={s} position={[MAN.fenceX, 0, z + s * (MAN.gateW / 2)]} rotation={[0, -s * 1.2, 0]}>
           {Array.from({ length: 6 }, (_, i) => (
             <mesh key={i} geometry={geoOf("gateBar", () => new THREE.CylinderGeometry(0.035, 0.035, 2.7, 6))} material={plastic("#1a1a1e", { rough: 0.35 })} position={[0, 1.35, -s * (0.2 + i * 0.36)]} />
           ))}

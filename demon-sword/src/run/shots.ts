@@ -89,7 +89,7 @@ export const LENSES: Record<string, Lens> = {
   H04b: X([41.6, 2.7, 14.0], head("mayor"), 40),
   H05: X([40.2, 2.6, 15.6], head("mayor"), 44),
   H06: X([35.2, 2.2, 15.4], mid(head("leo"), at(PLAQUE), 0.6), 44),
-  H06b: X([35.0, 2.35, PLAQUE[2]], at(PLAQUE), 40, 0.5, { push: 0.02 }),
+  H06b: X([33.6, 2.35, PLAQUE[2]], at(PLAQUE), 44, 0.5, { push: 0.02 }),
   H07: X([37.6, 2.0, 13.4], head("leo"), 44),
   // J, K: night, the basement
   J01: X([31.5, 2.1, 15.4], mid(head("leo"), head("maya")), 44),
