@@ -20,15 +20,17 @@ import { groundTex } from "../sword/Sets";
 import { B } from "../text/Sets";
 import { roofGeo } from "../stones/Town2";
 
-export const RD = { z: 14, half: 3.5, x0: -80, x1: 41, walk: 2.0, southFront: 24, northFront: 4 };
-export const MAN = { x: 52, z: 14, w: 17, d: 12, h: 8.4, base: 1.2, fenceX: 41, gateW: 4.4 };
+export const RD = { z: 14, half: 3.5, x0: -80, x1: 38.5, walk: 2.0, southFront: 24, northFront: 4 };
+export const MAN = { x: 52, z: 14, w: 17, d: 12, h: 8.4, base: 1.2, fenceX: 39.0, gateW: 4.4 };
 /** the gold plaque on the gate pillar (south pillar, street side) */
 export const PLAQUE: V3 = [MAN.fenceX - 0.42, 2.3, MAN.z + MAN.gateW / 2 + 0.55];
 /** the porch of the mansion: the top step and the rocking chair */
 export const PORCH = { x: MAN.x - MAN.d / 2 - 2.2, y: MAN.base, z: MAN.z };
-export const CHAIR: V3 = [PORCH.x + 0.4, PORCH.y, MAN.z + 2.4];
+export const CHAIR: V3 = [PORCH.x + 0.4, PORCH.y, MAN.z + 1.3];
 /** the basement window, low on the front of the mansion (south of the porch) */
-export const BWIN: V3 = [MAN.x - MAN.d / 2 - 0.02, MAN.base - 0.55, MAN.z + 5.4];
+export const BWIN: V3 = [MAN.x - MAN.d / 2 - 0.02, MAN.base + 0.42, MAN.z + 5.4];
+/** the house walls start above the basement window (the basement shows through it); a stone plinth band below */
+export const PLINTH = 0.88;
 export const LEO_HOUSE_X = -3;
 
 // ------------------------------------------------------------------ textures
@@ -273,8 +275,8 @@ export const StreetLamp3: React.FC<{ p: V3; night: boolean; face: 1 | -1 }> = ({
 export const LAMPS3: [number, number, 1 | -1][] = (() => {
   const out: [number, number, 1 | -1][] = [];
   for (let x = -60; x <= 36; x += 14) {
-    out.push([x, RD.z + RD.half + 0.5, 1]);
-    out.push([x + 7, RD.z - RD.half - 0.5, -1]);
+    if (x + 7 < 37) out.push([x + 7, RD.z + RD.half + 0.5, 1]);
+    out.push([x, RD.z - RD.half - 0.5, -1]);
   }
   return out;
 })();
@@ -305,14 +307,37 @@ const Mansion: React.FC<{ night: boolean }> = ({ night }) => {
   return (
     <group>
       {/* the raised lawn and the wide front steps */}
-      <mesh geometry={rbox(d + 14, base, w + 16, 0.1)} material={plastic("#ffffff", { rough: 0.95, map: lawnTex() })} position={[x + 1, base / 2, z]} receiveShadow castShadow />
+      {/* the raised lawn, in four blocks round the house (the basement under the house shows through its window) */}
+      {[
+        [42, fx, z - w / 2 - 8, z + w / 2 + 8],
+        [x + d / 2, 66, z - w / 2 - 8, z + w / 2 + 8],
+        [fx, x + d / 2, z - w / 2 - 8, z - w / 2],
+        [fx, x + d / 2, z + w / 2, z + w / 2 + 8],
+      ].map(([a0, a1, b0, b1], i) => (
+        <mesh key={i} geometry={rbox(a1 - a0, base, b1 - b0, 0.05)} material={plastic("#ffffff", { rough: 0.95, map: lawnTex() })} position={[(a0 + a1) / 2, base / 2, (b0 + b1) / 2]} receiveShadow castShadow />
+      ))}
       {Array.from({ length: 4 }, (_, i) => (
-        <B key={i} s={[0.55, (base * (i + 1)) / 4, 5.2]} p={[fx - 6.2 + i * 0.55, (base * (i + 1)) / 8, z]} c="#e8e2d2" />
+        <B key={i} s={[0.55, (base * (i + 1)) / 4, 5.2]} p={[fx - 6.0 + i * 0.55, (base * (i + 1)) / 8, z]} c="#e8e2d2" />
       ))}
       {/* the path to the porch */}
       <B s={[4.2, 0.04, 2.6]} p={[fx - 2.2, base + 0.02, z]} c="#e8e2d2" cast={false} />
       {/* the house */}
-      <mesh geometry={rbox(d, h, w, 0.06)} material={white} position={[x, base + h / 2, z]} castShadow receiveShadow />
+      <mesh geometry={rbox(d, h - PLINTH, w, 0.06)} material={white} position={[x, base + PLINTH + (h - PLINTH) / 2, z]} castShadow receiveShadow />
+      {/* the stone plinth band, open at the basement window */}
+      {(() => {
+        const st = plastic("#9a9088", { rough: 0.95 });
+        const wz0 = BWIN[2] - 0.98, wz1 = BWIN[2] + 0.98;
+        const y = base + PLINTH / 2;
+        return (
+          <group>
+            <mesh geometry={rbox(0.3, PLINTH, wz0 - (z - w / 2), 0.02)} material={st} position={[fx + 0.15, y, (z - w / 2 + wz0) / 2]} castShadow receiveShadow />
+            <mesh geometry={rbox(0.3, PLINTH, z + w / 2 - wz1, 0.02)} material={st} position={[fx + 0.15, y, (wz1 + z + w / 2) / 2]} castShadow receiveShadow />
+            <mesh geometry={rbox(d, PLINTH, 0.3, 0.02)} material={st} position={[x, y, z - w / 2 + 0.15]} castShadow />
+            <mesh geometry={rbox(d, PLINTH, 0.3, 0.02)} material={st} position={[x, y, z + w / 2 - 0.15]} castShadow />
+            <mesh geometry={rbox(0.3, PLINTH, w, 0.02)} material={st} position={[x + d / 2 - 0.15, y, z]} castShadow />
+          </group>
+        );
+      })()}
       <mesh geometry={rbox(d + 0.3, 0.3, w + 0.3, 0.04)} material={g} position={[x, base + h, z]} />
       <mesh geometry={rbox(d + 0.2, 0.18, w + 0.2, 0.04)} material={g} position={[x, base + 3.6, z]} />
       {/* the roof and the golden dome */}
@@ -342,17 +367,21 @@ const Mansion: React.FC<{ night: boolean }> = ({ night }) => {
       </group>
       {/* the basement window: a low half-sunk window in a gold frame beside the porch */}
       <group position={BWIN} rotation={[0, -Math.PI / 2, 0]}>
-        <mesh geometry={rbox(1.9, 0.95, 0.1, 0.02)} material={g} />
+        {/* the frame: four gold bars round the opening */}
+        <mesh geometry={rbox(1.9, 0.09, 0.12, 0.02)} material={g} position={[0, 0.43, 0]} />
+        <mesh geometry={rbox(1.9, 0.09, 0.12, 0.02)} material={g} position={[0, -0.43, 0]} />
+        <mesh geometry={rbox(0.09, 0.95, 0.12, 0.02)} material={g} position={[0.9, 0, 0]} />
+        <mesh geometry={rbox(0.09, 0.95, 0.12, 0.02)} material={g} position={[-0.9, 0, 0]} />
         <mesh geometry={geoOf("bwinGlass", () => new THREE.PlaneGeometry(1.7, 0.78))} position={[0, 0, 0.06]}>
-          <meshStandardMaterial color={night ? "#ffd070" : "#5a6a78"} emissive={night ? "#ffb040" : "#000000"} emissiveIntensity={night ? 1.6 : 0} roughness={0.1} />
+          <meshStandardMaterial color={night ? "#ffe0a0" : "#8aa0b0"} transparent opacity={0.12} roughness={0.05} depthWrite={false} />
         </mesh>
         {[-0.4, 0, 0.4].map((xx) => (
           <mesh key={xx} geometry={rbox(0.04, 0.8, 0.04, 0.01)} material={g} position={[xx, 0, 0.09]} />
         ))}
-        {night ? <Glow p={[0, 0, 0.5]} s={2.6} c="#ffb040" op={0.45} /> : null}
+        {night ? <Glow p={[0, 0, 0.9]} s={2.2} c="#ffb040" op={0.25} /> : null}
       </group>
       {/* a light well dug in front of the basement window */}
-      <B s={[0.9, 0.08, 2.3]} p={[BWIN[0] - 0.5, base - 0.02, BWIN[2]]} c="#6a6460" cast={false} />
+      <B s={[0.9, 0.08, 2.3]} p={[BWIN[0] - 0.5, base + 0.01, BWIN[2]]} c="#8a8480" cast={false} />
       {wins}
       {/* the golden rocking chair and a little table with the lemonade jug */}
       <group position={CHAIR} rotation={[0, -Math.PI / 2, 0]}>
@@ -400,7 +429,7 @@ const Mansion: React.FC<{ night: boolean }> = ({ night }) => {
       </mesh>
       {/* trimmed cone bushes either side of the steps */}
       {[-1, 1].map((s) => (
-        <mesh key={s} geometry={geoOf("coneBush", () => new THREE.ConeGeometry(0.7, 2.4, 10))} material={plastic("#2e6a2a", { rough: 0.9, flat: true })} position={[fx - 4.6, base + 1.2, z + s * 3.6]} castShadow />
+        <mesh key={s} geometry={geoOf("coneBush", () => new THREE.ConeGeometry(0.7, 2.4, 10))} material={plastic("#2e6a2a", { rough: 0.9, flat: true })} position={[fx - 3.4, base + 1.2, z + s * 3.6]} castShadow />
       ))}
     </group>
   );
@@ -444,15 +473,26 @@ export const lots3 = (): Lot3[] => {
   LOTS3 = out;
   return out;
 };
-export const TREES3: V3[] = [-60, -38, -16, 12, 32].flatMap((x) => [[x, 0, RD.z + RD.half + 1.4] as V3, [x + 11, 0, RD.z - RD.half - 1.4] as V3]);
+export const TREES3: V3[] = [-60, -38, -16, 12, 32].flatMap((x) => [[x, 0, RD.z + RD.half + 1.4] as V3, [x + 11, 0, RD.z - RD.half - 1.4] as V3]).filter((p) => p[0] < 36);
 
+const GROUND3: [number, number, number, number][] = [
+  [-210, 42.2, -210, 210],
+  [65.8, 210, -210, 210],
+  [42.2, 65.8, -210, -2.3],
+  [42.2, 65.8, 30.3, 210],
+];
 export const Town3: React.FC<{ night: boolean }> = ({ night }) => {
   const L = RD.x1 - RD.x0;
   const cx = (RD.x0 + RD.x1) / 2;
   return (
     <group>
-      <mesh geometry={geoOf("town3Ground", () => new THREE.PlaneGeometry(420, 420))} material={plastic("#ffffff", { rough: 0.95, map: lawnTex() })} rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.01, 0]} receiveShadow />
-      <mesh geometry={geoOf("road3", () => new THREE.PlaneGeometry(L + 30, RD.half * 2))} material={plastic("#ffffff", { rough: night ? 0.6 : 0.88, map: asphaltTex() })} rotation={[-Math.PI / 2, 0, 0]} position={[cx + 15, 0.006, RD.z]} receiveShadow />
+      {/* the ground, with a hole under the mansion's raised lawn (the basement lies under it) */}
+      {GROUND3.map(([x0, x1, z0, z1], i) => (
+        <mesh key={i} geometry={geoOf(`town3Ground${i}`, () => new THREE.PlaneGeometry(x1 - x0, z1 - z0))} material={plastic("#ffffff", { rough: 0.95, map: lawnTex() })} rotation={[-Math.PI / 2, 0, 0]} position={[(x0 + x1) / 2, -0.01, (z0 + z1) / 2]} receiveShadow />
+      ))}
+      <mesh geometry={geoOf("road3", () => new THREE.PlaneGeometry(L + 2, RD.half * 2))} material={plastic("#ffffff", { rough: night ? 0.6 : 0.88, map: asphaltTex() })} rotation={[-Math.PI / 2, 0, 0]} position={[cx + 1, 0.006, RD.z]} receiveShadow />
+      {/* a turning circle of asphalt in front of the gate */}
+      <mesh geometry={geoOf("road3end", () => new THREE.CircleGeometry(6, 32))} material={plastic("#ffffff", { rough: night ? 0.6 : 0.88, map: asphaltTex() })} rotation={[-Math.PI / 2, 0, 0]} position={[RD.x1 - 3, 0.005, RD.z]} receiveShadow />
       {/* the dashed yellow centre line, white edge lines, a zebra crossing in front of Leo's house */}
       {Array.from({ length: Math.floor(L / 4) }, (_, i) => (
         <mesh key={i} geometry={geoOf("dash3", () => new THREE.PlaneGeometry(2.2, 0.14))} material={plastic("#f0c830", { rough: 0.6 })} rotation={[-Math.PI / 2, 0, 0]} position={[RD.x0 + 1.5 + i * 4, 0.012, RD.z]} />
@@ -480,7 +520,7 @@ export const Town3: React.FC<{ night: boolean }> = ({ night }) => {
           {l.seed % 3 === 0 ? <Hedge p={[l.x - 3.2, 0, l.z + l.face * 1.0]} w={2.2} /> : null}
         </group>
       ))}
-      <Hydrant p={[2.5, 0.13, RD.z + RD.half + 0.5]} />
+      <Hydrant p={[9.5, 0.13, RD.z + RD.half + 0.5]} />
       <Hydrant p={[-30, 0.13, RD.z - RD.half - 0.5]} />
       {TREES3.map((p, i) => (
         <Tree3 key={i} p={p} seed={i * 5 + 1} s={0.95 + 0.2 * hash(i * 3)} />
