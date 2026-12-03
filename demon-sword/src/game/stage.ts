@@ -440,11 +440,11 @@ SHOT.R01 = ({ t, u }) => {
 };
 SHOT.R02 = ({ t, u }) => {
   const t5 = ST("R02") + 0.9;
-  const x = ARC_X + 0.3 + 0.8 * ss(0.6, 1, u);
+  const x = ARC_X + 2.2 + 0.8 * ss(0.6, 1, u);
   const walk = u > 0.6;
-  const pm = walk ? gait(x, SW + 0.3, PI / 2, t, 0, 0, KS, {}, 0.95) : stand(x, SW + 0.3, PI - 0.2, KS, { armL: fiveArm(t, t5), outL: -0.15 });
-  const pz = walk ? gait(x + 0.1, SW - 0.55, PI / 2, t, -0.4, 0, KS, {}, 0.95) : stand(x + 0.1, SW - 0.55, -0.2, KS, { armR: fiveArm(t, t5), outR: -0.15 });
-  return { set: "city", hums: [max(pm, "joy", { bar: RAINBOW(0), pops: [{ text: "x2", t0: t5 + 0.05 }] }), zoe(pz, "joy", { bar: RAINBOW(0) })], items: [{ k: "sparks", p: [x + 0.05, 1.9, SW - 0.1], u: clamp((t - t5) * 2), n: 16, spread: 0.3 }] };
+  const pm = walk ? gait(x - 0.45, SW - 0.3, PI / 2, t, 0, 0, KS, {}, 0.95) : stand(x - 0.45, SW, PI / 2 + 0.3, KS, { armR: fiveArm(t, t5), outR: -0.15 });
+  const pz = walk ? gait(x + 0.1, SW + 0.35, PI / 2, t, -0.4, 0, KS, {}, 0.95) : stand(x + 0.45, SW, -PI / 2 - 0.3, KS, { armL: fiveArm(t, t5), outL: -0.15 });
+  return { set: "city", hums: [max(pm, "joy", { bar: RAINBOW(0), pops: [{ text: "x2", t0: t5 + 0.05 }] }), zoe(pz, "joy", { bar: RAINBOW(0) })], items: [{ k: "sparks", p: [x, 1.45, SW], u: clamp((t - t5) * 2), n: 16, spread: 0.3 }] };
 };
 
 // ================================================================== stageAt

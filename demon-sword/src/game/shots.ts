@@ -125,7 +125,7 @@ export const LENSES: Record<string, Lens> = {
   Q01: X([74.6, 2.8, -5.8], at([75, 1.6, -12.4]), 52),
   Q02: X([74.9, 2.1, -8.2], mid(head("brick"), head("max"), 0.3), 50),
   R01: X([9.5, 1.7, 1.2], mid(head("max"), head("zoe")), 46),
-  R02: X([ARC_X + 1.0, 1.7, 3.8], mid(head("max"), head("zoe")), 48),
+  R02: X([ARC_X + 2.7, 1.55, 3.4], mid(head("max"), head("zoe")), 48),
 };
 
 export const camFor = (id: string, t: number, st: Stage): Cam => {
