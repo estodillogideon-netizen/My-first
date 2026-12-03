@@ -29,7 +29,8 @@ const R0 = (n: string) => SHOT_REAL[n];
 /** a light dying: on until t0, two quick flickers, off by t0 + 0.18 s */
 const die = (t: number, t0: number) => t < t0 ? 1 : t > t0 + 0.18 ? 0 : [1, 0.15, 0.8, 0.05, 0.4, 0][Math.floor((t - t0) / 0.03)] ?? 0;
 /** flicker then die (flashlight / phone): wobbly from t0, dead at t1 */
-const sputter = (t: number, t0: number, t1: number) => t < t0 ? 1 : t >= t1 ? 0 : (0.55 + 0.45 * Math.sin(t * 61) * Math.sin(t * 23)) * (1 - 0.6 * (t - t0) / (t1 - t0));
+const sputter = (t: number, t0: number, t1: number) => { if (t < t0) return 1; if (t >= t1) return 0; const k = (t - t0) / (t1 - t0), dip = (c: number, w: number) => Math.max(0, 1 - Math.abs(k - c) / w);
+  return Math.max(0, 1 - 0.8 * dip(0.25, 0.07) - 0.9 * dip(0.55, 0.07) - 0.95 * dip(0.82, 0.06)) * (1 - 0.35 * k); };   // v2b: three blinks, then dead
 /** lip flap from the voice words between a and b (seconds) */
 const talkAt = (t: number, a: number, b: number) => { if (t < a || t > b) return 0; const w = WORDS.find((q) => t >= q[1] && t <= q[2] + 0.02); return w ? 0.25 + 0.45 * Math.abs(Math.sin((t - w[1]) * 17)) : 0; };
 
@@ -48,8 +49,8 @@ const STEP: Record<string, number> = {};
 /** walking (or running) from a to b starting at t0 at v m/s; stands at b afterwards (facing the walk direction) */
 function walker(w: Walk, t: number): RobloxP {
   const dx = w.b[0] - w.a[0], dz = w.b[1] - w.a[1], L = Math.hypot(dx, dz), d = cl((t - w.t0) * w.v, 0, L), u = L > 0 ? d / L : 0;
-  const step = w.run ? 0.95 : (STEP[w.who] ?? 0.5), moving = d > 0 && d < L;
-  return {who: w.who, p: [w.a[0] + dx * u, w.y ?? 0, w.a[1] + dz * u], ry: Math.atan2(dx, dz), walk: d / step, stepLen: step, stride: moving ? (w.run ? 1.45 : 1) : 0, run: w.run && moving ? 1 : 0,
+  const step = w.run ? 0.95 : (STEP[w.who] ?? 0.5), gait = sm(d / 0.45) * sm((L - d) / 0.45);   // v2b: ease into / out of the gait (no leg pop)
+  return {who: w.who, p: [w.a[0] + dx * u, w.y ?? 0, w.a[1] + dz * u], ry: Math.atan2(dx, dz), walk: d / step, stepLen: step, stride: gait * (w.run ? 1.45 : 1), run: w.run ? gait : 0,
     expr: w.expr ?? 'neutral', look: w.look ?? 0, t, blink: true, hands: w.hands, arms: w.arms};
 }
 const Folk: React.FC<{c: RobloxP[]}> = ({c}) => <>{c.map((q, i) => <Roblox key={i + q.who} c={q} />)}</>;
@@ -190,7 +191,7 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
       const sam: RobloxP = {who: SAM, p: [SCHOOL_F[0] - 0.6, 0, SCHOOL_F[2] - 5.0], ry: n === 'school' ? Math.PI * 0.85 : 0.2, expr: 'sad', t, blink: true, nod: 0.18,
         hands: {l: [0.06, 0.92, 0.24], r: [-0.06, 0.92, 0.24], k: 1}};
       const dp = robloxPoint(sam, 'handL'), dp2 = robloxPoint(sam, 'handR');
-      const kids = SCHOOL_KIDS.slice(0, 9).map((who, i): RobloxP => { const a = -1.1 + i * 0.28, r = 2.6 + (i % 3) * 0.7, x = sam.p[0] + Math.sin(a) * r, z = sam.p[2] + Math.cos(a) * r + 0.6;
+      const kids = SCHOOL_KIDS.slice(0, 9).filter((_, i) => !(n === 'duckboy' && (i === 5 || i === 6))).map((who, i0): RobloxP => { const i = n === 'duckboy' && i0 >= 5 ? i0 + 2 : i0; const a = -1.1 + i * 0.28, r = 2.6 + (i % 3) * 0.7, x = sam.p[0] + Math.sin(a) * r, z = sam.p[2] + Math.cos(a) * r + 0.6;
         const point = i % 3 !== 1, flap = i === 4;
         return {who, p: [x, 0, z], ry: Math.atan2(sam.p[0] - x, sam.p[2] - z), expr: 'laugh', t: t + i * 0.3, blink: true, nod: -0.05 + 0.08 * Math.sin(t * 9 + i),
           hands: point && !flap ? {r: [sam.p[0], 1.1, sam.p[2]], kr: 0.9, space: 'world'} : undefined, arms: flap ? {flex: 0.2, abd: 0.6 + 0.4 * Math.sin(t * 16), elbow: 1.4} : undefined, look: 0}; });
@@ -218,7 +219,7 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
       const X0 = PEEK.x + 6, walkEnd = PEEK.x + 0.4, stopT = 79.3;
       const wx = n === 'looking' ? lerp(X0 - 2.2, walkEnd, sm((t - 78.95) / 0.8)) : X0 - (t - 77.1) * 0.9;
       const lean = n === 'looking' ? sm((t - stopT) / 0.9) * 0.55 : 0, turn = n === 'looking' ? sm((t - stopT) / 0.6) : 0;
-      const lm: RobloxP = {who: LANTERN_MAN, p: [wx, 0, 12.0], ry: lerp(-Math.PI / 2, 0, turn), walk: n === 'looking' && t > stopT ? 0 : wx / -0.72, stepLen: 0.72, stride: n === 'looking' && t > stopT + 0.2 ? 0 : 0.8,
+      const lm: RobloxP = {who: LANTERN_MAN, p: [wx, 0, 12.0], ry: lerp(-Math.PI / 2, 0, turn), walk: wx / -0.72, stepLen: 0.72, stride: n === 'looking' ? 0.8 * (1 - sm((t - stopT + 0.25) / 0.5)) : 0.8,
         expr: 'blank', t, lean, nod: lean * 0.4, hands: {r: [-0.22, 1.25, 0.18], kr: 0.55}};
       const hp = handW(lm, 'handR');
       const lit = n === 'looking' ? 1 - sm((t - 80.9) / 0.15) : 1;   // the one window still lit (he looks in, it goes dark on "on.")
@@ -231,7 +232,7 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
     case 'end': { const LD = (x: number) => 96.2 + cl((x + 84) / 170) * 0.7;
       return <><Town sky="night" t={t} lampOn={(x) => die(t, LD(x))} win={die(t, 96.9)} focus={[0, 0, 4]} near={70} clockGlow={die(t, 96.9)} /><WinDucks k={1} /></>; }
     case 'endlantern': { const walk = Math.max(0, t - 98.6) * 0.8, turn = sm((t - 97.9) / 0.9);
-      const lm: RobloxP = {who: LANTERN_MAN, p: [30, 0.25, -31 - walk], ry: lerp(0, Math.PI, turn), walk: walk / 0.72, stepLen: 0.72, stride: walk > 0 ? 0.8 : 0, expr: 'blank', t, hands: {r: [-0.22, 1.25, 0.18], kr: 0.55}};
+      const lm: RobloxP = {who: LANTERN_MAN, p: [30, 0.25, -31 - walk], ry: lerp(0, Math.PI, turn), walk: walk / 0.72, stepLen: 0.72, stride: 0.8 * sm(walk / 0.4), expr: 'blank', t, hands: {r: [-0.22, 1.25, 0.18], kr: 0.55}};
       const hp = handW(lm, 'handR'), fade = 1 - sm((t - 100.2) / 1.0);
       return <><Town sky="night" t={t} /><WinDucks k={1} /><Folk c={[lm]} /><HandLantern p={[hp[0], hp[1] + 0.02, hp[2]]} on={fade} swing={Math.sin(t * 2.4) * 0.2} light={5} dist={10} s={1.3} /></>; }
     // ---------------------------------------------------------- sunrise: forty-three kids come home

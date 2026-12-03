@@ -44,9 +44,10 @@ export const GlowDuck: React.FC<{p: V3; ry?: number; rx?: number; s?: number; gl
     return {g, body, beak};
   }, []);
   rig.body.emissiveIntensity = 0.15 + 1.25 * glow; rig.beak.emissiveIntensity = 0.1 + 0.9 * glow;
-  return <group position={p} rotation={[rx, ry, 0]} scale={s}><primitive object={rig.g} />
-    {light > 0 && <pointLight position={[0, 0.16, 0.05]} intensity={light} distance={dist} decay={1.5} color="#dfff9a" />}
-    <Glow p={[0, 0.12, 0]} c="#e4ff8a" s={0.9} o={0.35 * glow} /></group>;
+  // v2b: turn about the duck's middle (0.1 m up), not its base, so turning it over keeps it in the hands
+  return <group position={[p[0], p[1] + 0.1 * s, p[2]]} rotation={[rx, ry, 0]} scale={s}><group position={[0, -0.1, 0]}><primitive object={rig.g} /></group>
+    {light > 0 && <pointLight position={[0, 0.06, 0.05]} intensity={light} distance={dist} decay={1.5} color="#dfff9a" />}
+    <Glow p={[0, 0.02, 0]} c="#e4ff8a" s={0.9} o={0.35 * glow} /></group>;
 };
 
 // ------------------------------------------------------------------ dog

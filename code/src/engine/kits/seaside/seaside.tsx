@@ -196,7 +196,7 @@ function build() {
     if (H.gable) { const [gx, gy, gz] = L(0, h + 0.15, -H.d / 2); bag.add('roof:' + H.roof, gableRoof(H.d, H.w, 2.9, 0.4), gx, gy, gz, Math.PI / 2);   // ridge front-to-back -> gable end faces the sea
       add(wall, triPrism(H.w, 2.9 * (1 - 0.4 / (H.w / 2 + 0.4)), 0.08), 0, h + 0.15, 0.03); }   // 2026-12-03: removed the peak 'trim' triangle — it floated above the roof as a white board
     else add('roof:' + H.roof, hipRoof(H.w, H.d, 2.2, 0.5), 0, h + 0.15, -H.d / 2);
-    if (H.gable) { add('trim', wbox(0.12, 0.12, 0.1), 0, h + 2.95, 0.42); add('glass', wbox(0.7, 0.7, 0.06), 0, h + 1.1, 0.04); add('trim', wbox(0.9, 0.9, 0.06), 0, h + 1.1, 0.0); }   // attic round-ish window
+    if (H.gable) { add('trim', wbox(0.12, 0.12, 0.1), 0, h + 2.95, 0.42); add('glass', wbox(0.7, 0.7, 0.06), 0, h + 1.1, 0.075); add('trim', wbox(0.9, 0.9, 0.06), 0, h + 1.1, 0.0); }   // v2b: glass clear of the trim (no flicker)   // attic round-ish window
     if (H.chimney) { add('brick:#9a4a3a', wbox(0.7, 2.6, 0.7), H.w * 0.3, h + 1.5, -H.d * 0.7); add('stone', wbox(0.85, 0.14, 0.85), H.w * 0.3, h + 2.85, -H.d * 0.7); }
     const win = (wx: number, wy: number, ww = 1.15, wh = 1.45, box = false) => {
       add('trim', wbox(ww + 0.26, wh + 0.26, 0.1), wx, wy, 0.05); add('glass', wbox(ww, wh, 0.06), wx, wy, 0.08);
