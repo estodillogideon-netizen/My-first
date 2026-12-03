@@ -27,7 +27,7 @@ Length: ~2:10 · Video id: `05_lights_out` (started from `03_roblox_10s`)
 |---|---|
 | Street (400 m, houses, lamps, cars), night / lamps off | reuse `<Suburb night lampsOff />` |
 | Full house: kid bedroom, kitchen, living room | reuse `<House />` |
-| Ice cream truck (menu board → flashlights) | reuse + small edit |
+| Candy shop window: glow sticks instead of lollipops | **new (small)** |
 | Mr. Peterson's porch with 40 bulbs | reuse house + **new prop** |
 | Town clock + "LIGHTS OUT 9:00" sign | **new prop** (on the church tower) |
 | School front (Duck Boy line) | **new (small set)** |
@@ -51,7 +51,7 @@ Faces: key 45° off camera, a little above + back light, following the subject (
 | 1 rule ★ | ECU clock hands hit 9 + sign (frame 0) → WS street lamps dying one by one toward camera → houses going dark |
 | 2 hands ★ | push-in on dark bedroom window → MS hands sliding out from under the bed |
 | 3 price ★ | CU sneaker dragged under → CU MISSING poster flapping |
-| 4–9 world | WS kids sprinting at dusk · MS truck menu of flashlights · CU dog collar · WS Peterson porch → 3 CUs bulbs popping on each "pop" → CU his face · 3 CUs battery / bulb / candle eaten |
+| 4–9 world | WS kids sprinting at dusk · MS candy shop window full of glow sticks · CU dog collar · WS Peterson porch → 3 CUs bulbs popping on each "pop" → CU his face · 3 CUs battery / bulb / candle eaten |
 | 10 only rule ★ | push-in fridge note "IN BED BY 9" |
 | 11–13 hero | MS Sam in bed with duck (embarrassed) → ECU duck glowing → school front, kids laughing, one quacks |
 | 14 planted line | MS Grandpa, slow push-in, eyes to window |
