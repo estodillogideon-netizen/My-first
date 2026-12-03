@@ -187,8 +187,8 @@ const Building: React.FC<{ s: Shop; night: boolean }> = ({ s, night }) => {
       );
     }
   return (
-    <group position={[s.x, 0, zf + s.side * (d / 2)]} rotation={[0, rot, 0]}>
-      <group position={[0, 0, -d / 2]}>
+    <group position={[s.x, 0, zf]} rotation={[0, rot, 0]}>
+      <group>
         <mesh geometry={rbox(s.w - 0.1, h, d, 0.04)} material={wallM} position={[0, h / 2, -d / 2]} castShadow receiveShadow />
         {/* cornice, floor bands */}
         <B s={[s.w + 0.1, 0.45, 0.5]} p={[0, h - 0.1, 0.1]} c="#e8e2d6" />

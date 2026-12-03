@@ -313,7 +313,7 @@ export const Fireworks: React.FC<{ c: V3; u: number; n?: number; seed?: number; 
 // ------------------------------------------------------------------ Leo's kitchen
 /** the kitchen: a bright room (x -3.5..3.5, z -3..3); the breakfast bar along x at BAR_Z; treadmills behind it facing -z */
 export const KIT = { x0: -3.5, x1: 3.5, z0: -3, z1: 3, h: 2.7, barZ: -0.05, tmZ: 1.35 };
-export const Kitchen: React.FC<{ t: number }> = ({ t }) => {
+export const Kitchen: React.FC<{ t: number; treadmills?: boolean }> = ({ t, treadmills = true }) => {
   const { x0, x1, z0, z1, h, barZ } = KIT;
   const W = x1 - x0, D = z1 - z0;
   const wallM = plastic("#f6efe2", { rough: 0.9, side: THREE.BackSide });
@@ -347,9 +347,11 @@ export const Kitchen: React.FC<{ t: number }> = ({ t }) => {
       <mesh geometry={geoOf("plant", () => new THREE.IcosahedronGeometry(0.42, 1))} material={plastic("#4a9a3a", { rough: 0.85, flat: true })} position={[-3.1, 0.62, -2.6]} />
       <pointLight position={[0.2, 2.0, -1.2]} color="#fff0d8" intensity={6} distance={7} decay={2} />
       {/* the treadmills */}
-      {[-0.75, 0.2, 1.1].map((x) => (
+      {treadmills
+        ? [-0.75, 0.2, 1.1].map((x) => (
         <Treadmill key={x} p={[x, 0, KIT.tmZ]} yaw={Math.PI} t={t} v={1.2} />
-      ))}
+      ))
+        : null}
     </group>
   );
 };
