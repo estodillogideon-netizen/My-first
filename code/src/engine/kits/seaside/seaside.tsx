@@ -139,7 +139,7 @@ function build() {
   for (const z of [4.6, 10.9]) bag.add('curb', wbox(200, 0.16, 0.3, 0.03), 0, 0.06, z);
   bag.add('concrete', wbox(200, 0.12, 2.6), 0, 0.06, 12.2);
   for (let x = -97; x < 100; x += 6) bag.add('paintW', wbox(3, 0.012, 0.15), x, 0.006, 7.75);
-  bag.add('pave', wbox(SEA.square[1] - SEA.square[0] + 6, 0.13, 13), 0, 0.005, 17.5);   // the square behind the sidewalk
+  bag.add('pave', wbox(SEA.square[1] - SEA.square[0] + 6, 0.13, 13), 0, 0.025, 17.5);   // the square behind the sidewalk (v2c: top 2 cm above the grass - they were level and flickered)
   // quay wall down to the water + mooring bollards + railing with a gap at the slipway
   bag.add('quay', wbox(200, 2.6, 1.0), 0, -1.25, -1.45);
   for (let x = -94; x <= 94; x += 2.4) { if (Math.abs(x - SEA.pierX) < 2.2) continue; bag.add('rail', new THREE.CylinderGeometry(0.045, 0.05, 1.05, 8), x, 0.55, -0.75); }
@@ -196,7 +196,7 @@ function build() {
     if (H.gable) { const [gx, gy, gz] = L(0, h + 0.15, -H.d / 2); bag.add('roof:' + H.roof, gableRoof(H.d, H.w, 2.9, 0.4), gx, gy, gz, Math.PI / 2);   // ridge front-to-back -> gable end faces the sea
       add(wall, triPrism(H.w, 2.9 * (1 - 0.4 / (H.w / 2 + 0.4)), 0.08), 0, h + 0.15, 0.03); }   // 2026-12-03: removed the peak 'trim' triangle — it floated above the roof as a white board
     else add('roof:' + H.roof, hipRoof(H.w, H.d, 2.2, 0.5), 0, h + 0.15, -H.d / 2);
-    if (H.gable) { add('trim', wbox(0.12, 0.12, 0.1), 0, h + 2.95, 0.42); add('glass', wbox(0.7, 0.7, 0.06), 0, h + 1.1, 0.075); add('trim', wbox(0.9, 0.9, 0.06), 0, h + 1.1, 0.0); }   // v2b: glass clear of the trim (no flicker)   // attic round-ish window
+    if (H.gable) { add('trim', wbox(0.12, 0.12, 0.1), 0, h + 2.95, 0.42); add('trim', wbox(0.9, 0.9, 0.06), 0, h + 1.1, 0.09); add('glass', wbox(0.7, 0.7, 0.06), 0, h + 1.1, 0.12); }   // v2c: frame 5 cm proud of the gable wall (front 0.07), glass 3 cm proud of the frame - no flicker at 60 m+   // attic round-ish window
     if (H.chimney) { add('brick:#9a4a3a', wbox(0.7, 2.6, 0.7), H.w * 0.3, h + 1.5, -H.d * 0.7); add('stone', wbox(0.85, 0.14, 0.85), H.w * 0.3, h + 2.85, -H.d * 0.7); }
     const win = (wx: number, wy: number, ww = 1.15, wh = 1.45, box = false) => {
       add('trim', wbox(ww + 0.26, wh + 0.26, 0.1), wx, wy, 0.05); add('glass', wbox(ww, wh, 0.06), wx, wy, 0.08);
@@ -228,7 +228,7 @@ function build() {
   for (const H of seaHouses()) mk(H);
   // terrace retaining walls, steps up, railings, hedges; grass on top; the hill + woods behind
   for (const t of SEA.terraces) { bag.add('quay', wbox(200, t.y, 2.2), 0, t.y / 2, t.z0 - 1.1);
-    bag.add('grass', wbox(200, 0.1, 14), 0, t.y + 0.0, t.z0 + 6.5); bag.add('pave', wbox(200, 0.1, 2.4), 0, t.y + 0.02, t.z0 + 1.2);
+    bag.add('grass', wbox(200, 0.1, 11.1), 0, t.y + 0.0, t.z0 + 7.95); /* v2c: grass starts where the paving ends (they overlapped 2 cm apart -> flicker) */ bag.add('pave', wbox(200, 0.1, 2.4), 0, t.y + 0.02, t.z0 + 1.2);
     for (let x = -96; x <= 96; x += 1.6) bag.add('rail', new THREE.CylinderGeometry(0.035, 0.035, 0.8, 6), x, t.y + 0.45, t.z0 - 0.15);
     bag.add('rail', wbox(200, 0.05, 0.05), 0, t.y + 0.85, t.z0 - 0.15);
     const n = Math.round(t.y / 0.2), rise = t.y / n, run = 0.3;   // stone stairs up to each terrace
