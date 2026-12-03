@@ -42,7 +42,7 @@ const SINGLE_HW: Record<string, number> = {ECU: 1.0, CU: 0.8, MCU: 0.6, MS: 0.46
 
 export type Issue = {f: number; t: number; key: string; kind: string; msg: string};
 export function check(step = 2, from = 0, to = TOTAL, v2 = false) {
-  const cam = new THREE.PerspectiveCamera(40, ASPECT, 0.05, 80), out: Issue[] = [];
+  const cam = new THREE.PerspectiveCamera(40, ASPECT, 0.05, 160), out: Issue[] = [];
   for (let fr = from; fr < to; fr += step) {
     const rt = fr / 30; if (inWhip(rt)) continue;
     const c = camAt(rt);

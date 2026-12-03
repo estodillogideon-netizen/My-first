@@ -19,7 +19,7 @@ export const V5 = V4 || X('v5');
 
 /** time of day / light setup per story beat (todAt): day street, golden-hour street (later beats), practical-lit workshop interior */
 /** indoor (ENGINE v1.1): daylight interior (the grocery) - day rig, calmer colour so teal/blue tiles and shelves do not clip */
-export type Tod = 'day' | 'golden' | 'workshop' | 'indoor' | 'roblox' | 'rbxsoft' | 'rbxnight' | 'rbxkitchen' | 'rbxdayin' | 'rbxday' | 'rbxhouse' | 'rbxdark';
+export type Tod = 'day' | 'golden' | 'workshop' | 'indoor' | 'roblox' | 'rbxsoft' | 'rbxnight' | 'rbxkitchen' | 'rbxdayin' | 'rbxday' | 'rbxhouse' | 'rbxdark' | 'rbxdusk' | 'rbxdawn' | 'rbxvoid';
 
 /** soft 5-step toon ramp (linear filtered): deep, slightly cool core shadow -> clean white. Replaces v3 `ramp` (0.47/0.75/1.0 nearest). */
 export const LOOK_RAMP = (() => {
@@ -358,3 +358,32 @@ LOOK_BG.rbxhouse = '#cfe2f6';
 LOOK_GRADE.rbxhouse = {ky: [0.0, 0.055, 0.18, 0.44, 0.72, 0.895, 0.985], sat: [1.04, 1.1, 1.0], tintS: [0.004, -0.004], tintM: [0.003, 0.0], tintH: [-0.004, 0.006], vig: [0.18, 0.42]};
 if (LOOK_COLOUR) LOOK_COLOUR.rbxhouse = {vib: [0.0, 0.08, 0.3, 0.5], hue: [0.0, 0.0, 0.0, 0.0], hue2: [0.0, 0.95]};
 (LOOK_POST as any).rbxhouse = {ink: false, noise: 0.008, bloomI: 0.06, bloomT: 0.97, dof: 1.25, ao: XV('hao', 0.6)};
+
+// ---- 05_lights_out v2 (2026-12-03): seaside town.
+// 'rbxdusk': sunset over the sea — low warm sun from the water side (-z) on the pastel fronts, violet-blue sky fill, long soft shadows.
+(LOOK_LIGHT as any).rbxdusk = {sun: '#ffb070', sunI: XV('usun', 3.6), sunOff: [-7, 3.2, -9] as [number, number, number],
+  skyFill: '#8a86b8', groundFill: '#6a5048', hemiI: XV('uhemi', 1.1), amb: '#b09ab0', ambI: 0.3,
+  rim: '#ffc890', rimI: 1.0, bounce: '#ffb88a', bounceI: 0.3, shadowRadius: 10};
+(LOOK_FOG as any).rbxdusk = {color: '#b28a96', near: 60, far: 300};
+LOOK_SKY.rbxdusk = LOOK_SKY.day; LOOK_CHAR_TINT.rbxdusk = '#fff0e4'; LOOK_HALO.rbxdusk = {color: '#ffd0a0', opacity: 0.0}; LOOK_BG.rbxdusk = '#c08a8a';
+LOOK_GRADE.rbxdusk = {ky: [0.0, 0.07, 0.22, 0.48, 0.74, 0.91, 0.99], sat: [0.95, 1.05, 0.95], tintS: [0.012, 0.006], tintM: [-0.006, 0.006], tintH: [-0.01, 0.006], vig: [0.22, 0.45]};
+if (LOOK_COLOUR) LOOK_COLOUR.rbxdusk = {vib: [0.0, 0.08, 0.3, 0.5], hue: [0.0, 0.0, 0.0, 0.0], hue2: [0.0, 0.95]};
+(LOOK_POST as any).rbxdusk = {ink: false, noise: 0.01, bloomI: 0.5, bloomT: 0.82, dof: 1.25};
+// 'rbxdawn': sunrise ending — soft pink-gold sun from the east end of the bay, bright sky fill (relief after the dark).
+(LOOK_LIGHT as any).rbxdawn = {sun: '#ffd6a8', sunI: XV('wsun', 3.8), sunOff: [9, 4.2, -8] as [number, number, number],
+  skyFill: '#c8d4f0', groundFill: '#c8b0a0', hemiI: XV('whemi', 1.4), amb: '#e8dce8', ambI: 0.36,
+  rim: '#ffe2c0', rimI: 0.9, bounce: '#ffd8b8', bounceI: 0.3, shadowRadius: 10};
+(LOOK_FOG as any).rbxdawn = {color: '#e0c8c8', near: 60, far: 300};
+LOOK_SKY.rbxdawn = LOOK_SKY.day; LOOK_CHAR_TINT.rbxdawn = '#fff6ee'; LOOK_HALO.rbxdawn = {color: '#ffe0c0', opacity: 0.0}; LOOK_BG.rbxdawn = '#e8d0c8';
+LOOK_GRADE.rbxdawn = {ky: [0.0, 0.08, 0.235, 0.5, 0.76, 0.92, 0.99], sat: [1.0, 1.05, 0.96], tintS: [0.008, 0.004], tintM: [0.0, 0.004], tintH: [-0.006, 0.006], vig: [0.14, 0.38]};
+if (LOOK_COLOUR) LOOK_COLOUR.rbxdawn = {vib: [0.0, 0.08, 0.3, 0.5], hue: [0.0, 0.0, 0.0, 0.0], hue2: [0.0, 0.95]};
+(LOOK_POST as any).rbxdawn = {ink: false, noise: 0.008, bloomI: 0.35, bloomT: 0.88, dof: 1.25};
+// 'rbxvoid': UNDER THE BED — endless black. No moon, almost no fill: the glow duck (story point light) is the only key.
+(LOOK_LIGHT as any).rbxvoid = {sun: '#9aa4b8', sunI: 0.12, sunOff: [-4, 10, 5] as [number, number, number],
+  skyFill: '#2a2e38', groundFill: '#0a0a0c', hemiI: 0.22, amb: '#30343e', ambI: 0.12,
+  rim: '#8a96b0', rimI: 0.25, bounce: '#101012', bounceI: 0.0, shadowRadius: 8};
+(LOOK_FOG as any).rbxvoid = {color: '#050608', near: 14, far: 80};   // far enough for the 'all forty-three' wide
+LOOK_SKY.rbxvoid = LOOK_SKY.day; LOOK_CHAR_TINT.rbxvoid = '#f4f6ee'; LOOK_HALO.rbxvoid = {color: '#dfff9a', opacity: 0.0}; LOOK_BG.rbxvoid = '#050608';
+LOOK_GRADE.rbxvoid = {ky: [0.0, 0.1, 0.32, 0.6, 0.82, 0.95, 0.995], sat: [0.6, 0.85, 0.95], tintS: [-0.03, 0.004], tintM: [-0.008, 0.0], tintH: [0.006, -0.002], vig: [0.24, 0.55]};
+if (LOOK_COLOUR) LOOK_COLOUR.rbxvoid = {vib: [0.0, 0.08, 0.3, 0.5], hue: [0.0, 0.0, 0.0, 0.0], hue2: [0.0, 0.95]};
+(LOOK_POST as any).rbxvoid = {ink: false, noise: 0.014, bloomI: 0.9, bloomT: 0.65, dof: 1.25};

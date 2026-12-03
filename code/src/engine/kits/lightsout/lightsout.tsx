@@ -123,6 +123,9 @@ export type HandP = {
   spread?: number;
   arm?: number;   // length of forearm drawn behind the wrist (m, it disappears into the dark)
   rimK?: number;
+  curls?: number[]; // v2 (2026-12-03): per-finger extra curl [index, middle, ring, little] added to curl (e.g. [-1, 1, 1, 1] = pointing)
+  thumbCurl?: number;
+  rx?: number; rz?: number;   // v2: tilt (rx, + = fingers down) and roll (rz = PI: palm up, cupping) — rotation order YXZ
 };
 /** a giant hand made of darkness, palm down, blocky Roblox proportions, fingers with 3 joints. Children use local space: +z = fingers. */
 export const ShadowHand: React.FC<{h: HandP}> = ({h}) => {
@@ -149,12 +152,13 @@ export const ShadowHand: React.FC<{h: HandP}> = ({h}) => {
   rig.palm.rotation.x = -0.18 * lift;
   rig.fingers.forEach((segs, i) => { const ph = cr * Math.PI * 2 + i * 1.3, walk = cr > 0 ? Math.max(0, Math.sin(ph)) : 0;
     segs[0].rotation.y = (i - 1.5) * 0.09 * sp * 2;
-    segs[0].rotation.x = -0.35 * lift - 0.35 * walk + 0.55 * curl;   // + = curl down (toward the floor / into a fist)
-    segs[1].rotation.x = 0.35 * lift + 0.55 * walk + 1.1 * curl;
-    segs[2].rotation.x = 0.25 * lift + 0.35 * walk + 1.0 * curl; });
-  rig.th[0].rotation.x = 0.6 * curl; rig.th[1].rotation.x = 0.8 * curl; rig.th[0].parent!.rotation.y = -0.7 + 0.6 * curl;
+    const fc = Math.max(-0.2, Math.min(1.1, curl + (h.curls?.[i] ?? 0)));   // i 0 = index (next to the thumb) .. 3 = little
+    segs[0].rotation.x = -0.35 * lift - 0.35 * walk + 0.55 * fc;   // + = curl down (toward the floor / into a fist)
+    segs[1].rotation.x = 0.35 * lift + 0.55 * walk + 1.1 * fc;
+    segs[2].rotation.x = 0.25 * lift + 0.35 * walk + 1.0 * fc; });
+  const tc = h.thumbCurl ?? curl; rig.th[0].rotation.x = 0.6 * tc; rig.th[1].rotation.x = 0.8 * tc; rig.th[0].parent!.rotation.y = -0.7 + 0.6 * tc;
   ((rig.mat.userData as any).u.uRim.value as THREE.Color).set('#262b36').multiplyScalar(h.rimK ?? 1);
-  return <group position={h.p} rotation={[0, h.ry, 0]} scale={s}><primitive object={rig.g} /></group>;
+  return <group position={h.p} rotation={new THREE.Euler(h.rx ?? 0, h.ry, h.rz ?? 0, 'YXZ')} scale={s}><primitive object={rig.g} /></group>;
 };
 
 // ------------------------------------------------------------------ nina's beanie (dropped on the floor)

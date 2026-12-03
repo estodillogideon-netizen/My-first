@@ -17,7 +17,7 @@ export type RWho = 'kid' | 'dad' | 'mom' | 'leo' | 'maya' | 'sam' | 'nina' | 'ol
 export type RExpr = 'laugh' | 'smile' | 'grin' | 'wow' | 'neutral' | 'scared' | 'angry' | 'sad' | 'sleep' | 'blank' | 'worried' | 'trance';   // blank = no face (2026-11-29)   // sleep (2026-11-29): closed eyes
 export const RWHO: RWho[] = ['leo', 'kid', 'maya', 'sam', 'nina', 'dad', 'ollie', 'mom', 'mrsgreen', 'icecream'];
 export const REXPR_BASE: RExpr[] = ['neutral', 'smile', 'scared', 'angry', 'sad'];
-export type RobloxP = {ikWalk?: boolean; who: RWho; p: [number, number, number]; ry: number;
+export type RobloxP = {ikWalk?: boolean; who: RWho | (string & {}); p: [number, number, number]; ry: number;
   talk?: number;   // v7 (2026-11-30) lip sync: mouth opening 0..1 this frame (0 closed .. 1 wide); eyes + brows keep the expression
   walk?: number;   // walk phase in steps (0 = standing). Grows with distance walked: walk = distance / stepLen.
   stride?: number; // 0..1 how much of the gait is on (0 = standing pose, blends feet in); >= 1.3 also means "run" when `run` is not given
@@ -683,10 +683,228 @@ const SPECS: Record<RWho, Spec> = {
     }},
 };
 
+// ======================================================== WARDROBE (2026-12-03, 05_lights_out): dress any number of characters
+// A Look = body type + skin + hair style + top + trousers + shoes + hat/scarf/glasses. registerLook(key, look) makes `key`
+// usable as `who` (<Roblox c={{who: key, ...}} />). Layered "nice" clothes: collars, plackets, buttons, toggles, quilting, prints.
+export type LookBody = 'boy' | 'girl' | 'small' | 'teen' | 'man' | 'woman' | 'old' | 'oldw' | 'tall';
+export type LookTop = {kind: 'hoodie' | 'jacket' | 'sweater' | 'raincoat' | 'peacoat' | 'pajamas' | 'nightie' | 'dress' | 'cardigan' | 'overalls' | 'robe' | 'longcoat' | 'puffer' | 'tee' | 'apron';
+  col: string; col2?: string; col3?: string; print?: 'stars' | 'moons' | 'stripes' | 'checks' | 'dots' | 'anchor' | 'hearts' | 'dinos'};
+export type Look = {body: LookBody; skin: string; face?: FaceO;
+  hair: {color: string; style: 'short' | 'spiky' | 'bob' | 'long' | 'pigtails' | 'ponytail' | 'bun' | 'bald' | 'curly' | 'buzz' | 'side'; tie?: string};
+  top: LookTop; pants?: {col: string; weave?: Weave; shorts?: boolean}; shoes?: {col: string; sole?: string; toe?: string; laces?: string; boots?: boolean; slippers?: boolean};
+  hat?: {kind: 'beanie' | 'cap' | 'souwester' | 'brim' | 'bucket' | 'beret' | 'sailor'; col: string; col2?: string}; scarf?: string; glasses?: string};
+const BODY: Record<LookBody, Omit<Spec, 'skin' | 'face' | 'hair' | 'build' | 'head'>> = {
+  boy: {stud: 0.285, legH: 2.15, torsoH: 1.7, torsoW: 1.92, depth: 1.0, arm: 0.98, headW: 1.36, headD: 1.2, headH: 1.36, lowH: 0.26, hipSway: 1.1, stepLen: 0.5, ankle: 0.3},
+  teen: {stud: 0.3, legH: 2.2, torsoH: 1.74, torsoW: 1.9, depth: 0.98, arm: 0.96, headW: 1.32, headD: 1.18, headH: 1.32, lowH: 0.26, hipSway: 1.1, stepLen: 0.52, ankle: 0.3},
+  girl: {stud: 0.28, legH: 2.05, torsoH: 1.64, torsoW: 1.88, depth: 0.98, arm: 0.95, headW: 1.32, headD: 1.18, headH: 1.34, lowH: 0.26, hipSway: 1.3, stepLen: 0.48},
+  small: {stud: 0.245, legH: 1.62, torsoH: 1.42, torsoW: 1.84, depth: 0.98, arm: 0.92, headW: 1.46, headD: 1.28, headH: 1.44, lowH: 0.24, hipSway: 1.2, stepLen: 0.38, ankle: 0.28},
+  man: {stud: 0.345, legH: 1.95, torsoH: 2.05, torsoW: 2.05, depth: 1.02, arm: 1.0, headW: 1.26, headD: 1.16, headH: 1.3, lowH: 0.26, hipSway: 0.7, stepLen: 0.56},
+  woman: {stud: 0.33, legH: 1.9, torsoH: 1.85, torsoW: 1.9, depth: 0.95, arm: 0.9, headW: 1.24, headD: 1.14, headH: 1.28, lowH: 0.3, hipSway: 1.5, stepLen: 0.5},
+  old: {stud: 0.335, legH: 1.78, torsoH: 2.1, torsoW: 2.2, depth: 1.2, arm: 1.04, headW: 1.3, headD: 1.2, headH: 1.3, lowH: 0.3, hipSway: 0.6, stepLen: 0.48},
+  oldw: {stud: 0.31, legH: 1.72, torsoH: 1.86, torsoW: 1.92, depth: 1.02, arm: 0.9, headW: 1.26, headD: 1.16, headH: 1.3, lowH: 0.3, hipSway: 1.0, stepLen: 0.42},
+  tall: {stud: 0.42, legH: 2.7, torsoH: 2.45, torsoW: 1.8, depth: 0.92, arm: 0.82, headW: 1.12, headD: 1.06, headH: 1.2, lowH: 0.3, hipSway: 0.3, stepLen: 0.72},
+};
+const HAIR: Record<Look['hair']['style'], Omit<HairSpec, 'color'>> = {
+  short: {front: 0.55, side: 0.3, back: -0.35, thick: 0.05, clumps: 30, clumpAmp: 0.03, lift: 0.1, part: 0.5},
+  spiky: {front: 0.5, side: 0.15, back: -0.45, thick: 0.1, clumps: 26, clumpAmp: 0.07, lift: 0.12, spikes: 7},
+  side: {front: 0.42, side: 0.1, back: -0.45, thick: 0.07, clumps: 30, clumpAmp: 0.03, lift: 0.04, part: 0.6},
+  bob: {front: 0.4, side: -0.62, back: -0.72, thick: 0.13, clumps: 34, clumpAmp: 0.025, lift: 0.02, part: -0.4},
+  long: {front: 0.45, side: -0.75, back: -0.95, thick: 0.12, clumps: 40, clumpAmp: 0.025, lift: 0.0, part: 0},
+  pigtails: {front: 0.6, side: 0.05, back: -0.4, thick: 0.08, clumps: 34, clumpAmp: 0.03, lift: 0.05, part: 0},
+  ponytail: {front: 0.55, side: 0.1, back: -0.2, thick: 0.07, clumps: 30, clumpAmp: 0.03, lift: 0.02},
+  bun: {front: 0.55, side: -0.4, back: -0.6, thick: 0.1, clumps: 22, clumpAmp: 0.05, lift: 0.08, part: -0.45},
+  bald: {front: 1.3, side: 1.3, back: 1.3, thick: 0.0, clumps: 1, clumpAmp: 0},
+  curly: {front: 0.5, side: 0.0, back: -0.5, thick: 0.16, clumps: 50, clumpAmp: 0.06, lift: 0.1},
+  buzz: {front: 0.6, side: 0.3, back: -0.4, thick: 0.015, clumps: 60, clumpAmp: 0.005},
+};
+const SPH = () => cached('sph', () => new THREE.SphereGeometry(1, 20, 14));
+const blob = (m: THREE.Material, x: number, y: number, z: number, sx: number, sy = sx, sz = sx) => { const o = mesh(SPH(), m, x, y, z); o.scale.set(sx, sy, sz); return o; };
+const btnG = () => cached('wbtn', () => { const g = new THREE.CylinderGeometry(0.06, 0.06, 0.035, 16); g.rotateX(Math.PI / 2); return g; });
+/** repeating print fabric (pyjamas, dresses): pattern drawn over the knit base */
+function printFab(base: string, acc: string, kind: NonNullable<LookTop['print']>, rep = 2) {
+  const key = 'print' + base + acc + kind + rep; if (MATS.has(key)) return MATS.get(key)!;
+  const t = canvasTex(key, 256, 256, (g, w, h) => {
+    g.drawImage(weave(base, 'cotton').image as HTMLCanvasElement, 0, 0, w, h); g.fillStyle = acc; g.strokeStyle = acc;
+    const star = (x: number, y: number, r: number) => { g.beginPath(); for (let k = 0; k < 10; k++) { const a = k * Math.PI / 5 - Math.PI / 2, rr = k % 2 ? r * 0.45 : r; g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } g.closePath(); g.fill(); };
+    if (kind === 'stripes') { for (let y = 0; y < h; y += 64) g.fillRect(0, y, w, 26); }
+    else if (kind === 'checks') { g.globalAlpha = 0.55; for (let x = 0; x < w; x += 64) g.fillRect(x, 0, 28, h); for (let y = 0; y < h; y += 64) g.fillRect(0, y, w, 28); g.globalAlpha = 1; }
+    else if (kind === 'dots') { for (let y = 16; y < h; y += 42) for (let x = (y / 42) % 2 ? 37 : 16; x < w; x += 42) { g.beginPath(); g.arc(x, y, 7, 0, 7); g.fill(); } }
+    else if (kind === 'stars') { for (const [x, y, r] of [[40, 40, 18], [150, 70, 13], [220, 180, 17], [90, 170, 14], [190, 20, 9], [20, 230, 10], [130, 240, 8]]) star(x, y, r); }
+    else if (kind === 'moons') { for (const [x, y] of [[50, 50], [180, 110], [80, 190], [220, 230]]) { g.beginPath(); g.arc(x, y, 20, 0, 7); g.fill(); g.save(); g.globalCompositeOperation = 'destination-out'; g.beginPath(); g.arc(x + 10, y - 6, 17, 0, 7); g.fill(); g.restore(); }
+      for (const [x, y] of [[140, 30], [30, 130], [200, 40], [150, 200]]) star(x, y, 8); }
+    else if (kind === 'hearts') { for (const [x, y] of [[50, 50], [180, 90], [90, 180], [210, 220]]) { g.beginPath(); g.moveTo(x, y + 14); g.bezierCurveTo(x - 26, y - 4, x - 12, y - 24, x, y - 9); g.bezierCurveTo(x + 12, y - 24, x + 26, y - 4, x, y + 14); g.fill(); } }
+    else if (kind === 'anchor') { g.lineWidth = 7; g.lineCap = 'round'; for (const [x, y] of [[64, 64], [192, 192]]) { g.beginPath(); g.moveTo(x, y - 30); g.lineTo(x, y + 28); g.stroke(); g.beginPath(); g.arc(x, y - 36, 7, 0, 7); g.stroke();
+      g.beginPath(); g.moveTo(x - 16, y - 16); g.lineTo(x + 16, y - 16); g.stroke(); g.beginPath(); g.arc(x, y + 6, 24, 0.25, Math.PI - 0.25); g.stroke(); } }
+    else if (kind === 'dinos') { for (const [x, y] of [[60, 70], [190, 190]]) { g.beginPath(); g.ellipse(x, y, 30, 16, 0, 0, 7); g.fill(); g.fillRect(x + 18, y - 34, 12, 30); g.beginPath(); g.ellipse(x + 30, y - 36, 14, 9, 0, 0, 7); g.fill();
+      g.fillRect(x - 18, y + 8, 8, 18); g.fillRect(x + 8, y + 8, 8, 18); g.beginPath(); g.moveTo(x - 28, y); g.lineTo(x - 56, y + 12); g.lineTo(x - 26, y + 10); g.fill(); } }
+  });
+  const map = t.clone(); map.needsUpdate = true; map.repeat.set(rep, rep);
+  const m = new THREE.MeshStandardMaterial({map, bumpMap: weave(base, 'knit', true), bumpScale: 0.01, roughness: 0.82, metalness: 0}); MATS.set(key, m); return m;
+}
+/** a lofted hem (skirt / coat tail / robe) hanging from the hips: length len (studs), flare */
+function hemLoft(b: Builder, m: THREE.Material, len: number, flare: number, pleats = 0, open = false) {
+  const {hips, s} = b, W = s.torsoW, D = s.depth;
+  const R: Ring[] = []; for (let i = 0; i <= 10; i++) { const t = i / 10; R.push({y: -t * len, rx: W / 2 + 0.05 + t * flare, rz: D / 2 + 0.06 + t * flare * 0.9}); }
+  R.unshift({y: 0, rx: 0, rz: 0}); R.push({y: -len - 0.01, rx: W / 2 + 0.05 + flare + 0.02, rz: D / 2 + 0.06 + flare * 0.9 + 0.02}, {y: -len + 0.06, rx: W / 2 - 0.1, rz: D / 2 - 0.1}); R.reverse();
+  const sk = mesh(loft(R, 3.4, 80, pleats ? {disp: (th, t) => 0.025 * Math.abs(Math.sin(th * pleats)) * Math.min(1, (1 - t) * 1.5)} : (open ? {th0: -2.95, th1: 2.95} : {})), m, 0, 0.02, 0);
+  if (open) (sk.material as THREE.Material).side = THREE.DoubleSide;
+  sk.name = 'skirt'; sk.userData.base = (sk.geometry.attributes.position.array as Float32Array).slice(); sk.userData.len = len; hips.add(sk);
+  for (const t of b.thigh) for (const o of t.children) if ((o as THREE.Mesh).isMesh) o.scale.set(0.86, 1, 0.88);
+  return sk;
+}
+function lookSpec(L: Look): Spec {
+  const B = BODY[L.body], T = L.top, c2 = T.col2 ?? '#f4f1ea', c3 = T.col3 ?? shade(T.col, -0.12);
+  const hair: HairSpec = {color: L.hair.color, ...HAIR[L.hair.style]};
+  return {...B, skin: L.skin, face: L.face ?? {}, hair,
+    head: (hb) => { const {head, hairM, s, Hh} = hb, st = L.hair.style; seed = Math.round(Hh * 1000) % 97 + 3;
+      if (st === 'spiky') { for (let i = 0; i < 7; i++) { const a = -0.9 + (i / 8) * 1.8 + (rnd() - 0.5) * 0.2, r = 0.22 + rnd() * 0.25;
+          head.add(tuft(hairM, 0.17 + rnd() * 0.05, 0.24 + rnd() * 0.14, [Math.sin(a) * r * 1.2, Hh + 0.06, Math.cos(a) * r * 0.5 - 0.05], [Math.sin(a) * 0.6, 1, (rnd() - 0.6) * 0.8])); }
+        for (let i = 0; i < 4; i++) { const x = -0.36 + i * 0.24; head.add(tuft(hairM, 0.15, 0.24 + rnd() * 0.08, [x, Hh * 0.74, s.headD / 2 - 0.04], [x * 0.5, -1, 0.55])); } }
+      if (st === 'side') head.add(mesh(cached('wside' + s.headW, () => loft(capsRings(s.headW * 0.4, 0.28, 0.2, 0.1, 0.1), 2.4, 40)), hairM, -0.1, Hh + 0.0, s.headD * 0.2, 0.35, 0, 0.12));
+      if (st === 'short' && L.body !== 'small') head.add(mesh(cached('wquiff' + s.headW, () => loft(capsRings(s.headW * 0.4, 0.3, 0.2, 0.1, 0.1), 2.4, 40)), hairM, 0.06, Hh + 0.0, s.headD * 0.16, 0.3, 0, -0.06));
+      if (st === 'bob' || st === 'long') {   // hair falling behind the head (+ to the shoulders when long), soft fringe
+        const len = st === 'long' ? 1.25 : 0.6;
+        head.add(mesh(rb(s.headW + 0.12, len, 0.36, 0.17), hairM, 0, Hh - len / 2 + 0.05, -s.headD / 2 + 0.06));
+        for (const sx of [-1, 1]) head.add(mesh(rb(0.22, len * 0.85, s.headD * 0.7, 0.1), hairM, sx * (s.headW / 2 + 0.04), Hh - len * 0.45, -0.12));
+        head.add(mesh(cached('wfringe' + s.headW, () => loft(capsRings(s.headW * 0.4, 0.2, 0.3, 0.1, 0.15), 2.4, 32)), hairM, -0.12, Hh * 0.74, s.headD * 0.38, 0.3, 0, 0.25)); }
+      if (st === 'pigtails') { const tie = mat(L.hair.tie ?? '#ff5fa2', 0.45);
+        for (const sx of [-1, 1]) { const g = new THREE.Group(); g.position.set(sx * (s.headW / 2 - 0.02), Hh * 0.05, -0.16); g.rotation.set(0.12, 0, sx * 0.62); head.add(g);
+          g.add(blob(tie, 0, 0.02, 0, 0.15, 0.09, 0.15));
+          for (let k = 0; k < 4; k++) { const r = 0.18 - k * 0.018; g.add(blob(hairM, (k % 2 ? 1 : -1) * 0.02, -0.12 - k * 0.15, 0, r, r * 1.2, r * 0.9)); }
+          g.add(tuft(hairM, 0.11, 0.2, [0, -0.72, 0], [0, -1, 0])); } }
+      if (st === 'ponytail') { const tie = mat(L.hair.tie ?? '#3a7bd5', 0.45);
+        head.add(blob(tie, 0, Hh * 0.55, -s.headD / 2 - 0.02, 0.13, 0.13, 0.08));
+        head.add(tuft(hairM, 0.2, 0.9, [0, Hh * 0.55, -s.headD / 2 - 0.05], [0, -0.85, -0.5])); }
+      if (st === 'bun') { head.add(mesh(cached('wbun', () => loft(capsRings(0.32, 0.3, 0.46, 0.2, 0.2), 2, 32, {disp: (th) => 0.03 * Math.abs(Math.sin(th * 6))})), hairM, 0, Hh + 0.12, -s.headD * 0.25, -0.5));
+        head.add(mesh(new THREE.TorusGeometry(0.25, 0.05, 10, 24), mat(L.hair.tie ?? '#f0c24a', 0.4), 0, Hh + 0.0, -s.headD * 0.22, -0.5 - Math.PI / 2)); }
+      if (st === 'bald') {   // shiny top, a horseshoe of hair round the back and sides
+        for (const sx of [-1, 1]) head.add(mesh(rb(0.16, 0.42, s.headD * 0.62, 0.08), hairM, sx * (s.headW / 2 + 0.03), -0.02, -0.12));
+        head.add(mesh(rb(s.headW * 0.9, 0.42, 0.16, 0.08), hairM, 0, -0.02, -s.headD / 2 - 0.02)); }
+      if (st === 'curly') for (let i = 0; i < 26; i++) { const a = rnd() * Math.PI * 2, u = rnd() * 0.9;
+        const x = Math.sin(a) * (s.headW / 2) * Math.cos(u * 1.2), z = Math.cos(a) * (s.headD / 2) * Math.cos(u * 1.2) - 0.05, y = Hh * (0.25 + u * 0.8);
+        if (z > s.headD * 0.3 && y < Hh * 0.8) continue; head.add(blob(hairM, x * 1.02, y, z * 1.02, 0.17 + rnd() * 0.06)); }
+      if (L.hat) { const H = L.hat, rx = s.headW / 2 + 0.11, rz = s.headD / 2 + 0.11;
+        if (H.kind === 'beanie') { const knit = dsided(fab(H.col, 'rib', 6, 0.03)), h = 0.72, g = new THREE.Group(); g.position.set(0, Hh - 0.36, -0.02); g.rotation.x = -0.08; head.add(g);
+          g.add(mesh(hatShell('wbeanie' + s.headW, rx, rz, h, 0.4, (th, t) => 0.012 * Math.sin(th * 30) * t), knit, 0, h / 2, 0));
+          g.add(mesh(hatShell('wbcuff' + s.headW, rx + 0.04, rz + 0.04, 0.24, 0.03), fab(shade(H.col, -0.06), 'rib', 6, 0.03), 0, 0.12, 0));
+          g.add(blob(fab(H.col2 ?? '#f6ecd8', 'knit', 1, 0.03), 0, h + 0.12, 0, 0.2)); }
+        if (H.kind === 'cap') { const cap = dsided(fab(H.col, 'twill', 2, 0.012)), h = 0.6, g = new THREE.Group(); g.position.set(0, Hh - 0.3, 0); g.rotation.x = -0.12; head.add(g);
+          g.add(mesh(hatShell('wcap' + s.headW, rx - 0.01, rz - 0.01, h, 0.38), cap, 0, h / 2, 0));
+          g.add(mesh(rb(s.headW * 0.84, 0.05, 0.62, 0.024), fab(H.col2 ?? shade(H.col, -0.1), 'twill', 1, 0.01), 0, 0.03, rz + 0.24, 0.12));
+          g.add(blob(mat(H.col2 ?? '#ffffff', 0.5), 0, h, 0, 0.07, 0.035, 0.07)); }
+        if (H.kind === 'souwester' || H.kind === 'bucket' || H.kind === 'brim' || H.kind === 'sailor') {
+          const tall = H.kind === 'brim', h = tall ? 0.85 : H.kind === 'sailor' ? 0.42 : 0.6, m = dsided(H.kind === 'souwester' ? mat(H.col, 0.3) : fab(H.col, H.kind === 'brim' ? 'tweed' : 'twill', 2, 0.015));
+          const g = new THREE.Group(); g.position.set(0, Hh - (tall ? 0.22 : 0.28), 0); g.rotation.x = H.kind === 'souwester' ? 0.12 : 0; head.add(g);
+          g.add(mesh(hatShell('wcrown' + H.kind + s.headW, rx - 0.02, rz - 0.02, h, tall ? 0.15 : 0.35), m, 0, h / 2, 0));
+          const br = H.kind === 'brim' ? 1.05 : H.kind === 'souwester' ? 0.62 : H.kind === 'sailor' ? 0.1 : 0.36;
+          const brim = mesh(cached('wbrim' + H.kind + s.headW, () => new THREE.CylinderGeometry(rx + br * 0.9, rx + br, 0.05, 40)), m, 0, 0.03, H.kind === 'souwester' ? -0.12 : 0);
+          brim.scale.set(1, 1, H.kind === 'souwester' ? 1.25 : 1); g.add(brim);
+          if (H.col2) g.add(mesh(hatShell('wband' + H.kind + s.headW, rx + 0.0, rz + 0.0, 0.16, 0.03), mat(H.col2, 0.6), 0, 0.12, 0)); }
+        if (H.kind === 'beret') { const g = new THREE.Group(); g.position.set(0.05, Hh - 0.05, -0.02); g.rotation.z = -0.25; head.add(g);
+          g.add(blob(fab(H.col, 'knit', 2, 0.02), 0, 0.05, 0, rx + 0.08, 0.16, rz + 0.06)); g.add(blob(mat(H.col, 0.7), 0, 0.2, 0, 0.04, 0.08, 0.04)); } }
+      if (L.glasses) glasses(hb, L.glasses, 0.12);
+    },
+    build: (b) => {
+      const {chest, hips, s} = b, W = s.torsoW, D = s.depth, upH = s.torsoH - s.lowH, k = T.kind;
+      const knitK: Weave = k === 'sweater' ? 'cable' : k === 'hoodie' || k === 'puffer' ? 'knit' : k === 'peacoat' || k === 'longcoat' ? 'tweed' : 'twill';
+      const main = T.print ? printFab(T.col, c2, T.print) : (k === 'raincoat' ? mat(T.col, 0.32) : fab(T.col, k === 'pajamas' || k === 'nightie' || k === 'tee' || k === 'dress' ? 'cotton' : knitK, 3, 0.02));
+      const accent = fab(c3, 'rib', 3, 0.03), under = fab(c2, 'cotton', 2, 0.01), gold = (() => { const m = mat('#d8b04a', 0.3); m.metalness = 0.7; return m; })();
+      const P = L.pants ?? {col: '#3f5f9a', weave: 'denim' as Weave};
+      const pantsM = k === 'pajamas' ? main : fab(P.col, P.weave ?? 'denim', 2, 0.015);
+      const Sh = L.shoes ?? {col: '#f2f0ec', sole: '#ffffff'};
+      const shoeM = Sh.slippers ? fab(Sh.col, 'knit', 1, 0.03) : Sh.boots ? mat(Sh.col, 0.35) : fab(Sh.col, 'leather', 1, 0.006);
+      let sleeve: THREE.Material = main, cuff: THREE.Material | undefined = accent, cuffH = 0.18;
+      // ---- torso base
+      chest.add(mesh(rb(W, upH + 0.1, D, 0.1), k === 'jacket' || k === 'cardigan' ? under : main, 0, upH / 2 - 0.05, 0));
+      hips.add(mesh(rb(W * 1.012, s.lowH + 0.08, D * 1.02, 0.07), k === 'overalls' ? fab(T.col, 'denim', 2, 0.015) : main, 0, s.lowH / 2 - 0.02, 0));
+      if (!['dress', 'nightie', 'robe', 'longcoat'].includes(k)) hips.add(mesh(rb(W * 0.99, 0.32, D * 0.97, 0.06), pantsM, 0, -0.12, 0));
+      const collarCrew = () => chest.add(mesh(rb(W * 0.5, 0.1, D * 0.6, 0.04), accent, 0, upH, 0.02));
+      if (k === 'hoodie') { collarCrew();
+        chest.add(mesh(rb(W * 0.62, upH * 0.3, 0.06, 0.03), fab(shade(T.col, -0.04), 'knit', 1, 0.02), 0, upH * 0.2, D / 2 + 0.005));
+        chest.add(mesh(rb(W * 0.72, 0.36, 0.5, 0.16), main, 0, upH - 0.02, -D * 0.33, -0.25));
+        for (const x of [-0.2, 0.2]) { chest.add(mesh(rb(0.06, 0.6, 0.05, 0.02), mat(c2, 0.7), x, upH * 0.72, D / 2 + 0.035, 0.05)); chest.add(mesh(rb(0.075, 0.1, 0.07, 0.02), mat('#cfc9bd', 0.4), x, upH * 0.72 - 0.33, D / 2 + 0.05)); }
+        hips.add(mesh(rb(W * 1.02, s.lowH + 0.04, D * 1.03, 0.07), accent, 0, s.lowH / 2 - 0.03, 0)); cuffH = 0.24; }
+      if (k === 'sweater' || k === 'tee') { collarCrew();
+        if (T.col2 && k === 'sweater') { chest.add(mesh(rb(W * 1.01, 0.3, D * 1.01, 0.05), fab(T.col2, 'knit', 2, 0.02), 0, upH * 0.62, 0)); chest.add(mesh(rb(W * 1.012, 0.08, D * 1.012, 0.03), fab(c3, 'knit', 2, 0.02), 0, upH * 0.62, 0)); }
+        if (k === 'sweater') hips.add(mesh(rb(W * 1.02, s.lowH + 0.04, D * 1.03, 0.07), accent, 0, s.lowH / 2 - 0.03, 0));
+        if (k === 'tee') { cuff = undefined; } }
+      if (k === 'jacket' || k === 'cardigan') {   // open layer over a shirt
+        const lay = k === 'cardigan' ? fab(T.col, 'cable', 2, 0.03) : fab(T.col, 'twill', 3, 0.02); sleeve = lay;
+        chest.add(mesh(rb(W, upH + 0.1, D * 0.9, 0.1), lay, 0, upH / 2 - 0.05, -0.06));
+        for (const sx of [-1, 1]) { chest.add(mesh(rb(W * 0.3, upH + 0.1, 0.14, 0.05), lay, sx * W * 0.35, upH / 2 - 0.05, D / 2 - 0.04));
+          if (k === 'jacket') { chest.add(mesh(rb(0.3, upH * 0.45, 0.07, 0.04), fab(shade(T.col, -0.06), 'twill', 1, 0.02), sx * W * 0.21, upH * 0.76, D / 2 + 0.05, 0, 0, sx * 0.3));
+            chest.add(mesh(rb(0.5, 0.07, 0.06, 0.02), mat(shade(T.col, -0.1)), sx * W * 0.34, upH * 0.28, D / 2 + 0.04)); }
+          else chest.add(mesh(rb(0.09, upH + 0.1, 0.13, 0.03), accent, sx * W * 0.21, upH / 2 - 0.05, D / 2 - 0.025)); }
+        if (k === 'cardigan') for (let i = 0; i < 3; i++) chest.add(mesh(btnG(), mat('#fff4d6', 0.3), W * 0.21, upH * (0.78 - i * 0.26), D / 2 + 0.05));
+        chest.add(mesh(rb(W * 1.0, 0.16, 0.5, 0.06), lay, 0, upH + 0.02, -D * 0.28));
+        hips.add(mesh(rb(W * 1.0, s.lowH + 0.1, D * 0.9, 0.08), lay, 0, s.lowH / 2 + 0.02, -0.06));
+        for (const sx of [-1, 1]) hips.add(mesh(rb(W * 0.3, s.lowH + 0.1, 0.14, 0.05), lay, sx * W * 0.35, s.lowH / 2 + 0.02, D / 2 - 0.04));
+        cuff = fab(shade(T.col, -0.08), k === 'cardigan' ? 'rib' : 'twill', 2, 0.02); cuffH = 0.16; }
+      if (k === 'raincoat' || k === 'peacoat' || k === 'longcoat' || k === 'puffer') {
+        // closed coat: placket, collar, buttons/toggles/zip, pocket flaps, a hem round the hips (long coats: a lofted tail)
+        const lap = k === 'peacoat' || k === 'longcoat';
+        chest.add(mesh(rb(W * 0.56, 0.2, D * 0.68, 0.07), main, 0, upH + 0.05, -0.02));   // stand collar
+        if (lap) for (const sx of [-1, 1]) chest.add(mesh(rb(0.34, upH * 0.5, 0.07, 0.04), fab(shade(T.col, -0.05), 'tweed', 1, 0.02), sx * W * 0.2, upH * 0.74, D / 2 + 0.03, 0, 0, sx * 0.32));
+        if (k === 'peacoat') for (const sx of [-1, 1]) for (const y of [0.18, 0.4, 0.6]) chest.add(mesh(btnG(), gold, sx * W * 0.2, upH * y, D / 2 + 0.04));
+        if (k === 'longcoat') for (const y of [0.15, 0.38, 0.6]) chest.add(mesh(btnG(), mat('#1a1614', 0.4), W * 0.08, upH * y, D / 2 + 0.04));
+        if (k === 'raincoat') { chest.add(mesh(rb(0.1, upH + 0.05, 0.05, 0.02), mat(shade(T.col, -0.12), 0.35), 0, upH / 2 - 0.02, D / 2 + 0.01));
+          for (const y of [0.2, 0.45, 0.7]) { chest.add(mesh(rb(0.26, 0.07, 0.07, 0.03), mat('#3a2a1e', 0.5), 0, upH * y, D / 2 + 0.05)); chest.add(mesh(rb(0.32, 0.03, 0.03, 0.01), mat('#2a2a2a', 0.6), 0.05, upH * y + 0.06, D / 2 + 0.04, 0, 0, 0.3)); }
+          chest.add(mesh(rb(W * 0.74, 0.4, 0.5, 0.18), main, 0, upH - 0.02, -D * 0.35, -0.25)); }   // hood down
+        if (k === 'puffer') { chest.add(mesh(rb(0.06, upH + 0.04, 0.04, 0.015), mat('#c9ccd2', 0.3), 0, upH / 2 - 0.02, D / 2 + 0.05));
+          for (let i = 0; i < 4; i++) chest.add(mesh(rb(W * 1.04, upH / 4 - 0.02, D * 1.06, 0.12), main, 0, upH * (i + 0.5) / 4 - 0.03, 0)); }
+        for (const sx of [-1, 1]) chest.add(mesh(rb(0.46, 0.08, 0.07, 0.03), mat(shade(T.col, -0.08), k === 'raincoat' ? 0.35 : 0.7), sx * W * 0.3, upH * 0.12, D / 2 + 0.04));
+        if (k === 'longcoat') hemLoft(b, main, s.legH * 0.78, 0.22, 0, false);
+        else hips.add(mesh(rb(W * 1.05, s.lowH + 0.42, D * 1.06, 0.1), main, 0, s.lowH / 2 - 0.15, 0));
+        if (k === 'peacoat') chest.add(mesh(rb(W * 0.4, 0.1, 0.05, 0.02), mat(c2, 0.6), 0, upH * 0.9, D / 2 + 0.01));
+        cuff = fab(shade(T.col, -0.08), k === 'raincoat' ? 'cotton' : 'rib', 2, 0.02); cuffH = 0.18; }
+      if (k === 'pajamas' || k === 'nightie') {   // piped collar + buttons (pyjamas), long gown (nightie)
+        for (const sx of [-1, 1]) chest.add(mesh(rb(0.42, 0.06, 0.3, 0.025), mat(c3, 0.7), sx * 0.22, upH + 0.03, D / 2 - 0.1, 0.3, sx * 0.4, 0));
+        if (k === 'pajamas') { chest.add(mesh(rb(0.09, upH + 0.05, 0.04, 0.02), mat(c3, 0.7), 0.05, upH / 2 - 0.02, D / 2 + 0.01));
+          for (let i = 0; i < 4; i++) chest.add(mesh(btnG(), mat('#fbf6ee', 0.3), 0.05, upH * (0.82 - i * 0.22), D / 2 + 0.04));
+          chest.add(mesh(rb(0.34, 0.3, 0.04, 0.02), main, -W * 0.27, upH * 0.6, D / 2 + 0.02)); chest.add(mesh(rb(0.36, 0.05, 0.05, 0.02), mat(c3, 0.7), -W * 0.27, upH * 0.74, D / 2 + 0.03)); }
+        else hemLoft(b, main, s.legH * 0.7, 0.16, 0);
+        cuff = mat(c3, 0.7); cuffH = 0.1; }
+      if (k === 'dress') { collarCrew(); hemLoft(b, main, s.legH * 0.5, 0.18, 9);
+        hips.add(mesh(rb(W * 1.02, 0.12, D * 1.03, 0.04), mat(c3, 0.5), 0, s.lowH - 0.02, 0)); cuff = undefined; }
+      if (k === 'robe') {   // bathrobe: shawl collar, tie belt, long hem
+        for (const sx of [-1, 1]) chest.add(mesh(rb(0.3, upH * 0.9, 0.12, 0.08), fab(c3, 'knit', 2, 0.03), sx * W * 0.13, upH * 0.55, D / 2 + 0.02, 0, 0, sx * 0.3));
+        hemLoft(b, main, s.legH * 0.66, 0.2, 0, false);
+        hips.add(mesh(rb(W * 1.06, 0.14, D * 1.08, 0.06), fab(c3, 'knit', 2, 0.03), 0, s.lowH - 0.04, 0));
+        for (const sx of [-1, 1]) hips.add(mesh(rb(0.12, 0.5, 0.06, 0.04), fab(c3, 'knit', 2, 0.03), sx * 0.14, s.lowH - 0.3, D / 2 + 0.08, 0, 0, sx * 0.15));
+        cuff = fab(c3, 'knit', 2, 0.03); cuffH = 0.24; }
+      if (k === 'overalls') { chest.add(mesh(rb(W * 0.5, 0.09, D * 0.6, 0.04), accent, 0, upH, 0.02)); sleeve = under;
+        const den = fab(T.col, 'denim', 2, 0.015), bibH = upH * 0.56; chest.add(mesh(rb(W * 0.62, bibH, 0.1, 0.04), den, 0, bibH / 2 - 0.04, D / 2 + 0.01));
+        chest.add(mesh(rb(W * 0.3, bibH * 0.4, 0.04, 0.02), fab(shade(T.col, -0.06), 'denim', 1, 0.015), 0, bibH * 0.5, D / 2 + 0.07));
+        for (const sx of [-1, 1]) { const x = sx * W * 0.24; chest.add(mesh(rb(0.2, upH - bibH + 0.16, 0.06, 0.02), den, x, (upH + bibH) / 2 - 0.02, D / 2 + 0.03));
+          chest.add(mesh(rb(0.2, 0.06, D + 0.08, 0.02), den, x, upH + 0.03, 0)); chest.add(mesh(rb(0.2, upH * 0.95, 0.06, 0.02), den, x, upH * 0.52, -D / 2 - 0.03));
+          chest.add(mesh(btnG(), gold, x, bibH - 0.12, D / 2 + 0.08)); }
+        // replace the hips block colour + legs with denim
+        cuff = fab(shade(c2, -0.08), 'rib', 2, 0.02); }
+      if (k === 'apron') { collarCrew(); hips.add(mesh(rb(W * 0.9, 1.1, 0.05, 0.03), fab(c2, 'twill', 2, 0.008), 0, s.lowH - 0.55, D / 2 + 0.04));
+        chest.add(mesh(rb(W * 0.7, upH * 0.6, 0.05, 0.03), fab(c2, 'twill', 2, 0.008), 0, upH * 0.35, D / 2 + 0.03)); }
+      if (L.scarf) { const sc = fab(L.scarf, 'knit', 2, 0.03);
+        chest.add(mesh(cached('wscarf' + W, () => new THREE.TorusGeometry(W * 0.3, 0.13, 10, 28)), sc, 0, upH + 0.05, 0, Math.PI / 2));
+        chest.add(mesh(rb(0.3, 0.8, 0.1, 0.05), sc, W * 0.18, upH - 0.4, D / 2 + 0.08, 0.05, 0, 0.08));
+        chest.add(mesh(rb(0.32, 0.06, 0.11, 0.02), fab(shade(L.scarf, 0.1), 'knit', 1, 0.03), W * 0.18 + 0.03, upH - 0.72, D / 2 + 0.085, 0.05, 0, 0.08)); }
+      const legM = k === 'overalls' ? fab(T.col, 'denim', 2, 0.015) : pantsM;
+      dressLimbs(b, {sleeve, cuff, cuffH, sleeveL: k === 'tee' || k === 'dress' || k === 'apron' && L.body === 'girl' ? 0.55 : undefined, sleeveHem: k === 'tee' || k === 'dress' ? accent : undefined,
+        pants: legM, hem: k === 'pajamas' ? mat(c3, 0.7) : P.shorts ? undefined : fab(shade(P.col, 0.05), 'denim', 1, 0.015), shortsL: P.shorts || k === 'dress' || k === 'nightie' ? 0.6 : undefined,
+        sock: P.shorts || k === 'dress' ? fab('#f7f7f2', 'rib', 2, 0.02) : undefined,
+        shoe: shoeM, highTop: Sh.boots ? shoeM : undefined, sole: Sh.sole ?? '#ffffff', shoeToe: Sh.toe, laces: Sh.laces});
+      if (Sh.boots) for (const sh of b.shin) sh.add(mesh(rb(W / 2 * 1.06, 0.9, D * 1.0, 0.08), shoeM, 0, -b.L.S + 0.42, 0));   // wellies up the shin
+      if (k === 'robe' || k === 'longcoat' || k === 'nightie') for (const sh of b.shin) for (const o of sh.children) if ((o as THREE.Mesh).isMesh && o.position.y > -b.L.S + 0.5) o.scale.set(0.9, 1, 0.9);
+    }};
+}
+const XSPECS: Record<string, Spec> = {};
+const LOOKS: Record<string, Look> = {};
+export function registerLook(key: string, L: Look) { if (!XSPECS[key]) { XSPECS[key] = lookSpec(L); LOOKS[key] = L; } return key; }
+export const lookOf = (key: string) => LOOKS[key];
+function specOf(who: string): Spec { const s = (SPECS as Record<string, Spec>)[who] ?? XSPECS[who]; if (!s) throw new Error('unknown Roblox character ' + who); return s; }
+
 export type Rig = ReturnType<typeof buildRoblox>;
 /** builds a fresh rig in metres (feet at y = 0, facing +z) */
-export function buildRoblox(who: RWho, expr: RExpr) {
-  const s = SPECS[who], k = s.stud, root = new THREE.Group(), body = new THREE.Group(); root.add(body); body.scale.setScalar(k);
+export function buildRoblox(who: RWho | (string & {}), expr: RExpr) {
+  const s = specOf(who), k = s.stud, root = new THREE.Group(), body = new THREE.Group(); root.add(body); body.scale.setScalar(k);
   const ankle = s.ankle ?? 0.27, hipDrop = 0.18, legLen = s.legH - hipDrop - ankle;
   const armLen = s.torsoH * 0.98, handL = s.torsoH * 0.24;
   const L: Lens = {upL: armLen * 0.5 - 0.45 * s.arm, foreL: 0, handL, T: legLen * 0.5, S: legLen * 0.5, ankle, hipDrop, shoeL: s.depth * 1.14};
@@ -804,7 +1022,7 @@ export function poseRoblox(rig: Rig, c: RobloxP) {
   const G = mixGait(run, slp), Lleg = L.T + L.S, Lmax = Lleg * 0.998, hipStand = s.legH - L.hipDrop;
   const stepS = (c.stepLen ?? s.stepLen) / k, Ls = 2 * stepS * amt, cyc = (c.walk ?? 0) / 2;
   const back = s.depth * 0.48 + 0.03, hb = back * 0.92, tp = (L.shoeL - back) * 0.78, ah = L.ankle;
-  const sd = SEED[c.who] ?? 0;
+  const sd = (SEED as Record<string, number>)[c.who] ?? ((c.who.length * 0.137) % 1);
   const idle = (c.idle ?? 1) * (1 - amt) * (1 - (c.sit ?? 0)) * (c.expr === 'sleep' ? 0.3 : 1), breath = (c.idle ?? 1) * (1 - 0.7 * amt);
   const lead = (i: number) => frac(cyc + (i === 0 ? 0 : 0.5));   // leg phase: 0 = heel strike, duty = toe-off
   // ---- foot contact (stance): ground point fixed in the world; ankle from heel roll / flat / toe pivot
@@ -991,7 +1209,7 @@ function solveHands(rig: Rig, c: RobloxP) {
 }
 
 /** world position of a named point on a posed character: 'earL' | 'earR' | 'head' | 'handL' | 'handR' | 'palmL' | 'palmR' | 'chest' */
-const PROBES = new Map<RWho, Rig>();
+const PROBES = new Map<string, Rig>();
 export function robloxPoint(c: RobloxP, name: 'earL' | 'earR' | 'head' | 'handL' | 'handR' | 'palmL' | 'palmR' | 'chest', space: 'world' | 'local' = 'world'): V3 {
   let rig = PROBES.get(c.who); if (!rig) { rig = buildRoblox(c.who, 'blank'); PROBES.set(c.who, rig); }
   poseRoblox(rig, c);
@@ -1003,7 +1221,7 @@ export function robloxPoint(c: RobloxP, name: 'earL' | 'earR' | 'head' | 'handL'
 /** hand targets that put this character's palms over another character's ears (picks the hand nearest each ear) */
 export function coverEars(other: RobloxP, me: RobloxP, k = 1): RHands {
   const eL = robloxPoint(other, 'earL'), eR = robloxPoint(other, 'earR'), hC = robloxPoint(other, 'head');
-  const mk = (e: V3) => { const out = new THREE.Vector3(e[0] - hC[0], 0, e[2] - hC[2]).normalize(), s = SPECS[me.who];
+  const mk = (e: V3) => { const out = new THREE.Vector3(e[0] - hC[0], 0, e[2] - hC[2]).normalize(), s = specOf(me.who);
     const at: V3 = [e[0] + out.x * s.arm * 0.42 * s.stud, e[1] - 0.005, e[2] + out.z * s.arm * 0.42 * s.stud];   // v7: outside the hair
     return {at, palm: [-out.x, 0, -out.z] as V3, fingers: [0, 1, 0] as V3}; };
   // my left hand is on my +x side: world direction of my local +x
@@ -1102,4 +1320,4 @@ export const Roblox: React.FC<{c: RobloxP}> = ({c}) => {
 };
 
 /** height of the hip joint above the floor when sitting (metres) — put a chair seat about 0.05 below this */
-export function sitHeight(who: RWho) { const s = SPECS[who], a = s.ankle ?? 0.27; return ((s.legH - 0.18 - a) / 2 + a) * s.stud; }
+export function sitHeight(who: RWho | (string & {})) { const s = specOf(who), a = s.ankle ?? 0.27; return ((s.legH - 0.18 - a) / 2 + a) * s.stud; }

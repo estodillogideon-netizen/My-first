@@ -7,7 +7,7 @@ import type {RobloxP} from '../../engine/chars/roblox';
 export {TOTAL, shotAt};
 export type Stage = {people: PersonP[]; carts: CartP[]; extra: string[]; cars: CarP[]; meters: MeterP[]; things: Things; clock: number; nStoryCars: number};
 export function stage(f: number): Stage {
-  const K: CarP[] = [{p: [12.5, 0, 9.45], ry: Math.PI, col: '#2f4f6a'}, {p: [-13.5, 0, 9.45], ry: Math.PI, col: '#a8443a'}, {p: [-3, 0, 16.95], ry: 0, col: '#d8b45a'}];
+  const K: CarP[] = [];   // v2 seaside: no parked cars
   return {people: [], carts: [], extra: [], cars: K, meters: [], things: {}, clock: 9 + f / 30 / 120, nStoryCars: K.length};
 }
 // ---- walking: piecewise speed (m/s) -> distance; steps = distance / step length

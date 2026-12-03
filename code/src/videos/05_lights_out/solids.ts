@@ -1,8 +1,7 @@
-// 05 LIGHTS OUT solids: suburb houses + lamps. ROOM_P = where the kid's bedroom sits (only drawn in room shots, like 02).
-import {suburbSolids} from '../../engine/kits/suburb/suburb';
+// 05 LIGHTS OUT v2 solids: the seaside town. Rooms (ROOM_P) and the void (VOID_P) are drawn instead of the town in their shots.
+import {seasideSolids} from '../../engine/kits/seaside/seaside';
+export {ROOM_P, CLOCK_P} from './places';
 type Box = [number, number, number, number, number, number, string];
-export const ROOM_P: [number, number, number] = [0, 0, 9];
-export const CLOCK_P: [number, number, number] = [3.0, 0, 6.2];
-export const SOLIDS: Box[] = [...suburbSolids()];
+export const SOLIDS: Box[] = [...seasideSolids()] as Box[];
 export const LOGIC_SOLIDS: Box[] = SOLIDS.filter((b) => b[2] < 1.0);
 export const GATE_WAIVERS: {key: string; kind: string; why: string}[] = [];
