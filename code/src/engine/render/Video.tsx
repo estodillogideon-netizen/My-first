@@ -1,5 +1,6 @@
 // "The shopping cart nobody would touch" - Ricks-Clips-style short (formula C). v1: no voice, estimated word timings.
 import '@fontsource/archivo-black/400.css';
+import '@fontsource/poppins/600.css';
 import React, {useEffect, useMemo, useState} from 'react';
 import {AbsoluteFill, useCurrentFrame, useVideoConfig, Audio, staticFile, delayRender, continueRender, getInputProps} from 'remotion';
 import {ThreeCanvas} from '@remotion/three';
@@ -17,6 +18,9 @@ import {camAt, applyCam, flashAt, Cam} from '../camera/camera';
 import {Character, setCharTint} from '../chars/rig';
 import {setFaceLight, sunOffset} from '../chars/faceLight';   // engine v2: face light (no-op in the lite tier)
 import {WORDS, CAPS} from '@story/timeline';
+import * as TL from '@story/timeline';
+/** optional per-story caption style (2026-12-03): export const CAPTION = {font, weight, size, stroke, shadow, y} from the story's timeline.ts */
+const CS: {font?: string; weight?: number; size?: number; stroke?: number; shadow?: string; y?: number} = (TL as any).CAPTION ?? {};
 import {INTERIOR} from '@story/look';
 import {AUDIO, SetBefore, SetAfter, useSetData} from '@story/set';
 import {moodAt} from '../kits/grocery/store';
@@ -162,14 +166,14 @@ const Caption: React.FC<{f: number; width: number; height: number}> = ({f, width
   const txt = WORDS.slice(a, b + 1).map((w) => w[0]).join(' ').replace(/["\u201d\u201c]/g, '').toLowerCase().replace(/\b(i|leo|mom)\b/g, (m) => m[0].toUpperCase() + m.slice(1));   // judge v2: names + I stay capitalised
   const k = width / 1080;
   return (
-    <div style={{position: 'absolute', left: 0, right: 0, top: height * 0.703, transform: 'translateY(-50%)', textAlign: 'center',
-      fontFamily: '"Archivo Black", Impact, sans-serif', fontSize: 74 * k, lineHeight: 1.1, color: '#fff', letterSpacing: 0.5 * k,
-      WebkitTextStroke: `${11 * k}px #000`, paintOrder: 'stroke fill', textShadow: `0 ${4 * k}px 0 rgba(0,0,0,.5)`, padding: `0 ${50 * k}px`}}>{txt}</div>
+    <div style={{position: 'absolute', left: 0, right: 0, top: height * (CS.y ?? 0.703), transform: 'translateY(-50%)', textAlign: 'center',
+      fontFamily: CS.font ?? '"Archivo Black", Impact, sans-serif', fontWeight: CS.weight ?? 400, fontSize: (CS.size ?? 74) * k, lineHeight: 1.1, color: '#fff', letterSpacing: 0.5 * k,
+      WebkitTextStroke: `${(CS.stroke ?? 11) * k}px #000`, paintOrder: 'stroke fill', textShadow: CS.shadow ?? `0 ${4 * k}px 0 rgba(0,0,0,.5)`, padding: `0 ${50 * k}px`}}>{txt}</div>
   );
 };
 
 // ---------- main ----------
-const fontsReady = typeof document !== 'undefined' ? document.fonts.load('400 80px "Archivo Black"').then(() => document.fonts.ready) : Promise.resolve();
+const fontsReady = typeof document !== 'undefined' ? Promise.all([document.fonts.load('400 80px "Archivo Black"'), document.fonts.load('600 80px "Poppins"')]).then(() => document.fonts.ready) : Promise.resolve();
 /** the composition every video renders (story = @story) */
 export const Video: React.FC = () => {
   const f = useCurrentFrame(), {width, height} = useVideoConfig();

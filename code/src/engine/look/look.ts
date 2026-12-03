@@ -19,7 +19,7 @@ export const V5 = V4 || X('v5');
 
 /** time of day / light setup per story beat (todAt): day street, golden-hour street (later beats), practical-lit workshop interior */
 /** indoor (ENGINE v1.1): daylight interior (the grocery) - day rig, calmer colour so teal/blue tiles and shelves do not clip */
-export type Tod = 'day' | 'golden' | 'workshop' | 'indoor' | 'roblox' | 'rbxsoft' | 'rbxnight' | 'rbxkitchen' | 'rbxdayin' | 'rbxday' | 'rbxhouse';
+export type Tod = 'day' | 'golden' | 'workshop' | 'indoor' | 'roblox' | 'rbxsoft' | 'rbxnight' | 'rbxkitchen' | 'rbxdayin' | 'rbxday' | 'rbxhouse' | 'rbxdark';
 
 /** soft 5-step toon ramp (linear filtered): deep, slightly cool core shadow -> clean white. Replaces v3 `ramp` (0.47/0.75/1.0 nearest). */
 export const LOOK_RAMP = (() => {
@@ -302,6 +302,22 @@ LOOK_BG.rbxkitchen = '#0f1a36';
 LOOK_GRADE.rbxkitchen = {ky: [0.0, 0.06, 0.19, 0.45, 0.72, 0.9, 0.985], sat: [1.0, 1.02, 0.96], tintS: [0.012, -0.004], tintM: [0.0, 0.0], tintH: [-0.004, 0.004], vig: [0.18, 0.45]};
 if (LOOK_COLOUR) LOOK_COLOUR.rbxkitchen = {vib: [0.0, 0.08, 0.3, 0.5], hue: [0.0, 0.0, 0.0, 0.0], hue2: [0.0, 0.95]};
 (LOOK_POST as any).rbxkitchen = {ink: false, noise: 0.01, bloomI: 0.35, bloomT: 0.9, dof: 1.25};
+
+// ---- 'rbxdark' (2026-12-03, 05_lights_out): AFTER LIGHTS OUT — no practicals, the moon is the only key. Measured against the
+// reference "Midnight Radio Tower": neutral blue-grey night (shadows ~RGB 9,10,13 not navy/purple, highlights neutral grey-white),
+// saturation ~0.35, mean luma ~0.26. Only story lights (lantern orange / duck green-yellow) carry colour; bloom so they glow.
+(LOOK_LIGHT as any).rbxdark = {sun: '#c8d0e0', sunI: XV('dsun', 2.8), sunOff: [-7, 10, -6] as [number, number, number],
+  skyFill: '#5c6478', groundFill: '#1c1e22', hemiI: XV('dhemi', 1.25), amb: '#5e6474', ambI: 0.38,
+  rim: '#b4c0d8', rimI: 0.95, bounce: '#2a2c30', bounceI: 0.1, shadowRadius: 8};
+(LOOK_FOG as any).rbxdark = {color: '#1a1e26', near: 26, far: 140};
+LOOK_SKY.rbxdark = LOOK_SKY.day;
+LOOK_CHAR_TINT.rbxdark = '#eceef4';
+LOOK_HALO.rbxdark = {color: '#c4cee2', opacity: 0.0};
+LOOK_BG.rbxdark = '#10131a';
+// v1d: blacks back down (ky0 0), mids up, sat 0.25->~0.35. v1c measured luma 0.10 / sat 0.55 / shadows RGB 10,10,25 vs REF1 0.26 / 0.35 / 9,10,13 -> lift the mids, cut saturation, pull blue out of the shadows
+LOOK_GRADE.rbxdark = {ky: [0.0, 0.11, 0.36, 0.64, 0.84, 0.95, 0.995], sat: [0.5, 0.8, 0.9], tintS: [-0.038, 0.004], tintM: [-0.012, 0.0], tintH: [0.01, -0.004], vig: [0.2, 0.5]};
+if (LOOK_COLOUR) LOOK_COLOUR.rbxdark = {vib: [0.0, 0.08, 0.3, 0.5], hue: [0.0, 0.0, 0.0, 0.0], hue2: [0.0, 0.95]};
+(LOOK_POST as any).rbxdark = {ink: false, noise: 0.014, bloomI: 0.8, bloomT: 0.7, dof: 1.25};
 
 // ---- 'rbxdayin' (2026-11-30, 10_midnight_day): DAYTIME INTERIOR, one believable light: the sun comes in through the back-wall window
 // (-z, room kits put the window there) and throws a soft-edged patch with real wall/window-frame shadows, the "rim" directional is the

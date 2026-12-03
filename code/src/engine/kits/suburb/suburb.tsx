@@ -375,21 +375,25 @@ function materials(night = false) {
 
 /** the whole static neighbourhood */
 /** lampsOff (2026-11-30, 10_midnight_day, opt-in): daytime with the street + porch lamps switched off (frosted unlit glass, no emissive glow) */
-export const Suburb: React.FC<{night?: boolean; lampsOff?: boolean; shops?: boolean}> = ({night = false, lampsOff = false, shops = false}) => {
+/** glow (2026-12-03, 05_lights_out, opt-in, night only): 0..1 multipliers for the street/porch lamp heads and the lit windows,
+ *  set every frame (no rebuild) so the town can go dark. Per-lamp control: draw your own glow heads over the dimmed ones. */
+export const Suburb: React.FC<{night?: boolean; lampsOff?: boolean; shops?: boolean; glow?: {lamp: number; win: number}}> = ({night = false, lampsOff = false, shops = false, glow}) => {
   const objs = useMemo(() => {
-    const {bag, cars} = build(shops ? SHOP_LOTS : []), get = materials(night), out: THREE.Mesh[] = [];
+    const {bag, cars} = build(shops ? SHOP_LOTS : []), get = materials(night), out: THREE.Mesh[] = [], glowMats: THREE.MeshStandardMaterial[] = [];
     for (const [key, list] of bag.parts) { const g = mergeGeometries(list, false); if (!g) continue; g.computeBoundingSphere();
       let mat = get(key);
       if (night && (key === 'lamp' || key === 'glass')) { mat = (mat as THREE.MeshStandardMaterial).clone(); const sm = mat as THREE.MeshStandardMaterial;
         if (key === 'lamp') { sm.emissive.set('#ffd79a'); sm.emissiveIntensity = 3.2; } else { /* night glass is built in materials(night) */ } }
       if (!night && lampsOff && key === 'lamp') { mat = (mat as THREE.MeshStandardMaterial).clone(); const sm = mat as THREE.MeshStandardMaterial;
         sm.emissiveIntensity = 0; sm.color.set('#c9ced4'); sm.roughness = 0.35; }
+      if (night && (key === 'lamp' || key === 'glass')) { const sm = mat as THREE.MeshStandardMaterial; sm.userData.ei0 = sm.emissiveIntensity; sm.userData.glowKey = key; glowMats.push(sm); }
       const m = new THREE.Mesh(g, mat); m.castShadow = !['asphalt', 'concrete', 'grass', 'paintY', 'paintW'].includes(key); m.receiveShadow = true; out.push(m); }
     const sky = night ? new THREE.Mesh(new THREE.SphereGeometry(420, 48, 24), new THREE.MeshBasicMaterial({map: nightSkyTex(), side: THREE.BackSide, fog: false, toneMapped: true, color: '#ffffff'})) : daySky();
     sky.position.set(0, -40, 12.5); out.push(sky);
     if (!night) for (const c of clouds()) out.push(c);
-    return {out, cars};
+    return {out, cars, glowMats};
   }, [night, lampsOff, shops]);
+  for (const m of objs.glowMats) m.emissiveIntensity = m.userData.ei0 * (glow ? (m.userData.glowKey === 'lamp' ? glow.lamp : glow.win) : 1);
   return <>{shops && <Shops night={night} />}{objs.out.map((o, i) => <primitive key={i} object={o} />)}{objs.cars.map((c, i) => <RCar key={'c' + i} p={c.p} ry={c.ry} col={c.col} />)}</>;
 };
 

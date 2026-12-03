@@ -38,7 +38,14 @@ export type RoomP = {kind: 'kids' | 'parents' | 'kitchen'; p: [number, number, n
   /** 2026-11-30 (10_midnight_day) opt-in FULL DAYLIGHT: every practical off (lamps, nightlight, fairy lights, cabinet light, ceiling disc,
    *  street lamp + lit windows outside), the window spot becomes soft sky light through the window, the room point fill a weak neutral bounce.
    *  The key (sun through the window) comes from the 'rbxdayin' look rig. Off = old behaviour (night / 'day' as before). */
-  day?: boolean};
+  day?: boolean;
+  /** 2026-12-03 (05_lights_out, opt-in): LIGHTS OUT — every practical off (lamps, nightlight, lit windows + street lamp outside);
+   *  only cold moonlight through the window (moonK scales it) and a weak blue fill (fillI). */
+  lightsOut?: boolean; moonK?: number;
+  /** 2026-12-03 (05_lights_out, opt-in): the kid's bed stands on tall legs with a pitch-black gap underneath (0.36 m) */
+  bedGap?: boolean;
+  /** 2026-12-03 (05_lights_out, opt-in): hide every loose prop whose centre is inside one of these local boxes [x0, x1, z0, z1] (clear the floor for staging) */
+  clear?: [number, number, number, number][]};
 
 /** Room geometry constants (local) for staging / cameras */
 export const ROOM = {W: 5.2, D: 4.4, ZF: 3.8, H: 2.9, win: {x: -0.9, y0: 0.95, y1: 2.35, w: 1.3}, bed: {x0: -2.5, x1: -0.45, z0: -2.12, z1: -1.02, top: 0.62},
@@ -91,8 +98,14 @@ export const Bedroom: React.FC<{r: RoomP}> = ({r}) => {
     let clockMesh: THREE.Mesh | null = null, lampShade: THREE.MeshStandardMaterial | null = null;
     if (kids) {
       const b = ROOM.bed, bw = b.x1 - b.x0, bd = b.z1 - b.z0, cx = (b.x0 + b.x1) / 2, cz = (b.z0 + b.z1) / 2;
+      if (r.bedGap) {   // 05_lights_out: slab frame on tall legs + the dark under the bed (unlit black, inset, so it reads as a hole)
+        add(new RoundedBoxGeometry(bw, 0.1, bd, 2, 0.03), pine, cx, 0.41, cz);
+        for (const x of [b.x0 + 0.05, b.x1 - 0.05]) for (const z of [b.z0 + 0.05, b.z1 - 0.05]) add(new THREE.BoxGeometry(0.07, 0.36, 0.07), pine, x, 0.18, z);
+        const v = add(new THREE.BoxGeometry(bw - 0.12, 0.35, bd - 0.1), new THREE.MeshBasicMaterial({color: '#000000', fog: false}), cx, 0.178, cz - 0.02); v.castShadow = false; v.receiveShadow = false;
+      } else {
       add(new RoundedBoxGeometry(bw, 0.3, bd, 2, 0.04), pine, cx, 0.2, cz);   // frame
       for (const x of [b.x0 + 0.05, b.x1 - 0.05]) for (const z of [b.z0 + 0.05, b.z1 - 0.05]) add(new THREE.BoxGeometry(0.08, 0.2, 0.08), pine, x, 0.1, z);
+      }
       add(new RoundedBoxGeometry(0.1, 0.95, bd + 0.06, 2, 0.04), pine, b.x0 - 0.02, 0.6, cz);   // headboard
       add(new THREE.SphereGeometry(0.07, 12, 8), std({color: '#e0453a'}), b.x0 - 0.02, 1.1, b.z0 + 0.04); add(new THREE.SphereGeometry(0.07, 12, 8), std({color: '#3a5fe0'}), b.x0 - 0.02, 1.1, b.z1 - 0.04);
       add(new RoundedBoxGeometry(0.12, 0.6, bd + 0.06, 2, 0.04), pine, b.x1 + 0.02, 0.45, cz);   // footboard
@@ -196,8 +209,10 @@ export const Bedroom: React.FC<{r: RoomP}> = ({r}) => {
     const glows: THREE.MeshStandardMaterial[] = [];   // every emissive practical (for r.day)
     g.traverse((o) => { const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial; if (m && (m as any).isMeshStandardMaterial && m.emissiveIntensity > 0 && m.emissive.getHex() !== 0 && !glows.includes(m)) {
       m.userData.ei = m.emissiveIntensity; m.userData.col = m.color.getHex(); glows.push(m); } });
+    if (r.clear) g.traverse((o) => { if (!(o as THREE.Mesh).isMesh || o.parent !== g) return; const q = o.position;
+      if (r.clear!.some(([x0, x1, z0, z1]) => q.x > x0 && q.x < x1 && q.z > z0 && q.z < z1 && q.y < 2.3)) o.visible = false; });
     return {g, glows, lower, curtains, bell, lampL, lampShade, clockMesh, coldL, fillL, nightL, streetLamp};
-  }, [r.kind]);
+  }, [r.kind, r.bedGap, JSON.stringify(r.clear ?? null)]);
   // per-frame: clock time, lamp, window opening, curtains in the wind, bell swing
   const w = ROOM.win, hh = (w.y1 - w.y0) / 2;
   rig.lower.position.y = w.y0 + hh / 2 + (r.open ?? 0) * (hh - 0.02);
@@ -217,6 +232,13 @@ export const Bedroom: React.FC<{r: RoomP}> = ({r}) => {
     rig.coldL.color.set('#eef3ff'); rig.coldL.intensity = 45; rig.coldL.penumbra = 1; rig.coldL.angle = 0.9;
     rig.fillL.color.set('#fff6ec'); rig.fillL.intensity = 14;
     if (rig.lampShade) rig.lampShade.emissiveIntensity = 0;
+  }
+  if (r.lightsOut) {   // 05_lights_out: every practical dead, only the moon through the window
+    for (const m of rig.glows) { m.emissiveIntensity = 0; if (m.userData.col === 0xffcf80) m.color.set('#1d2433'); }
+    rig.streetLamp.intensity = 0; rig.nightL.intensity = 0; rig.lampL.intensity = 0; rig.lampL.castShadow = false;
+    if (rig.lampShade) rig.lampShade.emissiveIntensity = 0;
+    rig.coldL.color.set('#b9c6e2'); rig.coldL.intensity = 90 * (r.moonK ?? 1);
+    rig.fillL.color.set(r.fillC ?? '#5a6a96'); rig.fillL.intensity = r.fillI ?? 4;
   }
   const wind = r.wind ?? 0, t = r.windT ?? 0;
   for (const m of rig.curtains) { const pos = m.geometry.attributes.position as THREE.BufferAttribute, b = m.userData.base as Float32Array;
