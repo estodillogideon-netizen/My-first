@@ -62,7 +62,7 @@ function clouds() {
 }
 
 // ---------------------------------------------------------------- builder: collect geometries per material, merge
-class Bag {
+export class Bag {
   parts = new Map<string, THREE.BufferGeometry[]>();
   add(key: string, g: THREE.BufferGeometry, x: number, y: number, z: number, ry = 0, rx = 0, rz = 0) {
     const m = new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(1, 1, 1));
@@ -73,7 +73,7 @@ class Bag {
   }
 }
 /** box with world-scaled UVs (1 uv unit = 1 m) so tiling textures keep their size */
-function wbox(w: number, h: number, d: number, bevel = 0) {
+export function wbox(w: number, h: number, d: number, bevel = 0) {
   const g = bevel > 0 ? new RoundedBoxGeometry(w, h, d, 2, bevel) : new THREE.BoxGeometry(w, h, d);
   const p = g.attributes.position, n = g.attributes.normal, uv = new Float32Array(p.count * 2);
   for (let i = 0; i < p.count; i++) { const ax = Math.abs(n.getX(i)), ay = Math.abs(n.getY(i));
@@ -82,7 +82,7 @@ function wbox(w: number, h: number, d: number, bevel = 0) {
   g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); return g;
 }
 /** gable roof prism along x: width w (x), depth d (z), height h, overhang o; UVs scaled in metres along the slope */
-function gableRoof(w: number, d: number, h: number, o: number) {
+export function gableRoof(w: number, d: number, h: number, o: number) {
   const hw = w / 2 + o, hd = d / 2 + o, s = Math.hypot(hd, h);
   const v = (x: number, y: number, z: number) => [x, y, z];
   const quads = [[v(-hw, 0, hd), v(hw, 0, hd), v(hw, h, 0), v(-hw, h, 0)], [v(hw, 0, -hd), v(-hw, 0, -hd), v(-hw, h, 0), v(hw, h, 0)]];
@@ -93,7 +93,7 @@ function gableRoof(w: number, d: number, h: number, o: number) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2)); g.computeVertexNormals(); return g;
 }
 /** hip roof (4 slopes) */
-function hipRoof(w: number, d: number, h: number, o: number) {
+export function hipRoof(w: number, d: number, h: number, o: number) {
   const hw = w / 2 + o, hd = d / 2 + o, ridge = Math.max(0.01, hw - hd);
   const A = [-hw, 0, hd], B = [hw, 0, hd], C = [hw, 0, -hd], D = [-hw, 0, -hd], E = [-ridge, h, 0], F = [ridge, h, 0];
   const faces = [[A, B, F, E], [C, D, E, F]], tris = [[B, C, F], [D, A, E]];
@@ -297,14 +297,14 @@ function build(skip: number[] = []) {
   streetProps(bag, cars, {wbox, hipRoof, houses: live, tree, R, FRONT_N, FRONT_F, FENCE_N, FENCE_F, CROSS_X, lampsAll: SUBURB.lampsAll});   // spaces agent
   return {bag, cars};
 }
-function tree(bag: Bag, x: number, z: number, s: number, leaf: string, r: () => number) {
+export function tree(bag: Bag, x: number, z: number, s: number, leaf: string, r: () => number) {
   bag.add('bark', new THREE.CylinderGeometry(0.16 * s, 0.24 * s, 2.6 * s, 8), x, 1.3 * s, z);
   const blobs = [[0, 3.3, 0, 1.25], [0.75, 2.85, 0.2, 0.9], [-0.7, 2.95, -0.1, 0.95], [0.1, 2.7, 0.75, 0.85], [-0.1, 2.75, -0.75, 0.85], [0.2, 3.95, 0.1, 0.8]];
   for (const [bx, by, bz, br] of blobs) bag.add(leaf, new THREE.IcosahedronGeometry(br * s * (0.9 + r() * 0.2), 2), x + bx * s, by * s, z + bz * s);
 }
 
 // ---------------------------------------------------------------- materials
-function materials(night = false) {
+export function materials(night = false) {
   const M: Record<string, THREE.Material> = {}, shared: Record<string, PBR> = {}, kindOf: Record<string, Layers> = {};
   const std = (o: THREE.MeshStandardMaterialParameters & {normalScale?: number}) => { const {normalScale, ...rest} = o; const m = new THREE.MeshStandardMaterial({roughness: 0.82, metalness: 0, ...rest}); if (normalScale && m.normalMap) m.normalScale.set(normalScale, normalScale); return m; };
   const env = envTex(night), envI = night ? 0.5 : 0.7;
