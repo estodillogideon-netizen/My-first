@@ -216,6 +216,10 @@ const sePow = (v: number, e: number) => Math.sign(v) * Math.pow(Math.abs(v), e);
 type Ring = {y: number; rx: number; rz: number};
 /** superellipse loft: rings of (y, rx, rz), closed at both ends when a ring radius is 0. Optional per-vertex displacement.
  *  th0/th1 limit the angular range (0 = front +z); uv = planar front projection when planar is given, else (theta, ring). */
+/** 2026-12-03: a loft that closes to a point (skirt top, caps) leaves vertices whose triangles all have zero area -> zero normal
+ *  -> NaN lighting in the shader -> the bloom spreads it into a white blob (seen on nighties in the dark). Give them +y. */
+function fixNormals(g: THREE.BufferGeometry) { const n = g.attributes.normal as THREE.BufferAttribute | undefined; if (!n) return;
+  for (let i = 0; i < n.count; i++) { const x = n.getX(i), y = n.getY(i), z = n.getZ(i); if (!(x * x + y * y + z * z > 1e-12)) n.setXYZ(i, 0, 1, 0); } n.needsUpdate = true; }
 function loft(rings: Ring[], n = 3, seg = 64, opt: {th0?: number; th1?: number; planar?: [number, number, number]; disp?: (th: number, t: number, p: THREE.Vector3, nrm: THREE.Vector3) => number} = {}) {
   const th0 = opt.th0 ?? -Math.PI, th1 = opt.th1 ?? Math.PI, full = opt.th0 === undefined, cols = full ? seg : seg + 1;
   const pos: number[] = [], uv: number[] = [], idx: number[] = [], e = 2 / n;
@@ -232,7 +236,7 @@ function loft(rings: Ring[], n = 3, seg = 64, opt: {th0?: number; th1?: number; 
   for (let j = 0; j < rings.length - 1; j++) for (let i = 0; i < seg; i++) {
     const a = j * cols + i, b = j * cols + (full ? (i + 1) % seg : i + 1), c2 = a + cols, d = b + cols; idx.push(a, b, c2, b, d, c2); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-  g.setIndex(idx); g.computeVertexNormals(); return g;
+  g.setIndex(idx); g.computeVertexNormals(); fixNormals(g); return g;
 }
 /** rounded-cylinder profile rings for a head-like volume (bottom fillet bb, top fillet bt), height h, half sizes rx, rz */
 function capsRings(rx: number, rz: number, h: number, bb: number, bt: number, steps = 7, mid = 6): Ring[] {
@@ -1101,7 +1105,7 @@ export function poseRoblox(rig: Rig, c: RobloxP) {
     for (let i = 0; i < pos.count; i++) { const x = base[i * 3], y = base[i * 3 + 1], z = base[i * 3 + 2];
       const a = (aR + (aL - aR) * smooth(-0.35, 0.35, x)) * 0.9 * smooth(0, len * 0.6, -y), ca = Math.cos(a), sa = Math.sin(a), dy = y - py;
       pos.setXYZ(i, x, py + dy * ca + z * sa, -dy * sa + z * ca); }
-    pos.needsUpdate = true; sk.geometry.computeVertexNormals(); }
+    pos.needsUpdate = true; sk.geometry.computeVertexNormals(); fixNormals(sk.geometry); }
   // ---- head: keep the gaze steady (undo pelvis + chest yaw / roll), tiny step nod, sleepwalk tilt
   const stepNod = G.bob * amt * Math.cos(TAU * 2 * (cyc - 0.08));
   rig.head.rotation.set(0.02 * amt + stepNod + breath * 0.01 * br + slp * 0.14 + (c.nod ?? 0), lookAll - rig.chest.rotation.y - rig.hips.rotation.y,
@@ -1282,7 +1286,7 @@ function poseLegacy(rig: Rig, c: RobloxP) {
     for (let i = 0; i < pos.count; i++) { const x = base[i * 3], y = base[i * 3 + 1], z = base[i * 3 + 2];
       const a = (aR + (aL - aR) * smooth(-0.35, 0.35, x)) * 0.9 * smooth(0, len * 0.6, -y), ca = Math.cos(a), sa = Math.sin(a), dy = y - py;
       pos.setXYZ(i, x, py + dy * ca + z * sa, -dy * sa + z * ca); }
-    pos.needsUpdate = true; sk.geometry.computeVertexNormals(); }
+    pos.needsUpdate = true; sk.geometry.computeVertexNormals(); fixNormals(sk.geometry); }
   // arms: swing opposite to the legs, elbows bend more on the forward swing; right arm blends into the wave
   const extra = c.armBend ?? 0;
   for (let i = 0; i < 2; i++) {

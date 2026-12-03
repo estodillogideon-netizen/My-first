@@ -7,7 +7,13 @@ import {ThreeCanvas} from '@remotion/three';
 import {useThree} from '@react-three/fiber';
 import {PRELOADS} from '../core/preload';
 import {EffectComposer} from '@react-three/postprocessing';
-import {BlendFunction, BloomEffect, NoiseEffect, ToneMappingEffect, ToneMappingMode} from 'postprocessing';
+import {BlendFunction, BloomEffect, NoiseEffect, ToneMappingEffect, ToneMappingMode, ShaderPass} from 'postprocessing';
+/** 2026-12-03: scrub NaN / extreme HDR pixels before the bloom. A few bad pixels (NaN or near-infinite specular) at the screen edge
+ *  in the dark void were blown by the bloom into big white discs. NaN -> black, everything capped at 4. */
+const makeClampPass = () => new ShaderPass(new THREE.ShaderMaterial({uniforms: {inputBuffer: {value: null}},
+  vertexShader: 'varying vec2 vUv; void main() { vUv = position.xy * 0.5 + 0.5; gl_Position = vec4(position.xy, 1.0, 1.0); }',
+  fragmentShader: 'uniform sampler2D inputBuffer; varying vec2 vUv; void main() { vec4 c = texture2D(inputBuffer, vUv); vec3 r = c.rgb; bvec3 bad = notEqual(r, r); if (bad.x || bad.y || bad.z || r.x > 1e4 || r.y > 1e4 || r.z > 1e4) r = vec3(0.0); gl_FragColor = vec4(min(r, vec3(4.0)), c.a); }',
+  depthWrite: false, depthTest: false}), 'inputBuffer');
 import * as THREE from 'three';
 import {InkPass, GradeEffect, GradeParams, LensBlur} from '../look/ink';
 import {LOOK_LIGHT, LOOK_FOG, LOOK_CHAR_TINT, LOOK_HALO, LOOK_GRADE, LOOK_BLACK, LOOK_BLOOM, LOOK_NOISE, LOOK_DOF, LOOK_BG, LOOK_PREM, LOOK_COLOUR, LOOK_POST, todAt, X, XV} from '../look/look';
@@ -131,7 +137,7 @@ const Post: React.FC<{k: number; focus: number; cInf: number; tod: ReturnType<ty
     const tm = X('agx') ? ToneMappingMode.AGX : X('aces') ? ToneMappingMode.ACES_FILMIC : X('reinhard') ? ToneMappingMode.REINHARD2 : ToneMappingMode.NEUTRAL;
     const A = LOOK_PREM.ao, ao = new AOPass(camera as THREE.PerspectiveCamera, {radius: XV('aor', A.radius), strength: XV('ao', A.strength), bias: 0.004, color: A.color, scale: A.scale, gain: XV('aog', A.gain)});
     const cv = LOOK_COLOUR ? new ColourEffect(LOOK_COLOUR.day) : null;   // COLOUR v2 hue-aware vibrance (null = v5)
-    return {ao, ink: new InkPass(scene, camera as THREE.PerspectiveCamera), bloom: b, tone: new ToneMappingEffect({mode: tm}), grade: g, noise: n, lens: new LensBlur({maxCoC: 18, nearScale: 1.1}), cv};
+    return {clamp: makeClampPass(), ao, ink: new InkPass(scene, camera as THREE.PerspectiveCamera), bloom: b, tone: new ToneMappingEffect({mode: tm}), grade: g, noise: n, lens: new LensBlur({maxCoC: 18, nearScale: 1.1}), cv};
   }, [camera, scene]);
   const PO = LOOK_POST[tod];   // per-tod post overrides (engine v2.1)
   fx.lens.focus = Math.max(0.3, focus); fx.lens.cInf = cInf * LOOK_DOF.cInfScale * (PO?.dof ?? 1); fx.lens.farDim = 0.08;
@@ -150,7 +156,7 @@ const Post: React.FC<{k: number; focus: number; cInf: number; tod: ReturnType<ty
   useEffect(() => () => { fx.ink.dispose(); fx.lens.dispose(); fx.ao.dispose(); }, [fx]);
   return useMemo(() => (
     <EffectComposer multisampling={4}>
-      <primitive object={fx.ao} dispose={null} /><primitive object={fx.bloom} dispose={null} />{!X('noink') && (PO?.ink ?? true) && <primitive object={fx.ink} dispose={null} />}
+      <primitive object={fx.ao} dispose={null} /><primitive object={fx.clamp} dispose={null} /><primitive object={fx.bloom} dispose={null} />{!X('noink') && (PO?.ink ?? true) && <primitive object={fx.ink} dispose={null} />}
       <primitive object={fx.lens.pre} dispose={null} /><primitive object={fx.lens.main} dispose={null} />
       {!X('notone') && <primitive object={fx.tone} dispose={null} />}{fx.cv && !X('nocolour') && <primitive object={fx.cv} dispose={null} />}<primitive object={fx.grade} dispose={null} /><primitive object={fx.noise} dispose={null} />
     </EffectComposer>), [fx, PO]);

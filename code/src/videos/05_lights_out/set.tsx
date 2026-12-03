@@ -295,7 +295,7 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
         {t < 46.75 && <WaterGlass p={[MIA0[0] - 0.12, 0.52, MIA0[2] + 0.2]} fill={0.6} />}<FaceKey n={n} cam={cam} i={1.2} at={[MIA0[0], 0.9, MIA0[2]]} /></>; }
     if (n === 'glass') { const roll = sm((t - 47.25) / 0.6);
       extra = <><WaterGlass p={[-0.7 + 0.25 * roll, 0.035, 8.85 + 0.1 * roll]} rot={[0, 0, Math.PI / 2 + roll * 3]} fill={0.1} />
-        <mesh position={[-0.9, 0.004, 8.75]} rotation={[-Math.PI / 2, 0, 0]}><circleGeometry args={[0.18 + 0.12 * roll, 24]} /><meshStandardMaterial color="#9ab0c8" roughness={0.05} metalness={0.3} transparent opacity={0.6} /></mesh>
+        <mesh position={[-0.9, 0.004, 8.75]} rotation={[-Math.PI / 2, 0, 0]}><circleGeometry args={[0.18 + 0.12 * roll, 24]} /><meshStandardMaterial color="#3a4658" roughness={0.15} metalness={0.1} transparent opacity={0.5} /></mesh>
         <mesh position={[-1.2, 0.03, 8.5]} rotation={[0, 0.5, 0]}><boxGeometry args={[0.1, 0.06, 0.22]} /><meshStandardMaterial color="#ff9ec4" roughness={0.9} /></mesh>
         <pointLight position={[-0.5, 0.6, 9.4]} intensity={0.9} distance={2.5} decay={1.7} color="#b9c6e6" /></>; }
     // --- Dad's flashlight, Mom's phone
@@ -350,7 +350,7 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
       <Dust c={VP(0, 1, -3)} rad={9} t={t} o={0.35} />
       <directionalLight position={VP(-6, 10, 8)} intensity={0.35} color="#7a88a8" />
       {n !== 'lanternlight' && <Folk c={[S]} />}
-      <GlowDuck p={[dpp[0], dpp[1] - 0.06, dpp[2] + 0.02]} ry={S.ry} s={1.0} glow={wideV ? 0.45 : glow} light={L} dist={n === 'forever' ? 4 : 9} />
+      {n !== 'lanternlight' && <GlowDuck p={[dpp[0], dpp[1] - 0.06, dpp[2] + 0.02]} ry={S.ry} s={1.0} glow={wideV ? 0.45 : glow} light={L} dist={n === 'forever' ? 4 : 9} />}
       {holding && <directionalLight position={VP(4, 9, 10)} intensity={wideV ? 0.7 : 0.4} color="#a8c0a0" />}
       {held.map((h) => <HoldingHand key={h.who} h={h} t={t} lit={wideV || n === 'twins' || n === 'tommy' ? 2.6 : 0} curl={h.who === 'mia' ? curl : 0.25 + (n === 'holding' ? 0.08 * Math.sin(t * 2.2 + h.hand[0]) : 0)} />)}
       {holding && <pointLight position={VP(-1.0, 2.5, -1.0)} intensity={2.5} distance={10} decay={1.5} color="#cfe8a0" />}
