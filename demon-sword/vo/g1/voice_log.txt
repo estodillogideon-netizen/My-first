@@ -1,0 +1,5 @@
+length scale 1.000: speech 106.03 s + gaps 7.72 s = 113.75 s
+length scale 1.035: speech 106.65 s + gaps 7.72 s = 114.37 s
+length scale 1.066: speech 108.78 s + gaps 7.72 s = 116.50 s
+wrote vo/g1/voice.wav (116.50 s), 391 words, 201 wpm, length scale 1.076
+VOICE_DONE
