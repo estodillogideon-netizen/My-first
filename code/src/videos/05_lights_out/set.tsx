@@ -356,10 +356,10 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
       {holding && <pointLight position={VP(-1.0, 2.5, -1.0)} intensity={2.5} distance={10} decay={1.5} color="#cfe8a0" />}
       <Folk c={stand} />
       {point && <ShadowHand h={point} />}
-      {n === 'eatslight' && <><Candle p={VP(-1.4, 0.0, -2.4)} flame={1 - eatK} t={t} /><DarkBlob p={VP(-1.4, 0.12, -2.4)} k={eatK} size={0.12} dir={1.2} t={t} />
-        <mesh position={VP(-1.4, -0.01, -2.4)} rotation={[-Math.PI / 2, 0, 0]}><circleGeometry args={[0.3, 24]} /><meshStandardMaterial color="#141416" roughness={0.9} /></mesh></>}
+      {n === 'eatslight' && <><Candle p={VP(-3.5, 0.0, 1.0)} flame={1 - eatK} t={t} /><DarkBlob p={VP(-3.5, 0.12, 1.0)} k={eatK} size={0.12} dir={1.2} t={t} />
+        <mesh position={VP(-3.5, -0.01, 1.0)} rotation={[-Math.PI / 2, 0, 0]}><circleGeometry args={[0.3, 24]} /><meshStandardMaterial color="#141416" roughness={0.9} /></mesh></>}
       {n === 'lanternlight' && <>
-        <pointLight position={VP(lerp(-3, 3, sm((t - 73.6) / 1.3)), 7.5, -2)} intensity={14 * Math.sin(Math.PI * cl((t - 73.5) / 1.5))} distance={18} decay={1.3} color="#ffa040" /></>}
+        <pointLight position={VP(lerp(-4, 4, sm((t - 73.6) / 1.3)), 4.5, -3)} intensity={16 * Math.sin(Math.PI * cl((t - 73.5) / 1.5))} distance={12} decay={1.3} color="#ffa040" /></>}
     </>);
   }
 };
