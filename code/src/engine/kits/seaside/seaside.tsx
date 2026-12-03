@@ -194,7 +194,7 @@ function build() {
     add('trim', wbox(H.w + 0.3, 0.22, H.d + 0.3), 0, h + 0.05, -H.d / 2);
     for (let f = 1; f < H.floors; f++) add('trim', wbox(H.w + 0.04, 0.12, 0.1), 0, f * hF + 0.05, 0.03);
     if (H.gable) { const [gx, gy, gz] = L(0, h + 0.15, -H.d / 2); bag.add('roof:' + H.roof, gableRoof(H.d, H.w, 2.9, 0.4), gx, gy, gz, Math.PI / 2);   // ridge front-to-back -> gable end faces the sea
-      add(wall, triPrism(H.w, 2.9 * (1 - 0.4 / (H.w / 2 + 0.4)), 0.08), 0, h + 0.15, 0.03); add('trim', triPrism(H.w + 0.5, 0.3, 0.1).translate(0, 2.9 * (1 - 0.4 / (H.w / 2 + 0.4)) - 0.28, 0), 0, h + 0.15, 0.06); }
+      add(wall, triPrism(H.w, 2.9 * (1 - 0.4 / (H.w / 2 + 0.4)), 0.08), 0, h + 0.15, 0.03); }   // 2026-12-03: removed the peak 'trim' triangle — it floated above the roof as a white board
     else add('roof:' + H.roof, hipRoof(H.w, H.d, 2.2, 0.5), 0, h + 0.15, -H.d / 2);
     if (H.gable) { add('trim', wbox(0.12, 0.12, 0.1), 0, h + 2.95, 0.42); add('glass', wbox(0.7, 0.7, 0.06), 0, h + 1.1, 0.04); add('trim', wbox(0.9, 0.9, 0.06), 0, h + 1.1, 0.0); }   // attic round-ish window
     if (H.chimney) { add('brick:#9a4a3a', wbox(0.7, 2.6, 0.7), H.w * 0.3, h + 1.5, -H.d * 0.7); add('stone', wbox(0.85, 0.14, 0.85), H.w * 0.3, h + 2.85, -H.d * 0.7); }
