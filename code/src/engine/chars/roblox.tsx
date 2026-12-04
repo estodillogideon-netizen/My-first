@@ -691,12 +691,12 @@ const SPECS: Record<RWho, Spec> = {
 // A Look = body type + skin + hair style + top + trousers + shoes + hat/scarf/glasses. registerLook(key, look) makes `key`
 // usable as `who` (<Roblox c={{who: key, ...}} />). Layered "nice" clothes: collars, plackets, buttons, toggles, quilting, prints.
 export type LookBody = 'boy' | 'girl' | 'small' | 'teen' | 'man' | 'woman' | 'old' | 'oldw' | 'tall';
-export type LookTop = {kind: 'hoodie' | 'jacket' | 'sweater' | 'raincoat' | 'peacoat' | 'pajamas' | 'nightie' | 'dress' | 'cardigan' | 'overalls' | 'robe' | 'longcoat' | 'puffer' | 'tee' | 'apron';
+export type LookTop = {kind: 'hoodie' | 'jacket' | 'sweater' | 'raincoat' | 'peacoat' | 'pajamas' | 'nightie' | 'dress' | 'cardigan' | 'overalls' | 'robe' | 'longcoat' | 'puffer' | 'tee' | 'apron' | 'suit' | 'blazer';   // suit / blazer (2026-12-04, 06_five_rules): lapels over a shirt + tie
   col: string; col2?: string; col3?: string; print?: 'stars' | 'moons' | 'stripes' | 'checks' | 'dots' | 'anchor' | 'hearts' | 'dinos'};
 export type Look = {body: LookBody; skin: string; face?: FaceO;
   hair: {color: string; style: 'short' | 'spiky' | 'bob' | 'long' | 'pigtails' | 'ponytail' | 'bun' | 'bald' | 'curly' | 'buzz' | 'side'; tie?: string};
   top: LookTop; pants?: {col: string; weave?: Weave; shorts?: boolean}; shoes?: {col: string; sole?: string; toe?: string; laces?: string; boots?: boolean; slippers?: boolean};
-  hat?: {kind: 'beanie' | 'cap' | 'souwester' | 'brim' | 'bucket' | 'beret' | 'sailor'; col: string; col2?: string}; scarf?: string; glasses?: string};
+  hat?: {kind: 'beanie' | 'cap' | 'souwester' | 'brim' | 'bucket' | 'beret' | 'sailor'; col: string; col2?: string}; scarf?: string; glasses?: string; tie?: string};
 const BODY: Record<LookBody, Omit<Spec, 'skin' | 'face' | 'hair' | 'build' | 'head'>> = {
   boy: {stud: 0.285, legH: 2.15, torsoH: 1.7, torsoW: 1.92, depth: 1.0, arm: 0.98, headW: 1.36, headD: 1.2, headH: 1.36, lowH: 0.26, hipSway: 1.1, stepLen: 0.5, ankle: 0.3},
   teen: {stud: 0.3, legH: 2.2, torsoH: 1.74, torsoW: 1.9, depth: 0.98, arm: 0.96, headW: 1.32, headD: 1.18, headH: 1.32, lowH: 0.26, hipSway: 1.1, stepLen: 0.52, ankle: 0.3},
@@ -819,7 +819,8 @@ function lookSpec(L: Look): Spec {
       const shoeM = Sh.slippers ? fab(Sh.col, 'knit', 1, 0.03) : Sh.boots ? mat(Sh.col, 0.35) : fab(Sh.col, 'leather', 1, 0.006);
       let sleeve: THREE.Material = main, cuff: THREE.Material | undefined = accent, cuffH = 0.18;
       // ---- torso base
-      chest.add(mesh(rb(W, upH + 0.1, D, 0.1), k === 'jacket' || k === 'cardigan' ? under : main, 0, upH / 2 - 0.05, 0));
+      const open = k === 'jacket' || k === 'cardigan' || k === 'suit' || k === 'blazer';
+      chest.add(mesh(rb(W, upH + 0.1, D, 0.1), open ? under : main, 0, upH / 2 - 0.05, 0));
       hips.add(mesh(rb(W * 1.012, s.lowH + 0.08, D * 1.02, 0.07), k === 'overalls' ? fab(T.col, 'denim', 2, 0.015) : main, 0, s.lowH / 2 - 0.02, 0));
       if (!['dress', 'nightie', 'robe', 'longcoat'].includes(k)) hips.add(mesh(rb(W * 0.99, 0.32, D * 0.97, 0.06), pantsM, 0, -0.12, 0));
       const collarCrew = () => chest.add(mesh(rb(W * 0.5, 0.1, D * 0.6, 0.04), accent, 0, upH, 0.02));
@@ -832,18 +833,28 @@ function lookSpec(L: Look): Spec {
         if (T.col2 && k === 'sweater') { chest.add(mesh(rb(W * 1.01, 0.3, D * 1.01, 0.05), fab(T.col2, 'knit', 2, 0.02), 0, upH * 0.62, 0)); chest.add(mesh(rb(W * 1.012, 0.08, D * 1.012, 0.03), fab(c3, 'knit', 2, 0.02), 0, upH * 0.62, 0)); }
         if (k === 'sweater') hips.add(mesh(rb(W * 1.02, s.lowH + 0.04, D * 1.03, 0.07), accent, 0, s.lowH / 2 - 0.03, 0));
         if (k === 'tee') { cuff = undefined; } }
-      if (k === 'jacket' || k === 'cardigan') {   // open layer over a shirt
-        const lay = k === 'cardigan' ? fab(T.col, 'cable', 2, 0.03) : fab(T.col, 'twill', 3, 0.02); sleeve = lay;
+      if (open) {   // open layer over a shirt (suit / blazer: + shirt collar, tie, buttoned front)
+        const lay = k === 'cardigan' ? fab(T.col, 'cable', 2, 0.03) : fab(T.col, k === 'jacket' ? 'twill' : 'tweed', 3, 0.015); sleeve = lay;
         chest.add(mesh(rb(W, upH + 0.1, D * 0.9, 0.1), lay, 0, upH / 2 - 0.05, -0.06));
         for (const sx of [-1, 1]) { chest.add(mesh(rb(W * 0.3, upH + 0.1, 0.14, 0.05), lay, sx * W * 0.35, upH / 2 - 0.05, D / 2 - 0.04));
-          if (k === 'jacket') { chest.add(mesh(rb(0.3, upH * 0.45, 0.07, 0.04), fab(shade(T.col, -0.06), 'twill', 1, 0.02), sx * W * 0.21, upH * 0.76, D / 2 + 0.05, 0, 0, sx * 0.3));
+          if (k !== 'cardigan') { chest.add(mesh(rb(0.3, upH * 0.45, 0.07, 0.04), fab(shade(T.col, k === 'jacket' ? -0.06 : -0.1), k === 'jacket' ? 'twill' : 'cotton', 1, 0.02), sx * W * 0.21, upH * 0.76, D / 2 + 0.05, 0, 0, sx * 0.3));
             chest.add(mesh(rb(0.5, 0.07, 0.06, 0.02), mat(shade(T.col, -0.1)), sx * W * 0.34, upH * 0.28, D / 2 + 0.04)); }
           else chest.add(mesh(rb(0.09, upH + 0.1, 0.13, 0.03), accent, sx * W * 0.21, upH / 2 - 0.05, D / 2 - 0.025)); }
         if (k === 'cardigan') for (let i = 0; i < 3; i++) chest.add(mesh(btnG(), mat('#fff4d6', 0.3), W * 0.21, upH * (0.78 - i * 0.26), D / 2 + 0.05));
+        if (k === 'suit' || k === 'blazer') {
+          const shirt = fab(c2, 'cotton', 2, 0.006), tieC = L.tie ?? (k === 'suit' ? '#7a1f2b' : '#1f3a6e');
+          for (const sx of [-1, 1]) chest.add(mesh(rb(0.24, 0.08, 0.2, 0.02), shirt, sx * 0.13, upH + 0.04, D / 2 - 0.06, 0.35, sx * 0.5, 0));   // shirt collar points
+          chest.add(mesh(rb(0.15, 0.12, 0.08, 0.03), mat(shade(tieC, -0.08), 0.6), 0, upH - 0.06, D / 2 + 0.02));                           // knot
+          chest.add(mesh(rb(0.17, upH * 0.5, 0.04, 0.02), fab(tieC, 'twill', 1, 0.006), 0, upH * 0.62, D / 2 + 0.015));                    // tie
+          if (k === 'blazer') chest.add(mesh(rb(0.05, upH * 0.5, 0.045, 0.01), mat(shade(tieC, 0.35), 0.6), 0.04, upH * 0.62, D / 2 + 0.04, 0, 0, 0.6));   // school stripe
+          chest.add(mesh(rb(W * 0.44, upH * 0.42, 0.14, 0.05), lay, 0, upH * 0.2, D / 2 - 0.03));                                         // buttoned front (the V)
+          for (const y of k === 'suit' ? [0.3] : [0.18, 0.34]) chest.add(mesh(btnG(), mat(k === 'suit' ? '#1c1a18' : '#d8b04a', 0.35), 0, upH * y, D / 2 + 0.05));
+          if (k === 'blazer') { chest.add(mesh(rb(0.3, 0.34, 0.03, 0.02), mat('#d8b04a', 0.45), W * 0.3, upH * 0.56, D / 2 + 0.06)); chest.add(mesh(rb(0.2, 0.22, 0.035, 0.02), mat(shade(T.col, -0.2), 0.6), W * 0.3, upH * 0.56, D / 2 + 0.07)); }   // crest
+          else chest.add(mesh(rb(0.22, 0.08, 0.04, 0.02), mat('#f4f1ea', 0.6), W * 0.32, upH * 0.6, D / 2 + 0.06, 0, 0, 0.15)); }   // pocket square
         chest.add(mesh(rb(W * 1.0, 0.16, 0.5, 0.06), lay, 0, upH + 0.02, -D * 0.28));
         hips.add(mesh(rb(W * 1.0, s.lowH + 0.1, D * 0.9, 0.08), lay, 0, s.lowH / 2 + 0.02, -0.06));
         for (const sx of [-1, 1]) hips.add(mesh(rb(W * 0.3, s.lowH + 0.1, 0.14, 0.05), lay, sx * W * 0.35, s.lowH / 2 + 0.02, D / 2 - 0.04));
-        cuff = fab(shade(T.col, -0.08), k === 'cardigan' ? 'rib' : 'twill', 2, 0.02); cuffH = 0.16; }
+        cuff = k === 'suit' || k === 'blazer' ? fab(c2, 'cotton', 2, 0.006) : fab(shade(T.col, -0.08), k === 'cardigan' ? 'rib' : 'twill', 2, 0.02); cuffH = k === 'suit' || k === 'blazer' ? 0.09 : 0.16; }
       if (k === 'raincoat' || k === 'peacoat' || k === 'longcoat' || k === 'puffer') {
         // closed coat: placket, collar, buttons/toggles/zip, pocket flaps, a hem round the hips (long coats: a lofted tail)
         const lap = k === 'peacoat' || k === 'longcoat';
