@@ -18,7 +18,7 @@ import {SW, PATH, PIER, SQ, ROOM_P, KH, BOARD, PWALL, WALL_Z, CRACK, DOOR, LEO_D
 import {LEO, MOM6, ICE_MAN, WAVE_GIRL, TOWNS, STUDENTS, SCHOOL_KIDS, LOST_KIDS} from './cast';
 import {WORDS, SHOT_STAGE} from './timeline';
 
-export const AUDIO: {voice: string | null; bed: string | null} = {voice: 'five_rules/voice_v2.wav', bed: 'five_rules/bed_v2.wav'};
+export const AUDIO: {voice: string | null; bed: string | null} = {voice: 'five_rules/voice_v3.wav', bed: 'five_rules/bed_v3.wav'};
 export const useSetData = () => useMats();
 type V3 = [number, number, number];
 type P = {d: Mats; f: number; st: Stage; cam: THREE.Vector3; vel: (THREE.Vector3 | null)[]; tod: Tod};
@@ -28,6 +28,8 @@ const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 const R0 = (n: string) => SHOT_STAGE[n];   // staging seconds (v2: real time skips the pauses, the staging does not)
 const PI = Math.PI;
 /** lip flap from the voice words between a and b (seconds) */
+/** v3: a mouth for a NEW line (no v1 words there): open/close at a talking rate, small dips between words */
+const talkNew = (t: number, a: number, b: number) => t < a || t > b ? 0 : 0.25 + 0.45 * Math.abs(Math.sin((t - a) * 17)) * (0.6 + 0.4 * Math.abs(Math.sin((t - a) * 4.3)));
 const talkAt = (t: number, a: number, b: number) => { if (t < a || t > b) return 0; const w = WORDS.find((q) => t >= q[1] && t <= q[2] + 0.02); return w ? 0.25 + 0.45 * Math.abs(Math.sin((t - w[1]) * 17)) : 0; };
 /** yaw (relative to ry) to look from p toward q, clamped */
 const lookTo = (p: V3, ry: number, q: V3, lim = 1.0) => { let a = Math.atan2(q[0] - p[0], q[2] - p[2]) - ry; while (a > PI) a -= 2 * PI; while (a < -PI) a += 2 * PI; return cl(a, -lim, lim); };
@@ -241,7 +243,7 @@ export const SetBefore: React.FC<P> = ({f}) => {
     // ---------------------------------------------------------- END
     case 'e_pier': case 'e_look': { const turn = sm((t - 72.0) / 0.6), open = 0.28 * sm((t - 73.5) / 1.0);
       return <><Night t={t} focus={[DOOR[0], 0, -40]} leaves={0} /><RedDoor p={DOOR} open={open} />
-        <Folk c={[leo(LEO_DOOR, lerp(PI, 0, turn), t, {expr: t > 73.3 ? 'smile' : 'neutral', talk: talkAt(t, 72.06, 73.08), blink: t < 72.6})]} />
+        <Folk c={[leo(LEO_DOOR, lerp(PI, 0, turn), t, {expr: t > 73.3 ? 'smile' : 'neutral', talk: Math.max(talkAt(t, 72.06, 73.08), talkNew(t, 73.46, 74.52)), blink: t < 72.6})]} />
         <pointLight position={[LEO_DOOR[0] + 0.6, 1.9, LEO_DOOR[2] + 1.3]} intensity={1.2 + 2.2 * turn} distance={4} decay={1.6} color="#b9c6e6" />
         <pointLight position={[DOOR[0] + 1.6, 3.0, -28]} intensity={14} distance={20} decay={1.4} color="#ffcf88" /><pointLight position={[DOOR[0] - 1.2, 2.4, -38.5]} intensity={5} distance={8} decay={1.6} color="#a8b8e0" /></>; }
   }

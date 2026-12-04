@@ -14,9 +14,13 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.pat
 # still written at its v1 (staging) time and mapped here: kept time slides left; an event inside a dropped pause is skipped,
 # except fx (swells / booms leading INTO a cut), which keep their distance to the cut. SCORE_V=1 rebuilds the v1 bed.
 V = int(os.environ.get('SCORE_V', '2'))
-CUT = json.load(open(os.path.join(HERE, 'cuts.json'))) if V >= 2 else None
-SEGS = [(a / 30, b / 30, r / 30) for a, b, r in CUT['segs']] if CUT else [(0.0, 1e9, 0.0)]
+# v3 (the new narration with lines in the silent parts): no cuts, a smooth warp (cuts_v3.json anchors [real, staging]).
+CUT = json.load(open(os.path.join(HERE, 'cuts.json' if V == 2 else 'cuts_v3.json'))) if V >= 2 else None
+SEGS = [(a / 30, b / 30, r / 30) for a, b, r in CUT['segs']] if V == 2 else [(0.0, 1e9, 0.0)]
+ANC = np.array(CUT['anchors']) if V >= 3 else None
 def M(t, lead=False):   # v1 seconds -> final seconds (None = dropped)
+    if ANC is not None:
+        a0, a1 = ANC[-2], ANC[-1]; return float(np.interp(t, ANC[:, 1], ANC[:, 0])) if t <= a1[1] else a1[0] + (t - a1[1]) * (a1[0] - a0[0]) / (a1[1] - a0[1])
     for i, (a, b, r) in enumerate(SEGS):
         if t < b: return r + max(0.0, t - a) if t >= a or i == 0 else (r - (a - t) if lead else None)
     a, b, r = SEGS[-1]; return r + (t - a)
