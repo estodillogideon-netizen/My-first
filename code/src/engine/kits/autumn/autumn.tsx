@@ -30,7 +30,7 @@ export const AUT_LAMPS: V3[] = (() => { const o: V3[] = [];
 
 // ------------------------------------------------------------------ layout
 export type Shop = {x: number; w: number; d: number; floors: number; brick: string; trim: string; awn: [string, string]; name: string; sign: string; ink: string; idx: number; painted: boolean};
-export type Home = {x: number; w: number; d: number; wall: string; roof: string; door: string; idx: number; porch: boolean; floors: number};
+export type Home = {x: number; w: number; d: number; wall: string; roof: string; door: string; idx: number; porch: boolean; floors: number; z: number; y: number; row: number};
 const BRICKS = ['#8a3b2a', '#a0482f', '#7a4030', '#b0603e', '#6e3a2e', '#94503a'];
 const PAINTED = ['#e8dcc0', '#a8b89a', '#d9c39a', '#6f7f96'];
 const NAMES: [string, [string, string], string, string][] = [
@@ -43,6 +43,9 @@ const NAMES: [string, [string, string], string, string][] = [
 const HOME_WALLS = ['#efe6d0', '#a9b79a', '#d9b45a', '#9a3a2e', '#3f4f6a', '#f4f1ea', '#c8b49a', '#7a8a6a'];
 const HOME_ROOFS = ['#3a3d44', '#5a3a2e', '#2f3a4a', '#4a4a3a', '#6a3028'];
 let _shops: Shop[] | null = null, _homes: Home[] | null = null;
+/** height of the wooded hill behind town; zl = z - 68 (the hill starts at z 68) */
+const hillY = (x: number, zl: number) => Math.max(0, zl * 0.38 + Math.sin(x * 0.03) * 4 * Math.min(1, zl / 25) + Math.sin(x * 0.09 + 1) * 1.6 * Math.min(1, zl / 25));
+const CHURCH = [-48, 96] as const;
 export function autShops(): Shop[] {
   if (_shops) return _shops; const r = R(777), o: Shop[] = []; let i = 0; for (let k = 0; k < 12; k++) r();
   for (const [x0, x1] of [[-96, AUT.square[0] - 1], [AUT.square[1] + 1, 96]]) for (let x = x0; x < x1 - 5;) {
@@ -55,7 +58,16 @@ export function autHomes(): Home[] {
   if (_homes) return _homes; const r = R(4321), o: Home[] = []; let i = 0; for (let k = 0; k < 12; k++) r();
   for (let x = -98; x < 98;) { const w = 8 + Math.floor(r() * 3) * 1.2; if (Math.abs(x + w / 2) < 22) { x += 3; continue; }
     o.push({x: x + w / 2, w, d: 8, wall: HOME_WALLS[i % HOME_WALLS.length], roof: HOME_ROOFS[(i * 3) % HOME_ROOFS.length], door: ['#7a1f2b', '#1f3a6e', '#2f5a3a', '#1a1a1a', '#c0703a'][i % 5],
-      idx: i++, porch: r() > 0.3, floors: r() > 0.4 ? 2 : 1}); x += w + 4 + r() * 3; }
+      idx: i++, porch: r() > 0.3, floors: r() > 0.4 ? 2 : 1, z: AUT.homesZ, y: 0, row: 0}); x += w + 2.6 + r() * 2.2; }
+  // row 1: a second street of houses behind the first (front z 55, the hill starts at z 68)
+  for (let x = -98; x < 98;) { const w = 7.5 + Math.floor(r() * 3) * 1.2; if (Math.abs(x + w / 2) < 18) { x += 3; continue; }
+    o.push({x: x + w / 2, w, d: 8, wall: HOME_WALLS[(i * 5 + 3) % HOME_WALLS.length], roof: HOME_ROOFS[(i * 2 + 1) % HOME_ROOFS.length], door: ['#1f3a6e', '#7a1f2b', '#1a1a1a', '#2f5a3a', '#c0703a'][i % 5],
+      idx: i++, porch: r() > 0.4, floors: r() > 0.5 ? 2 : 1, z: 55, y: 0, row: 1}); x += w + 3.0 + r() * 2.5; }
+  // rows 2-4: houses up the wooded hill among the trees, on the slope (floor at the front ground + a stone plinth)
+  for (const [zl, x0, step] of [[9, -150, 15], [22, -143, 17], [37, -156, 19]] as [number, number, number][]) for (let x = x0; x < 150; x += step + r() * 5) {
+    const w = 7 + Math.floor(r() * 3), z = 68 + zl + (r() - 0.5) * 3; if (Math.hypot(x - CHURCH[0], z - CHURCH[1]) < 14 || (Math.abs(x) < 9 && zl < 15)) continue;
+    o.push({x, w, d: 7, wall: HOME_WALLS[(i * 3 + 1) % HOME_WALLS.length], roof: HOME_ROOFS[i % HOME_ROOFS.length], door: ['#7a1f2b', '#2f5a3a', '#1f3a6e', '#1a1a1a'][i % 4],
+      idx: i++, porch: r() > 0.55, floors: r() > 0.55 ? 2 : 1, z, y: hillY(x, z - 68), row: 2}); }
   return (_homes = o);
 }
 export const shopAt = (x: number) => autShops().slice().sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x))[0];
@@ -66,13 +78,13 @@ export const FOUNTAIN: V3 = [0, 0, 24];
 export const MAPLES: {p: V3; s: number; c: number}[] = (() => { const r = R(99), o: {p: V3; s: number; c: number}[] = []; for (let k = 0; k < 12; k++) r();
   for (let x = -90; x <= 90; x += 12) o.push({p: [x + 6, 0, 2.6], s: 1.05 + r() * 0.3, c: Math.floor(r() * MAPLE.length)});      // lakeside path, between lamps
   for (const [x, z] of [[-11, 15.5], [11, 15.5], [-11.5, 22], [11.5, 22], [-11, 30], [11, 30], [-5, 34.5], [5, 34.5]]) o.push({p: [x, 0, z], s: 1.15 + r() * 0.3, c: Math.floor(r() * MAPLE.length)});
-  for (const H of autHomes()) o.push({p: [H.x + (H.idx % 2 ? -1 : 1) * (H.w / 2 + 1.8), 0, AUT.homesZ - 3.2], s: 1.1 + r() * 0.35, c: Math.floor(r() * MAPLE.length)});
+  for (const H of autHomes()) if (H.row === 0 && H.idx % 2) o.push({p: [H.x + (H.idx % 4 === 1 ? -1 : 1) * (H.w / 2 + 1.3), 0, H.z - 3.2], s: 1.1 + r() * 0.35, c: Math.floor(r() * MAPLE.length)});
   return o; })();
 
 export function autumnSolids(): SBox[] {
   const o: SBox[] = [];
   for (const S of autShops()) o.push([S.x - S.w / 2, S.x + S.w / 2, 0, S.floors * 3.2 + 1.2, AUT.FR, AUT.FR + S.d, 'shop ' + S.idx]);
-  for (const H of autHomes()) o.push([H.x - H.w / 2, H.x + H.w / 2, 0, H.floors * 2.9 + 3.4, AUT.homesZ, AUT.homesZ + H.d, 'home ' + H.idx]);
+  for (const H of autHomes()) o.push([H.x - H.w / 2, H.x + H.w / 2, H.y, H.y + H.floors * 2.9 + 3.4, H.z - (H.porch ? 2 : 0), H.z + H.d, 'home ' + H.idx]);
   o.push([HALL.x - HALL.w / 2, HALL.x + HALL.w / 2, 0, HALL.h + 2.6, HALL.front, HALL.front + HALL.d, 'town hall']);
   o.push([-HALL.tower / 2, HALL.tower / 2, 0, HALL.towerH + 6, HALL.front + 2, HALL.front + 2 + HALL.tower, 'clock tower']);
   o.push([FOUNTAIN[0] - 2.6, FOUNTAIN[0] + 2.6, 0, 2.6, FOUNTAIN[2] - 2.6, FOUNTAIN[2] + 2.6, 'fountain']);
@@ -238,27 +250,33 @@ function build() {
     for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2; labels.push({tex: clockTex(), w: 2.7, h: 2.7, p: [X + Math.sin(a) * (T / 2 - 0.05), TH - 4.2, tz - Math.cos(a) * (T / 2 - 0.05)], ry: Math.PI - a}); } }
   // ---- HOMES behind main street (front z 34, facing -z): clapboard, gable roofs, porches, picket fences
   for (const H of autHomes()) {
-    const F = AUT.homesZ, X = H.x, hF = 2.9, h = H.floors * hF, wall = 'siding:' + H.wall;
-    bag.add(wall, wbox(H.w, h, H.d), X, h / 2 + 0.3, F + H.d / 2); bag.add('stone', wbox(H.w + 0.12, 0.4, H.d + 0.12), X, 0.2, F + H.d / 2);
-    bag.add('roof:' + H.roof, gableRoof(H.w, H.d, 2.6, 0.45), X, h + 0.3, F + H.d / 2);
-    for (const sx of [-1, 1]) bag.add('trim', wbox(0.2, h, 0.2), X + sx * H.w / 2, h / 2 + 0.3, F - 0.02);
-    for (let f = 0; f < H.floors; f++) for (const wx of [-H.w * 0.28, H.w * 0.28]) { const wy = 1.75 + f * hF;
+    const F = H.z, X = H.x, Y = H.y, hF = 2.9, h = H.floors * hF, wall = 'siding:' + H.wall, hill = H.row === 2;
+    const pl = hill ? Math.max(0.4, Y - hillY(X, F - 2.4 - 68) + 0.5) : 0.4;   // stone plinth down to the (lower) ground in front on the slope
+    bag.add(wall, wbox(H.w, h, H.d), X, Y + h / 2 + 0.3, F + H.d / 2); bag.add('stone', wbox(H.w + 0.12, pl, H.d + 0.12), X, Y + 0.4 - pl / 2, F + H.d / 2);
+    bag.add('roof:' + H.roof, gableRoof(H.w, H.d, 2.6, 0.45), X, Y + h + 0.3, F + H.d / 2);
+    if (!hill) bag.add('stone', wbox(0.9, 2.2, 0.9), X + H.w * 0.3, Y + h + 2.0, F + H.d * 0.65);   // chimney (z inside the roof, clear of the ridge faces)
+    for (const sx of [-1, 1]) bag.add('trim', wbox(0.2, h, 0.2), X + sx * H.w / 2, Y + h / 2 + 0.3, F - 0.02);
+    for (let f = 0; f < H.floors; f++) for (const wx of [-H.w * 0.28, H.w * 0.28]) { const wy = Y + 1.75 + f * hF;
       bag.add('trim', wbox(1.3, 1.6, 0.1), X + wx, wy, F - 0.04); bag.add('glass', wbox(1.06, 1.36, 0.06), X + wx, wy, F - 0.08); bag.add('trim', wbox(0.06, 1.36, 0.1), X + wx, wy, F - 0.1);
       for (const sx of [-1, 1]) bag.add('shutter:' + H.door, wbox(0.36, 1.42, 0.08), X + wx + sx * 0.88, wy, F - 0.05); }
-    bag.add('trim', wbox(1.3, 2.5, 0.12), X, 1.55, F - 0.05); bag.add('door:' + H.door, wbox(0.95, 2.1, 0.1), X, 1.4, F - 0.1);
-    if (H.porch) { bag.add('wood', wbox(H.w * 0.7, 0.3, 2.0), X, 0.15, F - 1.0); bag.add('trim', wbox(H.w * 0.72, 0.16, 2.2), X, 2.95, F - 1.05);
-      for (const sx of [-0.33, -0.12, 0.12, 0.33]) bag.add('column', new THREE.CylinderGeometry(0.1, 0.1, 2.65, 10), X + sx * H.w, 1.6, F - 1.9); }
-    for (let x = X - H.w / 2 - 1.5; x <= X + H.w / 2 + 1.5; x += 0.32) { if (Math.abs(x - X) < 0.8) continue; bag.add('fence', wbox(0.1, 0.85, 0.05), x, 0.43, F - 4.6); }
-    bag.add('fence', wbox(H.w + 3, 0.08, 0.04), X, 0.62, F - 4.57); bag.add('fence', wbox(H.w + 3, 0.08, 0.04), X, 0.3, F - 4.57);
+    bag.add('trim', wbox(1.3, 2.5, 0.12), X, Y + 1.55, F - 0.05); bag.add('door:' + H.door, wbox(0.95, 2.1, 0.1), X, Y + 1.4, F - 0.1);
+    if (H.porch) { const ph = hill ? pl : 0.3; bag.add(hill ? 'stone' : 'wood', wbox(H.w * 0.7, ph, 2.0), X, Y + 0.3 - ph / 2, F - 1.0); bag.add('trim', wbox(H.w * 0.72, 0.16, 2.2), X, Y + 2.95, F - 1.05);
+      for (const sx of [-0.33, -0.12, 0.12, 0.33]) bag.add('column', new THREE.CylinderGeometry(0.1, 0.1, 2.65, 10), X + sx * H.w, Y + 1.6, F - 1.9); }
+    if (hill) continue;
+    for (let x = X - H.w / 2 - 1.2; x <= X + H.w / 2 + 1.2; x += 0.32) { if (Math.abs(x - X) < 0.8) continue; bag.add('fence', wbox(0.1, 0.85, 0.05), x, 0.43, F - 4.6); }
+    bag.add('fence', wbox(H.w + 2.4, 0.08, 0.04), X, 0.62, F - 4.57); bag.add('fence', wbox(H.w + 2.4, 0.08, 0.04), X, 0.3, F - 4.57);
     bag.add('pavers', wbox(1.2, 0.06, 4.6), X, 0.08, F - 2.3);
     if (H.idx % 2) bag.add('pumpkin', new THREE.SphereGeometry(0.28, 12, 8), X + 0.9, H.porch ? 0.5 : 0.28, F - 0.5); }
+  // a lane in front of row 1 (gravel, z 48.4..50.6)
+  bag.add('gravel', wbox(200, 0.12, 2.2), 0, 0.04, 49.5);   // top 0.10, 5 cm over the lawn
   // ---- maples + a few pines in town
   for (const m of MAPLES) maple(bag, m.p[0], 0, m.p[2], m.s, m.c, r);
   // ---- wooded hills behind town (autumn), far shore across the lake
-  const hillY = (x: number, zl: number) => zl * 0.38 + Math.sin(x * 0.03) * 4 * Math.min(1, zl / 25) + Math.sin(x * 0.09 + 1) * 1.6 * Math.min(1, zl / 25);
   { const g = new THREE.PlaneGeometry(460, 150, 64, 22); g.rotateX(-Math.PI / 2); g.translate(0, 0, 75); const p = g.attributes.position as THREE.BufferAttribute;
-    for (let i = 0; i < p.count; i++) p.setY(i, Math.max(0, hillY(p.getX(i), p.getZ(i)))); g.computeVertexNormals(); bag.add('hill', g, 0, -0.05, 68); }
+    for (let i = 0; i < p.count; i++) p.setY(i, hillY(p.getX(i), p.getZ(i))); g.computeVertexNormals(); bag.add('hill', g, 0, -0.05, 68); }
+  const hillHomes = autHomes().filter((H) => H.row === 2);
   for (let k = 0; k < 300; k++) { const x = -220 + r() * 440, zl = 8 + r() * 120, y = hillY(x, zl) - 0.2, s = 1.3 + r() * 1.3;
+    if (hillHomes.some((H) => Math.abs(x - H.x) < H.w / 2 + 2.2 + s && 68 + zl > H.z - 4 - s && 68 + zl < H.z + H.d + 1.5)) continue;
     if (r() > 0.82) pine(bag, x, y, 68 + zl, s * 1.2); else { bag.add('bark', new THREE.CylinderGeometry(0.18 * s, 0.26 * s, 2.4 * s, 6), x, y + 1.2 * s, 68 + zl);
       bag.add('maple' + Math.floor(r() * MAPLE.length), new THREE.IcosahedronGeometry(1.7 * s, 1), x, y + 3.3 * s, 68 + zl); } }
   // church steeple on the hill (white)
@@ -270,6 +288,10 @@ function build() {
     g.computeVertexNormals(); bag.add('hillFar', g, 0, 0, -230);
     for (let k = 0; k < 260; k++) { const x = -330 + r() * 660, z = -175 - r() * 100, d = (60 - (z + 230)) / 120, y = Math.max(0, d * 34 + Math.sin(x * 0.02) * 9 * d + Math.sin(x * 0.07 + 2) * 3 * d) - 1.3, s = 2.4 + r() * 2;
       bag.add(r() > 0.8 ? 'leafDark' : 'maple' + Math.floor(r() * MAPLE.length), new THREE.IcosahedronGeometry(1.8 * s, 0), x, y + 1.6 * s, z); }
+    for (let k = 0; k < 14; k++) { const x = -200 + k * 29 + (r() - 0.5) * 10, z = -181 - r() * 4, d = (60 - (z + 230)) / 120, y = Math.max(0, d * 34 + Math.sin(x * 0.02) * 9 * d + Math.sin(x * 0.07 + 2) * 3 * d) - 1, w = 5 + r() * 2;
+      if (Math.abs(x - 36) < 12) continue; const c = HOME_WALLS[k % HOME_WALLS.length];
+      bag.add('siding:' + c, wbox(w, 3.4, 5), x, y + 1.4, z, 0); bag.add('roof:' + HOME_ROOFS[k % HOME_ROOFS.length], gableRoof(w, 5, 2.2, 0.35), x, y + 3.1, z);
+      bag.add('glass', wbox(0.9, 0.9, 0.1), x - w * 0.25, y + 1.9, z + 2.53); bag.add('glass', wbox(0.9, 0.9, 0.1), x + w * 0.25, y + 1.9, z + 2.53); bag.add('deck', wbox(1.4, 0.15, 6), x, -0.2, z + 5.5); }
     for (const [x, z, rr, hh] of [[-160, -330, 120, 90], [40, -360, 150, 120], [220, -320, 110, 80]]) bag.add('mountain', new THREE.ConeGeometry(rr, hh, 10), x, hh / 2 - 6, z); }
   // ---- lamps (black iron, lantern head; heads glow via 'lamp')
   for (const [x, y, z] of AUT_LAMPS) { bag.add('iron', new THREE.CylinderGeometry(0.24, 0.3, 0.45, 12), x, 0.23, z); bag.add('iron', new THREE.CylinderGeometry(0.06, 0.09, y - 0.4, 10), x, (y - 0.4) / 2 + 0.2, z);
