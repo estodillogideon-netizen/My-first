@@ -120,7 +120,7 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
   const camV: V3 = [cam.x, cam.y, cam.z];
   switch (n) {
     case 'lineup': case 'lineup2': { const who = [LEO, ...STUDENTS, MOM6, ...TOWNS, ICE_MAN, WAVE_GIRL];
-      return <><Town sky="dusk" t={t} lamp={0} win={0.3} beacon={0} /><Folk c={who.map((w, i): RobloxP => ({who: w, p: [-6.5 + i * 0.95, 0, 3.0], ry: Math.PI, expr: 'smile'}))} /></>; }
+      return <><Town sky="dusk" t={t} lamp={0} win={0.3} beacon={0} /><Folk c={who.map((w, i): RobloxP => ({who: w, p: [-6.5 + i * 0.95, 0.12, 12.2], ry: Math.PI, expr: 'smile'}))} /></>; }
     // ---------------------------------------------------------- HOOK: nine o'clock, the lights die
     case 'clock': { const tk = t < 0.42 ? [8, 59] : [9, 0];
       return <><Town sky="night" t={t} lamp={1} win={1} beacon={1} beam={1} clock={tk as [number, number]} clockGlow={1} focus={CLOCK_P} />

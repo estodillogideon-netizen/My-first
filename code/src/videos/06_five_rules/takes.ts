@@ -10,8 +10,8 @@ const CK = P(CLOCK_P[0], 3.25, CLOCK_P[2] - 0.1, 1.2);
 const PX = PETE.x, PF = PETE.front, bulb = (i: number) => { const k = i % 20, top = i >= 20; return P(PX - PETE.w / 2 - 0.3 + (k + 0.5) / 20 * (PETE.w + 0.6), top ? 5.0 : 2.72, PF - (top ? 0.2 : 0.4), 0.55); };
 const T = (name: string, why: string, ...keys: ReturnType<typeof K>[]): Take => ({name, why, keys});
 export const TAKES: Take[] = [
-  T('lineup', 'TEST: the cast in their outfits, golden hour on the promenade', K(R.lineup, [P(0, 1.3, 3.0, 3.2)], 'FS', 180, 4, 40, {push: 1.02})),
-  T('lineup2', 'TEST: close on suits / blazers', K(R.lineup2, [P(-1.5, 1.6, 3.0, 1.4)], 'MS', 195, 6, 40, {push: 1.02})),
+  T('lineup', 'TEST: the cast in their outfits, golden hour on the promenade', K(R.lineup, [P(5.6, 1.6, 12.2, 1.5)], 'MS', 180, 4, 40, {push: 1.02})),
+  T('lineup2', 'TEST: close on suits / blazers', K(R.lineup2, [P(-5.6, 1.3, 12.2, 1.3)], 'MS', 175, 4, 40, {push: 1.02})),
 ];
 export const KICKS: Kick[] = []; export const WHIPS: Whip[] = []; export const FLASHES: Flash[] = [];
 void pos;

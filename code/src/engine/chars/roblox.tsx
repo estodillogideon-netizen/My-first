@@ -854,7 +854,7 @@ function lookSpec(L: Look): Spec {
         chest.add(mesh(rb(W * 1.0, 0.16, 0.5, 0.06), lay, 0, upH + 0.02, -D * 0.28));
         hips.add(mesh(rb(W * 1.0, s.lowH + 0.1, D * 0.9, 0.08), lay, 0, s.lowH / 2 + 0.02, -0.06));
         for (const sx of [-1, 1]) hips.add(mesh(rb(W * 0.3, s.lowH + 0.1, 0.14, 0.05), lay, sx * W * 0.35, s.lowH / 2 + 0.02, D / 2 - 0.04));
-        cuff = k === 'suit' || k === 'blazer' ? fab(c2, 'cotton', 2, 0.006) : fab(shade(T.col, -0.08), k === 'cardigan' ? 'rib' : 'twill', 2, 0.02); cuffH = k === 'suit' || k === 'blazer' ? 0.09 : 0.16; }
+        cuff = fab(shade(T.col, -0.08), k === 'cardigan' ? 'rib' : 'twill', 2, 0.02); cuffH = 0.16; }   // (white shirt cuffs read as sticks in the hands - removed)
       if (k === 'raincoat' || k === 'peacoat' || k === 'longcoat' || k === 'puffer') {
         // closed coat: placket, collar, buttons/toggles/zip, pocket flaps, a hem round the hips (long coats: a lofted tail)
         const lap = k === 'peacoat' || k === 'longcoat';
