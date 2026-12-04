@@ -18,7 +18,7 @@ import {SAM, SAM_PJ, MIA, DAD, MOM, GRANDPA, PETERSON, LANTERN_MAN, CANDY_LADY, 
 import {TAKES} from './takes';
 import {WORDS} from './timeline';
 
-export const AUDIO: {voice: string | null; bed: string | null} = {voice: 'lights_out/voice_v1.wav', bed: null};
+export const AUDIO: {voice: string | null; bed: string | null} = {voice: 'lights_out/voice_v1.wav', bed: 'lights_out/bed.wav'};
 export const useSetData = () => useMats();
 type V3 = [number, number, number];
 type P = {d: Mats; f: number; st: Stage; cam: THREE.Vector3; vel: (THREE.Vector3 | null)[]; tod: Tod};
