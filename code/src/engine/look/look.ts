@@ -19,7 +19,7 @@ export const V5 = V4 || X('v5');
 
 /** time of day / light setup per story beat (todAt): day street, golden-hour street (later beats), practical-lit workshop interior */
 /** indoor (ENGINE v1.1): daylight interior (the grocery) - day rig, calmer colour so teal/blue tiles and shelves do not clip */
-export type Tod = 'day' | 'golden' | 'workshop' | 'indoor' | 'roblox' | 'rbxsoft' | 'rbxnight' | 'rbxkitchen' | 'rbxdayin' | 'rbxday' | 'rbxhouse' | 'rbxdark' | 'rbxdusk' | 'rbxdawn' | 'rbxvoid';
+export type Tod = 'day' | 'golden' | 'workshop' | 'indoor' | 'roblox' | 'rbxsoft' | 'rbxnight' | 'rbxkitchen' | 'rbxdayin' | 'rbxday' | 'rbxhouse' | 'rbxdark' | 'rbxdusk' | 'rbxdawn' | 'rbxvoid' | 'rbxautumn';
 
 /** soft 5-step toon ramp (linear filtered): deep, slightly cool core shadow -> clean white. Replaces v3 `ramp` (0.47/0.75/1.0 nearest). */
 export const LOOK_RAMP = (() => {
@@ -387,3 +387,14 @@ LOOK_SKY.rbxvoid = LOOK_SKY.day; LOOK_CHAR_TINT.rbxvoid = '#f4f6ee'; LOOK_HALO.r
 LOOK_GRADE.rbxvoid = {ky: [0.0, 0.1, 0.32, 0.6, 0.82, 0.95, 0.995], sat: [0.6, 0.85, 0.95], tintS: [-0.03, 0.004], tintM: [-0.008, 0.0], tintH: [0.006, -0.002], vig: [0.24, 0.55]};
 if (LOOK_COLOUR) LOOK_COLOUR.rbxvoid = {vib: [0.0, 0.08, 0.3, 0.5], hue: [0.0, 0.0, 0.0, 0.0], hue2: [0.0, 0.95]};
 (LOOK_POST as any).rbxvoid = {ink: false, noise: 0.014, bloomI: 0.9, bloomT: 0.65, dof: 1.25};
+
+// ---- 06_five_rules (2026-12-04): autumn lake town. 'rbxautumn': clear golden hour — low gold sun from the lake (-z) and the west,
+// warm amber haze only far away (hills + far shore stay readable), soft violet sky fill.
+(LOOK_LIGHT as any).rbxautumn = {sun: '#ffc27a', sunI: XV('asun', 4.0), sunOff: [-8, 3.6, -8] as [number, number, number],
+  skyFill: '#a6aed8', groundFill: '#7a5a40', hemiI: XV('ahemi', 1.25), amb: '#d8b8a0', ambI: 0.32,
+  rim: '#ffd08a', rimI: 1.1, bounce: '#ffb880', bounceI: 0.35, shadowRadius: 10};
+(LOOK_FOG as any).rbxautumn = {color: '#e2b48a', near: 110, far: 620};
+LOOK_SKY.rbxautumn = LOOK_SKY.day; LOOK_CHAR_TINT.rbxautumn = '#fff2e2'; LOOK_HALO.rbxautumn = {color: '#ffd8a0', opacity: 0.0}; LOOK_BG.rbxautumn = '#e8b890';
+LOOK_GRADE.rbxautumn = {ky: [0.0, 0.07, 0.225, 0.49, 0.75, 0.915, 0.99], sat: [1.0, 1.08, 0.97], tintS: [0.004, 0.006], tintM: [0.004, 0.0], tintH: [-0.008, 0.004], vig: [0.2, 0.42]};
+if (LOOK_COLOUR) LOOK_COLOUR.rbxautumn = {vib: [0.0, 0.1, 0.3, 0.5], hue: [0.0, 0.0, 0.0, 0.0], hue2: [0.0, 0.95]};
+(LOOK_POST as any).rbxautumn = {ink: false, noise: 0.008, bloomI: 0.4, bloomT: 0.86, dof: 1.25};

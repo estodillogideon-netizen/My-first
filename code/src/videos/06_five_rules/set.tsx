@@ -6,7 +6,9 @@ import React from 'react';
 import * as THREE from 'three';
 import type {Tod} from '../../engine/look/look';
 import {useMats, type Mats} from '../../engine/kits/grocery/store';
-import {Seaside, LighthouseBeam, SEA_LAMPS, seaWindows, type Sky} from '../../engine/kits/seaside/seaside';
+import {seaWindows} from '../../engine/kits/seaside/seaside';
+import {AutumnTown, FallingLeaves, AUT_LAMPS, AUT, HALL, FOUNTAIN, type ASky} from '../../engine/kits/autumn/autumn';
+type Sky = ASky | 'dawn';
 import {Bedroom, Duvet} from '../../engine/kits/suburb/bedroom';
 import {Roblox, robloxPoint, sitHeight, type RobloxP} from '../../engine/chars/roblox';
 import {TownClock, ShadowHand, Beanie, MissingPoster, type HandP} from '../../engine/kits/lightsout/lightsout';
@@ -66,19 +68,14 @@ const handW = (c: RobloxP, h: 'handL' | 'handR') => robloxPoint(c, h);
 
 // ---------------------------------------------------------------- town helpers
 /** glowing lantern heads over the kit's dimmed ones (per-lamp on 0..1); point lights only near the focus */
-const SeaLamps: React.FC<{on: (x: number, z: number) => number; focus: V3; near?: number}> = ({on, focus, near = 30}) => {
-  const mats = React.useMemo(() => SEA_LAMPS.map(() => new THREE.MeshStandardMaterial({color: '#fff4d6', emissive: '#ffd79a', roughness: 0.3})), []);
-  const geo = React.useMemo(() => new THREE.BoxGeometry(0.38, 0.5, 0.38), []);
-  return <>{SEA_LAMPS.map((l, i) => { const k = on(l[0], l[2]); const m = mats[i]; m.emissiveIntensity = 3.4 * k; m.color.set(k > 0.01 ? '#fff4d6' : '#3a3e46');
-    const d = Math.hypot(l[0] - focus[0], l[2] - focus[2]);
-    return <group key={i}><mesh geometry={geo} material={m} position={l} />{d < near && k > 0.01 && <pointLight position={[l[0], l[1] - 0.2, l[2]]} intensity={22 * k} distance={14} decay={1.6} color="#ffcf88" />}</group>; })}</>;
-};
-const Town: React.FC<{sky: Sky; t: number; lamp?: number; win?: number; beacon?: number; lampOn?: (x: number, z: number) => number; focus?: V3; near?: number; clock?: [number, number]; clockGlow?: number; beam?: number}> =
-  ({sky, t, lamp = 0, win = 0, beacon = 0, lampOn, focus = [0, 0, 0], near = 30, clock = [9, 0], clockGlow = 0, beam = 0}) => (<>
-    <Seaside sky={sky} t={t} glow={{lamp: 0, win, beacon}} />
-    <SeaLamps on={lampOn ?? (() => lamp)} focus={focus} near={near} />
-    <TownClock p={CLOCK_P} ry={Math.PI} hour={clock[0]} minute={clock[1]} glow={clockGlow} />
-    {beam > 0 && <LighthouseBeam a={t * 0.9} on={beam} />}
+const AutLamps: React.FC<{on: (x: number, z: number) => number; focus: V3; near?: number}> = ({on, focus, near = 30}) => <>{AUT_LAMPS.map((l, i) => { const k = on(l[0], l[2]), d = Math.hypot(l[0] - focus[0], l[2] - focus[2]);
+  return d < near && k > 0.01 ? <pointLight key={i} position={[l[0], l[1] - 0.3, l[2]]} intensity={18 * k} distance={13} decay={1.6} color="#ffcf88" /> : null; })}</>;
+/** 06: the autumn lake town (Maple Hollow). lamp/win 0..1; leaves = falling maple leaves around the focus */
+const Town: React.FC<{sky: Sky; t: number; lamp?: number; win?: number; beacon?: number; lampOn?: (x: number, z: number) => number; focus?: V3; near?: number; clock?: [number, number]; clockGlow?: number; beam?: number; leaves?: number}> =
+  ({sky, t, lamp = 0, win = 0, lampOn, focus = [0, 0, 0], near = 30, leaves = 0}) => (<>
+    <AutumnTown sky={sky === 'dawn' ? 'golden' : sky} t={t} glow={{lamp: lampOn ? 1 : lamp, win}} />
+    <AutLamps on={lampOn ?? (() => lamp)} focus={focus} near={near} />
+    {leaves > 0 && <FallingLeaves c={[focus[0], 0, focus[2]]} t={t} n={Math.round(160 * leaves)} r={10} h={8} />}
   </>);
 /** ducks glowing in windows (front row + first terrace) */
 const WINDUCKS = seaWindows([0, 1]);
@@ -119,6 +116,10 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
   const sh = shotAt(f), t = f / 30, n = sh.name, lt = t - R0(n);
   const camV: V3 = [cam.x, cam.y, cam.z];
   switch (n) {
+    case 'tw_lake': return <Town sky="golden" t={t} leaves={1} focus={[0, 0, 10]} />;
+    case 'tw_main': return <Town sky="golden" t={t} win={0.3} leaves={1} focus={[-20, 0, 11]} />;
+    case 'tw_square': return <Town sky="dusk" t={t} lamp={1} win={0.7} leaves={1} focus={[FOUNTAIN[0], 0, FOUNTAIN[2]]} />;
+    case 'tw_pier': return <Town sky="dusk" t={t} lamp={1} win={0.7} focus={[AUT.pierX, 0, -30]} near={45} />;
     case 'lineup': case 'lineup2': { const who = [LEO, ...STUDENTS, MOM6, ...TOWNS, ICE_MAN, WAVE_GIRL];
       return <><Town sky="dusk" t={t} lamp={0} win={0.3} beacon={0} /><Folk c={who.map((w, i): RobloxP => ({who: w, p: [-6.5 + i * 0.95, 0.12, 12.2], ry: Math.PI, expr: 'smile'}))} /></>; }
     // ---------------------------------------------------------- HOOK: nine o'clock, the lights die

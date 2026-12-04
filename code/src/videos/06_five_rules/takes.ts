@@ -10,6 +10,10 @@ const CK = P(CLOCK_P[0], 3.25, CLOCK_P[2] - 0.1, 1.2);
 const PX = PETE.x, PF = PETE.front, bulb = (i: number) => { const k = i % 20, top = i >= 20; return P(PX - PETE.w / 2 - 0.3 + (k + 0.5) / 20 * (PETE.w + 0.6), top ? 5.0 : 2.72, PF - (top ? 0.2 : 0.4), 0.55); };
 const T = (name: string, why: string, ...keys: ReturnType<typeof K>[]): Take => ({name, why, keys});
 export const TAKES: Take[] = [
+  T('tw_lake', 'TEST town: wide from the lake, golden hour', K(R.tw_lake, [P(0, 7, 22, 12)], 'WS', 182, 3, 24, {push: 1.02})),
+  T('tw_main', 'TEST town: main street shops', K(R.tw_main, [P(-20, 3, 12, 6)], 'WS', 205, 4, 32, {push: 1.02})),
+  T('tw_square', 'TEST town: square, fountain, clock tower at dusk', K(R.tw_square, [P(0, 4, 30, 9)], 'WS', 180, 5, 28, {push: 1.02})),
+  T('tw_pier', 'TEST town: pier to the boathouse at dusk', K(R.tw_pier, [P(36, 1.6, -41.6, 2.5)], 'WS', 2, 5, 24, {push: 1.02})),
   T('lineup', 'TEST: the cast in their outfits, golden hour on the promenade', K(R.lineup, [P(5.6, 1.6, 12.2, 1.5)], 'MS', 180, 4, 40, {push: 1.02})),
   T('lineup2', 'TEST: close on suits / blazers', K(R.lineup2, [P(-5.6, 1.3, 12.2, 1.3)], 'MS', 175, 4, 40, {push: 1.02})),
 ];
