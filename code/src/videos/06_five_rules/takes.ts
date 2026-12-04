@@ -20,10 +20,10 @@ export const TAKES: Take[] = [
   T('r1_street', 'RULE 1: dusk, people hurry home, lamps on', K(R.r1_street, [P(-27.5, 1.3, 11.2, 3.2)], 'WS', 205, 6, 38, {push: 1.04})),
   T('r1_sun', 'after dark: the sun sinks behind the far shore, Leo at the railing', K(R.r1_sun, [P(2, 1.6, -4, 3.2)], 'WS', 12, 4, 32, {push: 1.04})),
   T('r1_whistle', 'so I whistled: Leo CU, notes float up', K(R.r1_whistle, [H([-27, SW, 10.9], 1.58, 0.42)], 'CU', 160, 2, 42, {push: 1.1})),
-  T('r1_shadows', 'the shadows of people walking slide along the shop front', K(R.r1_shadows, [P(-30.5, 1.4, WALL_Z, 3.4)], 'WS', 186, 3, 36, {push: 1.04})),
+  T('r1_shadows', 'the shadows of people walking slide along the shop front', K(R.r1_shadows, [P(-31.8, 1.2, WALL_Z, 2.9)], 'FS', 172, 5, 44, {push: 1.05})),
   T('r1_turn', 'the shadows stop and turn: pale eyes look at Leo', K(R.r1_turn, [P(-30.6, 1.4, WALL_Z, 2.4)], 'MS', 196, 8, 46, {push: 1.1})),
   T('r1_leo', 'Leo CU, frozen', K(R.r1_leo, [H([-27, SW, 10.9], 1.58, 0.42)], 'CU', 25, 3, 42, {push: 1.08})),
-  T('r1_away', 'the shadows turn away and hurry after their people', K(R.r1_away, [P(-29.5, 1.4, WALL_Z, 3.0)], 'WS', 177, 3, 38, {push: 1.03})),
+  T('r1_away', 'the shadows turn away and hurry after their people', K(R.r1_away, [P(-28.0, 1.15, WALL_Z, 3.0)], 'FS', 204, 5, 46, {push: 1.04})),
   T('r1_shrug', 'like I wasn\'t worth it: Leo shrugs', K(R.r1_shrug, [H([-27, SW, 10.9], 1.15, 0.8)], 'MS', 150, 3, 40, {push: 1.06})),
   // ---------------------------------------------------------------- RULE 2: cracks
   T('r2_crack', 'RULE 2: the biggest crack in town, leaves skitter over it', K(R.r2_crack, [P(cx, SW + 0.1, cz, 1.4)], 'MS', 200, 32, 40, {push: 1.12})),

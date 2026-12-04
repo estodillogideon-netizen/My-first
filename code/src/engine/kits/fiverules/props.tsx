@@ -42,6 +42,33 @@ export const WallShadow: React.FC<{c: ShadowP}> = ({c}) => {
   return <group position={c.p} rotation={[0, c.ry, 0]} scale={[s, s, s]}><primitive object={rig.g} /></group>;
 };
 
+/** 2026-12-04: two pale eyes glowing inside a real cast shadow on a wall (p = point between the eyes, on the wall; ry = wall normal yaw) */
+export const WallEyes: React.FC<{p: V3; ry: number; k: number; s?: number}> = ({p, ry, k, s = 1}) => {
+  const m = useMemo(() => new THREE.MeshBasicMaterial({color: '#fff3c8', alphaMap: softTex(), transparent: true, opacity: 0, depthWrite: false, fog: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4}), []);
+  m.opacity = cl(k);
+  if (k < 0.01) return null;
+  return <group position={p} rotation={[0, ry, 0]} scale={[s, s, s]}>{[-0.13, 0.13].map((x) => <mesh key={x} material={m} position={[x, 0, 0]} scale={[0.11, 0.07, 1]} renderOrder={4}><planeGeometry /></mesh>)}</group>;
+};
+
+/** 2026-12-04: closed roller shutters for autumn-kit shop fronts (front z F = 13): pale corrugated metal inside each storefront
+ *  frame, from the stall riser (0.7) to the top rail (2.63), front face flush with the frame (F - 0.18, between the posts), back 5 cm in front
+ *  of the door). After dark the shops are shut: a matte surface for the streetlamp to throw people's shadows on. */
+let _shut: THREE.Texture | null = null;
+const shutterTex = () => { if (_shut) return _shut; const [c, g] = cv(256, 512), r = R(41); g.fillStyle = '#cfc9bd'; g.fillRect(0, 0, 256, 512);
+  for (let y = 0; y < 512; y += 16) { g.fillStyle = 'rgba(255,255,255,0.35)'; g.fillRect(0, y, 256, 3); g.fillStyle = 'rgba(60,55,48,0.32)'; g.fillRect(0, y + 12, 256, 4); }
+  for (let i = 0; i < 900; i++) { const v = 150 + r() * 70 | 0; g.fillStyle = `rgba(${v},${v - 6},${v - 14},0.18)`; g.fillRect(r() * 256, r() * 512, 1 + r() * 3, 1 + r() * 2); }
+  const grime = g.createLinearGradient(0, 380, 0, 512); grime.addColorStop(0, 'rgba(70,60,50,0)'); grime.addColorStop(1, 'rgba(70,60,50,0.35)'); g.fillStyle = grime; g.fillRect(0, 380, 256, 132);
+  _shut = ctex(c); _shut.wrapS = THREE.RepeatWrapping; return _shut; };
+export const Shutters: React.FC<{shops: {x: number; w: number}[]; F?: number}> = ({shops, F = 13}) => {
+  const m = useMemo(() => new THREE.MeshStandardMaterial({map: shutterTex(), roughness: 0.62, metalness: 0.08}), []);
+  return <>{shops.map((S) => { const sw = S.w - 1.0, w = sw - 0.18;
+    return <group key={S.x} position={[S.x, 1.665, F - 0.17]}>
+      <mesh material={m} receiveShadow castShadow><boxGeometry args={[w, 1.93, 0.02]} /></mesh>
+      <mesh position={[0, -0.93, -0.03]} receiveShadow><boxGeometry args={[w, 0.07, 0.06]} /><meshStandardMaterial color="#8a857a" roughness={0.5} metalness={0.4} /></mesh>
+      <mesh position={[w * 0.32, -0.88, -0.07]}><boxGeometry args={[0.16, 0.06, 0.05]} /><meshStandardMaterial color="#5a564e" roughness={0.4} metalness={0.6} /></mesh>
+    </group>; })}</>;
+};
+
 // ------------------------------------------------------------------ the crack that opens like a mouth
 const slabTex = (seed: number) => { const [c, g] = cv(512, 256), r = R(seed); g.fillStyle = '#a8a39a'; g.fillRect(0, 0, 512, 256);
   for (let i = 0; i < 2500; i++) { const v = 150 + r() * 40 | 0; g.fillStyle = `rgba(${v},${v - 4},${v - 10},0.35)`; g.fillRect(r() * 512, r() * 256, 2 + r() * 3, 2 + r() * 3); }

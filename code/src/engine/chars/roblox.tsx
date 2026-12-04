@@ -1337,4 +1337,13 @@ export const Roblox: React.FC<{c: RobloxP}> = ({c}) => {
 };
 
 /** height of the hip joint above the floor when sitting (metres) — put a chair seat about 0.05 below this */
+/** 2026-12-04 (5 Rules): an INVISIBLE body that only the sun's shadow camera sees (layer 5, Video.tsx enables it on the sun's shadow
+ *  camera). Its real, soft cast shadow can stop, turn and run while its owner (noShadow) keeps walking. */
+export const SHADOW_ONLY_LAYER = 5;
+export const ShadowOnly: React.FC<{c: RobloxP}> = ({c}) => {
+  const rig = useMemo(() => buildRoblox(c.who, c.expr ?? 'neutral'), [c.who, c.expr]);
+  poseRoblox(rig, c.t === undefined ? {...c, t: 0} : c);
+  rig.root.traverse((o: any) => { o.layers.set(SHADOW_ONLY_LAYER); if (o.isMesh) { o.castShadow = true; o.receiveShadow = false; } });
+  return <primitive object={rig.root} position={c.p} rotation={[0, c.ry, 0]} />;
+};
 export function sitHeight(who: RWho | (string & {})) { const s = specOf(who), a = s.ankle ?? 0.27; return ((s.legH - 0.18 - a) / 2 + a) * s.stud; }

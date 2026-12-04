@@ -103,7 +103,7 @@ export function patchToon<T extends THREE.Material>(m: T, gloss = 0): T {
     sh.fragmentShader = sh.fragmentShader.replace('#include <lights_fragment_begin>', THREE.ShaderChunk.lights_fragment_begin.replace(
       'vDirectionalShadowCoord[ i ] ) : 1.0;',
       `vDirectionalShadowCoord[ i ] ) : 1.0;
-		directLight.color *= premSunK;
+		directLight.color *= ( UNROLLED_LOOP_INDEX == 0 ? premSunK : 1.0 );   // the cookie belongs to the sun only (index 0: shadow casters sort first, the sun mounts first)
 		if (premGloss > 0.0) { vec3 hh = normalize(directLight.direction + geometryViewDir); float sp = pow(saturate(dot(geometryNormal, hh)), 40.0); premSpec += directLight.color * smoothstep(0.35, 0.6, sp) * 0.55; }`));
   };
   m.customProgramCacheKey = () => 'prem1';

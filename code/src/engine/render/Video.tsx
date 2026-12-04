@@ -80,8 +80,8 @@ const Lights: React.FC<{f: number; extra: string[]; at: THREE.Vector3}> = ({f, e
     <ambientLight intensity={L.ambI + 0.3 * k} color={amb} />
     {/* sky = warm, floor bounce = teal tile / blue at night */}
     <hemisphereLight args={[mix(L.skyFill, '#4a62c0', k), mix(L.groundFill, '#141c40', k), L.hemiI + 0.1 * k]} />
-    {/* key: high warm sun (open roof, so the facade only shades the front strip) */}
-    <directionalLight position={sunP} target={keyT} intensity={L.sunI - 1.8 * k} color={sun} castShadow shadow-mapSize={[SM, SM]}
+    {/* key: high warm sun (open roof, so the facade only shades the front strip). Its shadow camera also sees layer 5 = ShadowOnly bodies (chars/roblox) */}
+    <directionalLight ref={(l: any) => { if (l) l.shadow.camera.layers.enable(5); }} position={sunP} target={keyT} intensity={L.sunI - 1.8 * k} color={sun} castShadow shadow-mapSize={[SM, SM]}
       shadow-camera-left={-SH} shadow-camera-right={SH} shadow-camera-top={SH} shadow-camera-bottom={-SH} shadow-camera-near={1} shadow-camera-far={P.shadow.far} shadow-bias={-0.0004} shadow-normalBias={0.03} shadow-radius={L.shadowRadius} />
     {/* rim / back light: cool in the day, ice-blue at night */}
     <directionalLight position={[ox - 4, 4, oz - 9]} intensity={L.rimI + 0.35 * k} color={mix(L.rim, '#7fa0ff', k)} />

@@ -6,12 +6,12 @@ import React from 'react';
 import * as THREE from 'three';
 import type {Tod} from '../../engine/look/look';
 import {useMats, type Mats} from '../../engine/kits/grocery/store';
-import {AutumnTown, FallingLeaves, AUT_LAMPS, type ASky} from '../../engine/kits/autumn/autumn';
+import {AutumnTown, autShops, FallingLeaves, AUT_LAMPS, type ASky} from '../../engine/kits/autumn/autumn';
 import {Bedroom} from '../../engine/kits/suburb/bedroom';
 import {IceCreamTruck} from '../../engine/kits/suburb/icecream';
-import {Roblox, robloxPoint, sitHeight, type RobloxP} from '../../engine/chars/roblox';
+import {Roblox, ShadowOnly, robloxPoint, sitHeight, type RobloxP} from '../../engine/chars/roblox';
 import {Glow, Dust} from '../../engine/kits/lightsout/props';
-import {WallShadow, CrackMouth, RedDoor, doorKnob, RulesBoard, PosterWall, Poster, LEO_KID, KidsHall, Notes, PhotoFrame} from '../../engine/kits/fiverules/props';
+import {WallShadow, WallEyes, Shutters, CrackMouth, RedDoor, doorKnob, RulesBoard, PosterWall, Poster, LEO_KID, KidsHall, Notes, PhotoFrame} from '../../engine/kits/fiverules/props';
 import {shotAt, SHOT_REAL} from '../../engine/core/clock';
 import type {Stage} from './stage';
 import {SW, PATH, PIER, SQ, ROOM_P, KH, BOARD, PWALL, WALL_Z, CRACK, DOOR, LEO_DOOR, TRUCK_Z, ICE_P, LEO4, HOME, TABLE, LEO5, LAMP_T, POSTER_T} from './places';
@@ -68,16 +68,37 @@ const HOOK_WALK: Walk[] = [
 // ---------------------------------------------------------------- RULE 1: whistle + the shadows on the wall
 const L1: V3 = [-27, SW, 10.9];
 const ry1 = (t: number) => t < 10.25 ? PI : t < 13.75 ? 0.15 : lerp(0.15, PI - 0.5, sm((t - 13.75) / 0.4));
-const SH_WALK: Walk[] = [0, 1, 2].map((i) => ({who: [TOWNS[0], TOWNS[4], TOWNS[1]][i], a: [-40 - i * 2.2, 11.3 + (i % 2) * 0.3], b: [-6, 11.3 + (i % 2) * 0.3], t0: 2.8, v: 1.2}));   // at 10.3 s: x -31 - 2.2 i; the low sun throws their shadows 1.2 m to the right
-const shadowAt = (i: number, t: number) => {
-  const w = SH_WALK[i], stop = 11.49 + i * 0.08, away = 12.93 + i * 0.06, sx = (x: number) => x + 1.2;
-  const pa = walker(w, Math.min(t, stop)), xs = sx(pa.p[0]), ph = (pa.walk ?? 0) * PI;
-  if (t < stop) return {x: xs, walk: ph, stride: 1, face: 0, eyes: 0};
-  const face = sm((t - stop - 0.1) / 0.35) * (1 - sm((t - away) / 0.25)), run = Math.max(0, t - away - 0.3);
-  return {x: xs + run * 2.6, walk: ph + run * 2.6 / 0.5 * PI, stride: run > 0 ? 1.3 : 0, face, eyes: t < away ? sm((t - stop - 0.3) / 0.2) : 1 - sm((t - away) / 0.12)};
+const SH_WALK: Walk[] = [0, 1, 2].map((i) => ({who: [TOWNS[0], TOWNS[4], TOWNS[1]][i], a: [-40 - i * 2.2, 11.7 + (i % 2) * 0.25], b: [-6, 11.7 + (i % 2) * 0.25], t0: 2.8, v: 1.2}));   // at 10.3 s: x -31 - 2.2 i; the low sun throws their shadows 1.2 m to the right
+// v2 (2026-12-04, "make the shadows realistic"): no more 2D puppets. The low dusk sun (from the lake, dir (7,-3.2,9)) throws REAL
+// soft shadows of an invisible copy of each walker (ShadowOnly) onto the sidewalk and the shop wall; the walkers themselves cast
+// none here, so each person has exactly one shadow. Walking: the copy = the walker, so the shadow matches the body. Then the
+// shadow stays behind, turns to face us (eyes), turns back and RUNS to catch its owner, and joins it again.
+// v2b: the sun leaves the sidewalk in shade at dusk, so the throw comes from the streetlamps ACROSS the road (lake side, z 0.4):
+// a warm shadow-casting DIRECTIONAL light along the lamp ray (spot shadows do not work with the premium shaders; 12 m away the
+// lamp's rays are nearly parallel). Its shadow camera sees layer 0 (awnings, posts) + layer 5 (the ShadowOnly bodies).
+// The shops are shut for the night (Shutters): a matte surface, so the shadows read.
+const LAMP_X: V3 = [-36, 3.45, 0.62], LAMP_AIM: V3 = [-30, 2.1, WALL_Z];   // a flat throw (10 % down): heads land below the awnings' own shadow
+const LampThrow: React.FC<{k?: number}> = ({k = 1}) => {
+  const dl = React.useMemo(() => { const l = new THREE.DirectionalLight('#ffcf8e', 1); const d = new THREE.Vector3(LAMP_X[0] - LAMP_AIM[0], LAMP_X[1] - LAMP_AIM[1], LAMP_X[2] - LAMP_AIM[2]).normalize();
+    l.position.set(LAMP_AIM[0] + d.x * 20, LAMP_AIM[1] + d.y * 20, LAMP_AIM[2] + d.z * 20); l.target.position.set(...LAMP_AIM);
+    l.castShadow = true; l.shadow.mapSize.set(2048, 2048); l.shadow.bias = -0.0004; l.shadow.normalBias = 0.02; l.shadow.radius = 4;
+    Object.assign(l.shadow.camera, {left: -11, right: 11, top: 5, bottom: -5, near: 2, far: 40}); l.shadow.camera.updateProjectionMatrix(); l.shadow.camera.layers.enable(5); return l; }, []);
+  dl.intensity = 3.8 * k;
+  return <><primitive object={dl} /><primitive object={dl.target} /></>;
 };
-const Shadows: React.FC<{t: number}> = ({t}) => <>{SH_WALK.map((_, i) => { const s = shadowAt(i, t);
-  return <WallShadow key={i} c={{p: [s.x, SW, WALL_Z - i * 0.012], ry: PI, s: 0.93 + (i % 2) * 0.04, walk: s.walk, stride: s.stride, dir: -1, face: s.face, eyes: s.eyes}} />; })}</>;
+/** where a point's lamp shadow lands on the shop wall (along the LampThrow ray) */
+const onWall = (h: V3, dz = -0.025): V3 => { const zw = WALL_Z - dz, d = [LAMP_AIM[0] - LAMP_X[0], LAMP_AIM[1] - LAMP_X[1], LAMP_AIM[2] - LAMP_X[2]], u = (zw - h[2]) / d[2]; return [h[0] + d[0] * u, h[1] + d[1] * u, zw]; };
+const shadowBody = (i: number, t: number): {c: RobloxP; face: number; eyes: number} => {
+  const w = {...SH_WALK[i], y: SW}, stop = 11.49 + i * 0.08, away = 12.93 + i * 0.06, real = walker(w, t);
+  if (t < stop) return {c: real, face: 0, eyes: 0};
+  const P0 = walker(w, stop), face = sm((t - stop - 0.1) / 0.35) * (1 - sm((t - away) / 0.25)), run = Math.max(0, t - away - 0.3), xr = P0.p[0] + run * 3.4;
+  if (run > 0 && xr >= real.p[0]) return {c: real, face: 0, eyes: 0};   // caught up: one body, one shadow again
+  const eyes = t < away ? sm((t - stop - 0.3) / 0.2) : 1 - sm((t - away) / 0.12);
+  return {c: {...P0, p: [xr, SW, P0.p[2]], ry: lerp(P0.ry, PI, face), walk: P0.walk! + run * 3.4 / 0.95, stepLen: run > 0 ? 0.95 : 0.5, stride: run > 0 ? 1.45 : 0, run: run > 0 ? 1 : 0, nod: -0.06 * face}, face, eyes};
+};
+const R1_SHOPS = autShops().filter((S) => S.x > -50 && S.x < -12);
+const Shadows: React.FC<{t: number}> = ({t}) => <><LampThrow /><Shutters shops={R1_SHOPS} />{SH_WALK.map((_, i) => { const s = shadowBody(i, t), h = robloxPoint(s.c, 'head');
+  return <React.Fragment key={i}><ShadowOnly c={s.c} /><WallEyes p={onWall([h[0], h[1] + 0.03, h[2]])} ry={PI} s={1.14} k={s.eyes * s.face} /></React.Fragment>; })}</>;
 // ---------------------------------------------------------------- RULE 2: the crack
 const cx = CRACK[0], cz = CRACK[2];
 const openAt = (t: number) => sm((t - 20.71) / 0.45) * (1 - sm((t - 22.95) / 0.35));
@@ -182,7 +203,7 @@ export const SetBefore: React.FC<P> = ({f}) => {
       const shrug = n === 'r1_shrug' ? sm((t - 14.2) / 0.35) * (1 - sm((t - 15.2) / 0.4)) : 0;
       const L = leo(L1, ry1(t), t, {expr: n === 'r1_shadows' ? 'neutral' : n === 'r1_shrug' ? 'sad' : 'scared', look: n === 'r1_shadows' ? 0.35 : 0, nod: n === 'r1_shrug' ? 0.2 : 0,
         arms: shrug > 0.01 ? {flex: 0.25, abd: 0.55, elbow: 1.7, twist: 0.5, k: shrug} : undefined});
-      return <><Dusk t={t} focus={[-28, 0, 12]} /><Shadows t={t} /><Folk c={[L, ...SH_WALK.map((w) => walker({...w, y: SW}, t))]} /></>; }
+      return <><Dusk t={t} focus={[-28, 0, 12]} /><Shadows t={t} /><Folk c={[L, ...SH_WALK.map((w) => ({...walker({...w, y: SW}, t), noShadow: true}))]} /></>; }
     // ---------------------------------------------------------- RULE 2
     case 'r2_crack': case 'r2_kids': case 'r2_step': case 'r2_shake': case 'r2_open': case 'r2_sniff': case 'r2_close': case 'r2_leo': {
       const shake = t > 19.25 && t < 19.95 ? 0.05 * Math.abs(Math.sin(t * 40)) : 0, open = Math.max(shake, openAt(t)), sniff = t > 21.91 && t < 22.9 ? 1 : 0;
