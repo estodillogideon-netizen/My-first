@@ -1,8 +1,9 @@
-// 05 LIGHTS OUT v2 light per cut. Night = 'rbxdark' (moon only); dusk, day, dawn for the before-nine / school / sunrise shots;
-// kitchen / kids room before nine = 'rbxkitchen'; under the bed = 'rbxvoid' (black, only the duck lights it).
+// 06 FIVE RULES light per cut. Golden afternoon = 'rbxautumn' (hook, rule 2, rule 4); dusk = 'rbxdusk' (rule 1, the pier); the hall behind
+// the red door = 'rbxvoid' (black, lit only by the door light); the kitchen = 'rbxkitchen'; the night town = 'rbxdark' (moonlight).
 import type {Tod} from '../../engine/look/look';
 import {SHOT_REAL as R} from './timeline';
-export const TOD: [number, Tod][] = [[0, 'rbxautumn'], [R.tw_square, 'rbxdusk'], [R.lineup, 'rbxautumn']];
+export const TOD: [number, Tod][] = [[0, 'rbxautumn'], [R.r1_street, 'rbxdusk'], [R.r2_crack, 'rbxautumn'], [R.r3_pier, 'rbxdusk'], [R.r3_kids2, 'rbxvoid'],
+  [R.r3_leo, 'rbxdusk'], [R.r3_girl2, 'rbxvoid'], [R.r4_truck, 'rbxautumn'], [R.m_house, 'rbxdark'], [R.m_table, 'rbxkitchen'], [R.r5_square, 'rbxdark']];
 export const INTERIOR = {shots: [] as string[], centre: [0, 0] as [number, number], pool: [0, 0, 0] as [number, number, number],
   lamp: [0, 2.3, 0] as [number, number, number], lampPt: [0, 2.25, 0] as [number, number, number], cool: [0, 2.2, 0] as [number, number, number], warm: [0, 2.7, 0] as [number, number, number],
   wide: true, noPractical: true};

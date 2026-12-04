@@ -39,6 +39,7 @@ export type RobloxP = {ikWalk?: boolean; who: RWho | (string & {}); p: [number, 
   idle?: number;       // 0..1 idle life amount (default 1)
   blink?: boolean;     // occasional eye blinks (needs t or a Remotion frame)
   lean?: number;       // extra forward lean of the torso (rad)
+  noShadow?: boolean;  // 2026-12-04 (5 Rules): casts no shadow (a ghost)
   tilt?: number;       // head roll (rad, + = toward the character's left shoulder)
   legacyWalk?: boolean; // v4 straight-leg walk (feet skate) kept for old shots
   sitFix?: boolean;    // v6: metric-correct sitting drop (hip joint lands at sitHeight()). Off = v5 drop (studs used as metres: sits ~0.5 m too low)
@@ -1331,6 +1332,7 @@ export const Roblox: React.FC<{c: RobloxP}> = ({c}) => {
   const rig = useMemo(() => buildRoblox(c.who, c.expr ?? 'smile'), [c.who, c.expr]);
   let fr = 0; try { fr = useCurrentFrame(); } catch { fr = 0; }
   poseRoblox(rig, c.t === undefined ? {...c, t: fr / 30} : c);
+  if ((rig as any)._ns !== !!c.noShadow) { (rig as any)._ns = !!c.noShadow; rig.root.traverse((o: any) => { if (o.isMesh) o.castShadow = !c.noShadow; }); }
   return <primitive object={rig.root} position={c.p} rotation={[0, c.ry, 0]} />;
 };
 

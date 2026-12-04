@@ -29,6 +29,9 @@ import * as TL from '@story/timeline';
 const CS: {font?: string; weight?: number; size?: number; stroke?: number; shadow?: string; y?: number} = (TL as any).CAPTION ?? {};
 import {INTERIOR} from '@story/look';
 import {AUDIO, SetBefore, SetAfter, useSetData} from '@story/set';
+import * as STORYSET from '@story/set';
+/** optional per-story 2D overlay (2026-12-04): export const HUD: React.FC<{f, width, height}> from the story's set.tsx */
+const HUD: React.FC<{f: number; width: number; height: number}> | undefined = (STORYSET as any).HUD;
 import {moodAt} from '../kits/grocery/store';
 export {TOTAL};
 const plane = new THREE.PlaneGeometry(1, 1);
@@ -215,6 +218,7 @@ const Inner: React.FC<{f: number; rt: number; width: number; height: number}> = 
       </div>
       {fl > 0 && <AbsoluteFill style={{backgroundColor: '#fff', opacity: fl}} />}
       <Caption f={f} width={width} height={height} />
+      {HUD && <HUD f={f} width={width} height={height} />}
     </AbsoluteFill>
   );
 };
