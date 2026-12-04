@@ -10,14 +10,26 @@ import numpy as np
 from scipy.signal import butter, sosfilt, lfilter, fftconvolve
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
-SR = 44100; DUR = 75.7; N = int(DUR * SR); T = np.arange(N) / SR
+# v2 (2026-12-04, nonstop narration): the pauses between lines are cut (five-rules/tools/tighten.py -> cuts.json). Every event is
+# still written at its v1 (staging) time and mapped here: kept time slides left; an event inside a dropped pause is skipped,
+# except fx (swells / booms leading INTO a cut), which keep their distance to the cut. SCORE_V=1 rebuilds the v1 bed.
+V = int(os.environ.get('SCORE_V', '2'))
+CUT = json.load(open(os.path.join(HERE, 'cuts.json'))) if V >= 2 else None
+SEGS = [(a / 30, b / 30, r / 30) for a, b, r in CUT['segs']] if CUT else [(0.0, 1e9, 0.0)]
+def M(t, lead=False):   # v1 seconds -> final seconds (None = dropped)
+    for i, (a, b, r) in enumerate(SEGS):
+        if t < b: return r + max(0.0, t - a) if t >= a or i == 0 else (r - (a - t) if lead else None)
+    a, b, r = SEGS[-1]; return r + (t - a)
+SR = 44100; DUR = (CUT['new_total'] / 30 + 0.03) if CUT else 75.7; N = int(DUR * SR); T = np.arange(N) / SR
 rng = np.random.default_rng(9)
 mf = lambda m: 440.0 * 2 ** ((m - 69) / 12)
 lp = lambda x, f, o=2: sosfilt(butter(o, f, 'low', fs=SR, output='sos'), x)
 hp = lambda x, f, o=2: sosfilt(butter(o, f, 'high', fs=SR, output='sos'), x)
-def auto(keys):  # [(t, gain), ...] -> per-sample gain curve
-    k = np.array(keys, float); return np.interp(T, k[:, 0], k[:, 1])
+def auto(keys):  # [(t, gain), ...] -> per-sample gain curve (v1 times)
+    k = np.array([(M(t, lead=True), g) for t, g in keys], float); return np.interp(T, k[:, 0], k[:, 1])
 def put(bus, sig, t0):
+    t0 = M(t0, lead=bus is fx)
+    if t0 is None: return
     i = int(t0 * SR);
     if i >= len(bus): return
     if i < 0: sig = sig[-i:]; i = 0
@@ -191,7 +203,7 @@ mus = np.stack([hp(dry[c] + 0.55 * wet[c], 30) for c in range(2)])
 def readwav(p):
     raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', p, '-f', 'f32le', '-ac', '1', '-ar', str(SR), '-'], capture_output=True, check=True).stdout
     return np.frombuffer(raw, np.float32).astype(float)
-voice = readwav(os.path.join(ROOT, 'public/five_rules/voice_v1.wav'))[:N]; voice = np.pad(voice, (0, N - len(voice)))
+voice = readwav(os.path.join(ROOT, f'public/five_rules/voice_v{V}.wav'))[:N]; voice = np.pad(voice, (0, N - len(voice)))
 w = int(0.03 * SR); vr = np.sqrt(np.convolve(voice ** 2, np.ones(w) / w, 'same'))
 speech = (vr > 0.1 * np.percentile(vr[vr > 1e-4], 90)).astype(float)
 duck = np.empty(N); a, r, g = np.exp(-1 / (0.04 * SR)), np.exp(-1 / (0.45 * SR)), 0.0
@@ -204,7 +216,7 @@ music = np.tanh(music * 1.2) / 1.2
 def writewav(p, x):
     x = np.clip(x, -1, 1); st = x if x.ndim == 2 else np.stack([x, x])
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', '-', '-c:a', 'pcm_s16le', p], input=st.T.astype(np.float32).tobytes(), check=True)
-writewav(os.path.join(ROOT, 'public/five_rules/bed.wav'), music)
+writewav(os.path.join(ROOT, 'public/five_rules/bed.wav' if V == 1 else f'public/five_rules/bed_v{V}.wav'), music)
 mix = music + voice[None, :]
-writewav(os.path.join(ROOT, 'out/five_rules_mix_raw.wav'), mix / max(1.0, np.abs(mix).max()))
+writewav(os.path.join(ROOT, 'out/five_rules_mix_raw.wav' if V == 1 else f'out/five_rules_v{V}_mix_raw.wav'), mix / max(1.0, np.abs(mix).max()))
 print('music written; speech-weighted music/voice = %.1f dB' % (20 * np.log10(np.sqrt(np.mean(music.mean(0)[speech > 0] ** 2)) / v_rms)))

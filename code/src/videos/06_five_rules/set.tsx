@@ -12,20 +12,20 @@ import {IceCreamTruck} from '../../engine/kits/suburb/icecream';
 import {Roblox, ShadowOnly, robloxPoint, sitHeight, type RobloxP} from '../../engine/chars/roblox';
 import {Glow, Dust} from '../../engine/kits/lightsout/props';
 import {WallShadow, WallEyes, Shutters, CrackMouth, RedDoor, doorKnob, RulesBoard, PosterWall, Poster, LEO_KID, KidsHall, Notes, PhotoFrame} from '../../engine/kits/fiverules/props';
-import {shotAt, SHOT_REAL} from '../../engine/core/clock';
+import {shotAt} from '../../engine/core/clock';
 import type {Stage} from './stage';
 import {SW, PATH, PIER, SQ, ROOM_P, KH, BOARD, PWALL, WALL_Z, CRACK, DOOR, LEO_DOOR, TRUCK_Z, ICE_P, LEO4, HOME, TABLE, LEO5, LAMP_T, POSTER_T} from './places';
 import {LEO, MOM6, ICE_MAN, WAVE_GIRL, TOWNS, STUDENTS, SCHOOL_KIDS, LOST_KIDS} from './cast';
-import {WORDS} from './timeline';
+import {WORDS, SHOT_STAGE} from './timeline';
 
-export const AUDIO: {voice: string | null; bed: string | null} = {voice: 'five_rules/voice_v1.wav', bed: 'five_rules/bed.wav'};
+export const AUDIO: {voice: string | null; bed: string | null} = {voice: 'five_rules/voice_v2.wav', bed: 'five_rules/bed_v2.wav'};
 export const useSetData = () => useMats();
 type V3 = [number, number, number];
 type P = {d: Mats; f: number; st: Stage; cam: THREE.Vector3; vel: (THREE.Vector3 | null)[]; tod: Tod};
 const cl = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const sm = (x: number) => { x = cl(x); return x * x * (3 - 2 * x); };
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
-const R0 = (n: string) => SHOT_REAL[n];
+const R0 = (n: string) => SHOT_STAGE[n];   // staging seconds (v2: real time skips the pauses, the staging does not)
 const PI = Math.PI;
 /** lip flap from the voice words between a and b (seconds) */
 const talkAt = (t: number, a: number, b: number) => { if (t < a || t > b) return 0; const w = WORDS.find((q) => t >= q[1] && t <= q[2] + 0.02); return w ? 0.25 + 0.45 * Math.abs(Math.sin((t - w[1]) * 17)) : 0; };

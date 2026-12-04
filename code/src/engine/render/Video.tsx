@@ -190,7 +190,7 @@ export const Video: React.FC = () => {
   const [h] = useState(() => delayRender('fonts'));
   useEffect(() => { Promise.all([fontsReady, ...PRELOADS]).then(() => { setReady(true); continueRender(h); }); }, [h]);   // + kit preloads (house window views)
   if (!ready) return null;
-  return <Inner f={warp(f / 30) * 30} rt={f / 30} width={width} height={height} />;
+  return <Inner f={Math.round(warp(f / 30) * 30 * 1e4) / 1e4} rt={f / 30} width={width} height={height} />;   // round: (n / 30) * 30 can land a hair under n (100 of 3000 frames) and show the shot before a cut
 };
 const Inner: React.FC<{f: number; rt: number; width: number; height: number}> = ({f, rt, width, height}) => {
   const d = useSetData(), st = stage(f), cc = camAt(rt), cam = cc.p, k = moodAt(f), fl = flashAt(rt), vel = velocities(f, st);
