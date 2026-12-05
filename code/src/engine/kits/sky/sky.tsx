@@ -68,7 +68,7 @@ export function skyCottages(): Cottage[] {
   o.push({x: 0, z: -(4.5 + 4), ry: PI, w: 11, d: 8, floors: 2, wall: '#f6efe0', roof: '#2a5a8a', door: '#2f4a8a', shop: ['TOWN HALL', '#2f4a8a', '#f6f0e0'], idx: i++});
   o.push({x: 0, z: 4.5 + 4.5, ry: 0, w: 6.4, d: 9, floors: 1, wall: '#fbfaf6', roof: '#4a4f5a', door: '#c8423a', idx: i++});
   // back lanes: a second row of houses behind each side of the street (taller, some 3 floors), facing the street
-  for (const side of [-1, 1]) for (let x = -31; x < (side < 0 ? 22 : 26);) { const w = 6.2 + Math.floor(r() * 3) * 0.8, d = 6.2, z = side * (15 + d / 2);
+  for (const side of [-1, 1]) for (let x = -31; x < (side < 0 ? 12 : 26);) { const w = 6.2 + Math.floor(r() * 3) * 0.8, d = 6.2, z = side * (15 + d / 2);
     o.push({x: x + w / 2, z, ry: side < 0 ? PI : 0, w, d, floors: r() > 0.7 ? 3 : r() > 0.35 ? 2 : 1, wall: WALLS[(i * 3) % WALLS.length], roof: ROOFS[(i * 5 + 2) % ROOFS.length], door: DOORS[(i + 1) % DOORS.length], idx: i++});
     x += w + 2.2 + r() * 1.6; }
   // houses out on the lawns toward the rim (kept clear: the ball path south-west, the lookout, the bridge + zip line east, the lady north)

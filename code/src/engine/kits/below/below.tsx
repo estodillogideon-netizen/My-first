@@ -23,7 +23,7 @@ export const GAZEBO: V3 = [X0 + 25, 0, -15];
 export const FIELD: V3 = [X0 + 26, 0, 12];          // ball field centre (goals at x +-9)
 export const BARN: V3 = [X0 - 100, 0, -8];
 export const HAY: V3 = [X0 - 74, 0, 16];            // the landing haystack (story draws it so it can squash)
-export const HAYS: V3[] = [[X0 - 82, 0, 24], [X0 - 68, 0, 26], [X0 - 88, 0, 11], [X0 - 79, 0, 4]];
+export const HAYS: V3[] = [[X0 - 82, 0, 24], [X0 - 92, 0, 27], [X0 - 88, 0, 11], [X0 - 79, 0, 4]];
 export const WT: [number, number] = [74, -62];   // water tower (local x, z)
 export const PICNIC: V3[] = [[X0 - 10, 0, -14], [X0 - 21, 0, -6], [X0 - 4, 0, -22], [X0 - 30, 0, -16]];
 /** the hole in the cloud ceiling and the islands above it (local to X0) */
@@ -220,7 +220,6 @@ function build() {
     bag.add('door:#7a1f1f', wbox(4.4, 4.6, 0.12), x + 7.06, 2.3, z, PI / 2); bag.add('trim', wbox(0.12, 4.8, 0.2), x + 7.1, 2.4, z, PI / 2, 0, 0.0);
     for (const a of [0.78, -0.78]) bag.add('trim', wbox(0.15, 6.2, 0.1), x + 7.14, 2.3, z, PI / 2, 0, a);
     bag.add('silo', new THREE.CylinderGeometry(2.4, 2.4, 11, 20), x - 3, 5.5, z - 8); bag.add('roof:#3a6ac8', new THREE.SphereGeometry(2.45, 20, 10, 0, 2 * PI, 0, PI / 2), x - 3, 11, z - 8); }
-  for (let k = 0; k < 20; k++) { const z = -30 + k * 3.2; bag.add('post', wbox(0.15, 1.1, 0.15), X(-58), 0.55, z); if (k) for (const y of [0.45, 0.9]) bag.add('rail', wbox(0.07, 0.09, 3.2), X(-58), y, z - 1.6); }
   for (const h of HAYS) haystack(bag, h[0], h[2], 0.95 + r() * 0.2);
   // ---- the PROVINCE: suburbs on a road grid, the river, downtown towers, woods + hills beyond
   province(bag, r);
@@ -276,7 +275,7 @@ export const CloudCeiling: React.FC<{t?: number; n?: number}> = ({t = 0, n = 150
   grp.position.x = t * 0.4; return <primitive object={grp} />;
 };
 /** the islands as BIRDCAGES hanging on chains, above the hole (the twist). k 0..1 = how much of the cage shows (fade in from the haze) */
-export const CagedIslands: React.FC<{t?: number}> = ({t = 0}) => {
+export const CagedIslands: React.FC<{t?: number; bars?: number; chains?: number}> = ({t = 0, bars = 1, chains = 1}) => {
   const out = useMemo(() => {
     const bag = new Bag(), r = R(99);
     for (const I of [UP_MAIN, UP_SCHOOL, UP_GRANNY]) { islandBody(bag, I);
@@ -295,10 +294,11 @@ export const CagedIslands: React.FC<{t?: number}> = ({t = 0}) => {
       // the hook + the chain up into the sky
       const L = 2.2 * Math.max(0.6, sc) * 1.4; let y = topY + 1.2;
       for (let k = 0; y < cy + 700; k++, y += L * 0.78) { const g = new THREE.TorusGeometry(L * 0.42, L * 0.12, 6, 12); g.scale(0.62, 1, 1); if (k % 2) g.rotateY(PI / 2); bag.add('chain', g, cx, y + L * 0.4, cz); } }
-    const get = skyMats(), cageM = new THREE.MeshStandardMaterial({color: '#3a3f48', roughness: 0.4, metalness: 0.7});
+    const get = skyMats(), cageM = new THREE.MeshStandardMaterial({color: '#3a3f48', roughness: 0.4, metalness: 0.7, transparent: true}), chainM = cageM.clone();
     const two: Record<string, THREE.Material> = {}, dbl = (k: string) => (two[k] ??= (() => { const m = get(k).clone(); m.side = THREE.DoubleSide; return m; })());
-    return meshes(bag, [], (k) => k === 'cage' || k === 'chain' ? cageM : dbl(k)); }, []);
-  void t; return <>{out.map((o, i) => <primitive key={i} object={o} />)}</>;
+    return {list: meshes(bag, [], (k) => k === 'cage' ? cageM : k === 'chain' ? chainM : dbl(k)), cageM, chainM}; }, []);
+  out.cageM.opacity = bars; out.cageM.visible = bars > 0.01; out.cageM.depthWrite = bars > 0.98; out.chainM.opacity = chains; out.chainM.visible = chains > 0.01; out.chainM.depthWrite = chains > 0.98;
+  void t; return <>{out.list.map((o, i) => <primitive key={i} object={o} />)}</>;
 };
 
 /** the landing haystack: squash 0..1 (Kai lands), burst = hay flying (story draws the puff) */

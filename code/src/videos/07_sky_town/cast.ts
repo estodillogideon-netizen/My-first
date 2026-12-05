@@ -5,6 +5,9 @@ import {registerLook, type Look} from '../../engine/chars/roblox';
 const L = (k: string, l: Look) => registerLook(k, l);
 export const KAI = L('kai', {body: 'boy', skin: '#d9a07a', face: {freckles: true, blush: true, brow: '#3a2416'}, hair: {color: '#4a2c18', style: 'spiky'},
   top: {kind: 'hoodie', col: '#f2862a', col2: '#fff4e0', col3: '#d06a1a'}, pants: {col: '#2f4a7a', weave: 'denim'}, shoes: {col: '#f4f2ee', sole: '#ffffff', toe: '#3a7bd5', laces: '#3a7bd5'}});
+/** Kai at four (the flashback with Grandpa) */
+export const KAI_SMALL = L('kai_small', {body: 'small', skin: '#d9a07a', face: {freckles: true, blush: true, brow: '#3a2416', eyeK: 1.1}, hair: {color: '#4a2c18', style: 'spiky'},
+  top: {kind: 'hoodie', col: '#f2862a', col2: '#fff4e0', col3: '#d06a1a'}, pants: {col: '#2f4a7a', weave: 'denim'}, shoes: {col: '#f4f2ee', sole: '#ffffff', toe: '#3a7bd5', laces: '#3a7bd5'}});
 export const SIS = L('sis', {body: 'small', skin: '#e2ae88', face: {blush: true, lashes: true, freckles: true, brow: '#5a2a16', eyeK: 1.1}, hair: {color: '#5a321a', style: 'pigtails', tie: '#ff7eb6'},
   top: {kind: 'dress', col: '#f6a8c8', col2: '#ffffff', col3: '#e06a92', print: 'dots'}, shoes: {col: '#e0453a', sole: '#ffffff'}});
 export const GRANDPA = L('grandpa_fish', {body: 'old', skin: '#e3aa8a', face: {beard: '#eceae6', mustache: '#e2e0dc', brow: '#d8d6d2', browW: 1.5, wrinkles: true, blush: true}, hair: {color: '#eceae6', style: 'short'},
