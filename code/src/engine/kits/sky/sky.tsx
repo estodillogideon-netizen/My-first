@@ -95,6 +95,28 @@ const FAR: Isle[] = (() => { const r = R(4242), o: Isle[] = []; for (let k = 0; 
     o.push({c, r: rr, depth: rr * (1.1 + r() * 0.5), seed: r() * 6, name: 'far' + k}); }
   return o; })();
 export const SKY_FAR = FAR;
+/** the PROVINCE: far district islands packed with houses + one CAPITAL island with towers (beyond the near ring, 330-820 m out) */
+export const CAPITAL: Isle = {c: [-210, 38, -540], r: 78, depth: 70, seed: 3.7, name: 'capital'};
+const PROV: Isle[] = (() => { const r = R(5151), o: Isle[] = [CAPITAL]; for (let k = 0; k < 9; k++) r();
+  for (let k = 0; k < 140 && o.length < 34; k++) { const a = r() * 2 * PI, d = 330 + r() * 490, rr = 18 + r() * 34;
+    const c: V3 = [Math.cos(a) * d, -14 + r() * 80, Math.sin(a) * d];
+    if (o.some((I) => Math.hypot(I.c[0] - c[0], I.c[2] - c[2]) < I.r + rr + 26) || FAR.some((I) => Math.hypot(I.c[0] - c[0], I.c[2] - c[2]) < I.r + rr + 20)) continue;
+    o.push({c, r: rr, depth: rr * (1.0 + r() * 0.5), seed: r() * 6, name: 'prov' + k}); }
+  return o; })();
+export const SKY_PROV = PROV;
+/** a dense little town on an island: street strips + rows of cheap houses (+ towers in the middle when towers > 0) */
+function townOn(bag: Bag, I: Isle, r: () => number, towers = 0, fill = 0.8, hole = 0) {
+  const [cx, cy, cz] = I.c, sp = 10, rot = I.seed;
+  const c = Math.cos(rot), s = Math.sin(rot), W = (lx: number, lz: number): [number, number] => [cx + lx * c + lz * s, cz - lx * s + lz * c];
+  const inside = (lx: number, lz: number, m: number) => { const [x, z] = W(lx, lz), th = Math.atan2(z - cz, x - cx); return Math.hypot(x - cx, z - cz) < rimR(I, th) * fill - m; };
+  for (let lz = -I.r; lz <= I.r; lz += 2 * sp) { let a = -I.r, b = I.r; while (a < I.r && !inside(a, lz, 2)) a += 1; while (b > -I.r && !inside(b, lz, 2)) b -= 1; if (b - a < 6) continue;
+    const [x, z] = W((a + b) / 2, lz); bag.add('pavers', wbox(b - a, 0.1, 3.2), x, cy + 0.02, z, rot); }
+  for (let lz = -I.r; lz <= I.r; lz += sp) for (let lx = -I.r; lx <= I.r; lx += 8.5 + r() * 1.5) { const zz = lz + (Math.round(lz / sp) % 2 ? 0 : 0); if (Math.abs(((lz % (2 * sp)) + 2 * sp) % (2 * sp)) < 1) continue;
+    if (!inside(lx, zz, 4.5)) continue; const [x, z] = W(lx, zz), dc = Math.hypot(x - cx, z - cz); if (dc < hole) continue; const face = (((Math.round(zz / sp) % 2) + 2) % 2) ? 0 : PI;
+    if (towers && dc < I.r * 0.38) { if (r() < 0.75) towerBlock(bag, x, cy, z, rot, 7 + r() * 2, 7 + r() * 2, 14 + r() * towers * (1 - dc / (I.r * 0.38)), ['#e8eef4', '#cfd8e2', '#f4ead8', '#d8e2ea', '#bcd0e0'][Math.floor(r() * 5)]); continue; }
+    if (r() < 0.12) { tree(bag, x, cy, z, 1.0 + r() * 0.4, Math.floor(r() * LEAF.length), r); continue; }
+    farHouse(bag, x, cy, z, rot + face, 6.4 + r() * 1.2, 6.0, r() > 0.75 ? 3 : r() > 0.35 ? 2 : 1, WALLS[Math.floor(r() * WALLS.length)], ROOFS[Math.floor(r() * ROOFS.length)]); }
+}
 
 export function skySolids(): SBox[] {
   const o: SBox[] = [];
@@ -135,6 +157,19 @@ export function clockTex() { const [c, g] = cv(256, 256); g.fillStyle = '#2a5a8a
   g.fillStyle = '#2a2a30'; for (let k = 0; k < 12; k++) { const a = k / 12 * 2 * PI; g.fillRect(128 + Math.cos(a) * 92 - 5, 128 + Math.sin(a) * 92 - 5, 10, 10); }
   g.strokeStyle = '#2a2a30'; g.lineCap = 'round'; g.lineWidth = 10; g.beginPath(); g.moveTo(128, 128); g.lineTo(128 + 50, 128 - 22); g.stroke(); g.lineWidth = 7; g.beginPath(); g.moveTo(128, 128); g.lineTo(128 - 8, 128 - 80); g.stroke();
   const t = ctex(c); return t; }
+/** window-grid facade (white wall, tinted by the material colour). house: 1 cell = 3 m x 2.8 m; tower: 3 m x 3.5 m glass bands */
+const _win: Record<string, THREE.Texture> = {};
+export function winTex(tower: boolean) { const id = tower ? 't' : 'h'; if (_win[id]) return _win[id]; const [c, g] = cv(64, 64);
+  g.fillStyle = '#ffffff'; g.fillRect(0, 0, 64, 64);
+  if (tower) { g.fillStyle = '#5a7a9a'; g.fillRect(4, 10, 56, 44); g.fillStyle = '#8aaac8'; g.fillRect(4, 10, 56, 12); g.fillStyle = '#ffffff'; g.fillRect(31, 10, 2, 44); }
+  else { g.fillStyle = '#e8e2d8'; g.fillRect(16, 14, 32, 36); g.fillStyle = '#4a5a6e'; g.fillRect(20, 18, 24, 28); g.fillStyle = '#ffffff'; g.fillRect(31, 18, 2, 28); g.fillRect(20, 31, 24, 2); }
+  const t = ctex(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1 / 3, tower ? 1 / 3.5 : 1 / 2.8); t.offset.set(0, tower ? 0 : -0.15); return (_win[id] = t); }
+/** cheap far house (a box with window grid + gable roof): for big background neighbourhoods. front faces local -z, turned by ry */
+export function farHouse(bag: Bag, x: number, y: number, z: number, ry: number, w: number, d: number, floors: number, wall: string, roof: string) {
+  const h = floors * 2.8; bag.add('fwall:' + wall, wbox(w, h, d), x, y + h / 2, z, ry); bag.add('roof:' + roof, gableRoof(w, d, Math.min(2.6, d * 0.38), 0.4), x, y + h, z, ry); }
+/** cheap tower block (glass bands + roof cap + a little roof box) */
+export function towerBlock(bag: Bag, x: number, y: number, z: number, ry: number, w: number, d: number, h: number, col: string) {
+  bag.add('tower:' + col, wbox(w, h, d), x, y + h / 2, z, ry); bag.add('trim', wbox(w + 0.4, 0.6, d + 0.4), x, y + h + 0.3, z, ry); bag.add('stone', wbox(w * 0.4, 1.8, d * 0.4), x, y + h + 1.5, z, ry); }
 export function stripeTex(a: string, b: string) { const [c, g] = cv(256, 64); for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? b : a; g.fillRect(i * 32, 0, 32, 64); } return ctex(c); }
 /** waterfall: soft vertical streaks, scrolls down */
 function fallTex() {
@@ -213,6 +248,7 @@ function build() {
   const labels: Label[] = [];
   // ---- islands
   islandBody(bag, MAIN); islandBody(bag, SCHOOL); islandBody(bag, GRANNY);
+  for (const I of PROV) islandBody(bag, I, {grass: 'isleGrassFar', lip: 'isleLip', dirt: 'isleDirt', rockA: 'rockA', rockB: 'rockB', vine: 'vine'});
   for (const I of FAR) islandBody(bag, I, {grass: 'isleGrassFar', lip: 'isleLip', dirt: 'isleDirt', rockA: 'rockA', rockB: 'rockB', vine: 'vine'});
   // ---- MAIN: street, plaza, well, cottages, lamps, bunting, windmill, fence, lookout + sign
   bag.add('pavers', wbox(70, 0.12, 5), 0, 0, 0);                                                      // top 0.06
@@ -220,6 +256,8 @@ function build() {
   bag.add('stone', new THREE.CylinderGeometry(1.15, 1.25, 0.9, 20), WELL[0], 0.5, WELL[2]); bag.add('water', new THREE.CylinderGeometry(0.95, 0.95, 0.05, 20), WELL[0], 0.9, WELL[2]);
   for (const sx of [-1, 1]) bag.add('post', wbox(0.14, 1.9, 0.14), WELL[0] + sx * 1.05, 1.85, WELL[2]); bag.add('roof:#c8423a', gableRoof(2.6, 1.6, 0.8, 0.15), WELL[0], 2.75, WELL[2]);
   for (const C of skyCottages()) { cottage(bag, labels, C); if (Math.abs(C.z) < 9 && !C.shop) { const L = Math.abs(C.z) - C.d / 2 - 2.6; bag.add('pavers', wbox(1.1, 0.06, L), C.x, 0.025, Math.sign(C.z) * (2.55 + L / 2)); } }
+  // back lanes in front of the second rows 
+  for (const sd of [-1, 1]) { bag.add('pavers', wbox(sd < 0 ? 58 : 62, 0.1, 3.0), sd < 0 ? -3 : -1, 0.0, sd * 13); }
   // town hall clock tower (behind the ridge) + chapel steeple (over its door)
   { const tz = -9.6, y0 = 0.35 + 5.6; bag.add('siding:#f6efe0', wbox(2.8, 5.4, 2.8), 0, y0 + 2.7, tz); bag.add('trim', wbox(3.1, 0.3, 3.1), 0, y0 + 5.4, tz);
     bag.add('roof:#2a5a8a', new THREE.ConeGeometry(2.4, 3.2, 4), 0, y0 + 7.0, tz, PI / 4); bag.add('brass', new THREE.SphereGeometry(0.22, 10, 8), 0, y0 + 8.7, tz);
@@ -278,9 +316,15 @@ function build() {
     cottage(bag, labels, C, y); bag.add('pot', new THREE.CylinderGeometry(0.22, 0.16, 0.32, 10), x + 1.9, y + 0.16, z - 1.4); bag.add('flowerR', new THREE.IcosahedronGeometry(0.2, 0), x + 1.9, y + 0.45, z - 1.4); }
   // ---- FAR islands: houses + trees (each gets 1-4 cottages, round trees), some waterfalls (drawn dynamic)
   for (const [k, I] of FAR.entries()) { const [x, y, z] = I.c, n = Math.max(1, Math.min(4, Math.floor(I.r / 6)));
-    for (let j = 0; j < n; j++) { const th = j / n * 2 * PI + I.seed, rr = n === 1 ? 0 : I.r * 0.42; const C: Cottage = {x: x + Math.cos(th) * rr, z: z + Math.sin(th) * rr, ry: -th + PI / 2, w: 6, d: 5.5, floors: (j + k) % 2 ? 2 : 1, wall: WALLS[(j + k * 3) % WALLS.length], roof: ROOFS[(j * 2 + k) % ROOFS.length], door: DOORS[k % DOORS.length], idx: 200 + k * 10 + j};
+    if (I.r < 15) for (let j = 0; j < n; j++) { const th = j / n * 2 * PI + I.seed, rr = n === 1 ? 0 : I.r * 0.42; const C: Cottage = {x: x + Math.cos(th) * rr, z: z + Math.sin(th) * rr, ry: -th + PI / 2, w: 6, d: 5.5, floors: (j + k) % 2 ? 2 : 1, wall: WALLS[(j + k * 3) % WALLS.length], roof: ROOFS[(j * 2 + k) % ROOFS.length], door: DOORS[k % DOORS.length], idx: 200 + k * 10 + j};
       cottage(bag, [], C, y); }
     for (let j = 0; j < Math.round(I.r * 0.5); j++) { const th = r() * 2 * PI, rr = (0.3 + 0.6 * r()) * rimR(I, th); tree(bag, x + Math.cos(th) * rr, y, z + Math.sin(th) * rr, 1.0 + r() * 0.5, j % LEAF.length, r); } }
+  // ---- the PROVINCE: dense towns on the district islands; the capital gets towers + a palace dome
+  for (const I of PROV) townOn(bag, I, r, I === CAPITAL ? 46 : I.r > 38 ? 18 : 0, 0.8, I === CAPITAL ? 20 : 0);
+  { const [x, y, z] = CAPITAL.c; bag.add('stone', new THREE.CylinderGeometry(9, 10, 12, 24), x, y + 6, z); bag.add('roof:#d8a830', new THREE.SphereGeometry(8.6, 24, 12, 0, 2 * PI, 0, PI / 2), x, y + 12, z);
+    for (const a of [0, 1, 2, 3]) { const tx = x + Math.cos(a * PI / 2 + 0.4) * 13, tz = z + Math.sin(a * PI / 2 + 0.4) * 13; bag.add('stone', new THREE.CylinderGeometry(2, 2.2, 22, 12), tx, y + 11, tz); bag.add('roof:#2a5a8a', new THREE.ConeGeometry(2.6, 6, 12), tx, y + 25, tz); } }
+  // bigger near islands get a little neighbourhood too
+  for (const I of FAR) if (I.r >= 15) townOn(bag, I, r, 0, 0.62);
   return {bag, labels};
 }
 
@@ -303,6 +347,8 @@ export function skyMats() {
     if (M[key]) return M[key];
     const [k, col] = key.split(':');
     if (k === 'paint') return (M[key] = std({color: col, roughness: 0.45}));
+    if (k === 'fwall') return (M[key] = std({color: col, roughness: 0.85, map: winTex(false)}));
+    if (k === 'tower') return (M[key] = std({color: col, roughness: 0.35, metalness: 0.25, map: winTex(true)}));
     return (M[key] = X[key]?.() ?? base(key));
   };
 }

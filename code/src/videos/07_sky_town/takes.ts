@@ -28,6 +28,7 @@ export const TAKES: Take[] = [
   T('w_bakery', 'the bakery island drifts by the north rim, the baker waves', K(R.w_bakery, [Pv(bak, 4.4, 2.0)], 'WS', bakIn + 30, 8, 38, {push: 1.05, arc: -7})),
   T('w_bread', 'the baker tosses a loaf across the gap, the lady at the fence catches it', K(R.w_bread, [Pv(loafMid, 4.2)], 'FS', bakIn - 72, 9, 40, {push: 1.04, arc: 6})),
   // ---------------------------------------------------------------- BELOW (test)
+  T('d_under', 'through the cloud floor: the whole province below, downtown towers to the east', K(R.d_under, [P(2170, 10, -10, 30)], 'WS', -95, 14, 46, {push: 1.03, arc: 5})),
   T('d_town', 'the town below: park, oak, pond, homes, farm', K(R.d_town, [P(2000, 2, 0, 24)], 'WS', 20, 16, 40, {push: 1.03, arc: 6})),
   T('d_sunny', 'street level in the park', K(R.d_sunny, [P(1995, 3, 8, 14)], 'WS', 30, 6, 40, {push: 1.03})),
   T('t_cages', 'looking up through the hole: the islands are birdcages', K(R.t_cages, [P(2000, 232, -78, 30)], 'WS', 0, -60, 50, {push: 1.03})),

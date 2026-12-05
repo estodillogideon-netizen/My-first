@@ -86,7 +86,7 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
     case 'w_bakery': case 'w_bread': { const l = loafAt(t);
       return <><Sky t={t} cam={cam} /><BakeryIsland p={bakery(t)} /><Folk c={[bakerAt(t), lady(t)]} />
         {l && <mesh position={l} rotation={[t * 7, t * 3, 0]} castShadow><capsuleGeometry args={[0.1, 0.3, 4, 8]} /><meshStandardMaterial color="#c8843a" roughness={0.7} /></mesh>}</>; }
-    case 'd_town': case 'd_sunny': case 'd_green': return <Below t={t} cam={cam} />;
+    case 'd_under': case 'd_town': case 'd_sunny': case 'd_green': return <Below t={t} cam={cam} />;
     case 't_cages': case 't_chains': return <Below t={t} cam={cam} cage />;
   }
   return <><Sky t={t} cam={cam} /><RopeBridge t={t} /><Folk c={streetFolk(t)} /></>;

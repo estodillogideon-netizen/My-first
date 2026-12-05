@@ -9,7 +9,7 @@ import React, {useMemo} from 'react';
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {Bag, wbox, gableRoof, materials} from '../suburb/suburb';
-import {islandBody, cottage, tree, skyMats, signTex, LEAF, MAIN, SCHOOL, GRANNY, type Cottage, type Label, type Isle} from '../sky/sky';
+import {islandBody, cottage, tree, skyMats, signTex, farHouse, towerBlock, LEAF, MAIN, SCHOOL, GRANNY, type Cottage, type Label, type Isle} from '../sky/sky';
 
 type V3 = [number, number, number];
 type SBox = [number, number, number, number, number, number, string];
@@ -38,6 +38,26 @@ const BROOFS = ['#3a6ac8', '#d04a3a', '#2f9a7a', '#e08a2a', '#6a4ac0', '#c83a6a'
 const BDOORS = ['#d04a3a', '#3a6ac8', '#2f9a7a', '#f2c230', '#6a4ac0'];
 const BSHOPS: [string, string, string][] = [['ICE CREAM', '#e06a92', '#fff4f8'], ['GROCER', '#3a8a4a', '#f4f1ea'], ['BOOKS', '#2a4a8a', '#f4f1ea'], ['CAFE', '#7a4a2a', '#f4ead8'],
   ['FLOWERS', '#c83a6a', '#fff0f4'], ['TOYS', '#f2a830', '#3a2a1a'], ['BARBER', '#c8323a', '#ffffff'], ['POST', '#2f6fb0', '#f4f1ea']];
+export const CHURCH_Z = -58;
+/** the STREET GRID of the town below (local coords). east-west streets at z = +-34 + 40k, north-south at x = +-48 + 40k, the AVENUE along z = 0 */
+export const GRID = {lim: 435, ew: [] as number[], ns: [] as number[]};
+for (let k = 0; 34 + 40 * k < GRID.lim - 10; k++) GRID.ew.push(34 + 40 * k, -34 - 40 * k);
+for (let k = 0; 48 + 40 * k < GRID.lim - 10; k++) GRID.ns.push(48 + 40 * k, -48 - 40 * k);
+const inFarm = (x: number, z: number) => x < -56 && x > -215 && Math.abs(z) < 70;
+const inPark = (x: number, z: number) => Math.abs(x) < 51 && Math.abs(z) < 37;
+const inDT = (x: number, z: number, m = 0) => x > 180 - m && x < 300 + m && z > -96 - m && z < 96 + m;
+export type Lot = {x: number; z: number; ry: number; w: number; floors: number; wall: string; roof: string; fence: boolean; full: boolean; tree: boolean};
+let _lots: Lot[] | null = null;
+export function streetLots(): Lot[] {
+  if (_lots) return _lots; const r = R(3131), o: Lot[] = []; for (let k = 0; k < 9; k++) r();
+  for (const gz of GRID.ew) for (const sd of [-1, 1]) { const z = gz + sd * 10.5;
+    for (let x = -GRID.lim; x < GRID.lim; x += 11 + r() * 2) { const w = 7 + r() * 1.6;
+      if (Math.hypot(x, z) > GRID.lim - 8 || Math.abs(x) < 66 && Math.abs(z) < 53 || Math.abs(z) < 14 || inFarm(x, z) || riverD(x, z) < 18 || inDT(x, z, 8) ||
+        GRID.ns.some((gx) => Math.abs(x - gx) < 4.5 + w / 2 + 1) || Math.hypot(x, z - CHURCH_Z) < 13 || Math.hypot(x - WT[0], z - WT[1]) < 10) continue;
+      const full = Math.hypot(x, z) < 175;
+      o.push({x, z, ry: sd < 0 ? PI : 0, w, floors: r() > 0.8 ? 3 : r() > 0.4 ? 2 : 1, wall: BWALLS[Math.floor(r() * BWALLS.length)], roof: BROOFS[Math.floor(r() * BROOFS.length)], fence: r() > 0.4, full, tree: !full && r() < 0.1}); } }
+  return (_lots = o);
+}
 let _homes: BHome[] | null = null;
 export function belowHomes(): BHome[] {
   if (_homes) return _homes; const r = R(2718), o: BHome[] = []; let i = 0, s = 0; for (let k = 0; k < 9; k++) r();
@@ -48,12 +68,10 @@ export function belowHomes(): BHome[] {
   row(-44, 44, (x, w, d) => [x, BW.road.s + 3 + 4.0 + d / 2, 0], false);                    // south: houses facing the park (-z)
   row(-28, 28, (z, w, d) => [BW.road.e + 3 + 4.0 + d / 2, z, -PI / 2], false);              // east: facing -x
   row(-28, 28, (z, w, d) => [BW.road.w - 3 - 4.0 - d / 2, z, PI / 2], false);               // west: facing +x
-  // landmarks + the neighbourhoods round the park (jittered grid, facing town, clear of the farm, the country road and the church/tower)
-  o.push({x: X0 + 0, z: -66, ry: PI, w: 7, d: 12, floors: 1, wall: '#fbfaf6', roof: '#4a4f5a', door: '#c8423a', idx: i++, fence: false});
-  const taken = (x: number, z: number) => o.some((h) => Math.hypot(h.x - X0 - x, h.z - z) < 11.5) || Math.hypot(x - WT[0], z - WT[1]) < 9;
-  for (let gx = -150; gx <= 150; gx += 13) for (let gz = -140; gz <= 140; gz += 13) { const x = gx + (r() - 0.5) * 4, z = gz + (r() - 0.5) * 4, d = Math.hypot(x * 0.9, z);
-    if (d < 64 || d > 150 || (x < -56 && Math.abs(z) < 62) || Math.abs(z) < 7 || taken(x, z)) continue;
-    o.push({x: X0 + x, z, ry: Math.atan2(-x, -z) + PI, w: 6.6 + Math.floor(r() * 3) * 0.7, d: 6.4, floors: r() > 0.75 ? 3 : r() > 0.4 ? 2 : 1, wall: BWALLS[(i * 5 + 2) % BWALLS.length], roof: BROOFS[i % BROOFS.length], door: BDOORS[(i + 1) % BDOORS.length], idx: i++, fence: r() > 0.45}); }
+  // landmark: the church (north of the shops, faces the park)
+  o.push({x: X0 + 0, z: CHURCH_Z, ry: PI, w: 7, d: 12, floors: 1, wall: '#fbfaf6', roof: '#4a4f5a', door: '#c8423a', idx: i++, fence: false});
+  // the houses on the street grid near the park are full cottages (close shots); the rest are drawn cheap by province()
+  for (const L of streetLots()) if (L.full) o.push({x: X0 + L.x, z: L.z, ry: L.ry, w: L.w, d: 7, floors: L.floors, wall: L.wall, roof: L.roof, door: BDOORS[i % BDOORS.length], idx: i++, fence: L.fence});
   return (_homes = o);
 }
 type Tree = {p: V3; s: number; c: number};
@@ -95,22 +113,70 @@ function picketFence(bag: Bag, a: [number, number], b: [number, number]) {
   for (let k = 0; k <= n; k++) { const u = k / n; bag.add('fence', wbox(0.1, 0.8, 0.05), a[0] + dx * u, 0.4, a[1] + dz * u, ry + PI / 2); }
   for (const y of [0.28, 0.6]) bag.add('fence', wbox(0.04, 0.07, L), (a[0] + b[0]) / 2, y, (a[1] + b[1]) / 2, ry);
 }
+export const HILL0 = 460;
+/** ground height (local x, z): flat plain inside HILL0, rolling hills beyond */
+export const hgt = (x: number, z: number) => { const d = Math.hypot(x, z); if (d <= HILL0) return 0; const k = Math.min(1, (d - HILL0) / 300); return k * k * (26 + 18 * Math.sin(x * 0.011 + 1) + 12 * Math.sin(z * 0.016 + 2)); };
+/** the river (west of the farm): centre x at z, and distance from it */
+export const riverX = (z: number) => -300 + 26 * Math.sin(z / 90) + 12 * Math.sin(z / 37 + 1);
+export const riverD = (x: number, z: number) => Math.abs(x - riverX(z));
+export const DOWNTOWN = {x0: 180, x1: 300, z0: -96, z1: 96};
+function province(bag: Bag, r: () => number) {
+  const X = (x: number) => X0 + x, G = 40, LIM = HILL0 - 25;
+  // river ribbon + banks
+  { const pos: number[] = [], N = 240, W = 11; for (let i = 0; i < N; i++) { const z0 = -LIM - 60 + i / N * (2 * LIM + 120), z1 = -LIM - 60 + (i + 1) / N * (2 * LIM + 120), a0 = riverX(z0), a1 = riverX(z1);
+      pos.push(a0 - W, 0, z0, a1 - W, 0, z1, a1 + W, 0, z1, a0 - W, 0, z0, a1 + W, 0, z1, a0 + W, 0, z0); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals(); bag.add('waterB', g, X(0), 0.04, 0);
+    const b: number[] = []; for (let i = 0; i < N; i++) { const z0 = -LIM - 60 + i / N * (2 * LIM + 120), z1 = -LIM - 60 + (i + 1) / N * (2 * LIM + 120), a0 = riverX(z0), a1 = riverX(z1);
+      for (const sd of [-1, 1]) { const p0 = a0 + sd * W, p1 = a1 + sd * W, q0 = a0 + sd * (W + 2.5), q1 = a1 + sd * (W + 2.5); b.push(p0, 0, z0, p1, 0, z1, q1, 0, z1, p0, 0, z0, q1, 0, z1, q0, 0, z0); } }
+    const gb = new THREE.BufferGeometry(); gb.setAttribute('position', new THREE.Float32BufferAttribute(b, 3)); gb.computeVertexNormals(); bag.add('pathB', gb, X(0), 0.03, 0); }
+  // ---- STREETS: asphalt, centre dashes, sidewalks (gaps at crossings), bridges over the river
+  const road = (horiz: boolean, c: number, a0: number, a1: number, ok: (u: number) => boolean, W = 7, yTop = 0.025, cross: number[] = []) => {
+    const put = (key: string, u0: number, u1: number, off: number, w: number, h: number, y: number) => { const L = u1 - u0, m = (u0 + u1) / 2; if (L < 0.5) return;
+      if (horiz) bag.add(key, wbox(L, h, w), X(m), y, c + off); else bag.add(key, wbox(w, h, L), X(c + off), y, m); };
+    let s0: number | null = null;
+    for (let u = a0; u <= a1 + 2; u += 2) { const good = u <= a1 && ok(u);
+      if (good && s0 === null) s0 = u; if (!good && s0 !== null) { const e = u - 2;
+        put('asphalt', s0, e, 0, W, 0.05, yTop - 0.025);
+        for (let d = Math.ceil(s0 / 8) * 8; d < e - 3; d += 8) put('paintW', d, d + 3, 0, 0.16, 0.012, yTop + 0.004);
+        // sidewalks, broken where another street crosses
+        const cuts = cross.filter((q) => q > s0! - 6 && q < e + 6).sort((p, q) => p - q); let w0 = s0;
+        for (const q of [...cuts, e + 99]) { const w1 = Math.min(e, q - 5.5); if (w1 - w0 > 1) for (const sd of [-1, 1]) put('pavers', w0, w1, sd * (W / 2 + 1.1), 2.2, 0.12, 0.03); w0 = q + 5.5; }
+        s0 = null; } }
+  };
+  const halfOf = (c: number) => Math.sqrt(Math.max(0, LIM * LIM - c * c));
+  const okBase = (x: number, z: number) => Math.hypot(x, z) < LIM && !inFarm(x, z) && !inPark(x, z) && !inDT(x, z, -1);
+  for (const gz of GRID.ew) { const h = halfOf(gz); road(true, gz, -h, h, (x) => okBase(x, gz) && !(Math.abs(gz) === 34 && Math.abs(x) < 51), 7, 0.025, GRID.ns); }
+  for (const gx of GRID.ns) { const h = halfOf(gx); road(false, gx, -h, h, (z) => okBase(gx, z) && !(Math.abs(gx) === 48 && Math.abs(z) < 37) && Math.abs(z) > 5, 7, 0.03, [...GRID.ew, 0]); }
+  // the AVENUE (z = 0) right through the city, wider, double dashes, from the river bridge in the west to downtown in the east
+  road(true, 0, -LIM, LIM, (x) => Math.abs(x) > 51 && Math.hypot(x, 0) < LIM, 10, 0.035, GRID.ns);
+  for (const gz of [...GRID.ew, 0]) { const x = riverX(gz); for (const sd of [-1, 1]) { bag.add('stoneB', wbox(28, 0.9, 0.35), X(x), 0.45, gz + sd * (gz === 0 ? 5.4 : 3.9)); }
+    bag.add('stoneB', wbox(26, 0.6, gz === 0 ? 10.6 : 7.6), X(x), -0.28, gz); }
+  // ---- houses on the lots (far ones cheap; near ones are full cottages in belowHomes)
+  for (const L of streetLots()) { if (L.full) continue; if (L.tree) { tree(bag, X(L.x), 0, L.z, 1.1 + r() * 0.5, Math.floor(r() * LEAF.length), r); continue; }
+    farHouse(bag, X(L.x), 0, L.z, L.ry, L.w, 7, L.floors, L.wall, L.roof); }
+  // ---- DOWNTOWN: city blocks (streets every 30 m), one tower per block on a paved lot, tallest in the middle
+  const cx = (DOWNTOWN.x0 + DOWNTOWN.x1) / 2, DX = [180, 210, 240, 270, 300], DZ = [-90, -60, -30, 30, 60, 90];
+  for (const x of DX) road(false, x, -96, 96, (z) => Math.abs(z) > 5, 8, 0.03, [...DZ, 0]);
+  for (const z of DZ) road(true, z, 176, 304, () => true, 8, 0.025, DX);
+  for (let bx = 0; bx < 4; bx++) for (let bz = 0; bz < 6; bz++) { const x = 195 + bx * 30, z = [-75, -45, -15, 15, 45, 75][bz];
+    bag.add('pavers', wbox(21, 0.12, 21), X(x), 0.03, z); const k = 1 - Math.min(1, Math.hypot((x - cx) / 70, z / 110)), h = 14 + k * 72 * (0.55 + r() * 0.55);
+    towerBlock(bag, X(x), 0.09, z, 0, 13 + r() * 4, 13 + r() * 4, h, ['#e8eef4', '#cfd8e2', '#f4ead8', '#d8e2ea', '#bcd0e0', '#f0e0c8'][Math.floor(r() * 6)]); }
+}
 function build() {
   const bag = new Bag(), r = R(47), labels: Label[] = []; for (let k = 0; k < 9; k++) r();
   const X = (x: number) => X0 + x;
   // ---- ground: lawn everywhere, rolling hills beyond 170 m (displaced ring), far mountains
   bag.add('grassB', wbox(420, 0.1, 420), X(0), -0.05, 0);
-  { const g = new THREE.RingGeometry(200, 1300, 96, 18); g.rotateX(-PI / 2); const p = g.attributes.position as THREE.BufferAttribute;
-    for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), d = Math.hypot(x, z), k = Math.min(1, (d - 200) / 260); p.setY(i, k * k * (22 + 16 * Math.sin(x * 0.012 + 1) + 10 * Math.sin(z * 0.017 + 2)) - 0.3); }
+  { const g = new THREE.RingGeometry(HILL0, 1600, 160, 40); g.rotateX(-PI / 2); const p = g.attributes.position as THREE.BufferAttribute;
+    for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); p.setY(i, hgt(x, z) - 0.3); }
     g.computeVertexNormals(); bag.add('hillB', g, X(0), 0, 0); }
-  { const g = new THREE.CircleGeometry(200.5, 96); g.rotateX(-PI / 2); bag.add('hillB', g, X(0), -0.32, 0); }
+  { const g = new THREE.CircleGeometry(HILL0 + 0.5, 128); g.rotateX(-PI / 2); bag.add('hillB', g, X(0), -0.05, 0); }
   // ---- roads + curbs + sidewalks (asphalt top 0.02, sidewalks top 0.09)
   const RD = BW.road;
   for (const z of [RD.n, RD.s]) { bag.add('asphalt', wbox(2 * RD.e + 6, 0.04, 6), X(0), 0.0, z); for (const s of [-1, 1]) bag.add('pavers', wbox(2 * RD.e + 12, 0.12, 2.4), X(0), 0.03, z + s * 4.2); }
   for (const x of [RD.w, RD.e]) { bag.add('asphalt', wbox(6, 0.04, RD.s - RD.n - 6), X(x), 0.0, 0); for (const s of [-1, 1]) bag.add('pavers', wbox(2.4, 0.12, RD.s - RD.n - 10.8), X(x + s * 4.2), 0.03, 0); }
   for (let x = -44; x < 46; x += 6) for (const z of [RD.n, RD.s]) bag.add('paintW', wbox(3, 0.012, 0.14), X(x), 0.026, z);
   // country road west to the farm + a lane east
-  bag.add('gravelB', wbox(150, 0.1, 4.2), X(-128), 0.0, 0); bag.add('gravelB', wbox(150, 0.1, 4.2), X(128), 0.0, 0);
   // ---- PARK: cross paths, round plaza + the OAK, pond, gazebo, ball field goals, picnic blankets, benches, lamps, flower beds
   bag.add('pathB', wbox(2.6, 0.1, 58), X(0), 0.0, 0); bag.add('pathB', wbox(86, 0.1, 2.6), X(0), 0.025, 0);
   bag.add('pathB', new THREE.CylinderGeometry(8.5, 8.5, 0.12, 48), X(0), 0.0, 0);
@@ -141,7 +207,7 @@ function build() {
       picketFence(bag, P(-W, F), P(-0.8, F)); picketFence(bag, P(0.8, F), P(W, F)); const a = P(0, -H.d / 2 - 0.2), b = P(0, F), dx = b[0] - a[0], dz = b[1] - a[1];
       bag.add('pathB', wbox(1.1, 0.06, Math.hypot(dx, dz)), (a[0] + b[0]) / 2, 0.03, (a[1] + b[1]) / 2, Math.atan2(dx, dz)); } }
   // ---- church steeple (front of the church, faces the park) + water tower
-  { const x = X(0), z = -66 + 6 - 1.3, y1 = 0.35 + 2.8 + 2.4; bag.add('siding:#fbfaf6', wbox(2.4, y1 + 2.2, 2.4), x, (y1 + 2.2) / 2, z); bag.add('trim', wbox(2.6, 0.25, 2.6), x, y1 + 2.2, z);
+  { const x = X(0), z = CHURCH_Z + 6 - 1.3, y1 = 0.35 + 2.8 + 2.4; bag.add('siding:#fbfaf6', wbox(2.4, y1 + 2.2, 2.4), x, (y1 + 2.2) / 2, z); bag.add('trim', wbox(2.6, 0.25, 2.6), x, y1 + 2.2, z);
     bag.add('roof:#4a4f5a', new THREE.ConeGeometry(1.6, 5, 4), x, y1 + 2.2 + 2.5, z, PI / 4); bag.add('brass', new THREE.CylinderGeometry(0.05, 0.05, 1.2, 6), x, y1 + 7.3, z); bag.add('brass', wbox(0.65, 0.08, 0.08), x, y1 + 7.5, z); }
   { const x = X(WT[0]), z = WT[1]; for (const [dx, dz] of [[-2.2, -2.2], [2.2, -2.2], [-2.2, 2.2], [2.2, 2.2]]) bag.add('iron', new THREE.CylinderGeometry(0.16, 0.2, 14, 8), x + dx, 7, z + dz);
     bag.add('silo', new THREE.CylinderGeometry(4, 4, 5, 24), x, 16.5, z); bag.add('roof:#d04a3a', new THREE.ConeGeometry(4.3, 2.4, 24), x, 20.2, z);
@@ -156,10 +222,11 @@ function build() {
     bag.add('silo', new THREE.CylinderGeometry(2.4, 2.4, 11, 20), x - 3, 5.5, z - 8); bag.add('roof:#3a6ac8', new THREE.SphereGeometry(2.45, 20, 10, 0, 2 * PI, 0, PI / 2), x - 3, 11, z - 8); }
   for (let k = 0; k < 20; k++) { const z = -30 + k * 3.2; bag.add('post', wbox(0.15, 1.1, 0.15), X(-58), 0.55, z); if (k) for (const y of [0.45, 0.9]) bag.add('rail', wbox(0.07, 0.09, 3.2), X(-58), y, z - 1.6); }
   for (const h of HAYS) haystack(bag, h[0], h[2], 0.95 + r() * 0.2);
-  // ---- woods + far farmsteads all round (beyond the homes ring)
-  for (let k = 0; k < 520; k++) { const a = r() * 2 * PI, d = 150 + Math.pow(r(), 0.7) * 420, x = Math.cos(a) * d, z = Math.sin(a) * d; if (Math.abs(z) < 6 && Math.abs(x) < 210) continue;
-    const kk = Math.min(1, Math.max(0, (d - 200) / 260)), y = d > 200 ? kk * kk * (22 + 16 * Math.sin(x * 0.012 + 1) + 10 * Math.sin(z * 0.017 + 2)) - 0.6 : 0;
-    tree(bag, X(x), y, z, 1.4 + r() * 1.3, Math.floor(r() * LEAF.length), r); }
+  // ---- the PROVINCE: suburbs on a road grid, the river, downtown towers, woods + hills beyond
+  province(bag, r);
+  for (let k = 0; k < 700; k++) { const a = r() * 2 * PI, d = HILL0 - 30 + Math.pow(r(), 0.8) * 560, x = Math.cos(a) * d, z = Math.sin(a) * d; if (Math.abs(z) < 6 && Math.abs(x) < 210) continue;
+    tree(bag, X(x), hgt(x, z) - 0.6, z, 1.4 + r() * 1.3, Math.floor(r() * LEAF.length), r); }
+  for (let k = 0; k < 160; k++) { const x = -150 - r() * 60, z = -200 + r() * 400; if (Math.abs(z) < 70 || riverD(x, z) < 14) continue; tree(bag, X(x), 0, z, 1.3 + r() * 1.0, Math.floor(r() * LEAF.length), r); }
   { const C: Cottage = {x: X(-210), z: 70, ry: 0.4, w: 9, d: 7, floors: 2, wall: '#f4f1ea', roof: '#3a3d44', door: '#7a1f2b', idx: 501}; cottage(bag, [], C); bag.add('trim', wbox(2.6, 9, 2.6), X(-210), 4.5, 64); bag.add('roof:#3a3d44', new THREE.ConeGeometry(2.0, 6, 4), X(-210), 12, 64, PI / 4); }
   labels.push({tex: signTex('WELCOME!', '#fff4dc', '#2f6fb0'), w: 3.2, h: 0.7, p: [X(-62), 1.9, -3.4], ry: PI / 2});
   bag.add('post', wbox(0.14, 2.2, 0.14), X(-62), 1.1, -4.8); bag.add('post', wbox(0.14, 2.2, 0.14), X(-62), 1.1, -2.0); bag.add('wood', wbox(0.08, 0.86, 3.3), X(-62.05), 1.9, -3.4);
@@ -177,7 +244,7 @@ function belowMats() {
     post: () => std({color: '#6e4a2c', roughness: 0.9}), rail: () => std({color: '#9a6a3e', roughness: 0.85}), flowerW: () => std({color: '#f8f6f0', roughness: 0.6}),
   };
   return (key: string) => { if (M[key]) return M[key]; const [k, col] = key.split(':'); if (k === 'paint') return (M[key] = std({color: col, roughness: 0.45}));
-    return (M[key] = X[key]?.() ?? (key.startsWith('leaf') || ['planter', 'flowerR', 'flowerY', 'flowerP', 'trim', 'glass', 'brass', 'stone', 'lamp', 'paintW', 'asphalt', 'pavers', 'fence'].includes(k) || /^(siding|roof|door|shutter|brick)$/.test(k) ? sky(key) : base(key))); };
+    return (M[key] = X[key]?.() ?? (key.startsWith('leaf') || ['planter', 'flowerR', 'flowerY', 'flowerP', 'trim', 'glass', 'brass', 'stone', 'lamp', 'paintW', 'asphalt', 'pavers', 'fence', 'fwall', 'tower'].includes(k) || /^(siding|roof|door|shutter|brick)$/.test(k) ? sky(key) : base(key))); };
 }
 const NO_CAST = ['grassB', 'hillB', 'pathB', 'gravelB', 'asphalt', 'pavers', 'paintW', 'waterB', 'lily', 'crop', 'cropY', 'soil'];
 const meshes = (bag: Bag, labels: Label[], get: (k: string) => THREE.Material) => { const out: THREE.Object3D[] = [];
