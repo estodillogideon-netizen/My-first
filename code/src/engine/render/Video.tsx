@@ -60,9 +60,11 @@ const LAMPS: V3[] = [[0, 2.95, -10], [0, 2.95, -6], [0, 2.95, -2], [0, 2.95, 1.5
 const Lights: React.FC<{f: number; extra: string[]; at: THREE.Vector3}> = ({f, extra, at}) => {
   const k = moodAt(f), spotT = useMemo(() => new THREE.Object3D(), []), keyT = useMemo(() => new THREE.Object3D(), []), poolT = useMemo(() => new THREE.Object3D(), []);
   const sh = shotAt(f), wk = !!INTERIOR && INTERIOR.shots.includes(sh.name), WIDE = !!(INTERIOR as any)?.wide, ox = wk ? INTERIOR.centre[0] : Math.max(WIDE ? -110 : -40, Math.min(WIDE ? 110 : 40, at.x)), oz = wk ? INTERIOR.centre[1] : Math.max(WIDE ? -70 : 2, Math.min(WIDE ? 90 : 16, at.z));   // wide (2026-12-03, seaside): key follows subjects anywhere in a big set
+  // free (2026-12-05, 07_sky_town): no clamp at all and the key also follows the subject's HEIGHT (floating islands, a second town far away)
+  const FREE = !!(INTERIOR as any)?.free, kx = FREE && !wk ? at.x : ox, kz = FREE && !wk ? at.z : oz, ky = FREE && !wk ? Math.round(at.y / 4) * 4 : 0;
   const sw = extra.includes('sunsweep') ? (sh.t - 0.5) * 2 : 0;   // time-lapse: the sun swings across the street
   const P = LOOK_PREM, IN = wk ? P.interior : null;   // PREMIUM: the workshop is an interior lit by its practical lamp
-  keyT.position.set(ox, 0, oz); poolT.position.set(...(IN ? INTERIOR.pool : [2.6, 0, 2.7]) as V3);
+  keyT.position.set(kx, ky, kz); poolT.position.set(...(IN ? INTERIOR.pool : [2.6, 0, 2.7]) as V3);
   const L0 = LOOK_LIGHT[todAt(f)];   // LOOK rig
   const L = {...L0, hemiI: L0.hemiI * XV('fill', 1), ambI: L0.ambI * XV('fill', 1), sunI: L0.sunI * XV('sun', 1)};   // XV: A/B overrides only
   { const ev = XV('ev', 1); L.sunI *= ev; L.hemiI *= ev; L.ambI *= ev; L.rimI *= ev; L.bounceI *= ev; }
@@ -71,7 +73,7 @@ const Lights: React.FC<{f: number; extra: string[]; at: THREE.Vector3}> = ({f, e
   // off-screen buildings / awnings / cars throw their shadows into the frame (v4: dist 0 = 13 m, +-11 m)
   const SH = P.shadow.extent, SM = P.shadow.mapSize;
   const sunD = sunOffset(L.sunOff, sw); PREM.premSunDir.value.copy(sunD).normalize();
-  const sd = PREM.premSunDir.value, sunP: V3 = P.shadow.dist > 0 ? [ox + sd.x * P.shadow.dist, sd.y * P.shadow.dist, oz + sd.z * P.shadow.dist] : [ox + sunD.x, sunD.y, oz + sunD.z];
+  const sd = PREM.premSunDir.value, sunP: V3 = P.shadow.dist > 0 ? [kx + sd.x * P.shadow.dist, ky + sd.y * P.shadow.dist, kz + sd.z * P.shadow.dist] : [kx + sunD.x, ky + sunD.y, kz + sunD.z];
   const sun = mix(L.sun, '#6d86e8', k), amb = mix(L.amb, '#4a62c8', k);
   const spot = extra.includes('spot') || extra.includes('spot2');
   spotT.position.set(...(extra.includes('spot2') ? [1.2, 0, 1.2] as V3 : [0, 0, 1.2] as V3));
@@ -204,7 +206,7 @@ const Inner: React.FC<{f: number; rt: number; width: number; height: number}> = 
       {voice && AUDIO.voice && <Audio src={staticFile(AUDIO.voice)} />}
       {AUDIO.bed && <Audio src={staticFile(AUDIO.bed)} />}
       <div style={{position: 'absolute', inset: 0, filter: cc.blur > 0.5 ? `blur(${cc.blur}px)` : undefined, transform: cc.blur > 0.5 ? `scale(${1 + cc.blur * 0.004})` : undefined}}>
-      <ThreeCanvas width={width} height={height} shadows="percentage" gl={{antialias: false}} camera={{fov: 38, near: 0.05, far: 450}}>
+      <ThreeCanvas width={width} height={height} shadows="percentage" gl={{antialias: false}} camera={{fov: 38, near: 0.05, far: (INTERIOR as any)?.far ?? 450}}>
         <color attach="background" args={[bg]} />
         {!X('nofog') && <fog attach="fog" args={[fogC, FG.near, FG.far]} />}
         <Rig c={cc} />

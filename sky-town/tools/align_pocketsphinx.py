@@ -1,0 +1,14 @@
+"""Sky Town: forced-align the script to the raw narration (16 kHz mono pcm) -> sky-town/voice_align_raw.json (raw-mp3 seconds)."""
+import re, json, sys
+from pocketsphinx import Decoder
+txt = open('/home/user/My-first/sky-town/SCRIPT_v1_narration.txt').read()
+words = [w.lower() for w in re.findall(r"[A-Za-z']+", txt)]
+d = Decoder(samprate=16000, bestpath=False)
+d.add_word('clumsiest', 'K L AH M Z IY AH S T', True)
+d.set_align_text(' '.join(words))
+raw = open(sys.argv[1], 'rb').read()
+d.start_utt(); d.process_raw(raw, full_utt=True); d.end_utt()
+out = [(s.word, s.start_frame / 100, s.end_frame / 100) for s in d.seg()]
+json.dump(out, open('/home/user/My-first/sky-town/voice_align_raw.json', 'w'))
+real = [o for o in out if not o[0].startswith('<') and o[0] != '[NOISE]']
+print(len(words), 'script words;', len(real), 'aligned'); print(real[:8]); print(real[-6:])

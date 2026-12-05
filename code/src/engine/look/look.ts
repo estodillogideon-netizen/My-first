@@ -19,7 +19,7 @@ export const V5 = V4 || X('v5');
 
 /** time of day / light setup per story beat (todAt): day street, golden-hour street (later beats), practical-lit workshop interior */
 /** indoor (ENGINE v1.1): daylight interior (the grocery) - day rig, calmer colour so teal/blue tiles and shelves do not clip */
-export type Tod = 'day' | 'golden' | 'workshop' | 'indoor' | 'roblox' | 'rbxsoft' | 'rbxnight' | 'rbxkitchen' | 'rbxdayin' | 'rbxday' | 'rbxhouse' | 'rbxdark' | 'rbxdusk' | 'rbxdawn' | 'rbxvoid' | 'rbxautumn';
+export type Tod = 'day' | 'golden' | 'workshop' | 'indoor' | 'roblox' | 'rbxsoft' | 'rbxnight' | 'rbxkitchen' | 'rbxdayin' | 'rbxday' | 'rbxhouse' | 'rbxdark' | 'rbxdusk' | 'rbxdawn' | 'rbxvoid' | 'rbxautumn' | 'rbxsky' | 'rbxsunny' | 'rbxcloud';
 
 /** soft 5-step toon ramp (linear filtered): deep, slightly cool core shadow -> clean white. Replaces v3 `ramp` (0.47/0.75/1.0 nearest). */
 export const LOOK_RAMP = (() => {
@@ -398,3 +398,33 @@ LOOK_SKY.rbxautumn = LOOK_SKY.day; LOOK_CHAR_TINT.rbxautumn = '#fff2e2'; LOOK_HA
 LOOK_GRADE.rbxautumn = {ky: [0.0, 0.07, 0.225, 0.49, 0.75, 0.915, 0.99], sat: [1.0, 1.08, 0.97], tintS: [0.004, 0.006], tintM: [0.004, 0.0], tintH: [-0.008, 0.004], vig: [0.2, 0.42]};
 if (LOOK_COLOUR) LOOK_COLOUR.rbxautumn = {vib: [0.0, 0.1, 0.3, 0.5], hue: [0.0, 0.0, 0.0, 0.0], hue2: [0.0, 0.95]};
 (LOOK_POST as any).rbxautumn = {ink: false, noise: 0.008, bloomI: 0.4, bloomT: 0.86, dof: 1.25};
+
+// ---- 07_sky_town (2026-12-05). 'rbxsky': clear morning ABOVE the clouds — high bright sun from the south-east, strong blue sky fill
+// (the cloud sea below bounces white light up), crisp shadows, pale blue aerial haze on the far islands.
+(LOOK_LIGHT as any).rbxsky = {sun: '#fff1d8', sunI: XV('ssun', 4.4), sunOff: [6, 7.5, 7] as [number, number, number],
+  skyFill: '#a9c8f0', groundFill: '#e8eef6', hemiI: XV('shemi', 1.45), amb: '#dfe8f4', ambI: 0.34,
+  rim: '#f4f8ff', rimI: 0.8, bounce: '#f2f6fc', bounceI: 0.45, shadowRadius: 8};
+(LOOK_FOG as any).rbxsky = {color: '#cfe2f4', near: 180, far: 1250};   // needs the story's camera far ~1400 (INTERIOR.far)
+LOOK_SKY.rbxsky = LOOK_SKY.day; LOOK_CHAR_TINT.rbxsky = '#ffffff'; LOOK_HALO.rbxsky = {color: '#ffffff', opacity: 0.0}; LOOK_BG.rbxsky = '#d4e6f6';
+LOOK_GRADE.rbxsky = {ky: [0.0, 0.07, 0.22, 0.49, 0.76, 0.92, 0.99], sat: [1.02, 1.1, 0.98], tintS: [0.0, -0.006], tintM: [0.0, 0.0], tintH: [-0.004, 0.004], vig: [0.14, 0.4]};
+if (LOOK_COLOUR) LOOK_COLOUR.rbxsky = {vib: [0.0, 0.1, 0.3, 0.5], hue: [0.0, 0.0, 0.0, 0.0], hue2: [0.0, 0.95]};
+(LOOK_POST as any).rbxsky = {ink: false, noise: 0.007, bloomI: 0.35, bloomT: 0.88, dof: 1.2};
+// 'rbxsunny': the town UNDER the clouds — warm late-morning sun, green bounce from the lawns, soft warm haze; the cloud ceiling
+// above keeps the fill a little softer than rbxsky.
+(LOOK_LIGHT as any).rbxsunny = {sun: '#ffe6bc', sunI: XV('nsun', 4.3), sunOff: [-6, 7, 6] as [number, number, number],
+  skyFill: '#b8d0ee', groundFill: '#9ab87a', hemiI: XV('nhemi', 1.35), amb: '#efe6d8', ambI: 0.32,
+  rim: '#fff0d8', rimI: 0.9, bounce: '#e8f0c8', bounceI: 0.35, shadowRadius: 9};
+(LOOK_FOG as any).rbxsunny = {color: '#d6e4f0', near: 260, far: 1800};
+LOOK_SKY.rbxsunny = LOOK_SKY.day; LOOK_CHAR_TINT.rbxsunny = '#fffaf2'; LOOK_HALO.rbxsunny = {color: '#ffffff', opacity: 0.0}; LOOK_BG.rbxsunny = '#d8e4ee';
+LOOK_GRADE.rbxsunny = {ky: [0.0, 0.07, 0.225, 0.49, 0.755, 0.915, 0.99], sat: [1.03, 1.12, 0.98], tintS: [0.004, 0.0], tintM: [0.004, 0.0], tintH: [-0.006, 0.004], vig: [0.14, 0.4]};
+if (LOOK_COLOUR) LOOK_COLOUR.rbxsunny = {vib: [0.0, 0.1, 0.3, 0.5], hue: [0.0, 0.0, 0.0, 0.0], hue2: [0.0, 0.95]};
+(LOOK_POST as any).rbxsunny = {ink: false, noise: 0.007, bloomI: 0.3, bloomT: 0.9, dof: 1.2};
+// 'rbxcloud': INSIDE the cloud layer while falling — white-out fog close to the camera, soft shadowless light from everywhere.
+(LOOK_LIGHT as any).rbxcloud = {sun: '#ffffff', sunI: 1.6, sunOff: [3, 9, 4] as [number, number, number],
+  skyFill: '#f2f6fa', groundFill: '#c8d4e2', hemiI: 2.0, amb: '#eef2f8', ambI: 0.6,
+  rim: '#ffffff', rimI: 0.6, bounce: '#e8eef6', bounceI: 0.4, shadowRadius: 12};
+(LOOK_FOG as any).rbxcloud = {color: '#e6edf4', near: 3, far: 42};
+LOOK_SKY.rbxcloud = LOOK_SKY.day; LOOK_CHAR_TINT.rbxcloud = '#ffffff'; LOOK_HALO.rbxcloud = {color: '#ffffff', opacity: 0.0}; LOOK_BG.rbxcloud = '#e6edf4';
+LOOK_GRADE.rbxcloud = {ky: [0.0, 0.08, 0.24, 0.51, 0.77, 0.925, 0.99], sat: [0.95, 1.0, 0.95], tintS: [-0.004, -0.004], tintM: [0.0, 0.0], tintH: [0.0, 0.0], vig: [0.18, 0.45]};
+if (LOOK_COLOUR) LOOK_COLOUR.rbxcloud = {vib: [0.0, 0.08, 0.3, 0.5], hue: [0.0, 0.0, 0.0, 0.0], hue2: [0.0, 0.95]};
+(LOOK_POST as any).rbxcloud = {ink: false, noise: 0.008, bloomI: 0.25, bloomT: 0.9, dof: 1.2};
