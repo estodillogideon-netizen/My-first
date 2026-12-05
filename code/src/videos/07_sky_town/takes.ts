@@ -52,11 +52,11 @@ export const TAKES: Take[] = [
   T('k_ropes', "three safety ropes: Kai tugs one, looks up at the wire", K(R.k_ropes, [P(3.6, 1.75, KAI_Z, 1.3)], 'FS', 82, -8, 40, {push: 1.04, crane: 3})),
   T('k_ropes2', 'since I was four: Kai walks down the street under the wire, rings sliding', K(R.k_ropes2, [P(6.4, 1.0, KAI_Z - 0.4, 3.0)], 'FS', -86, 8, 38, {push: 1.04, arc: 4})),
   // ---------------------------------------------------------------- GRANDPA (ten years ago)
-  T('g_grandpa', 'grandpa was the only one who didn\'t laugh: he helps little Kai up', K(R.g_grandpa, [P(-11.2, 0.8, KAI_Z - 0.2, 1.7)], 'FS', 100, 10, 40, {push: 1.04, arc: -5})),
+  T('g_grandpa', 'grandpa was the only one who didn\'t laugh: he helps little Kai up', K(R.g_grandpa, [P(-11.2, 0.6, KAI_Z - 0.2, 1.6)], 'FS', -90, 50, 40, {push: 1.04, arc: -5})),
   T('g_fell', 'before he fell: grandpa and little Kai at the lookout, looking out over the clouds', K(R.g_fell, [Pv(gMid, 1.8, 1.0)], 'FS', azIn(LOOK_TH + 0.056) + 8, 5, 40, {push: 1.04, crane: 2})),
   T('g_told', 'he told me: grandpa bends to Kai', K(R.g_told, [Pv(gMid, 1.25, 0.95)], 'FS', azIn(LOOK_TH + 0.056) + 12, 6, 40, {push: 1.05, arc: 6})),
-  T('g_line', '"If you ever fall, Kai... don\'t scream." (lip sync)', K(R.g_line, [Pv(gHead, 0.42)], 'FS', deg(gry) + 25, -9, 40, {push: 1.05, arc: -4})),
-  T('g_eyes', '"Keep your eyes open." two fingers at his eyes', K(R.g_eyes, [Pv(gHead, 0.33, 0.04)], 'FS', deg(gry) + 12, -6, 40, {push: 1.07})),
+  T('g_line', '"If you ever fall, Kai... don\'t scream." (lip sync)', K(R.g_line, [Pv(gHead, 0.42)], 'FS', deg(gry) + 25, -24, 40, {push: 1.05, arc: -4})),
+  T('g_eyes', '"Keep your eyes open." two fingers at his eyes', K(R.g_eyes, [Pv(gHead, 0.33, 0.06)], 'FS', deg(gry) + 12, -20, 40, {push: 1.07})),
   // ---------------------------------------------------------------- THE INCIDENT
   T('i_bridge', 'one day, on the bridge to school: Kai and kids walking, his ropes clipped to the rail', K(R.i_bridge, [Pv(kb37, 2.3, 0.9)], 'FS', azWalk + 28, 6, 40, {push: 1.04, arc: -6})),
   T('i_wind', 'the wind came: the whole bridge swings, wind streaks', K(R.i_wind, [Pv(deckPt(0.32, 38.5), 6.0, 0.5)], 'FS', azBridge + 12, 4, 40, {push: 1.03, arc: 6})),
@@ -82,9 +82,9 @@ export const TAKES: Take[] = [
   T('d_took', '"Took you long enough, Kai." (lip sync)', K(R.d_took, [Pv(GHAY1, 0.45, 1.5)], 'FS', deg(yawTo(GHAY1, KHAY)) + 25, 2, 40, {push: 1.05})),
   T('d_grandpa', 'Grandpa. Kai stares', K(R.d_grandpa, [Pv(KHAY, 0.42, 1.1)], 'FS', deg(hayToG) - 20, 4, 40, {push: 1.06})),
   T('d_everyone', 'everyone who ever fell was here: they come waving (the man in the red jacket too)', K(R.d_everyone, [P(KB[0] + 2, 1, KB[2] - 2.5, 5.5)], 'FS', -25, 10, 40, {push: 1.03, arc: 6})),
-  T('d_free', 'laughing. free.', K(R.d_free, [P(KB[0] + 1.5, 1.0, KB[2] - 1.5, 5.0)], 'FS', 70, 14, 40, {push: 1.03, arc: -6})),
+  T('d_free', 'laughing. free.', K(R.d_free, [P(KB[0] + 1.5, 1.0, KB[2] - 1.5, 4.6)], 'FS', -40, 22, 40, {push: 1.03, arc: -6})),
   // ---------------------------------------------------------------- THE TWIST
-  T('t_up', 'then I looked up', K(R.t_up, [Pv(KB, 0.5, 1.25)], 'FS', deg(KRY) + 15, -20, 40, {push: 1.05})),
+  T('t_up', 'then I looked up', K(R.t_up, [Pv(KB, 0.55, 1.2)], 'FS', deg(KRY) + 15, 30, 40, {push: 1.05})),
   T('t_sky', 'from down here, our islands... (they hang in the sky)', K(R.t_sky, [Pv(UPM.c, 42)], 'FS', 10, -62, 50, {push: 1.05})),
   T('t_cages', 'they were cages', K(R.t_cages, [P(2000, 232, -78, 30)], 'WS', 0, -60, 50, {push: 1.03})),
   T('t_chains', 'hanging on chains: up the chain into the sky', K(R.t_chains, [P(2000, 420, -78, 40)], 'FS', 0, -70, 50, {push: 1.04, crane: -4})),
@@ -92,11 +92,11 @@ export const TAKES: Take[] = [
   T('t_said', 'Grandpa said: the two of them from behind, looking up at the cages', K(R.t_said, [P((KB[0] + GB[0]) / 2, 1.5, (KB[2] + GB[2]) / 2, 1.7)], 'FS', deg(CRY) + 180, -6, 42, {push: 1.04})),
   T('t_out', '"We got out." Grandpa grins', K(R.t_out, [Pv(GB, 0.6, 1.45)], 'FS', deg(toK) + 35, 3, 40, {push: 1.05})),
   // ---------------------------------------------------------------- THE ENDING
-  T('e_edge', 'up at the edge (long lens from the ground): a tiny figure at the cage rim', K(R.e_edge, [Pv(sisUp, 6, 1)], 'FS', azOut(LOOK_TH), -70, 20, {push: 1.08})),
-  T('e_face', 'a little face looked down: the sister peeks over the edge (from below the rim)', K(R.e_face, [Pv(sisOut, 0.9, 0.95)], 'FS', azOut(LOOK_TH) + 10, -25, 40, {push: 1.05})),
-  T('e_sister', 'my sister', K(R.e_sister, [Pv(sisOut, 0.4, 0.95)], 'FS', azOut(LOOK_TH) + 5, -20, 40, {push: 1.06})),
+  T('e_edge', 'up at the edge (long lens from the ground): a tiny figure at the cage rim', K(R.e_edge, [Pv(sisUp, 5, 1.2)], 'FS', azOut(LOOK_TH), -16, 20, {push: 1.08})),
+  T('e_face', 'a little face looked down: the sister peeks over the edge (from below the rim)', K(R.e_face, [Pv(sisOut, 0.9, 1.4)], 'FS', azOut(LOOK_TH) + 10, -25, 40, {push: 1.05})),
+  T('e_sister', 'my sister', K(R.e_sister, [Pv(sisOut, 0.4, 1.45)], 'FS', azOut(LOOK_TH) + 5, -11, 40, {push: 1.06})),
   T('e_rule', 'in this town there\'s only one rule: she glances at the sign', K(R.e_rule, [P((SIS_P[0] + SIGN_P[0]) / 2, 1.1, (SIS_P[2] + SIGN_P[2]) / 2, 1.8)], 'FS', azIn(LOOK_TH - 0.03) + 20, 5, 40, {push: 1.04, arc: 5})),
-  T('e_never', 'never look over the edge: her eyes, looking down', K(R.e_never, [Pv(sisOut, 0.28, 0.98)], 'FS', azOut(LOOK_TH) - 8, -18, 40, {push: 1.12})),
+  T('e_never', 'never look over the edge: her eyes, looking down', K(R.e_never, [Pv(sisOut, 0.28, 1.48)], 'FS', azOut(LOOK_TH) - 8, -18, 40, {push: 1.12})),
   T('e_once', 'because once you see what\'s down here: they all wave up', K(R.e_once, [P(KB[0] + 2, 1, KB[2] - 2, 6)], 'FS', deg(KRY), 55, 40, {push: 1.03, arc: 5})),
   T('e_jump', "you'll jump: she climbs onto the fence rail, grinning", K(R.e_jump, [Pv(sisOut, 1.0, 1.0)], 'FS', azOut(LOOK_TH) + 20, -8, 40, {push: 1.05})),
 ];

@@ -194,7 +194,7 @@ const bridgeSet = (t: number, cam: THREE.Vector3) => { const kb = kaiBridge(t), 
 // ---------------------------------------------------------------- the FALL through the clouds
 const fallKai = (t: number, o: Partial<RobloxP> = {}): RobloxP => ({who: KAI, p: FALLP, ry: 0.4 + 0.18 * Math.sin(t * 0.9), t, blink: false, expr: 'scared', walk: t * 4.5, stride: 0.8, stepLen: 0.5,
   hands: {l: [0.5, 1.6 + 0.1 * Math.sin(t * 7), 0.15], r: [-0.5, 1.6 + 0.1 * Math.cos(t * 6), 0.15], k: 1}, ...o});
-const FallSet: React.FC<{t: number; c: RobloxP}> = ({t, c}) => <><CloudRush c={[c.p[0], c.p[1] + 1, c.p[2]]} rise={t * 34} n={200} r={16} h={90} /><CloudRush c={[c.p[0], c.p[1] + 1, c.p[2]]} rise={t * 22 + 40} n={60} r={5} h={50} dense={0.6} />
+const FallSet: React.FC<{t: number; c: RobloxP; cam: THREE.Vector3}> = ({t, c, cam}) => <><CloudRush c={[c.p[0], c.p[1] + 1, c.p[2]]} rise={t * 34} n={200} r={16} h={90} cam={cam} /><CloudRush c={[c.p[0], c.p[1] + 1, c.p[2]]} rise={t * 22 + 40} n={60} r={5} h={50} dense={0.6} cam={cam} />
   <Tilt c={c} pitch={0.25} pivot={0.8} /><Harness p={c.p} ry={c.ry} />
   {[0, 1, 2].map((i) => <Cord key={i} a={harnessPt(c.p, c.ry)} b={[c.p[0] + Math.sin(i * 2.1 + t * 3) * 0.6, c.p[1] + 1.9 + i * 0.2, c.p[2] + Math.cos(i * 2.1 + t * 3) * 0.6]} col={ROPE_COL[i]} sag={0.1} wob={0.12} t={t} />)}</>;
 
@@ -228,10 +228,10 @@ const fieldKids = (t: number): RobloxP[] => { const b = fieldBall(t);
     return {who: BELOW_KIDS[k], p, ry: yawTo(p, b), t, blink: true, expr: 'laugh', walk: t * 3.2 + i, stepLen: 0.95, stride: 1.4, run: 0.8} as RobloxP; }); };
 
 // ---------------------------------------------------------------- the ENDING: the sister at the edge
-const sisAt = (t: number): RobloxP => { const lean = sm((t - 72.8) / 0.6) * 0.32 + sm((t - 77.3) / 0.7) * 0.25, glance = t > 75.4 && t < 76.9 ? sm((t - 75.4) / 0.3) * (1 - sm((t - 76.6) / 0.3)) : 0;
+const sisAt = (t: number): RobloxP => { const lean = sm((t - 72.8) / 0.6) * 0.22 + sm((t - 77.3) / 0.7) * 0.16, glance = t > 75.4 && t < 76.9 ? sm((t - 75.4) / 0.3) * (1 - sm((t - 76.6) / 0.3)) : 0;
   const climb = sm((t - 80.6) / 0.5);
-  return {who: SIS, p: [SIS_P[0], 0.45 * climb, SIS_P[2]], ry: SIS_RY, t, blink: t < 73.3 || t > 78.5, expr: t > 79.8 ? 'grin' : 'wow', nod: 0.6 * sm((t - 72.7) / 0.5) * (1 - 0.4 * glance) - 0.4 * climb, look: -0.9 * glance, lean: lean * (1 - climb),
-    hands: {l: [0.2, 0.62 + 0.3 * climb, 0.3], r: [-0.2, 0.62 + 0.3 * climb, 0.3], k: 1 - 0.3 * climb}}; };
+  return {who: SIS, p: [SIS_P[0], 0.5 + 0.45 * climb, SIS_P[2]], ry: SIS_RY, t, blink: t < 73.3 || t > 78.5, expr: t > 79.8 ? 'grin' : 'wow', nod: 0.6 * sm((t - 72.7) / 0.5) * (1 - 0.4 * glance) - 0.4 * climb, look: -0.9 * glance, lean: lean * (1 - climb),
+    hands: {l: [0.2, 0.46 + 0.3 * climb, 0.3], r: [-0.2, 0.46 + 0.3 * climb, 0.3], k: 1 - 0.3 * climb}}; };
 const sisUp = (t: number): RobloxP => { const dx = UPM.c[0] - MAIN.c[0], dy = UPM.c[1] - MAIN.c[1], dz = UPM.c[2] - MAIN.c[2], s = sisAt(t); return {...s, p: [s.p[0] + dx, s.p[1] + dy, s.p[2] + dz]}; };
 
 // ================================================================ the set
@@ -278,17 +278,17 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
     case 'g_fell': case 'g_told': case 'g_line': case 'g_eyes': {
       const g0 = rimPt(MAIN, LOOK_TH + 0.04, 2.4), k0 = rimPt(MAIN, LOOK_TH + 0.04 + 0.032, 2.3), told = n !== 'g_fell', turn = told ? 1 : sm((t - 30.9) / 0.4);
       const eyes = n === 'g_eyes' ? sm((t - 34.62) / 0.3) : 0;
-      const gp: RobloxP = {who: GRANDPA, p: g0, ry: LOOK_RY + (PI / 2 + 0.25) * turn, t, blink: true, expr: told ? 'smile' : 'neutral', nod: told ? 0.42 : 0.1, lean: told ? 0.3 : 0, talk: talkAt(t, 32.14, 35.62),
-        hands: told ? {l: eyes > 0 ? [0.08, 1.56, 0.32] : [0.18, 0.95, 0.38], r: [-0.25, 0.85, 0.4], k: eyes > 0 ? eyes : 0.6} : {l: [0.35, 0.8, 0.15], k: 0.6}};
+      const gp: RobloxP = {who: GRANDPA, p: g0, ry: LOOK_RY + (PI / 2 + 0.25) * turn, t, blink: true, expr: told ? 'smile' : 'neutral', nod: told ? 0.22 : 0.1, lean: told ? 0.12 : 0, talk: talkAt(t, 32.14, 35.62),
+        hands: told ? {l: eyes > 0 ? [0.3, 1.5, 0.26] : [0.18, 0.95, 0.38], r: [-0.25, 0.85, 0.4], k: eyes > 0 ? eyes : 0.6} : {l: [0.35, 0.8, 0.15], k: 0.6}};
       const kd: RobloxP = {who: KAI_SMALL, p: k0, ry: LOOK_RY - (PI / 2 + 0.15) * turn, t, blink: true, expr: told ? 'wow' : 'smile', nod: told ? -0.45 : 0, hands: told ? undefined : {r: [-0.32, 0.62, 0.05], k: 0.6}};
       return <><Sky t={t} cam={cam} /><Folk c={[gp, kd]} /></>; }
     // ---- THE INCIDENT
     case 'i_bridge': case 'i_wind': case 'i_grab': case 'i_me': case 'i_trip': case 'i_snap1': case 'i_snap2': case 'i_snap3': case 'i_all': return bridgeSet(t, cam);
     // ---- THE FALL (in the clouds)
-    case 'f_fall': return <FallSet t={t} c={fallKai(t)} />;
+    case 'f_fall': return <FallSet t={t} cam={cam} c={fallKai(t)} />;
     case 'f_scream': { const u = t - R0('f_scream'), cover = sm((u - 0.7) / 0.25);
-      return <FallSet t={t} c={fallKai(t, {talk: u < 0.75 ? 0.75 : 0, hands: {l: cover > 0 ? [0.05, 1.22, 0.24] : [0.5, 1.6, 0.15], r: cover > 0 ? [-0.05, 1.22, 0.24] : [-0.5, 1.6, 0.15], k: 1}})} />; }
-    case 'f_open': { const u = t - R0('f_open'); return <FallSet t={t} c={fallKai(t, {expr: u > 0.3 ? 'wow' : 'scared'})} />; }
+      return <FallSet t={t} cam={cam} c={fallKai(t, {talk: u < 0.75 ? 0.75 : 0, hands: {l: cover > 0 ? [0.05, 1.22, 0.24] : [0.5, 1.6, 0.15], r: cover > 0 ? [-0.05, 1.22, 0.24] : [-0.5, 1.6, 0.15], k: 1}})} />; }
+    case 'f_open': { const u = t - R0('f_open'); return <FallSet t={t} cam={cam} c={fallKai(t, {expr: u > 0.3 ? 'wow' : 'scared'})} />; }
     // ---- BELOW
     case 'd_under': case 'd_town': case 'd_sunny': case 'd_green': case 'd_kids': case 'd_hay': {
       const falling = t < T_LAND;

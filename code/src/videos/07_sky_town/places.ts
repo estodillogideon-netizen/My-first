@@ -49,11 +49,11 @@ export const kaiDrop = (t: number): V3 => [_HAY[0], Math.max(2.4, 150 - 0.5 * 10
 export const KB: V3 = [_X0 - 72, 0, 18.4];                          // Kai standing by the haystack (after d_everyone)
 export const GB: V3 = [_X0 - 70.2, 0, 17.2];                        // Grandpa next to him
 export const KHAY: V3 = [_HAY[0], 1.15, _HAY[2]];                   // Kai sitting in the hay
-export const GHAY0: V3 = [_HAY[0] + 7.5, 0, _HAY[2] + 2.4], GHAY1: V3 = [_HAY[0] + 2.35, 0, _HAY[2] + 0.7];
+export const GHAY0: V3 = [_HAY[0] + 4.6, 0, _HAY[2] + 1.6], GHAY1: V3 = [_HAY[0] + 2.35, 0, _HAY[2] + 0.7];
 export const CROWD: [number, number][] = [[-70.5, 13.6], [-68.2, 14.6], [-66.6, 16.6], [-66.2, 19.2], [-72.8, 12.4], [-75.5, 12.0], [-76.6, 13.2], [-64.6, 21.8]].map(([x, z]) => [_X0 + x, z]);
 // ---- the twist / the ending
 export const UPM = _UPM;
-export const SIS_P: V3 = _rp(_M, _LT, 1.95);
+export const SIS_P: V3 = _rp(_M, _LT, 1.62);                  // on tiptoe on the bottom fence rail (fence at 1.4)
 export const SIS_RY = _LRY;
 export const FALLER_P: V3 = _rp(_M, _LT + 0.07, 1.85);
 export const R = _R;

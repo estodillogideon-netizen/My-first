@@ -475,12 +475,17 @@ export const RopeBridge: React.FC<{sway?: number; t?: number; wind?: number}> = 
 };
 
 /** puffs of cloud streaming past a point (falling through a cloud layer). rise = metres the puffs have moved up (fall distance) */
-export const CloudRush: React.FC<{c: V3; rise: number; n?: number; r?: number; h?: number; dense?: number}> = ({c, rise, n = 140, r = 14, h = 60, dense = 1}) => {
+export const CloudRush: React.FC<{c: V3; rise: number; n?: number; r?: number; h?: number; dense?: number; cam?: {x: number; y: number; z: number}}> = ({c, rise, n = 140, r = 14, h = 60, dense = 1, cam}) => {
   const obj = useMemo(() => { const rr = R(12), mat = new THREE.MeshStandardMaterial({color: '#ffffff', roughness: 1, emissive: '#eef4fa', emissiveIntensity: 0.45, transparent: true, opacity: 0.92, depthWrite: false});
     const im = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 2), mat, n); const seeds = Array.from({length: n}, () => [rr(), rr(), rr(), rr()]); im.renderOrder = 3; return {im, seeds, mat}; }, [n]);
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), P = new THREE.Vector3();
   obj.seeds.forEach(([a, b, d, e], i) => { const ang = a * 2 * PI, rad = 2.5 + b * r, y = ((d * h + rise) % h) - h / 2, s = 1.6 + e * 4.5;
-    P.set(c[0] + Math.cos(ang) * rad, c[1] + y, c[2] + Math.sin(ang) * rad); S.set(s * 1.3, s * 0.9, s * 1.2); Q.identity(); M.compose(P, Q, S); obj.im.setMatrixAt(i, M); });
+    P.set(c[0] + Math.cos(ang) * rad, c[1] + y, c[2] + Math.sin(ang) * rad);
+    // keep the camera corridor clear: puffs near the camera -> subject segment shrink away smoothly (the clouds part for the lens)
+    let k = 1; if (cam) { const ax = cam.x, ay = cam.y, az = cam.z, bx = c[0] - ax, by = c[1] - ay, bz = c[2] - az, L2 = bx * bx + by * by + bz * bz || 1;
+      const q = Math.min(1, Math.max(0, ((P.x - ax) * bx + (P.y - ay) * by + (P.z - az) * bz) / L2)), dx = P.x - ax - bx * q, dy = P.y - ay - by * q, dz = P.z - az - bz * q;
+      const clear = Math.hypot(dx, dy, dz) - s * 1.3 - 0.6; k = Math.min(1, Math.max(0.001, clear / 2.5)); k = k * k * (3 - 2 * k); }
+    S.set(s * 1.3 * k, s * 0.9 * k, s * 1.2 * k); Q.identity(); M.compose(P, Q, S); obj.im.setMatrixAt(i, M); });
   obj.im.instanceMatrix.needsUpdate = true; obj.mat.opacity = 0.92 * dense;
   return <primitive object={obj.im} />;
 };
