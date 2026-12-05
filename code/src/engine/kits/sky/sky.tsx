@@ -87,7 +87,9 @@ export function skyTrees(): Tree[] {
   for (let k = 0; k < 260 && o.length < 46; k++) { const th = r() * 2 * PI, rr = (0.2 + 0.8 * Math.sqrt(r())) * (rimR(MAIN, th) - 5), x = Math.cos(th) * rr, z = Math.sin(th) * rr;
     if (near(x, z, 2.5) || Math.hypot(x - LOOKOUT[0], z - LOOKOUT[2]) < 9 || Math.abs(Math.atan2(z, x) - dirMS) < 0.18 && rr > 30 || o.some((t) => Math.hypot(t.p[0] - x, t.p[2] - z) < 4)) continue;
     o.push({p: [x, 0, z], s: 0.9 + r() * 0.5, c: Math.floor(r() * LEAF.length)}); }
-  return (_trees = o);
+  // v2: three trees that wiped across the lens (w_bakery, r_sign, r_edge; found by check/fgblock_trees.ts) are left out
+  const CUT: [number, number][] = [[12.3, -34.2], [-2.2, 33.2], [-13.0, 34.2]];
+  return (_trees = o.filter((T) => !CUT.some(([x, z]) => Math.hypot(T.p[0] - x, T.p[2] - z) < 0.3)));
 }
 const FAR: Isle[] = (() => { const r = R(4242), o: Isle[] = []; for (let k = 0; k < 9; k++) r();
   for (let k = 0; k < 17; k++) { const a = k / 17 * 2 * PI + r() * 0.25, d = 125 + r() * 190, rr = 7 + r() * 20;

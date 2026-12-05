@@ -278,9 +278,10 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
     case 'g_fell': case 'g_told': case 'g_line': case 'g_eyes': {
       const g0 = rimPt(MAIN, LOOK_TH + 0.04, 2.4), k0 = rimPt(MAIN, LOOK_TH + 0.04 + 0.032, 2.3), told = n !== 'g_fell', turn = told ? 1 : sm((t - 30.9) / 0.4);
       const eyes = n === 'g_eyes' ? sm((t - 34.62) / 0.3) : 0;
-      const gp: RobloxP = {who: GRANDPA, p: g0, ry: LOOK_RY + (PI / 2 + 0.25) * turn, t, blink: true, expr: told ? 'smile' : 'neutral', nod: told ? 0.22 : 0.1, lean: told ? 0.12 : 0, talk: talkAt(t, 32.14, 35.62),
+      const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a)), gTo = wrap(yawTo(g0, k0) - 0.35 - LOOK_RY), kTo = wrap(yawTo(k0, g0) + 0.35 - LOOK_RY);   // face each other, 3/4 to the camera
+      const gp: RobloxP = {who: GRANDPA, p: g0, ry: LOOK_RY + gTo * turn, t, blink: true, expr: told ? 'smile' : 'neutral', nod: told ? 0.22 : 0.1, lean: told ? 0.12 : 0, talk: talkAt(t, 32.14, 35.62),
         hands: told ? {l: eyes > 0 ? [0.3, 1.5, 0.26] : [0.18, 0.95, 0.38], r: [-0.25, 0.85, 0.4], k: eyes > 0 ? eyes : 0.6} : {l: [0.35, 0.8, 0.15], k: 0.6}};
-      const kd: RobloxP = {who: KAI_SMALL, p: k0, ry: LOOK_RY - (PI / 2 + 0.15) * turn, t, blink: true, expr: told ? 'wow' : 'smile', nod: told ? -0.45 : 0, hands: told ? undefined : {r: [-0.32, 0.62, 0.05], k: 0.6}};
+      const kd: RobloxP = {who: KAI_SMALL, p: k0, ry: LOOK_RY + kTo * turn, t, blink: true, expr: told ? 'wow' : 'smile', nod: told ? -0.45 : 0, hands: told ? undefined : {r: [-0.32, 0.62, 0.05], k: 0.6}};
       return <><Sky t={t} cam={cam} /><Folk c={[gp, kd]} /></>; }
     // ---- THE INCIDENT
     case 'i_bridge': case 'i_wind': case 'i_grab': case 'i_me': case 'i_trip': case 'i_snap1': case 'i_snap2': case 'i_snap3': case 'i_all': return bridgeSet(t, cam);

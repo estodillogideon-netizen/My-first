@@ -19,7 +19,7 @@ const rimBall = rimPt(MAIN, BALL_TH, 4.0, 0.6), outBall = rimPt(MAIN, BALL_TH, -
 const zipMid = zipPt(0.36), zipAz = deg(Math.atan2(zipPt(0.5)[2] - zipPt(0.3)[2], -(zipPt(0.5)[0] - zipPt(0.3)[0])));
 const grannyFront = deg(Math.atan2(-GRANNY.c[0], -GRANNY.c[2]));
 const GRY = Math.atan2(-GRANNY.c[0], -GRANNY.c[2]) + PI, ridge: V3 = [GRANNY.c[0] + Math.cos(GRY) * 0.5, GRANNY.c[1] + 5.55, GRANNY.c[2] + 0.2 - Math.sin(GRY) * 0.5], dogAz = deg(Math.atan2(Math.cos(GRY), -Math.sin(GRY)));
-const g0 = rimPt(MAIN, LOOK_TH + 0.04, 2.4), k0 = rimPt(MAIN, LOOK_TH + 0.072, 2.3), gry = LOOK_RY + PI / 2 + 0.25, gMid: V3 = [(g0[0] + k0[0]) / 2, 0, (g0[2] + k0[2]) / 2];
+const g0 = rimPt(MAIN, LOOK_TH + 0.04, 2.4), k0 = rimPt(MAIN, LOOK_TH + 0.072, 2.3), gry = yawTo(g0, k0) - 0.35, gMid: V3 = [(g0[0] + k0[0]) / 2, 0, (g0[2] + k0[2]) / 2];
 const gHead: V3 = [g0[0] + Math.sin(gry) * 0.25, 1.42, g0[2] + Math.cos(gry) * 0.25];
 const add = (a: V3, b: V3): V3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 const kb37 = deckPt(kaiU(37), 37), kb40 = deckPt(kaiU(40.6), 40.6), hang = hangPt(42.4);
@@ -49,14 +49,14 @@ export const TAKES: Take[] = [
   T('k_me', 'Me? Kai waves (orange hoodie, harness, three ropes up to the wire)', K(R.k_me, [P(6, 1.3, KAI_Z, 0.6)], 'FS', 74, 3, 40, {push: 1.05, arc: 6})),
   T('k_trip', 'the clumsiest kid in town: walking, he trips flat on his face', K(R.k_trip, [P(3.4, 0.7, KAI_Z, 1.7)], 'FS', 112, 5, 40, {push: 1.03, arc: 5})),
   T('k_nothing', 'I trip over nothing: face down on a clean street, kids laughing', K(R.k_nothing, [P(4.4, 0.35, KAI_Z, 1.4)], 'FS', 100, 4, 40, {push: 1.05, arc: -5})),
-  T('k_ropes', "three safety ropes: Kai tugs one, looks up at the wire", K(R.k_ropes, [P(3.6, 1.75, KAI_Z, 1.3)], 'FS', 82, -8, 40, {push: 1.04, crane: 3})),
-  T('k_ropes2', 'since I was four: Kai walks down the street under the wire, rings sliding', K(R.k_ropes2, [P(6.4, 1.0, KAI_Z - 0.4, 3.0)], 'FS', -86, 8, 38, {push: 1.04, arc: 4})),
+  T('k_ropes', "three safety ropes: Kai tugs one, looks up at the wire", K(R.k_ropes, [P(3.6, 1.75, KAI_Z, 1.3)], 'FS', 100, -8, 40, {push: 1.04, crane: 3})),
+  T('k_ropes2', 'since I was four: Kai walks down the street under the wire, rings sliding', K(R.k_ropes2, [P(6.4, 1.0, KAI_Z - 0.4, 3.0)], 'FS', -91, 8, 38, {push: 1.04, arc: 4})),
   // ---------------------------------------------------------------- GRANDPA (ten years ago)
   T('g_grandpa', 'grandpa was the only one who didn\'t laugh: he helps little Kai up', K(R.g_grandpa, [P(-11.2, 0.6, KAI_Z - 0.2, 1.6)], 'FS', -90, 50, 40, {push: 1.04, arc: -5})),
   T('g_fell', 'before he fell: grandpa and little Kai at the lookout, looking out over the clouds', K(R.g_fell, [Pv(gMid, 1.8, 1.0)], 'FS', azIn(LOOK_TH + 0.056) + 8, 5, 40, {push: 1.04, crane: 2})),
   T('g_told', 'he told me: grandpa bends to Kai', K(R.g_told, [Pv(gMid, 1.25, 0.95)], 'FS', azIn(LOOK_TH + 0.056) + 12, 6, 40, {push: 1.05, arc: 6})),
-  T('g_line', '"If you ever fall, Kai... don\'t scream." (lip sync)', K(R.g_line, [Pv(gHead, 0.42)], 'FS', deg(gry) + 25, -24, 40, {push: 1.05, arc: -4})),
-  T('g_eyes', '"Keep your eyes open." two fingers at his eyes', K(R.g_eyes, [Pv(gHead, 0.33, 0.06)], 'FS', deg(gry) + 12, -20, 40, {push: 1.07})),
+  T('g_line', '"If you ever fall, Kai... don\'t scream." (lip sync)', K(R.g_line, [Pv(gHead, 0.42)], 'FS', deg(gry) - 38, -14, 40, {push: 1.05, arc: -4})),
+  T('g_eyes', '"Keep your eyes open." two fingers at his eyes', K(R.g_eyes, [Pv(gHead, 0.33, 0.06)], 'FS', deg(gry) - 30, -12, 40, {push: 1.07})),
   // ---------------------------------------------------------------- THE INCIDENT
   T('i_bridge', 'one day, on the bridge to school: Kai and kids walking, his ropes clipped to the rail', K(R.i_bridge, [Pv(kb37, 2.3, 0.9)], 'FS', azWalk + 28, 6, 40, {push: 1.04, arc: -6})),
   T('i_wind', 'the wind came: the whole bridge swings, wind streaks', K(R.i_wind, [Pv(deckPt(0.32, 38.5), 6.0, 0.5)], 'FS', azBridge + 12, 4, 40, {push: 1.03, arc: 6})),
