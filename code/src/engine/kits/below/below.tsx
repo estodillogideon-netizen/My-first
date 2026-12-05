@@ -24,6 +24,7 @@ export const FIELD: V3 = [X0 + 26, 0, 12];          // ball field centre (goals 
 export const BARN: V3 = [X0 - 100, 0, -8];
 export const HAY: V3 = [X0 - 74, 0, 16];            // the landing haystack (story draws it so it can squash)
 export const HAYS: V3[] = [[X0 - 82, 0, 24], [X0 - 68, 0, 26], [X0 - 88, 0, 11], [X0 - 79, 0, 4]];
+export const WT: [number, number] = [74, -62];   // water tower (local x, z)
 export const PICNIC: V3[] = [[X0 - 10, 0, -14], [X0 - 21, 0, -6], [X0 - 4, 0, -22], [X0 - 30, 0, -16]];
 /** the hole in the cloud ceiling and the islands above it (local to X0) */
 export const HOLE = {x: X0 + 0, z: -70, r: 135};
@@ -47,9 +48,12 @@ export function belowHomes(): BHome[] {
   row(-44, 44, (x, w, d) => [x, BW.road.s + 3 + 4.0 + d / 2, 0], false);                    // south: houses facing the park (-z)
   row(-28, 28, (z, w, d) => [BW.road.e + 3 + 4.0 + d / 2, z, -PI / 2], false);              // east: facing -x
   row(-28, 28, (z, w, d) => [BW.road.w - 3 - 4.0 - d / 2, z, PI / 2], false);               // west: facing +x
-  // a second ring of houses further out (scattered), random-ish yaw toward town
-  for (let k = 0; k < 26; k++) { const a = k / 26 * 2 * PI + r() * 0.1, d = 92 + r() * 40, x = Math.cos(a) * d * 1.15, z = Math.sin(a) * d; if (x < -55 && Math.abs(z) < 50) continue;
-    o.push({x: X0 + x, z, ry: Math.atan2(-x, -z) + PI, w: 7, d: 6.5, floors: r() > 0.5 ? 2 : 1, wall: BWALLS[(i * 5 + 2) % BWALLS.length], roof: BROOFS[i % BROOFS.length], door: BDOORS[(i + 1) % BDOORS.length], idx: i++, fence: r() > 0.4}); }
+  // landmarks + the neighbourhoods round the park (jittered grid, facing town, clear of the farm, the country road and the church/tower)
+  o.push({x: X0 + 0, z: -66, ry: PI, w: 7, d: 12, floors: 1, wall: '#fbfaf6', roof: '#4a4f5a', door: '#c8423a', idx: i++, fence: false});
+  const taken = (x: number, z: number) => o.some((h) => Math.hypot(h.x - X0 - x, h.z - z) < 11.5) || Math.hypot(x - WT[0], z - WT[1]) < 9;
+  for (let gx = -150; gx <= 150; gx += 13) for (let gz = -140; gz <= 140; gz += 13) { const x = gx + (r() - 0.5) * 4, z = gz + (r() - 0.5) * 4, d = Math.hypot(x * 0.9, z);
+    if (d < 64 || d > 150 || (x < -56 && Math.abs(z) < 62) || Math.abs(z) < 7 || taken(x, z)) continue;
+    o.push({x: X0 + x, z, ry: Math.atan2(-x, -z) + PI, w: 6.6 + Math.floor(r() * 3) * 0.7, d: 6.4, floors: r() > 0.75 ? 3 : r() > 0.4 ? 2 : 1, wall: BWALLS[(i * 5 + 2) % BWALLS.length], roof: BROOFS[i % BROOFS.length], door: BDOORS[(i + 1) % BDOORS.length], idx: i++, fence: r() > 0.45}); }
   return (_homes = o);
 }
 type Tree = {p: V3; s: number; c: number};
@@ -136,6 +140,12 @@ function build() {
     if (H.fence) { const c = Math.cos(H.ry), s = Math.sin(H.ry), F = -H.d / 2 - 3.2, W = H.w / 2 + 1.0, P = (lx: number, lz: number): [number, number] => [H.x + lx * c + lz * s, H.z - lx * s + lz * c];
       picketFence(bag, P(-W, F), P(-0.8, F)); picketFence(bag, P(0.8, F), P(W, F)); const a = P(0, -H.d / 2 - 0.2), b = P(0, F), dx = b[0] - a[0], dz = b[1] - a[1];
       bag.add('pathB', wbox(1.1, 0.06, Math.hypot(dx, dz)), (a[0] + b[0]) / 2, 0.03, (a[1] + b[1]) / 2, Math.atan2(dx, dz)); } }
+  // ---- church steeple (front of the church, faces the park) + water tower
+  { const x = X(0), z = -66 + 6 - 1.3, y1 = 0.35 + 2.8 + 2.4; bag.add('siding:#fbfaf6', wbox(2.4, y1 + 2.2, 2.4), x, (y1 + 2.2) / 2, z); bag.add('trim', wbox(2.6, 0.25, 2.6), x, y1 + 2.2, z);
+    bag.add('roof:#4a4f5a', new THREE.ConeGeometry(1.6, 5, 4), x, y1 + 2.2 + 2.5, z, PI / 4); bag.add('brass', new THREE.CylinderGeometry(0.05, 0.05, 1.2, 6), x, y1 + 7.3, z); bag.add('brass', wbox(0.65, 0.08, 0.08), x, y1 + 7.5, z); }
+  { const x = X(WT[0]), z = WT[1]; for (const [dx, dz] of [[-2.2, -2.2], [2.2, -2.2], [-2.2, 2.2], [2.2, 2.2]]) bag.add('iron', new THREE.CylinderGeometry(0.16, 0.2, 14, 8), x + dx, 7, z + dz);
+    bag.add('silo', new THREE.CylinderGeometry(4, 4, 5, 24), x, 16.5, z); bag.add('roof:#d04a3a', new THREE.ConeGeometry(4.3, 2.4, 24), x, 20.2, z);
+    labels.push({tex: signTex('SUNNYVALE', '#ffffff', '#3a6ac8'), w: 5.2, h: 1.1, p: [x, 16.5, z + 4.05], ry: 0}); }
   // ---- FARM (west): crop rows, red barn, silo, fences, haystacks
   for (let k = 0; k < 22; k++) bag.add(k % 2 ? 'crop' : 'cropY', wbox(40, 0.35, 1.2), X(-128), 0.17, -48 + k * 1.6);
   for (let k = 0; k < 16; k++) bag.add(k % 2 ? 'crop' : 'soil', wbox(1.1, 0.3, 30), X(-138 + k * 1.5), 0.15, 34);

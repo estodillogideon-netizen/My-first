@@ -64,9 +64,16 @@ export function skyCottages(): Cottage[] {
     const d = 6.5, shop = side < 0 && i % 3 === 1 && s < SHOPS.length ? SHOPS[s++] : undefined;
     o.push({x: x + w / 2, z: side * (4.5 + d / 2), ry: side < 0 ? PI : 0, w, d, floors: r() > 0.45 ? 2 : 1, wall: WALLS[i % WALLS.length], roof: ROOFS[(i * 3 + 1) % ROOFS.length], door: DOORS[i % DOORS.length], shop, idx: i++});
     x += w + 1.6 + r() * 1.4; }
-  // a few houses out on the lawns (toward the rim), random yaw facing the street
-  for (const [x, z] of [[-24, 18], [22, 17], [-30, -17], [27, -18], [-12, 24], [10, -25], [33, 9]] as [number, number][])
-    o.push({x, z, ry: Math.atan2(-x * 0.2, -z) + PI, w: 6.5, d: 6, floors: r() > 0.5 ? 2 : 1, wall: WALLS[(i * 5 + 2) % WALLS.length], roof: ROOFS[i % ROOFS.length], door: DOORS[(i + 2) % DOORS.length], idx: i++});
+  // landmarks in the two gaps of the street: TOWN HALL (north, clock tower drawn in build) + CHAPEL (south, steeple)
+  o.push({x: 0, z: -(4.5 + 4), ry: PI, w: 11, d: 8, floors: 2, wall: '#f6efe0', roof: '#2a5a8a', door: '#2f4a8a', shop: ['TOWN HALL', '#2f4a8a', '#f6f0e0'], idx: i++});
+  o.push({x: 0, z: 4.5 + 4.5, ry: 0, w: 6.4, d: 9, floors: 1, wall: '#fbfaf6', roof: '#4a4f5a', door: '#c8423a', idx: i++});
+  // back lanes: a second row of houses behind each side of the street (taller, some 3 floors), facing the street
+  for (const side of [-1, 1]) for (let x = -31; x < (side < 0 ? 22 : 26);) { const w = 6.2 + Math.floor(r() * 3) * 0.8, d = 6.2, z = side * (15 + d / 2);
+    o.push({x: x + w / 2, z, ry: side < 0 ? PI : 0, w, d, floors: r() > 0.7 ? 3 : r() > 0.35 ? 2 : 1, wall: WALLS[(i * 3) % WALLS.length], roof: ROOFS[(i * 5 + 2) % ROOFS.length], door: DOORS[(i + 1) % DOORS.length], idx: i++});
+    x += w + 2.2 + r() * 1.6; }
+  // houses out on the lawns toward the rim (kept clear: the ball path south-west, the lookout, the bridge + zip line east, the lady north)
+  for (const [x, z] of [[14, 31], [25, 24], [-31, 27], [-34, -12], [-14, -31], [5, -32], [17, -28], [-28, -27], [36, 8], [-31, 14]] as [number, number][])
+    o.push({x, z, ry: Math.atan2(-x, -z) + PI, w: 6.2, d: 5.8, floors: r() > 0.5 ? 2 : 1, wall: WALLS[(i * 5 + 2) % WALLS.length], roof: ROOFS[i % ROOFS.length], door: DOORS[(i + 2) % DOORS.length], idx: i++});
   return (_cot = o);
 }
 export const WINDMILL: V3 = [-38, 0, 4];
@@ -124,6 +131,10 @@ export function ruleSignTex() {
   g.font = '400 40px "Archivo Black", "Arial Black", sans-serif'; g.fillStyle = '#3a2a1a'; g.fillText('— SKYHAVEN TOWN COUNCIL —', 512, 570);
   g.strokeStyle = '#5a3a1e'; g.lineWidth = 14; g.strokeRect(10, 10, 1004, 620); return ctex(c);
 }
+export function clockTex() { const [c, g] = cv(256, 256); g.fillStyle = '#2a5a8a'; g.beginPath(); g.arc(128, 128, 126, 0, 7); g.fill(); g.fillStyle = '#fbf7ea'; g.beginPath(); g.arc(128, 128, 110, 0, 7); g.fill();
+  g.fillStyle = '#2a2a30'; for (let k = 0; k < 12; k++) { const a = k / 12 * 2 * PI; g.fillRect(128 + Math.cos(a) * 92 - 5, 128 + Math.sin(a) * 92 - 5, 10, 10); }
+  g.strokeStyle = '#2a2a30'; g.lineCap = 'round'; g.lineWidth = 10; g.beginPath(); g.moveTo(128, 128); g.lineTo(128 + 50, 128 - 22); g.stroke(); g.lineWidth = 7; g.beginPath(); g.moveTo(128, 128); g.lineTo(128 - 8, 128 - 80); g.stroke();
+  const t = ctex(c); return t; }
 export function stripeTex(a: string, b: string) { const [c, g] = cv(256, 64); for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? b : a; g.fillRect(i * 32, 0, 32, 64); } return ctex(c); }
 /** waterfall: soft vertical streaks, scrolls down */
 function fallTex() {
@@ -209,6 +220,13 @@ function build() {
   bag.add('stone', new THREE.CylinderGeometry(1.15, 1.25, 0.9, 20), WELL[0], 0.5, WELL[2]); bag.add('water', new THREE.CylinderGeometry(0.95, 0.95, 0.05, 20), WELL[0], 0.9, WELL[2]);
   for (const sx of [-1, 1]) bag.add('post', wbox(0.14, 1.9, 0.14), WELL[0] + sx * 1.05, 1.85, WELL[2]); bag.add('roof:#c8423a', gableRoof(2.6, 1.6, 0.8, 0.15), WELL[0], 2.75, WELL[2]);
   for (const C of skyCottages()) { cottage(bag, labels, C); if (Math.abs(C.z) < 9 && !C.shop) { const L = Math.abs(C.z) - C.d / 2 - 2.6; bag.add('pavers', wbox(1.1, 0.06, L), C.x, 0.025, Math.sign(C.z) * (2.55 + L / 2)); } }
+  // town hall clock tower (behind the ridge) + chapel steeple (over its door)
+  { const tz = -9.6, y0 = 0.35 + 5.6; bag.add('siding:#f6efe0', wbox(2.8, 5.4, 2.8), 0, y0 + 2.7, tz); bag.add('trim', wbox(3.1, 0.3, 3.1), 0, y0 + 5.4, tz);
+    bag.add('roof:#2a5a8a', new THREE.ConeGeometry(2.4, 3.2, 4), 0, y0 + 7.0, tz, PI / 4); bag.add('brass', new THREE.SphereGeometry(0.22, 10, 8), 0, y0 + 8.7, tz);
+    labels.push({tex: clockTex(), w: 1.9, h: 1.9, p: [0, y0 + 3.6, tz + 1.43], ry: 0}); }
+  { const sz = 4.5 + 1.3, y1 = 0.35 + 2.8 + 2.4; bag.add('siding:#fbfaf6', wbox(2.2, y1 + 1.6, 2.2), 0, (y1 + 1.6) / 2, sz); bag.add('trim', wbox(2.4, 0.25, 2.4), 0, y1 + 1.6, sz);
+    bag.add('roof:#4a4f5a', new THREE.ConeGeometry(1.5, 4.2, 4), 0, y1 + 1.6 + 2.1, sz, PI / 4); bag.add('brass', new THREE.CylinderGeometry(0.05, 0.05, 1.1, 6), 0, y1 + 6.1, sz); bag.add('brass', wbox(0.6, 0.08, 0.08), 0, y1 + 6.3, sz);
+    bag.add('trim', wbox(1.0, 1.3, 0.1), 0, y1 - 0.2, sz - 1.12); bag.add('glass', wbox(0.75, 1.05, 0.06), 0, y1 - 0.2, sz - 1.16); }
   for (let x = -30; x <= 30; x += 10) for (const z of [-3.3, 3.3]) { if (Math.abs(x) < 8) continue;   // lamps (green iron, lantern heads)
     bag.add('iron', new THREE.CylinderGeometry(0.06, 0.09, 3.0, 8), x, 1.5, z); bag.add('lamp', wbox(0.3, 0.38, 0.3, 0.02), x, 3.2, z); bag.add('iron', new THREE.ConeGeometry(0.28, 0.26, 6), x, 3.5, z); }
   // bunting across the street (triangles on a sagging line)
