@@ -16,7 +16,7 @@ const bdx = BRIDGE_B[0] - BRIDGE_A[0], bdz = BRIDGE_B[2] - BRIDGE_A[2], azBridge
 const bak = bakery(8.4), bakIn = deg(Math.atan2(-bak[0], -bak[2]));
 const loafMid: V3 = (() => { const b = bakery(9.4); return [(b[0] + LADY[0]) / 2, 1.4, (b[2] + LADY[2]) / 2]; })();
 const rimBall = rimPt(MAIN, BALL_TH, 4.0, 0.6), outBall = rimPt(MAIN, BALL_TH, -5, -33);
-const zipMid = zipPt(0.36), zipAz = deg(Math.atan2(zipPt(0.5)[2] - zipPt(0.3)[2], -(zipPt(0.5)[0] - zipPt(0.3)[0])));
+const zipMid = zipPt(0.33), zipAz = deg(Math.atan2(zipPt(0.5)[2] - zipPt(0.3)[2], -(zipPt(0.5)[0] - zipPt(0.3)[0])));
 const grannyFront = deg(Math.atan2(-GRANNY.c[0], -GRANNY.c[2]));
 const GRY = Math.atan2(-GRANNY.c[0], -GRANNY.c[2]) + PI, ridge: V3 = [GRANNY.c[0] + Math.cos(GRY) * 0.5, GRANNY.c[1] + 5.55, GRANNY.c[2] + 0.2 - Math.sin(GRY) * 0.5], dogAz = deg(Math.atan2(Math.cos(GRY), -Math.sin(GRY)));
 const g0 = rimPt(MAIN, LOOK_TH + 0.04, 2.4), k0 = rimPt(MAIN, LOOK_TH + 0.072, 2.3), gry = yawTo(g0, k0) - 0.35, gMid: V3 = [(g0[0] + k0[0]) / 2, 0, (g0[2] + k0[2]) / 2];
@@ -37,7 +37,7 @@ export const TAKES: Take[] = [
   T('w_bridges', 'rope bridges connect the islands: people cross the long bridge to the school island', K(R.w_bridges, [Pv(bridgePt(0.36), 5.2, 0.9)], 'FS', azBridge + 28, 4, 36, {push: 1.04, arc: -10})),
   T('w_bakery', 'the bakery island drifts by the north rim, the baker waves', K(R.w_bakery, [Pv(bak, 4.4, 2.0)], 'WS', bakIn + 30, 8, 38, {push: 1.05, arc: -7})),
   T('w_bread', 'the baker tosses a loaf across the gap, the lady at the fence catches it', K(R.w_bread, [Pv(loafMid, 4.2)], 'FS', bakIn - 72, 9, 40, {push: 1.04, arc: 6})),
-  T('w_rope', 'kids ride to school on the zip rope, laughing', K(R.w_rope, [Pv(zipMid, 3.6, -1.2)], 'FS', zipAz + 15, 5, 40, {push: 1.04, arc: 8})),
+  T('w_rope', 'kids ride to school on the zip rope, laughing', K(R.w_rope, [Pv(zipMid, 2.2, -1.25)], 'FS', zipAz - 125, 4, 40, {push: 1.04, arc: 8})),
   T('w_grandma', "grandma's island: one tiny cottage that fills it, grandma waves at her door", K(R.w_grandma, [Pv(GRANNY.c, 6.5, 1.0)], 'WS', grannyFront + 22, 10, 38, {push: 1.05, arc: 7})),
   T('w_dog', 'her dog lives on the roof: wagging on the ridge', K(R.w_dog, [Pv(ridge, 1.0, 0.45)], 'FS', dogAz + 55, 8, 40, {push: 1.06, arc: -6})),
   // ---------------------------------------------------------------- THE RULE
@@ -72,7 +72,7 @@ export const TAKES: Take[] = [
   T('f_scream', 'I wanted to scream: mouth open... hands clamp over it', K(R.f_scream, [Pv(FALLP, 0.42, 1.35)], 'FS', 32, 5, 40, {push: 1.06, arc: -5})),
   T('f_open', 'but I kept my eyes open: wide eyes', K(R.f_open, [Pv(FALLP, 0.3, 1.38)], 'FS', 28, 3, 40, {push: 1.12})),
   // ---------------------------------------------------------------- BELOW
-  T('d_under', 'and under the clouds: Kai drops out of the cloud ceiling (from below)', K(R.d_under, [Pv(HAY, 4.0, 143)], 'FS', 30, -45, 44, {push: 1.04, arc: 6})),
+  T('d_under', 'and under the clouds: Kai drops out of the cloud ceiling (from below)', K(R.d_under, [Pv(HAY, 3.0, 146)], 'FS', 139, -48, 44, {push: 1.04, arc: 6})),
   T('d_town', 'there was a town: the whole province, downtown towers, hills', K(R.d_town, [P(2170, 10, -10, 30)], 'WS', -95, 14, 46, {push: 1.03, arc: 5})),
   T('d_sunny', 'sunny: street level in the park', K(R.d_sunny, [P(1995, 3, 8, 14)], 'WS', 30, 6, 40, {push: 1.03})),
   T('d_green', 'green: the park from above, oak, pond, gazebo', K(R.d_green, [P(2000, 2, 0, 24)], 'WS', 20, 16, 40, {push: 1.03, arc: 6})),

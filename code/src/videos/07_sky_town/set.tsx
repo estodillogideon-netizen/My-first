@@ -126,10 +126,19 @@ const BRIDGE_FOLK = (t: number): RobloxP[] => [[0.1, 1, 0.35, SKY_FOLK[6]], [0.9
   return {who: who as string, p, ry: BRIDGE_RY + ((dir as number) < 0 ? PI : 0), walk: u * 22 / 0.5, stepLen: 0.5, stride: 1, t, expr: 'smile', blink: true} as RobloxP; });
 // kids on the zip rope to school (hang under a trolley)
 const zipKid = (who: string, u: number, t: number): {c: RobloxP; top: V3} => { const top = zipPt(u), nx = zipPt(u + 0.01), ry = Math.atan2(nx[0] - top[0], nx[2] - top[2]);
-  return {top, c: {who, p: [top[0], top[1] - 2.02, top[2]], ry, t, expr: 'laugh', blink: true, walk: t * 1.6, stride: 0.35, stepLen: 0.5, hands: {l: [top[0], top[1] - 0.12, top[2]], r: [top[0], top[1] - 0.12, top[2]], space: 'world', k: 1}}}; };
-const Trolley: React.FC<{p: V3; ry: number}> = ({p, ry}) => <group position={p} rotation={[0, ry, 0]}>
+  // v2: the kid hangs from a T-bar on two cords under the trolley, arms straight up, legs swinging; a little sway along the rope
+  const sw = 0.06 * Math.sin(t * 2.6), lx = Math.cos(ry), lz = -Math.sin(ry), fx = Math.sin(ry) * sw, fz = Math.cos(ry) * sw, by = top[1] - ZIP_BAR;   // sway sw (rad) swings bar + kid forward
+  return {top, c: {who, p: [top[0] + fx * 2.0, top[1] - 2.0, top[2] + fz * 2.0], ry, t, expr: 'laugh', blink: true, walk: t * 1.1, stride: 0.55, stepLen: 0.5, wave: 0, nod: -0.15,
+    hands: {l: [top[0] + lx * 0.2 + fx * ZIP_BAR, by, top[2] + lz * 0.2 + fz * ZIP_BAR], r: [top[0] - lx * 0.2 + fx * ZIP_BAR, by, top[2] - lz * 0.2 + fz * ZIP_BAR], space: 'world', k: 1}}}; };
+const ZIP_BAR = 0.45;
+const Trolley: React.FC<{p: V3; ry: number; t?: number}> = ({p, ry, t = 0}) => { const sw = 0.06 * Math.sin(t * 2.6);
+  return <group position={p} rotation={[0, ry, 0]}>
   <mesh position={[0, 0.06, 0]}><boxGeometry args={[0.16, 0.18, 0.32]} /><meshStandardMaterial color="#e0453a" roughness={0.5} /></mesh>
-  <mesh position={[0, -0.12, 0]} rotation={[0, 0, PI / 2]}><cylinderGeometry args={[0.02, 0.02, 0.5, 6]} /><meshStandardMaterial color="#3a3a40" metalness={0.6} /></mesh></group>;
+  <mesh position={[0, 0.02, 0.1]} rotation={[0, 0, PI / 2]}><cylinderGeometry args={[0.05, 0.05, 0.2, 10]} /><meshStandardMaterial color="#3a3a40" metalness={0.6} roughness={0.35} /></mesh>
+  <mesh position={[0, 0.02, -0.1]} rotation={[0, 0, PI / 2]}><cylinderGeometry args={[0.05, 0.05, 0.2, 10]} /><meshStandardMaterial color="#3a3a40" metalness={0.6} roughness={0.35} /></mesh>
+  <group rotation={[-sw, 0, 0]}>
+    {[-1, 1].map((x, i) => <mesh key={i} position={[x * 0.14, -ZIP_BAR / 2, 0]} rotation={[0, 0, x * 0.4]}><cylinderGeometry args={[0.012, 0.012, ZIP_BAR * 1.08, 5]} /><meshStandardMaterial color="#d9c08a" roughness={0.9} /></mesh>)}
+    <mesh position={[0, -ZIP_BAR, 0]} rotation={[0, 0, PI / 2]}><cylinderGeometry args={[0.03, 0.03, 0.56, 8]} /><meshStandardMaterial color="#f2c12e" roughness={0.45} /></mesh></group></group>; };
 // grandma's tiny island: her door, the roof ridge for the dog
 export const GR = (() => { const [x, y, z] = GRANNY.c, cz = z + 0.2, ry = Math.atan2(-x, -z) + PI, f: [number, number] = [-Math.sin(ry), -Math.cos(ry)], lx: [number, number] = [Math.cos(ry), -Math.sin(ry)];
   return {door: [x + f[0] * 2.05, y, cz + f[1] * 2.05] as V3, fry: Math.atan2(f[0], f[1]), ridge: [x + lx[0] * 0.5, y + 0.35 + 2.8 + 2.4 - 0.02, cz + lx[1] * 0.5] as V3, dry: Math.atan2(lx[0], lx[1])}; })();
@@ -249,8 +258,8 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
     case 'w_bakery': case 'w_bread': { const l = loafAt(t);
       return <><Sky t={t} cam={cam} /><BakeryIsland p={bakery(t)} /><Folk c={[bakerAt(t), lady(t)]} />
         {l && <mesh position={l} rotation={[t * 7, t * 3, 0]} castShadow><capsuleGeometry args={[0.1, 0.3, 4, 8]} /><meshStandardMaterial color="#c8843a" roughness={0.7} /></mesh>}</>; }
-    case 'w_rope': { const u0 = R0('w_rope'), a = zipKid(SKY_KIDS[4], 0.3 + (t - u0) * 0.06, t), b = zipKid(SKY_KIDS[0], 0.14 + (t - u0) * 0.06, t + 0.5);
-      return <><Sky t={t} cam={cam} /><RopeBridge t={t} />{[a, b].map((k, i) => <React.Fragment key={i}><Trolley p={k.top} ry={k.c.ry} /><Roblox c={k.c} /></React.Fragment>)}</>; }
+    case 'w_rope': { const u0 = R0('w_rope'), a = zipKid(SKY_KIDS[4], 0.3 + (t - u0) * 0.06, t), b = zipKid(SKY_KIDS[0], 0.235 + (t - u0) * 0.06, t + 0.5);
+      return <><Sky t={t} cam={cam} /><RopeBridge t={t} />{[a, b].map((k, i) => <React.Fragment key={i}><Trolley p={k.top} ry={k.c.ry} t={t + i * 0.5} /><Roblox c={k.c} /></React.Fragment>)}</>; }
     case 'w_grandma': case 'w_dog': return <><Sky t={t} cam={cam} /><Dog p={GR.ridge} ry={GR.dry} t={t} />
       <Folk c={[{who: GRANDMA, p: GR.door, ry: GR.fry, t, blink: true, expr: 'laugh', wave: sm((t - 12.0) / 0.4), waveT: t}]} /></>;
     // ---- THE RULE
@@ -293,13 +302,13 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
     // ---- BELOW
     case 'd_under': case 'd_town': case 'd_sunny': case 'd_green': case 'd_kids': case 'd_hay': {
       const falling = t < T_LAND;
-      return <><Below t={t} cam={cam} squash={squashAt(t)} /><Folk c={[...belowFolk(t), ...fieldKids(t), ...picnic(t)]} /><Ball p={fieldBall(t)} t={t} r={0.18} />
+      return <><Below t={t} cam={cam} squash={squashAt(t)} bars={0} chains={0} /><Folk c={[...belowFolk(t), ...fieldKids(t), ...picnic(t)]} /><Ball p={fieldBall(t)} t={t} r={0.18} />
         {falling && <Tilt c={fallKai(t, {p: kaiDrop(t), expr: 'wow'})} pitch={0.2} pivot={0.8} />}
         {!falling && <><Roblox c={kaiHay(t)} /><Puff c={[HAY[0], 1.6, HAY[2]]} k={(t - T_LAND) / 1.1} s={1.5} col="#ecd08a" n={16} /><HayBurst c={[HAY[0], 1.8, HAY[2]]} k={(t - T_LAND) / 1.2} /></>}</>; }
     case 'd_man': case 'd_took': case 'd_grandpa':
-      return <><Below t={t} cam={cam} squash={squashAt(t)} /><Folk c={[kaiHay(t), grandpaHay(t), ...picnic(t)]} /><HayBurst c={[HAY[0], 1.8, HAY[2]]} k={(t - T_LAND) / 1.2} /></>;
+      return <><Below t={t} cam={cam} squash={squashAt(t)} bars={0} chains={0} /><Folk c={[kaiHay(t), grandpaHay(t), ...picnic(t)]} /><HayBurst c={[HAY[0], 1.8, HAY[2]]} k={(t - T_LAND) / 1.2} /></>;
     case 'd_everyone': case 'd_free':
-      return <><Below t={t} cam={cam} squash={0.25} /><Folk c={[kaiB(t, {expr: n === 'd_free' ? 'laugh' : 'wow'}), grandpaB(t, {expr: 'laugh', hands: {r: [-0.2, 0.95, 0.4], k: 0.3}}), ...crowd(t), ...fieldKids(t)]} /></>;
+      return <><Below t={t} cam={cam} squash={0.25} bars={0} chains={0} /><Folk c={[kaiB(t, {expr: n === 'd_free' ? 'laugh' : 'wow'}), grandpaB(t, {expr: 'laugh', hands: {r: [-0.2, 0.95, 0.4], k: 0.3}}), ...crowd(t), ...fieldKids(t)]} /></>;
     // ---- THE TWIST
     case 't_up': { const up = sm((t - 63.1) / 0.5); return <><Below t={t} cam={cam} squash={0.25} bars={0} chains={0} /><Folk c={[kaiB(t, {expr: up > 0.5 ? 'worried' : 'laugh', nod: -0.75 * up, look: 0.5 * up}), grandpaB(t, {nod: -0.3 * up}), ...crowd(t)]} /></>; }
     case 't_sky': return <Below t={t} cam={cam} squash={0.25} bars={0} chains={0} />;

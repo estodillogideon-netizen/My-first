@@ -264,15 +264,15 @@ export const BelowDome: React.FC<{cam: THREE.Vector3; r?: number}> = ({cam, r = 
 export const CloudCeiling: React.FC<{t?: number; n?: number}> = ({t = 0, n = 1500}) => {
   const grp = useMemo(() => { const g = new THREE.Group(), r = R(808), Y = BW.ceil;
     const sh = new THREE.Shape(); sh.absarc(0, 0, 2400, 0, 2 * PI, false); const hole = new THREE.Path(); hole.absarc(HOLE.x, -HOLE.z, HOLE.r * 0.92, 0, 2 * PI, true); sh.holes.push(hole);
-    const base = new THREE.Mesh(new THREE.ShapeGeometry(sh, 64), new THREE.MeshStandardMaterial({color: '#c4cfdc', roughness: 1, emissive: '#dfe8f2', emissiveIntensity: 0.18, side: THREE.DoubleSide}));
+    const base = new THREE.Mesh(new THREE.ShapeGeometry(sh, 64), new THREE.MeshBasicMaterial({color: '#e3eaf2', side: THREE.DoubleSide}));
     base.rotation.x = -PI / 2; base.position.y = Y + 5; g.add(base);
-    const mat = new THREE.MeshStandardMaterial({color: '#f2f5f9', roughness: 1, emissive: '#dfe8f2', emissiveIntensity: 0.12});
+    const mat = new THREE.MeshStandardMaterial({color: '#f6f8fb', roughness: 1, emissive: '#e8eef6', emissiveIntensity: 0.62});   // 07 v2: bright cloud undersides (were grey-green)
     const im = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 3), mat, n), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), P = new THREE.Vector3();
-    let i = 0; while (i < n) { const a = r() * 2 * PI, rim = r() < 0.35, d = rim ? HOLE.r * (0.95 + r() * 0.3) : HOLE.r + 20 + Math.pow(r(), 0.7) * 1100, cx = HOLE.x + Math.cos(a) * d, cz = HOLE.z + Math.sin(a) * d, base0 = rim ? 9 + r() * 10 : 12 + r() * 22, k = 4 + Math.floor(r() * 4);
+    let i = 0; while (i < n) { const a = r() * 2 * PI, rim = r() < 0.35, d = rim ? HOLE.r * (1.03 + r() * 0.3) : HOLE.r + 20 + Math.pow(r(), 0.7) * 1100, cx = HOLE.x + Math.cos(a) * d, cz = HOLE.z + Math.sin(a) * d, base0 = rim ? 9 + r() * 10 : 12 + r() * 22, k = 4 + Math.floor(r() * 4);
       for (let j = 0; j < k && i < n; j++, i++) { const ang = r() * 2 * PI, rr = j === 0 ? 0 : base0 * (0.6 + r() * 0.9), s = base0 * (j === 0 ? 1.1 : 0.5 + r() * 0.45);
         P.set(cx + Math.cos(ang) * rr, Y - s * (0.15 + r() * 0.25), cz + Math.sin(ang) * rr); S.set(s * (1.1 + r() * 0.4), s * (0.45 + r() * 0.2), s * (1.0 + r() * 0.4)); Q.setFromEuler(new THREE.Euler(0, r() * PI, 0)); M.compose(P, Q, S); im.setMatrixAt(i, M); } }
     im.instanceMatrix.needsUpdate = true; g.add(im); return g; }, [n]);
-  grp.position.x = t * 0.4; return <primitive object={grp} />;
+  grp.position.x = (t - 50) * 0.4; return <primitive object={grp} />;   // 07 v2: centred on the hole when Kai drops through (t 49-50)
 };
 /** the islands as BIRDCAGES hanging on chains, above the hole (the twist). k 0..1 = how much of the cage shows (fade in from the haze) */
 export const CagedIslands: React.FC<{t?: number; bars?: number; chains?: number}> = ({t = 0, bars = 1, chains = 1}) => {
@@ -295,7 +295,10 @@ export const CagedIslands: React.FC<{t?: number; bars?: number; chains?: number}
       const L = 2.2 * Math.max(0.6, sc) * 1.4; let y = topY + 1.2;
       for (let k = 0; y < cy + 700; k++, y += L * 0.78) { const g = new THREE.TorusGeometry(L * 0.42, L * 0.12, 6, 12); g.scale(0.62, 1, 1); if (k % 2) g.rotateY(PI / 2); bag.add('chain', g, cx, y + L * 0.4, cz); } }
     const get = skyMats(), cageM = new THREE.MeshStandardMaterial({color: '#3a3f48', roughness: 0.4, metalness: 0.7, transparent: true}), chainM = cageM.clone();
-    const two: Record<string, THREE.Material> = {}, dbl = (k: string) => (two[k] ??= (() => { const m = get(k).clone(); m.side = THREE.DoubleSide; return m; })());
+    const two: Record<string, THREE.Material> = {}, dbl = (k: string) => (two[k] ??= (() => { const m = get(k).clone(); m.side = THREE.DoubleSide;
+      // 07 v2: seen from the town below, the undersides only get green ground bounce (murky olive). Lift them with their own colour + texture.
+      const sm = m as THREE.MeshStandardMaterial; if (sm.emissive && sm.color) { sm.emissive.copy(sm.color).multiplyScalar(0.42); if (sm.map) sm.emissiveMap = sm.map; sm.emissiveIntensity = 1; }
+      return m; })());
     return {list: meshes(bag, [], (k) => k === 'cage' ? cageM : k === 'chain' ? chainM : dbl(k)), cageM, chainM}; }, []);
   out.cageM.opacity = bars; out.cageM.visible = bars > 0.01; out.cageM.depthWrite = bars > 0.98; out.chainM.opacity = chains; out.chainM.visible = chains > 0.01; out.chainM.depthWrite = chains > 0.98;
   void t; return <>{out.list.map((o, i) => <primitive key={i} object={o} />)}</>;
