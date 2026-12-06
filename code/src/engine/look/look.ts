@@ -19,7 +19,7 @@ export const V5 = V4 || X('v5');
 
 /** time of day / light setup per story beat (todAt): day street, golden-hour street (later beats), practical-lit workshop interior */
 /** indoor (ENGINE v1.1): daylight interior (the grocery) - day rig, calmer colour so teal/blue tiles and shelves do not clip */
-export type Tod = 'day' | 'golden' | 'workshop' | 'indoor' | 'roblox' | 'rbxsoft' | 'rbxnight' | 'rbxkitchen' | 'rbxdayin' | 'rbxday' | 'rbxhouse' | 'rbxdark' | 'rbxdusk' | 'rbxdawn' | 'rbxvoid' | 'rbxautumn' | 'rbxsky' | 'rbxsunny' | 'rbxcloud';
+export type Tod = 'day' | 'golden' | 'workshop' | 'indoor' | 'roblox' | 'rbxsoft' | 'rbxnight' | 'rbxkitchen' | 'rbxdayin' | 'rbxday' | 'rbxhouse' | 'rbxdark' | 'rbxdusk' | 'rbxdawn' | 'rbxvoid' | 'rbxautumn' | 'rbxsky' | 'rbxsunny' | 'rbxcloud' | 'rbxmoon' | 'rbxhome';
 
 /** soft 5-step toon ramp (linear filtered): deep, slightly cool core shadow -> clean white. Replaces v3 `ramp` (0.47/0.75/1.0 nearest). */
 export const LOOK_RAMP = (() => {
@@ -428,3 +428,23 @@ LOOK_SKY.rbxcloud = LOOK_SKY.day; LOOK_CHAR_TINT.rbxcloud = '#ffffff'; LOOK_HALO
 LOOK_GRADE.rbxcloud = {ky: [0.0, 0.08, 0.24, 0.51, 0.77, 0.925, 0.99], sat: [0.95, 1.0, 0.95], tintS: [-0.004, -0.004], tintM: [0.0, 0.0], tintH: [0.0, 0.0], vig: [0.18, 0.45]};
 if (LOOK_COLOUR) LOOK_COLOUR.rbxcloud = {vib: [0.0, 0.08, 0.3, 0.5], hue: [0.0, 0.0, 0.0, 0.0], hue2: [0.0, 0.95]};
 (LOOK_POST as any).rbxcloud = {ink: false, noise: 0.004, bloomI: 0.25, bloomT: 0.9, dof: 0.6};
+
+// ---- 08_giant_town (2026-12-06). 'rbxmoon': a big night town + a black pine forest under a full moon. Cool moon key from the north-west
+// (low, long shadows, the side the moon is on in the sky), deep navy fill, the warm practicals (windows, lamps, porch lights) carry it;
+// long fog so the far forest goes to navy silhouettes. Strong bloom for the glows (the giant's eyes), crisp (low noise, light dof).
+(LOOK_LIGHT as any).rbxmoon = {sun: '#a9bdff', sunI: XV('msun', 2.2), sunOff: [-5.4, 5.6, -10.6] as [number, number, number],
+  skyFill: '#3a5090', groundFill: '#161c30', hemiI: XV('mhemi', 0.8), amb: '#3c4e86', ambI: 0.22,
+  rim: '#9ab8ff', rimI: 1.1, bounce: '#2a3050', bounceI: 0.08, shadowRadius: 6};
+(LOOK_FOG as any).rbxmoon = {color: '#121b36', near: 45, far: 950};
+LOOK_SKY.rbxmoon = LOOK_SKY.day; LOOK_CHAR_TINT.rbxmoon = '#e2e8ff'; LOOK_HALO.rbxmoon = {color: '#ffd9a0', opacity: 0.0}; LOOK_BG.rbxmoon = '#0a1024';
+LOOK_GRADE.rbxmoon = {ky: [0.0, 0.05, 0.17, 0.43, 0.71, 0.9, 0.995], sat: [1.05, 1.12, 1.0], tintS: [0.018, -0.004], tintM: [0.004, 0.0], tintH: [-0.004, 0.006], vig: [0.24, 0.48]};
+if (LOOK_COLOUR) LOOK_COLOUR.rbxmoon = {vib: [0.1, 0.08, 0.3, 0.5], hue: [0.0, 0.0, 0.0, 0.0], hue2: [0.0, 0.95]};
+(LOOK_POST as any).rbxmoon = {ink: false, noise: 0.006, bloomI: 0.8, bloomT: 0.72, dof: 0.6};
+// 'rbxhome': inside a house at night (the hall, Kai's bedroom): warm lamps inside, the moon through the windows, weaker sky fill.
+(LOOK_LIGHT as any).rbxhome = {sun: '#a9bdff', sunI: 0.9, sunOff: [-5.4, 5.6, -10.6] as [number, number, number],
+  skyFill: '#6a78a8', groundFill: '#3a3028', hemiI: 0.55, amb: '#6a7090', ambI: 0.22, rim: '#9ab8ff', rimI: 0.5, bounce: '#ffd9b0', bounceI: 0.2, shadowRadius: 6};
+(LOOK_FOG as any).rbxhome = {color: '#121b36', near: 45, far: 950};
+LOOK_SKY.rbxhome = LOOK_SKY.day; LOOK_CHAR_TINT.rbxhome = '#fff2e6'; LOOK_HALO.rbxhome = {color: '#ffd9a0', opacity: 0.0}; LOOK_BG.rbxhome = '#0a1024';
+LOOK_GRADE.rbxhome = {ky: [0.0, 0.06, 0.2, 0.47, 0.74, 0.91, 0.995], sat: [1.03, 1.08, 1.0], tintS: [0.012, -0.002], tintM: [0.0, 0.0], tintH: [-0.002, 0.004], vig: [0.2, 0.45]};
+if (LOOK_COLOUR) LOOK_COLOUR.rbxhome = {vib: [0.08, 0.08, 0.3, 0.5], hue: [0.0, 0.0, 0.0, 0.0], hue2: [0.0, 0.95]};
+(LOOK_POST as any).rbxhome = {ink: false, noise: 0.006, bloomI: 0.5, bloomT: 0.8, dof: 0.8};
