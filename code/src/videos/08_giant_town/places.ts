@@ -116,7 +116,7 @@ export const gClaw = (t: number): GiantP => { const k = clawIn(t), tremble = t >
 export const gSniff = (t: number): GiantP => gDoor(t, {p: [0.3, 0, 3.0], sniff: 0.5 + 0.5 * Math.sin(t * 13), jaw: 0.05});
 export const gCry = (t: number): GiantP => gDoor(t, {head: [0, -0.32, 0.14], eyes: 0.95, tear: t > R.t_never ? 0.8 : sm((t - R.r_cry - 0.6) / 0.6), jaw: 0.18});
 /** the open hand, palm up, at the door (b_claw, b_mine, t_hand) */
-export const HAND_W: V3 = [0.6, 1.3, 8.2];
+export const HAND_W: V3 = [0.6, 1.3, 6.4];   // fingertips (~3 m on) stop at z ~9.4, in front of Kai (z 10)
 export const gPalm = (t: number, open = 1): GiantP => gDoor(t, {p: [0.3, 0, 1.8], head: [0, -0.32, 0.1], eyes: 0.95, tear: 0.6, jaw: 0.12,
   armR: {p: HAND_W, k: 1, palm: [0, 1, 0], curl: 1.1 - 1.05 * open, spread: 0.12 + 0.18 * open, elbow: [0.5, -0.3, -1]}});
 /** Kai on the porch (the bracelet and after), Mom in the doorway */

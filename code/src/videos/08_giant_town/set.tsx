@@ -35,6 +35,7 @@ const World: React.FC<{t: number; cam: THREE.Vector3; gs?: GiantP[]; boom?: numb
     <KaiHouse t={t} {...kp} />{porter && <PorterHouse t={t} {...porter} />}<PorterHole />
     {mist > 0 && <Mist cam={cam} t={t} c={[0, 0, -62]} r={70} n={220} op={0.13 * mist} />}
     {mist > 0 && <Mist cam={cam} t={t} c={[0, 0, -8]} r={40} n={90} op={0.07 * mist} y={0.4} />}
+    {(kp.door ?? 0) > 1.4 && t >= RT.r_eyes && t < RT.e_walk && <pointLight position={[0.15, 2.3, 11.3]} intensity={7} distance={7} decay={1.3} color="#ffcf8a" />}
   </>; };
 
 // ---------------------------------------------------------------- story helpers (2026-12-06)
@@ -67,6 +68,7 @@ const Fam: React.FC<{t: number; hide?: boolean}> = ({t, hide}) => {
   return <><Roblox c={{who: MR_P, p: Q.FAM.mr, ry: 0, t, expr: 'scared', blink: true, talk: 0.6, hands: bang(-2.4, 5.0, 0)}} />
     <Roblox c={{who: MRS_P, p: Q.FAM.mrs, ry: 0, t, expr: 'scared', blink: true, talk: 0.5, hands: bang(-2.65, 2.05, 2)}} />
     {P_KIDS.map((k, i) => <Roblox key={k} c={{who: k, p: Q.FAM.kids[i], ry: 0, t, expr: i === 2 ? 'sad' : 'scared', blink: true, hands: i === 1 ? bang(2.85, 2.3, 4) : undefined}} />)}
+    <pointLight position={[0, 4.9, 3.4]} intensity={5} distance={5} decay={1.4} color="#a8b8e8" /><pointLight position={[0, 1.9, 3.4]} intensity={5} distance={5} decay={1.4} color="#a8b8e8" />
     <RDog p={Q.FAM.dog} ry={PI / 2} wag={t * 3} look={0.35 * Math.sin(t * 8)} fur="#c8894a" collar="#c8282c" glow={0.2} /></>;
 };
 /** t_inside: the giant's eye at the Porters' front window (before) */
@@ -146,7 +148,7 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
       return <><World t={t} cam={cam} kai={{bed: 0.3, hall: 0}} porter={null} /><Roblox c={kid} /><KaiBr c={kid} /></>; }
     // ---------------------------------------------------------------- the morning: just a hole
     case 'm_hole': case 'm_top': { const kid: RobloxP = {who: KAI, p: [1.1, 0, -7.55], ry: PI + 0.15, t, expr: 'sad', blink: true, nod: 0.35, idle: 0.6};
-      return <><World t={t} cam={cam} porter={null} mist={0.5} lamps={0} kai={{bed: 0, hall: 0, porchL: 0}} dawn /><Leash t={t} /><Roblox c={kid} /><KaiBr c={kid} /></>; }
+      return <><World t={t} cam={cam} porter={null} mist={n === 'm_top' ? 0.1 : 0.5} lamps={0} kai={{bed: 0, hall: 0, porchL: 0}} dawn /><Leash t={t} /><Roblox c={kid} /><KaiBr c={kid} /></>; }
     case 'm_leash': { const u = t - RT.m_leash, base: RobloxP = {who: KAI, p: [2.45, 0, -6.25], ry: PI, t, expr: 'sad', blink: true, nod: 0.3}, kid: RobloxP = {...base, hands: {l: [2.62, 0.62, -6.8], k: sm((u - 0.35) / 0.5), space: 'world'}};
       return <><World t={t} cam={cam} porter={null} mist={0.5} lamps={0} kai={{bed: 0, hall: 0, porchL: 0}} dawn /><Leash t={t} /><Roblox c={kid} /><KaiBr c={kid} /></>; }
     // ---------------------------------------------------------------- last night, 3 AM: our door
