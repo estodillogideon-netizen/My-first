@@ -14,7 +14,7 @@ const R = (s: number) => () => ((s = (s * 16807 + 11) % 2147483647) / 2147483647
 const cl = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const ease = (x: number) => { x = cl(x); return x * x * (3 - 2 * x); };
 
-export type GArm = {p?: V3; k?: number; palm?: V3; curl?: number; spread?: number; local?: boolean};
+export type GArm = {p?: V3; k?: number; palm?: V3; curl?: number; spread?: number; local?: boolean; elbow?: V3};   // elbow = world direction the elbow points (IK pole), default outward + back
 export type GiantP = {p: V3; ry: number; t: number;
   walk?: number; stride?: number;   // walk = metres walked (feet plant in the world), stride 0..1 gait on
   crouch?: number; lean?: number; twist?: number; roll?: number; kneel?: number;
@@ -53,7 +53,8 @@ export function giantLocal(g: GiantP) {
   const sh: [THREE.Vector3, THREE.Vector3] = [T(2.05, 3.45, 0.05), T(-2.05, 3.45, 0.05)];
   const arm = (i: number, side: number, A?: GArm) => { const S0 = sh[i], hang = S0.clone().add(v(side * 0.7, -6.3 + 0.9 * cr, 1.0 + side * 0.9 * sway * -1 + 0.6 * cr)); hang.y = Math.max(hang.y, 1.2);
     let T0 = hang; if (A?.p && (A.k ?? 1) > 0) { T0 = hang.clone().lerp(A.local ? v(...A.p) : toLocal(g, A.p), A.k ?? 1); }
-    const pole = v(side * 0.8, -0.3, -0.7).applyQuaternion(Rt); const {E, W} = ik(S0, T0, G.UP, G.FORE, pole); return {E, W}; };
+    const def = v(side * 0.8, -0.3, -0.7).applyQuaternion(Rt), pole = A?.elbow && (A.k ?? 1) > 0 ? def.lerp(v(...A.elbow).applyQuaternion(rootQ(g).invert()).normalize(), A.k ?? 1) : def;
+    const {E, W} = ik(S0, T0, G.UP, G.FORE, pole); return {E, W}; };
   const aL = arm(0, 1, g.armL), aR = arm(1, -1, g.armR);
   const hip: [THREE.Vector3, THREE.Vector3] = [P.clone().add(v(0.95, -0.3, 0)), P.clone().add(v(-0.95, -0.3, 0))];
   const leg = (i: number, F: THREE.Vector3) => ik(hip[i], F, G.THIGH, G.SHIN, v(i ? -0.15 : 0.15, 0, 1));
@@ -218,3 +219,20 @@ export const Giant: React.FC<{g: GiantP}> = ({g}) => {
 export function giantSteps(walkAt: (t: number) => number, t0: number, t1: number, dt = 1 / 60): number[] {
   const o: number[] = []; let prev = walkAt(t0); for (let t = t0 + dt; t <= t1; t += dt) { const w = walkAt(t); if (Math.floor(w / G.STEP) !== Math.floor(prev / G.STEP)) o.push(t); prev = w; } return o;
 }
+
+/** one giant hand on its own (Kai's hands turning into the giant's in 08 t_grow): wrist at p, fingers along local +y, palm facing local +z.
+ *  rot = Euler (rad, 'YXZ'), s = scale (1 = the giant's own hand, ~1.1 m long), curl 0 open .. 1.3 fist */
+export const GiantHand: React.FC<{p: V3; rot?: V3; s?: number; curl?: number; spread?: number; side?: number}> = ({p, rot = [0, 0, 0], s = 1, curl = 0.3, spread = 0.15, side = 1}) => {
+  const o = useMemo(() => { const M = (_GM ??= makeMats()), h = new THREE.Group(), mk = (geo: THREE.BufferGeometry, m: THREE.Material, par: THREE.Object3D) => { const q = new THREE.Mesh(geo, m); q.castShadow = true; q.receiveShadow = true; par.add(q); return q; };
+    const palm = lumpy(new THREE.SphereGeometry(0.5, 14, 10), 0.1, 2.5, 97); palm.scale(1.0, 1.05, 0.42); palm.translate(0, 0.5, 0); mk(palm, M.skin, h);
+    const wrist = limbGeo(0.34, 0.4, 98, 0.6); wrist.translate(0, -0.55, 0); mk(wrist, M.skin, h);
+    const fingers = [0, 1, 2, 3].map((f) => { const base = new THREE.Group(); base.position.set((f - 1.5) * 0.24, 0.98, 0); h.add(base);
+      const s1 = mk(limbGeo(0.13, 0.11, 200 + f, 0.8), M.skin, base); s1.scale.y = 0.85 + (f === 1 || f === 2 ? 0.15 : 0);
+      const j2 = new THREE.Group(); j2.position.y = s1.scale.y; base.add(j2); mk(limbGeo(0.11, 0.1, 210 + f, 0.7), M.skin, j2).scale.y = 0.7;
+      const j3 = new THREE.Group(); j3.position.y = 0.7; j2.add(j3); mk(clawGeo(1.05), M.claw, j3); return {base, j2, j3}; });
+    const thumb = new THREE.Group(); thumb.position.set(side * 0.5, 0.35, 0.15); thumb.rotation.set(0.5, 0, side * 0.9); h.add(thumb); mk(limbGeo(0.14, 0.11, 220, 0.6), M.skin, thumb).scale.y = 0.65;
+    const tj = new THREE.Group(); tj.position.y = 0.65; thumb.add(tj); mk(clawGeo(0.8), M.claw, tj);
+    return {h, fingers}; }, [side]);
+  o.fingers.forEach((f, k) => { f.base.rotation.set(curl * 0.9, 0, (k - 1.5) * -(0.08 + spread)); f.j2.rotation.x = curl * 1.1; f.j3.rotation.x = 0.2 + curl * 0.5; });
+  return <group position={p} rotation={[rot[0], rot[1], rot[2], 'YXZ']} scale={s}><primitive object={o.h} /></group>;
+};
