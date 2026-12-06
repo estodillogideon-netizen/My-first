@@ -95,7 +95,7 @@ export const gGrab = (t: number): GiantP => { const g = sm((t - R.g_grab - 0.15)
 /** the house's world point for a point in its local frame, while held up (no tilt) */
 export const pHeld = (t: number, p: V3): V3 => { const q = porterW(p); return [q[0], q[1] + liftAt(t), q[2]]; };
 /** where the family stands inside (house-local; the back wall is local +z = world -z, facing the forest) */
-export const FAM = {mr: [-2.4, 3.5, 4.05] as V3, mrs: [-2.65, 0.5, 4.05] as V3, kids: [[2.3, 0.9, 4.1], [2.85, 0.9, 4.1], [3.35, 0.75, 4.15]] as V3[], dog: [4.85, 1.42, -0.2] as V3};
+export const FAM = {mr: [-2.75, 3.5, 4.05] as V3, mrs: [-2.65, 0.5, 4.05] as V3, kids: [[2.3, 0.9, 4.1], [2.85, 0.9, 4.1], [3.35, 0.75, 4.15]] as V3[], dog: [4.85, 1.42, -0.2] as V3};
 
 // ---------------------------------------------------------------- the Porters hiding (lights off), behind their sofa — house-local
 export const HIDE = {mr: [-3.6, 0.5, 1.55] as V3, mrs: [-2.6, 0.5, 1.6] as V3, kids: [[-3.1, 0.5, 1.95], [-2.15, 0.5, 2.0], [-1.7, 0.5, 1.6]] as V3[], dog: [-4.3, 0.5, 1.6] as V3};
@@ -117,7 +117,7 @@ export const gSniff = (t: number): GiantP => gDoor(t, {p: [0.3, 0, 3.0], sniff: 
 export const gCry = (t: number): GiantP => gDoor(t, {head: [0, -0.32, 0.14], eyes: 0.95, tear: t > R.t_never ? 0.8 : sm((t - R.r_cry - 0.6) / 0.6), jaw: 0.18});
 /** the open hand, palm up, at the door (b_claw, b_mine, t_hand) */
 export const HAND_W: V3 = [0.6, 1.3, 6.4];   // fingertips (~3 m on) stop at z ~9.4, in front of Kai (z 10)
-export const gPalm = (t: number, open = 1): GiantP => gDoor(t, {p: [0.3, 0, 1.8], head: [0, -0.32, 0.1], eyes: 0.95, tear: 0.6, jaw: 0.12,
+export const gPalm = (t: number, open = 1): GiantP => gDoor(t, {p: [0.3, 0, 1.0], lean: 0.55, head: [0, -0.32, 0.1], eyes: 0.95, tear: 0.6, jaw: 0.12,
   armR: {p: HAND_W, k: 1, palm: [0, 1, 0], curl: 1.1 - 1.05 * open, spread: 0.12 + 0.18 * open, elbow: [0.5, -0.3, -1]}});
 /** Kai on the porch (the bracelet and after), Mom in the doorway */
 export const KAI_PORCH: V3 = [0.35, 0.5, 10.0], MOM_DOOR: V3 = [0.15, 0.5, 12.45];

@@ -20,8 +20,8 @@ export const BabyBundle: React.FC<{p: V3; ry?: number; tilt?: number; glow?: num
   <group position={p} rotation={[0, ry, 0]}><group rotation={[tilt, 0, 0]}>
     <mesh castShadow scale={[0.2, 0.17, 0.32]}><sphereGeometry args={[1, 16, 12]} /><meshStandardMaterial color="#efe6d2" roughness={0.95} /></mesh>
     <mesh position={[0, 0.06, 0.24]} scale={[0.15, 0.13, 0.1]} castShadow><sphereGeometry args={[1, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.6]} /><meshStandardMaterial color="#e6dcc6" roughness={0.95} side={THREE.DoubleSide} /></mesh>
-    <mesh position={[0, 0.05, 0.27]} castShadow><boxGeometry args={[0.15, 0.14, 0.13]} /><meshStandardMaterial color="#d9a07a" roughness={0.7} /></mesh>
-    {[-1, 1].map((s) => <mesh key={s} position={[s * 0.035, 0.07, 0.336]}><circleGeometry args={[0.012, 10]} /><meshBasicMaterial color={glow > 0.5 ? '#ffe680' : '#1a1410'} toneMapped={glow < 0.5} /></mesh>)}
+    <mesh position={[0, 0.06, 0.29]} castShadow><boxGeometry args={[0.2, 0.19, 0.16]} /><meshStandardMaterial color="#d9a07a" roughness={0.7} /></mesh>
+    {[-1, 1].map((s) => <mesh key={s} position={[s * 0.045, 0.08, 0.371]}><circleGeometry args={[0.016, 10]} /><meshBasicMaterial color={glow > 0.5 ? '#ffe680' : '#1a1410'} toneMapped={glow < 0.5} /></mesh>)}
   </group></group>
 );
 

@@ -65,7 +65,7 @@ const Fam: React.FC<{t: number; hide?: boolean}> = ({t, hide}) => {
     return <><Roblox c={sit(MR_P, Q.HIDE.mr, {look: 0.3})} /><Roblox c={sit(MRS_P, Q.HIDE.mrs)} />{P_KIDS.map((k, i) => <Roblox key={k} c={sit(k, Q.HIDE.kids[i], {look: (i - 1) * 0.3})} />)}
       <RDog p={Q.HIDE.dog} ry={PI} wag={0} fur="#c8894a" collar="#c8282c" glow={0.2} /></>; }
   const bang = (x: number, y: number, ph: number): {l: V3; r: V3; k: number; space: 'world'} => ({l: [x - 0.28, y, 4.6 - 0.06 * Math.max(0, Math.sin(t * 12 + ph))], r: [x + 0.28, y + 0.05, 4.6 - 0.06 * Math.max(0, Math.sin(t * 12 + ph + 1.6))], k: 1, space: 'world'});
-  return <><Roblox c={{who: MR_P, p: Q.FAM.mr, ry: 0, t, expr: 'scared', blink: true, talk: 0.6, hands: bang(-2.4, 5.0, 0)}} />
+  return <><Roblox c={{who: MR_P, p: Q.FAM.mr, ry: 0, t, expr: 'scared', blink: true, talk: 0.6, hands: bang(-2.75, 5.0, 0)}} />
     <Roblox c={{who: MRS_P, p: Q.FAM.mrs, ry: 0, t, expr: 'scared', blink: true, talk: 0.5, hands: bang(-2.65, 2.05, 2)}} />
     {P_KIDS.map((k, i) => <Roblox key={k} c={{who: k, p: Q.FAM.kids[i], ry: 0, t, expr: i === 2 ? 'sad' : 'scared', blink: true, hands: i === 1 ? bang(2.85, 2.3, 4) : undefined}} />)}
     <pointLight position={[0, 4.9, 3.4]} intensity={5} distance={5} decay={1.4} color="#a8b8e8" /><pointLight position={[0, 1.9, 3.4]} intensity={5} distance={5} decay={1.4} color="#a8b8e8" />
@@ -191,10 +191,10 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
     case 't_me': { const g = Q.gPalm(t, 1), kid: RobloxP = {who: KAI, p: Q.KAI_PORCH, ry: PI, t, expr: 'sad', blink: true, nod: -0.25};
       return <><World t={t} cam={cam} gs={[g]} kai={{door: 1.55, hall: 1, bed: 0, porchL: 1}} /><Giant g={g} /><Roblox c={kid} /><KaiBr c={kid} /></>; }
     case 't_grow': { const g = Q.gPalm(t, 1), u = t - RT.t_grow, kid: RobloxP = {who: KAI, p: Q.KAI_PORCH, ry: PI, t, expr: u > 1.2 ? 'wow' : 'scared', blink: true, nod: 0.3,
-        hands: {l: [0.57, 1.45, 9.67], r: [0.13, 1.45, 9.67], k: sm(u / 0.4), space: 'world'}}, gr = 0.07 + 0.2 * sm((u - 0.35) / 1.4);
+        hands: {l: [0.62, 1.2, 9.68], r: [0.08, 1.2, 9.68], k: sm(u / 0.4), space: 'world'}}, gr = 0.07 + 0.15 * sm((u - 0.35) / 1.4);
       const hl = robloxPoint(kid, 'handL'), hr = robloxPoint(kid, 'handR');
       return <><World t={t} cam={cam} gs={[g]} kai={{door: 1.55, hall: 1, bed: 0, porchL: 1}} /><Giant g={g} /><Roblox c={kid} /><KaiBr c={kid} />
-        <GiantHand p={[hl[0], hl[1] - 0.05, hl[2] - 0.02]} rot={[0, 0, -0.15]} s={gr} curl={0.35 + 0.2 * Math.sin(u * 3)} side={1} /><GiantHand p={[hr[0], hr[1] - 0.05, hr[2] - 0.02]} rot={[0, 0, 0.15]} s={gr} curl={0.35 + 0.2 * Math.sin(u * 3 + 1)} side={-1} /></>; }
+        <GiantHand p={[hl[0], hl[1] - 0.05, hl[2] - 0.02]} rot={[-1.25, 0, -0.15]} s={gr} curl={0.35 + 0.2 * Math.sin(u * 3)} side={1} /><GiantHand p={[hr[0], hr[1] - 0.05, hr[2] - 0.02]} rot={[-1.25, 0, 0.15]} s={gr} curl={0.35 + 0.2 * Math.sin(u * 3 + 1)} side={-1} /></>; }
     // ---------------------------------------------------------------- the end
     case 'e_walk': { const g = Q.gLeave(t), w = Math.max(0, t - Q.E_WALK0) * 2.0, KS = 2.2, kp: V3 = [-3.6, 0, 0.6 - w], wr = giantPose(g).wrR;
       const kid: RobloxP = {who: KAI, p: [0, 0, 0], ry: PI, t, walk: w / (0.5 * KS), stepLen: 0.5, stride: 1, expr: 'smile', hands: {l: [(wr[0] - kp[0]) / KS, (wr[1] - 0.25) / KS, (wr[2] - kp[2]) / KS], k: 1, space: 'world'}};
