@@ -86,7 +86,7 @@ const Flashback: React.FC<{t: number; cam: THREE.Vector3; n: string}> = ({t, cam
   return <><World t={t} cam={cam} gs={[g]} mist={1.2} lamps={2} />{shrink > 0.002 && <Giant g={g} />}
     {n === 't_small' && <pointLight position={[Q.BABY_P[0], y(Q.BABY_P[0], Q.BABY_P[2]) + 1.5, Q.BABY_P[2]]} intensity={80 * sm((t - RT.t_small - 0.1) / 0.4) * (1 - sm((t - Q.SHRINK - 0.1) / 0.3))} distance={14} decay={1.3} color="#fff0b0" />}
     {(n === 't_small' && shrink < 0.5) && <BabyBundle p={[Q.BABY_P[0] + 0.6, y(Q.BABY_P[0], Q.BABY_P[2]) + 0.15, Q.BABY_P[2] + 0.4]} ry={0.8} tilt={0.0} />}
-    {momB && <BabyBundle p={[momB.c[0] + momB.f[0] * 1.2, momB.c[1] - 0.1, momB.c[2] + momB.f[2] * 1.2]} ry={mry + 1.3} tilt={0.35} glow={glowEye} />}
+    {momB && <BabyBundle p={[momB.c[0] + momB.f[0] * 1.2, momB.c[1] - 0.1, momB.c[2] + momB.f[2] * 1.2]} ry={mry + 0.6} tilt={-0.45} glow={glowEye} />}
     <RCar p={[-6.6, y(-6.6, -97.5), -97.5]} ry={0.25} col="#c8423a" />
     <Roblox c={momH} /><Roblox c={dad} />
     {n !== 't_keep' && <><mesh position={[lamp[0], lamp[1] - 0.12, lamp[2]]}><boxGeometry args={[0.12, 0.18, 0.12]} /><meshStandardMaterial color="#fff2c0" emissive="#ffd070" emissiveIntensity={3} /></mesh>
@@ -140,7 +140,8 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
       return <><World t={t} cam={cam} gs={[g]} boom={0.6 * rumble} kai={{bed: 0.12, hall: 0}}
         porter={{lights: 0, t, lift: L, tilt: [0.02 * sw, 0.03 * sw], shake: 0.02 * grip * (1 - pull) + 0.035 * rumble, children: n === 'g_grab' ? null : <Fam t={t} />}} /><Giant g={g} />
         {n === 'g_pull' && <DirtFall t={t - RT.g_pull - 0.15} lift={L} />}
-        {n !== 'g_grab' && n !== 'g_pull' && <pointLight position={[0, 6 + L, -27]} intensity={30} distance={22} decay={1.2} color="#9fb2e8" />}</>; }
+        {n !== 'g_grab' && n !== 'g_pull' && <pointLight position={[0, 6 + L, -27]} intensity={30} distance={22} decay={1.2} color="#9fb2e8" />}
+        {n === 'p_dog' && <pointLight position={Q.pHeld(t, [6.6, 2.3, 0])} intensity={9} distance={5} decay={1.4} color="#b8c8f0" />}</>; }
     case 'k_gasp': { const base = winKai(t, {expr: 'scared'}), hd = robloxPoint(base, 'head'), kid: RobloxP = {...base, hands: {l: [hd[0] - 0.07, hd[1] - 0.14, hd[2] - 0.2], r: [hd[0] + 0.07, hd[1] - 0.14, hd[2] - 0.2], k: sm((t - RT.k_gasp) / 0.2), space: 'world'}};
       return <><World t={t} cam={cam} kai={{bed: 0.3, hall: 0}} porter={null} /><Roblox c={kid} /><KaiBr c={kid} /></>; }
     // ---------------------------------------------------------------- the morning: just a hole
