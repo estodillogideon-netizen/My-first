@@ -47,7 +47,7 @@ const sub = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], nrm =
 const KaiBr: React.FC<{c: RobloxP}> = ({c}) => { const h = robloxPoint(c, 'handL'), ax = nrm(sub(h, robloxPoint(c, 'chest'))); return <Bracelet p={[h[0] - ax[0] * 0.13, h[1] - ax[1] * 0.13, h[2] - ax[2] * 0.13]} axis={ax} r={0.13} />; };
 /** the same bracelet, tiny in the giant's open palm */
 const PalmBracelet: React.FC<{g: GiantP}> = ({g}) => { const p = giantPose(g), Y = nrm(sub(p.wrR, p.elR)), Z0: V3 = [0, 1, 0], d = Z0[0] * Y[0] + Z0[1] * Y[1] + Z0[2] * Y[2], Z = nrm([Z0[0] - d * Y[0], Z0[1] - d * Y[1], Z0[2] - d * Y[2]]);
-  return <Bracelet p={[p.wrR[0] + Y[0] * 0.6 + Z[0] * 0.24, p.wrR[1] + Y[1] * 0.6 + Z[1] * 0.24, p.wrR[2] + Y[2] * 0.6 + Z[2] * 0.24]} axis={Z} r={0.13} />; };
+  return <Bracelet p={[p.wrR[0] + Y[0] * 1.25 + Z[0] * 0.3, p.wrR[1] + Y[1] * 1.25 + Z[1] * 0.3, p.wrR[2] + Y[2] * 1.25 + Z[2] * 0.3]} axis={Z} r={0.13} />; };
 /** Mom (n_mom .. n_shake): rushes in from the living room, stops in front of Kai and takes him by the shoulders */
 const momGrab = (t: number, kid: RobloxP, n: string): RobloxP => { const u = n === 'n_mom' ? cl((t - RT.n_mom - 0.05) / 0.45) : 1, a: V3 = [-1.3, 0.5, 14.7], b: V3 = [-0.15, 0.5, 13.35];
   const p: V3 = [a[0] + (b[0] - a[0]) * sm(u), 0.5, a[2] + (b[2] - a[2]) * sm(u)], ch = robloxPoint(kid, 'chest'), grip = sm((u - 0.6) / 0.4);
@@ -181,7 +181,7 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
     case 'b_claw': case 'b_mine': case 't_baby': case 't_hand': { const open = n === 'b_claw' ? sm((t - RT.b_claw - 0.15) / 0.7) : 1, g = Q.gPalm(t, open);
       const lift = n === 'b_mine' ? sm((t - RT.b_mine - 0.2) / 0.6) : 0;
       const kid: RobloxP = {who: KAI, p: Q.KAI_PORCH, ry: PI, t, expr: n === 'b_mine' ? 'wow' : 'sad', blink: true, nod: 0.45, hands: lift > 0 ? {l: [0.5, 1.5, 9.55], k: lift, space: 'world'} : undefined};
-      return <><World t={t} cam={cam} gs={[g]} kai={{door: 1.55, hall: 1, bed: 0, porchL: 1}} /><Giant g={g} /><PalmBracelet g={g} /><Roblox c={kid} /><KaiBr c={kid} />{n !== 'b_claw' && n !== 'b_mine' && <Roblox c={kneelMom(t, 1)} />}</>; }
+      return <><World t={t} cam={cam} gs={[g]} kai={{door: 1.55, hall: 1, bed: 0, porchL: 1}} /><Giant g={g} /><PalmBracelet g={g} /><pointLight position={[0.6, 2.5, 8.9]} intensity={5} distance={4} decay={1.4} color="#ffd9a0" /><Roblox c={kid} /><KaiBr c={kid} />{n !== 'b_claw' && n !== 'b_mine' && <Roblox c={kneelMom(t, 1)} />}</>; }
     // ---------------------------------------------------------------- the truth
     case 't_knees': case 't_found': case 't_scream': { const k = n === 't_knees' ? sm((t - RT.t_knees - 0.35) / 0.45) : 1, m = kneelMom(t, k, n), g = Q.gPalm(t, 1);
       const kid: RobloxP = {who: KAI, p: Q.KAI_PORCH, ry: n === 't_scream' ? PI : PI - 0.5 * sm((t - RT.t_knees - 0.3) / 0.5), t, expr: 'sad', blink: true, look: n === 't_scream' ? 0 : 0.7};

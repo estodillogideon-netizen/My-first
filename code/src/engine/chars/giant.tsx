@@ -165,7 +165,7 @@ export const Giant: React.FC<{g: GiantP}> = ({g}) => {
     const beams = [1, -1].map((s) => { const c = new THREE.Mesh(new THREE.ConeGeometry(2.6, 26, 24, 1, true), beamM); c.geometry.translate(0, -13, 0); c.rotation.x = -PI / 2; c.position.set(s * 0.31, 0.5, 0.8); head.add(c); return c; });
     const eyeL = new THREE.PointLight('#e8d890', 0, 3, 2); eyeL.position.set(0, 0.45, 1.5); head.add(eyeL);
     const spot = new THREE.SpotLight('#ffd060', 0, 40, 0.32, 0.6, 1.2), spotT = new THREE.Object3D(); spot.position.set(0, 0.35, 0.8); spotT.position.set(0, -6, 18); head.add(spot, spotT); spot.target = spotT;
-    const tears = [1, -1].flatMap((s) => [0, 1, 2].map((k) => { const d = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 8), M.tear); d.scale.set(1, 1.6, 1); d.userData = {s, k}; head.add(d); return d; }));
+    const tears = [1, -1].flatMap((s) => [0, 1, 2].map((k) => { const d = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), M.tear); d.scale.set(1, 1.6, 1); d.userData = {s, k}; head.add(d); return d; }));
     const breathM = new THREE.SpriteMaterial({map: gt, color: '#c8d4e8', transparent: true, opacity: 0, depthWrite: false}); const puffs = Array.from({length: 6}, () => { const p = new THREE.Sprite(breathM.clone()); head.add(p); return p; });
     // limbs: upper arm, forearm (x2), thigh, shin (x2): unit-length geometry, scaled to the bone length every frame
     const segs = {up: [0, 1].map((i) => mk(limbGeo(0.62, 0.45, 30 + i, G.UP, 26), M.skin)), fore: [0, 1].map((i) => mk(limbGeo(0.47, 0.33, 40 + i, G.FORE, 14), M.skin)),

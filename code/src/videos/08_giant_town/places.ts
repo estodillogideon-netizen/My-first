@@ -114,7 +114,7 @@ export const clawIn = (t: number) => sm((t - R.r_claw - 0.1) / (CLAW_STOP - R.r_
 export const gClaw = (t: number): GiantP => { const k = clawIn(t), tremble = t > CLAW_STOP ? 0.012 * Math.sin(t * 37) : 0;
   return gDoor(t, {p: [0.3, 0, 1.2], lean: 0.9, head: [0, -0.3, 0], armR: {p: [0.95 + tremble, 2.9, lerp(7.0, 9.6, k)], k: 1, palm: [0, -1, 0], curl: 0.1, spread: 0.2, elbow: [0, 0.2, -1]}}); };
 export const gSniff = (t: number): GiantP => gDoor(t, {p: [0.3, 0, 3.0], sniff: 0.5 + 0.5 * Math.sin(t * 13), jaw: 0.05});
-export const gCry = (t: number): GiantP => gDoor(t, {head: [0, -0.32, 0.14], eyes: 0.95, tear: t > R.t_never ? 0.8 : sm((t - R.r_cry - 0.6) / 0.6), jaw: 0.18});
+export const gCry = (t: number): GiantP => gDoor(t, {head: [0, -0.08, 0.14], eyes: 1.2, tear: t > R.t_never ? 0.8 : sm((t - R.r_cry - 0.6) / 0.6), jaw: 0.18});
 /** the open hand, palm up, at the door (b_claw, b_mine, t_hand) */
 export const HAND_W: V3 = [0.6, 1.3, 6.4];   // fingertips (~3 m on) stop at z ~9.4, in front of Kai (z 10)
 export const gPalm = (t: number, open = 1): GiantP => gDoor(t, {p: [0.3, 0, 1.0], lean: 0.55, head: [0, -0.32, 0.1], eyes: 0.95, tear: 0.6, jaw: 0.12,
