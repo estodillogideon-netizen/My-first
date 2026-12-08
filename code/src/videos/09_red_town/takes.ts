@@ -70,7 +70,7 @@ const DONE: Take[] = [
   KD('m_fourteen', 'from the forest verge across Edge Road: the row of yellow houses, a red handprint by every door', [-22, 2.3, 16.5], 18.79, 154.2, 0.8, 55, {push: 1.08, arc: 3}),
   // ---------------------------------------------------------------- the woods
   KD('d_sunset', 'low behind Kai and Biscuit on the sidewalk: the black forest wall across the road, the sunset behind it; crane down + push', [-0.5, 0.9, 5.2], 4.06, 9.0, 17.4, 42, {push: 1.12, crane: -9, arc: -5}),
-  KF('d_biscuit', 'ground level, chasing: Biscuit bolts across the road into the dark gap in the trees', 'dog', 3.2, 0, 6, 44, {push: 1.0, arc: 8, track: 6, roll: -3, roll1: 2}),
+  KF('d_biscuit', 'ground level, chasing: Biscuit bolts across the road into the dark gap in the trees', 'dog', 3.2, 12, 6, 44, {push: 1.0, arc: 6, track: 6, roll: -3, roll1: 2}),
   KF('d_after', 'low in front: Kai runs straight at us, into the woods', 'kaiRun', 3.4, 185, 8, 40, {push: 1.0, track: 6, roll: 4, roll1: -2}),
   KF('d_deeper', 'walking backwards in front of him on the deer path, handheld: the light going, the trees closing in', 'kaiDeep', 2.7, 182, 4, 38, {push: 1.06, arc: 14, track: 8, roll: -2.5, roll1: 2.5}),
   KD('d_sirens', 'from the town side: the sirens wail, orange light pulses through the trunks, he turns to it', [-9.17, 0.95, -49.52], 3.5, 12, 10, 40, {push: 1.14, arc: -8}),
