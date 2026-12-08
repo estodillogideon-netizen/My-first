@@ -261,6 +261,7 @@ export function redMats() {
     beacon: () => std({color: '#ffd060', emissive: '#ffb020', emissiveIntensity: 2.5, roughness: 0.3}),
     plaza: () => base('concrete'), kwood: () => std({color: '#5a4430', roughness: 0.8}), hydrant: () => std({color: '#f2c230', roughness: 0.45, metalness: 0.2}),
     fence: () => std({color: '#f4efe2', roughness: 0.7}),
+    paintY: () => std({color: '#8a7640', roughness: 0.95, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2}),   // worn, low-contrast centre dashes: bright 14 cm lines shimmer from the drone
   };
   return (key: string) => (M[key] ??= X[key]?.() ?? base(key));
 }

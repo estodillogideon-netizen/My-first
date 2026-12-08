@@ -401,6 +401,7 @@ float distAt(vec2 uv) { return -getViewZ(readDepth(uv)); }
 void mainImage(const in vec4 inputColor, const in vec2 uv, const in float depth, out vec4 outputColor) {
   if (cInf < 0.25) { outputColor = inputColor; return; }
   float s = resolution.y / 1920.0;             // output px per 1080x1920 px
+  { vec2 e2 = min(uv, 1.0 - uv) * resolution; if (min(e2.x, e2.y) < 26.0 * s) { outputColor = inputColor; return; } }   // 2026-12-08: no blur at the very border (the gather went white there)
   float d0 = -getViewZ(depth);
   float r0 = abs(cocAt(d0, s));
   float R = r0 * SPREAD;
@@ -409,7 +410,7 @@ void mainImage(const in vec4 inputColor, const in vec2 uv, const in float depth,
     for (int i = 0; i < TAPS; i++) {
       float rr = sqrt((float(i) + 0.5) / float(TAPS)) * R;
       float a = float(i) * GOLDEN + ROT;
-      vec2 suv = uv + vec2(cos(a), sin(a)) * rr * texelSize;
+      vec2 suv = clamp(uv + vec2(cos(a), sin(a)) * rr * texelSize, texelSize * 0.5, 1.0 - texelSize * 0.5);   // 2026-12-08: never sample past the frame edge (white garbage at the borders)
       float ds = distAt(suv);
       float rs = abs(cocAt(ds, s)) * SPREAD;
       if (ds > d0) rs = min(rs, R);            // background never bleeds over a nearer pixel
@@ -425,7 +426,7 @@ void mainImage(const in vec4 inputColor, const in vec2 uv, const in float depth,
     float rr = sqrt((float(i) + 0.5) / float(NEAR_TAPS)) * M;
     if (rr <= R) continue;                      // already covered by the disc gather
     float a = float(i) * GOLDEN + 1.0;
-    vec2 suv = uv + vec2(cos(a), sin(a)) * rr * texelSize;
+    vec2 suv = clamp(uv + vec2(cos(a), sin(a)) * rr * texelSize, texelSize * 0.5, 1.0 - texelSize * 0.5);
     float ds = distAt(suv);
     if (ds >= d0 * 0.97) continue;              // only things in front of us
     float rs = abs(cocAt(ds, s));
@@ -436,6 +437,8 @@ void mainImage(const in vec4 inputColor, const in vec2 uv, const in float depth,
   if (fw > 0.0) col = mix(col, fg / fw, clamp(cov / float(NEAR_TAPS), 0.0, 1.0));
 #endif
   col *= 1.0 - farDim * smoothstep(1.4, 2.6, d0 / max(focus, 1e-3));
+  if (any(isnan(col)) || any(isinf(col))) col = inputColor.rgb;   // 2026-12-08: a bad sample must never paint white
+  { vec2 e2 = min(uv, 1.0 - uv) * resolution; col = mix(inputColor.rgb, col, smoothstep(26.0 * s, 60.0 * s, min(e2.x, e2.y))); }   // fade back in (no seam)
   outputColor = vec4(col, inputColor.a);
 }`;
 

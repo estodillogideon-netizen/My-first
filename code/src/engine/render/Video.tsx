@@ -32,6 +32,9 @@ import {AUDIO, SetBefore, SetAfter, useSetData} from '@story/set';
 import * as STORYSET from '@story/set';
 /** optional per-story 2D overlay (2026-12-04): export const HUD: React.FC<{f, width, height}> from the story's set.tsx */
 const HUD: React.FC<{f: number; width: number; height: number}> | undefined = (STORYSET as any).HUD;
+/** 2026-12-08 (09): optional per-shot supersampling, `export const SSAA = {shot: 2}` in the story's set: the canvas renders at that pixel ratio and
+ *  the browser scales it down = no shimmer on sub-pixel detail (thin fences, trims, far windows) in wide drone shots. Costs ratio^2 for those shots only. */
+const SSAA: Record<string, number> = (STORYSET as any).SSAA ?? {};
 import {moodAt} from '../kits/grocery/store';
 export {TOTAL};
 const plane = new THREE.PlaneGeometry(1, 1);
@@ -206,7 +209,7 @@ const Inner: React.FC<{f: number; rt: number; width: number; height: number}> = 
       {voice && AUDIO.voice && <Audio src={staticFile(AUDIO.voice)} />}
       {AUDIO.bed && <Audio src={staticFile(AUDIO.bed)} />}
       <div style={{position: 'absolute', inset: 0, filter: cc.blur > 0.5 ? `blur(${cc.blur}px)` : undefined, transform: cc.blur > 0.5 ? `scale(${1 + cc.blur * 0.004})` : undefined}}>
-      <ThreeCanvas width={width} height={height} shadows="percentage" gl={{antialias: false}} camera={{fov: 38, near: 0.05, far: (INTERIOR as any)?.far ?? 450}}>
+      <ThreeCanvas width={width} height={height} dpr={SSAA[shotAt(f).name] ?? 1} shadows="percentage" gl={{antialias: false}} camera={{fov: 38, near: 0.05, far: (INTERIOR as any)?.far ?? 450}}>
         <color attach="background" args={[bg]} />
         {!X('nofog') && <fog attach="fog" args={[fogC, FG.near, FG.far]} />}
         <Rig c={cc} />

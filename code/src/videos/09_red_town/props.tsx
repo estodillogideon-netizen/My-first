@@ -13,7 +13,7 @@ export const AppleCrate: React.FC<{p: V3; ry?: number}> = ({p, ry = 0}) => {
     for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) add(new THREE.BoxGeometry(0.035, H, 0.035), wood, sx * (W / 2 - 0.01), H / 2, sz * (D / 2 - 0.01));
     add(new THREE.BoxGeometry(W, 0.02, D), wood, 0, 0.01, 0);
     const ag = new THREE.SphereGeometry(0.045, 14, 10); ag.scale(1, 0.88, 1); const sg = new THREE.CylinderGeometry(0.004, 0.005, 0.03, 5);
-    const am = [new THREE.MeshPhysicalMaterial({color: '#f2cf3a', roughness: 0.35, clearcoat: 0.6}), new THREE.MeshPhysicalMaterial({color: '#e8c030', roughness: 0.4, clearcoat: 0.5}), new THREE.MeshPhysicalMaterial({color: '#d8c84a', roughness: 0.4, clearcoat: 0.5})];
+    const am = [new THREE.MeshPhysicalMaterial({color: '#f2cf3a', roughness: 0.5, clearcoat: 0.35, clearcoatRoughness: 0.45}), new THREE.MeshPhysicalMaterial({color: '#e8c030', roughness: 0.55, clearcoat: 0.3, clearcoatRoughness: 0.45}), new THREE.MeshPhysicalMaterial({color: '#d8c84a', roughness: 0.55, clearcoat: 0.3, clearcoatRoughness: 0.45})];
     const stem = new THREE.MeshStandardMaterial({color: '#4a3a20', roughness: 0.8});
     for (let k = 0; k < 46; k++) { const x = (r() - 0.5) * (W - 0.1), z = (r() - 0.5) * (D - 0.1), y = 0.27 + 0.05 * Math.cos(x * 4) * Math.cos(z * 5) + (k > 30 ? 0.07 : 0) + r() * 0.02;
       const a = add(ag, am[k % 3], x, y, z, r(), r() * 6, r()); const st = new THREE.Mesh(sg, stem); st.position.set(0, 0.045, 0); a.add(st); }

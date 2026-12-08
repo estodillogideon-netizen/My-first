@@ -17,6 +17,8 @@ import {todOf} from './look';
 
 export const AUDIO: {voice: string | null; bed: string | null} = {voice: 'red_town/voice_v1.wav', bed: 'red_town/bed_v1.wav'};
 export const useSetData = () => null;
+/** supersampled shots (engine: canvas pixel ratio): the drone over the town shimmers at 1x (fence pickets, trims, far windows) */
+export const SSAA: Record<string, number> = {h_town: 2};
 type P = {d: unknown; f: number; st: Stage; cam: THREE.Vector3; vel: (THREE.Vector3 | null)[]; tod: Tod};
 
 /** no red in Kai's house either (the rusty coat on the hooks, the hall rug, the desk chair) */

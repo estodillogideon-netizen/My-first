@@ -6,7 +6,8 @@ const [dir, entry, id, out, frames] = process.argv.slice(2);
 fs.mkdirSync(out, {recursive: true});
 const webpackOverride = (await import(path.join(dir, 'webpack.mjs'))).default;
 const serveUrl = await bundle({entryPoint: path.join(dir, entry), webpackOverride});
-const opts = {browserExecutable: '/usr/bin/google-chrome', chromeMode: 'chrome-for-testing', chromiumOptions: {gl: 'swangle'}, timeoutInMilliseconds: 600000};
+const inputProps = process.env.EXP ? {exp: process.env.EXP} : {};   // EXP=noink+nolens ... = look experiment flags (look.ts X / XV)
+const opts = {inputProps, browserExecutable: '/usr/bin/google-chrome', chromeMode: 'chrome-for-testing', chromiumOptions: {gl: 'swangle'}, timeoutInMilliseconds: 600000};
 const composition = await selectComposition({serveUrl, id, ...opts});
 for (const f of frames.split(',').map(Number)) {
   const t = Date.now();
