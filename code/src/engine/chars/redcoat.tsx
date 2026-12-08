@@ -217,3 +217,23 @@ export const RedCoat: React.FC<{c: RedCoatP}> = ({c}) => {
   return <primitive object={o.S.root} />;
 };
 export {cl as rcClamp};
+
+// ------------------------------------------------------------------ the mask on its own (lying on a table, hanging): p = centre, rot = euler
+export const LooseMask: React.FC<{p: V3; rot?: V3; s?: number}> = ({p, rot = [0, 0, 0], s = 1}) => {
+  const o = useMemo(() => { const g = new THREE.Group(), m = new THREE.Mesh(maskGeo(), mats().mask); m.castShadow = m.receiveShadow = true; g.add(m);
+    const back = new THREE.Mesh(maskGeo(), new THREE.MeshStandardMaterial({color: '#cfc8b8', roughness: 0.6, side: THREE.BackSide})); g.add(back);
+    for (const sx of [-1, 1]) { const st = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.22, 4), mats().hair); st.position.set(sx * 0.15, 0.02, -0.02); st.rotation.set(0.3, 0, sx * 1.2); g.add(st); }
+    return g; }, []);
+  return <primitive object={o} position={p} rotation={rot} scale={s} />;
+};
+/** the long red coat hanging on a hook (p = the hook; the coat hangs 1.9 m down, facing +z rotated by ry); wet = drip shine */
+export const HungCoat: React.FC<{p: V3; ry?: number; wet?: number}> = ({p, ry = 0, wet = 1}) => {
+  const o = useMemo(() => { const g = new THREE.Group(), M = mats();
+    const coat = (M.coat as THREE.MeshPhysicalMaterial).clone(); coat.clearcoat = 0.9 * wet; coat.clearcoatRoughness = 0.12; coat.roughness = 0.3;
+    const sk = new THREE.Mesh(coatSkirtGeo(), coat); sk.scale.set(0.62, 0.92, 0.5); sk.position.y = -0.45; sk.castShadow = true; g.add(sk);
+    const top = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.22, 0.5, 16), coat); top.scale.z = 0.5; top.position.y = -0.25; top.castShadow = true; g.add(top);
+    for (const sx of [-1, 1]) { const sl = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.075, 0.95, 10), coat); sl.position.set(sx * 0.2, -0.85, 0.02); sl.rotation.z = sx * 0.06; sl.castShadow = true; g.add(sl); }
+    const col = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 0.18, 14, 1, true), coat); col.position.y = -0.04; g.add(col);
+    return g; }, [wet]);
+  return <primitive object={o} position={p} rotation={[0, ry, 0]} />;
+};

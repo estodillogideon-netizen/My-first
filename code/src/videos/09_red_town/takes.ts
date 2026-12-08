@@ -21,6 +21,16 @@ const DONE: Take[] = [
   KD('h_woods', 'down Edge Road at the last light: the black forest wall towers over the road and the houses, the sunset behind it; slow push', [-10, 9, -6], 36.5, 73.4, -9.3, 44, {push: 1.08, arc: -3}),
   KD('h_siren', 'low in the plaza, looking up: the siren tower horns, the beacon starts to pulse, the town hall clock at 9:00', [2, 15, 72], 18.03, -153.4, -41.0, 55, {push: 1.05, arc: -4}),
   KD('h_out', 'low at the road: he steps out of the trees, very tall, and turns his mask toward the houses', [-25.6, 2.2, -12.6], 5.22, 29.2, -17.4, 42, {push: 1.06, arc: -2}),
+  // ---------------------------------------------------------------- HIM: under the lamp, the mark on the Hales' wall
+  KD('m_coat', 'low under the sodium lamp: his long red coat, the camera rises up it', [-17.78, 1.9, 7.55], 2.95, 164.3, -25.3, 40, {push: 1.04, crane: 14, arc: 3}),
+  KD('m_mask', 'MCU, a little low: the white mask under the lamp', [-17.87, 3.13, 7.19], 1.17, -165.7, -6.4, 32, {push: 1.06, arc: -3}),
+  KD('m_smile', 'ECU, slow creep: the carved smile, the head tilts', [-17.87, 3.08, 7.19], 0.54, -163.0, -1.9, 30, {push: 1.12, arc: 0}),
+  KD('m_choose', 'behind him from the road: he walks up the lawn to the Hales\' lit front wall', [-18.6, 2.5, 13.5], 5.72, 163.2, -0.9, 40, {push: 1.06, arc: 2}),
+  KD('m_mark', 'side on: the long grey hand goes flat on the yellow wall, the mask tilts', [-18.5, 2.8, 14.3], 2.53, 130.8, 0.0, 38, {push: 1.05, arc: -3}),
+  KD('m_print', 'CU on the wall: the hand peels away: a red handprint', [-18.66, 2.3, 14.67], 0.96, 165.3, 4.1, 35, {push: 1.06, arc: 3}),
+  KD('m_blood', 'ECU: the blood runs down the yellow paint', [-18.66, 2.05, 14.67], 0.46, 173.4, 7.6, 30, {push: 1.1, crane: -5}),
+  KD('m_morning', 'the morning: the Hales\' house, the handprint, curtains shut, mist, silence', [-17, 3.5, 16], 10.12, 154.5, -2.5, 40, {push: 1.07, arc: 0}),
+  KD('m_fourteen', 'low down Edge Road: house after house with a red handprint by the door', [-30, 2.5, 24], 37.76, 118.9, 0.9, 36, {push: 1.04, arc: 6}),
 ];
 // the rest of the story: placeholder wide on Edge Road until it is staged
 export const TAKES: Take[] = Object.keys(R).sort((a, b) => R[a] - R[b]).map((n) => DONE.find((d) => d.name === n) ?? T(n, 'placeholder', K(R[n], [P(0, 6, -6, 9)], 'WS', 180, 6, 40, {push: 1.03})));

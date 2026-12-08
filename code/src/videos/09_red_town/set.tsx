@@ -11,7 +11,7 @@ import {shotAt} from '../../engine/core/clock';
 import type {Stage} from './stage';
 import {KAI, GIRL} from './cast';
 import {SHOT_REAL as RT} from './timeline';
-import {AppleCrate} from './props';
+import {AppleCrate, HandPrint, Drips} from './props';
 import * as Q from './places';
 import {todOf} from './look';
 
@@ -51,6 +51,17 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
     case 'h_out': { const c = Q.himOut(t); return <><World t={t} cam={cam} tod={tod} mist={1.3} siren={1} /><RedCoat c={c} />
       <pointLight position={[c.p[0] + 3.5, 4.2, c.p[2] + 7]} intensity={16} distance={16} decay={1.5} color="#ffb04a" />
       <pointLight position={[c.p[0] - 3, 5, c.p[2] - 4]} intensity={40} distance={12} decay={1.5} color="#9ab0ff" /></>; }
+    // ---------------------------------------------------------------- HIM: under the lamp, the mark
+    case 'm_coat': case 'm_mask': case 'm_smile': return <><World t={t} cam={cam} tod={tod} mist={1.2} /><RedCoat c={Q.himLamp(t, n)} />
+      <pointLight position={[Q.UNDER[0] + 0.4, 4.0, Q.UNDER[2] - 0.6]} intensity={9} distance={7} decay={1.5} color="#ffb04a" />
+      <pointLight position={[Q.UNDER[0] - 2.5, 2.6, Q.UNDER[2] - 3.5]} intensity={8} distance={9} decay={1.5} color="#9ab0ff" /></>;
+    case 'm_choose': return <><World t={t} cam={cam} tod={tod} /><RedCoat c={Q.himChoose(t)} /></>;
+    case 'm_mark': case 'm_print': return <><World t={t} cam={cam} tod={tod} /><RedCoat c={Q.himMark(t)} /><HandPrint p={Q.MARK_P} ry={Q.MARK_RY} s={0.5} op={Q.printOp(t)} />
+      <pointLight position={[Q.MARK_P[0] - Math.sin(Q.MARK_RY) * -1.6, 2.4, Q.MARK_P[2] - Math.cos(Q.MARK_RY) * -1.6]} intensity={4} distance={5} decay={1.5} color="#ffc070" /></>;
+    case 'm_blood': return <><World t={t} cam={cam} tod={tod} /><HandPrint p={Q.MARK_P} ry={Q.MARK_RY} s={0.5} /><Drips p={Q.MARK_P} ry={Q.MARK_RY} u={t - Q.PRESS0} />
+      <pointLight position={[Q.MARK_P[0] + Math.sin(Q.MARK_RY) * 1.2, 2.3, Q.MARK_P[2] + Math.cos(Q.MARK_RY) * 1.2]} intensity={3} distance={4} decay={1.5} color="#ffc070" /></>;
+    case 'm_morning': case 'm_fourteen': return <><World t={t} cam={cam} tod={tod} lamps={0.3} mist={1.6} />{(n === 'm_morning' ? [Q.MARK_LOT] : Q.MARKED).map((L) => <HandPrint key={L.idx} p={Q.markOf(L)} ry={L.ry + Math.PI} s={0.5} />)}
+      {n === 'm_morning' && <Drips p={Q.MARK_P} ry={Q.MARK_RY} u={9} />}</>;
     default: return <World t={t} cam={cam} tod={tod} />;
   }
 };

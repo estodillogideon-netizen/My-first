@@ -697,7 +697,9 @@ export type LookTop = {kind: 'hoodie' | 'jacket' | 'sweater' | 'raincoat' | 'pea
 export type Look = {body: LookBody; skin: string; face?: FaceO;
   hair: {color: string; style: 'short' | 'spiky' | 'bob' | 'long' | 'pigtails' | 'ponytail' | 'bun' | 'bald' | 'curly' | 'buzz' | 'side'; tie?: string};
   top: LookTop; pants?: {col: string; weave?: Weave; shorts?: boolean}; shoes?: {col: string; sole?: string; toe?: string; laces?: string; boots?: boolean; slippers?: boolean};
-  hat?: {kind: 'beanie' | 'cap' | 'souwester' | 'brim' | 'bucket' | 'beret' | 'sailor'; col: string; col2?: string}; scarf?: string; glasses?: string; tie?: string};
+  hat?: {kind: 'beanie' | 'cap' | 'souwester' | 'brim' | 'bucket' | 'beret' | 'sailor'; col: string; col2?: string}; scarf?: string; glasses?: string; tie?: string;
+  /** 09 (2026-12-08): gauze bandages round both knees; rip = that knee's bandage torn off and the knee bleeding (red) */
+  bandage?: {col?: string; rip?: 'l' | 'r'}};
 const BODY: Record<LookBody, Omit<Spec, 'skin' | 'face' | 'hair' | 'build' | 'head'>> = {
   boy: {stud: 0.285, legH: 2.15, torsoH: 1.7, torsoW: 1.92, depth: 1.0, arm: 0.98, headW: 1.36, headD: 1.2, headH: 1.36, lowH: 0.26, hipSway: 1.1, stepLen: 0.5, ankle: 0.3},
   teen: {stud: 0.3, legH: 2.2, torsoH: 1.74, torsoW: 1.9, depth: 0.98, arm: 0.96, headW: 1.32, headD: 1.18, headH: 1.32, lowH: 0.26, hipSway: 1.1, stepLen: 0.52, ankle: 0.3},
@@ -908,6 +910,11 @@ function lookSpec(L: Look): Spec {
         sock: P.shorts || k === 'dress' ? fab('#f7f7f2', 'rib', 2, 0.02) : undefined,
         shoe: shoeM, highTop: Sh.boots ? shoeM : undefined, sole: Sh.sole ?? '#ffffff', shoeToe: Sh.toe, laces: Sh.laces});
       if (Sh.boots) for (const sh of b.shin) sh.add(mesh(rb(W / 2 * 1.06, 0.9, D * 1.0, 0.08), shoeM, 0, -b.L.S + 0.42, 0));   // wellies up the shin
+      if (L.bandage) { const gz = fab(L.bandage.col ?? '#f4f0e6', 'cotton', 3, 0.03), tape = mat('#e8dcc4', 0.8), blood = mat('#8a0a0c', 0.35);
+        b.shin.forEach((sh, i) => { const torn = L.bandage!.rip === (i === 0 ? 'l' : 'r');
+          if (!torn) { sh.add(mesh(rb(W / 2 * 0.97, 0.5, D * 0.95, 0.05), gz, 0, -0.14, 0)); sh.add(mesh(rb(W / 2 * 0.99, 0.08, D * 0.97, 0.02), tape, 0, 0.06, 0)); sh.add(mesh(rb(W / 2 * 0.99, 0.08, D * 0.97, 0.02), tape, 0, -0.34, 0)); }
+          else { sh.add(mesh(rb(W / 2 * 0.93, 0.32, D * 0.91, 0.05), blood, 0, -0.1, 0.012)); sh.add(mesh(rb(0.06, 0.5, 0.05, 0.01), blood, 0.05, -0.45, D * 0.44));
+            sh.add(mesh(rb(W / 2 * 0.98, 0.14, D * 0.96, 0.03), gz, 0, -0.38, 0)); sh.add(mesh(rb(0.22, 0.55, 0.03, 0.01), gz, -0.12, -0.62, D * 0.5, 0.25, 0, 0.35)); } }); }
       if (k === 'robe' || k === 'longcoat' || k === 'nightie') for (const sh of b.shin) for (const o of sh.children) if ((o as THREE.Mesh).isMesh && o.position.y > -b.L.S + 0.5) o.scale.set(0.9, 1, 0.9);
     }};
 }
