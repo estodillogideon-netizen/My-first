@@ -1,0 +1,55 @@
+// 09 RED TOWN v1 (2026-12-08) — Ambervale at sunset / night, the forest, HIM. One set per shot.
+import React from 'react';
+import * as THREE from 'three';
+import type {Tod} from '../../engine/look/look';
+import {RedTown, RForest, DuskSky, RMist, RGlows, RLamps, SirenGlow, C, EDGE} from '../../engine/kits/redtown/town';
+import {NightSky} from '../../engine/kits/hollow/town';
+import {KaiHouse, type KaiHouseP} from '../../engine/kits/hollow/houses';
+import {RedCoat} from '../../engine/chars/redcoat';
+import {Roblox, type RobloxP} from '../../engine/chars/roblox';
+import {shotAt} from '../../engine/core/clock';
+import type {Stage} from './stage';
+import {KAI, GIRL} from './cast';
+import {SHOT_REAL as RT} from './timeline';
+import {AppleCrate} from './props';
+import * as Q from './places';
+import {todOf} from './look';
+
+export const AUDIO: {voice: string | null; bed: string | null} = {voice: 'red_town/voice_v1.wav', bed: null};
+export const useSetData = () => null;
+type P = {d: unknown; f: number; st: Stage; cam: THREE.Vector3; vel: (THREE.Vector3 | null)[]; tod: Tod};
+
+/** no red in Kai's house either (the rusty coat on the hooks, the hall rug, the desk chair) */
+const KAI_TINT: Record<string, string> = {'paint:#b5543c': '#5a6248', krug: '#a88a3a', 'paint:#e0453a': '#d8b040', door: '#3a4a3a'};
+/** the whole outdoor world for a time of day. lamps = street lights on (0..1); mist = ground fog amount */
+const World: React.FC<{t: number; cam: THREE.Vector3; tod: Tod; kai?: KaiHouseP; lamps?: number; mist?: number; siren?: number}> = ({t, cam, tod, kai = {}, lamps, mist = 1, siren = 0}) => {
+  const eve = tod === 'rbxeve', lk = lamps ?? (eve ? 0.75 : 1);
+  return <>
+    {eve ? <DuskSky cam={cam} /> : <NightSky cam={cam} />}
+    <RedTown /><RForest /><RGlows k={lk} /><RLamps at={cam} n={6} k={lk} />
+    <KaiHouse t={t} hall={1} bed={0.5} porchL={1} tint={KAI_TINT} {...kai} />
+    {mist > 0 && <RMist cam={cam} t={t} r={210} r0={EDGE.r + 8} n={260} op={(eve ? 0.09 : 0.14) * mist} col={eve ? '#b08a9a' : '#6a7aa8'} />}
+    {mist > 0 && <RMist cam={cam} t={t} r={EDGE.r + 4} n={90} op={(eve ? 0.04 : 0.08) * mist} col={eve ? '#c09aa0' : '#7a88b0'} y={0.3} />}
+    {siren > 0 && <SirenGlow t={t} on={siren} />}
+  </>; };
+void C;
+
+export const SetBefore: React.FC<P> = ({f, cam}) => {
+  const t = f / 30, n = shotAt(f).name, tod = todOf(n);
+  switch (n) {
+    // ---------------------------------------------------------------- HOOK
+    case 'h_town': case 'h_sign': case 'h_stop': return <World t={t} cam={cam} tod={tod} />;
+    case 'h_him': return <><World t={t} cam={cam} tod={tod} mist={1.4} /><RedCoat c={Q.himHook(t)} />
+      <pointLight position={[Q.HIM_SPOT[0] + 2, 6, Q.HIM_SPOT[2] + 6]} intensity={14} distance={16} decay={1.4} color="#8aa0e8" /></>;
+    case 'h_apples': return <><World t={t} cam={cam} tod={tod} /><AppleCrate p={Q.CRATE} ry={0.2} /></>;
+    case 'h_shoes': { const x = Q.shoesX(t), kai: RobloxP = {who: KAI, p: [x, 0.1, Q.SHOES_Z - 0.35], ry: PI2, t, walk: (x - Q.SHOES_X0) / 0.5, stepLen: 0.5, stride: 1, blink: true, expr: 'smile'};
+      const girl: RobloxP = {who: GIRL, p: [x + 0.7, 0.1, Q.SHOES_Z + 0.4], ry: PI2, t, walk: (x + 0.7 - Q.SHOES_X0) / 0.48, stepLen: 0.48, stride: 1, blink: true, expr: 'smile'};
+      return <><World t={t} cam={cam} tod={tod} /><Roblox c={kai} /><Roblox c={girl} /></>; }
+    case 'h_woods': return <World t={t} cam={cam} tod={tod} mist={1.5} />;
+    case 'h_siren': return <World t={t} cam={cam} tod={tod} siren={Q.sm((t - RT.h_siren - 0.05) / 0.25)} />;
+    case 'h_out': return <><World t={t} cam={cam} tod={tod} mist={1.3} siren={1} /><RedCoat c={Q.himOut(t)} /></>;
+    default: return <World t={t} cam={cam} tod={tod} />;
+  }
+};
+const PI2 = Math.PI / 2;
+export const SetAfter: React.FC<P> = () => null;

@@ -177,12 +177,15 @@ function kaiMats() {
   };
   return (k: string) => (M[k] ??= X[k]?.() ?? base(k));
 }
-export type KaiHouseP = {door?: number; hall?: number; bed?: number; porchL?: number; shake?: number; t?: number; clock?: string; doorShake?: number; claw?: boolean};
+export type KaiHouseP = {door?: number; hall?: number; bed?: number; porchL?: number; shake?: number; t?: number; clock?: string; doorShake?: number; claw?: boolean;
+  /** 09 (2026-12-08): recolour materials by key (e.g. {'paint:#b5543c': '#5a6a3a', krug: '#b8902a'}), door = the door leaf colour */
+  tint?: Record<string, string>};
 /** Kai's house at KAI_H (world). door = open angle (rad, inward); hall / bed / porchL = lights 0..1; shake = whole house tremble (m); doorShake = the door rattles (rad) */
-export const KaiHouse: React.FC<KaiHouseP> = ({door = 0, hall = 1, bed = 0.6, porchL = 1, shake = 0, t = 0, clock = '3:00', doorShake = 0}) => {
-  const o = useMemo(() => { const {bag, labels} = buildKai(), mats = kaiMats(), g = new THREE.Group(); for (const m of meshesOf(bag, labels, mats)) g.add(m);
+export const KaiHouse: React.FC<KaiHouseP> = ({door = 0, hall = 1, bed = 0.6, porchL = 1, shake = 0, t = 0, clock = '3:00', doorShake = 0, tint}) => {
+  const o = useMemo(() => { const {bag, labels} = buildKai(), mats = kaiMats(), g = new THREE.Group(); for (const m of meshesOf(bag, labels, mats)) { const k = m.userData.key as string;
+      if (tint && k && tint[k] && (m as THREE.Mesh).material) { const mm = ((m as THREE.Mesh).material as THREE.MeshStandardMaterial).clone(); mm.map = null; mm.color.set(tint[k]); (m as THREE.Mesh).material = mm; } g.add(m); }
     // front door leaf (hinge at x = +0.55): panels, half-moon window, brass knob both sides
-    const leaf = new THREE.Group(), dm = new THREE.MeshStandardMaterial({color: '#2f5a4a', roughness: 0.5}), br = mats('brass'), gl = new THREE.MeshStandardMaterial({color: '#fff2c8', emissive: '#ffcf80', emissiveIntensity: 0.6, roughness: 0.2});
+    const leaf = new THREE.Group(), dm = new THREE.MeshStandardMaterial({color: tint?.door ?? '#2f5a4a', roughness: 0.5}), br = mats('brass'), gl = new THREE.MeshStandardMaterial({color: '#fff2c8', emissive: '#ffcf80', emissiveIntensity: 0.6, roughness: 0.2});
     const add = (geo: THREE.BufferGeometry, m: THREE.Material, x: number, y: number, z: number) => { const q = new THREE.Mesh(geo, m); q.position.set(x, y, z); q.castShadow = q.receiveShadow = true; leaf.add(q); return q; };
     const W = 1.08, H = KH.doorTop - KH.F - 0.02; add(new THREE.BoxGeometry(W, H, 0.06), dm, -W / 2, H / 2, 0);
     for (const s of [-1, 1]) for (const [y, h] of [[0.5, 0.65], [1.25, 0.55]]) add(new THREE.BoxGeometry(0.36, h, 0.02), dm, -W / 2 + s * 0.22, y, s * 0 - 0.035).position.z = -0.035;

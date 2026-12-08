@@ -19,7 +19,7 @@ export const V5 = V4 || X('v5');
 
 /** time of day / light setup per story beat (todAt): day street, golden-hour street (later beats), practical-lit workshop interior */
 /** indoor (ENGINE v1.1): daylight interior (the grocery) - day rig, calmer colour so teal/blue tiles and shelves do not clip */
-export type Tod = 'day' | 'golden' | 'workshop' | 'indoor' | 'roblox' | 'rbxsoft' | 'rbxnight' | 'rbxkitchen' | 'rbxdayin' | 'rbxday' | 'rbxhouse' | 'rbxdark' | 'rbxdusk' | 'rbxdawn' | 'rbxvoid' | 'rbxautumn' | 'rbxsky' | 'rbxsunny' | 'rbxcloud' | 'rbxmoon' | 'rbxhome';
+export type Tod = 'day' | 'golden' | 'workshop' | 'indoor' | 'roblox' | 'rbxsoft' | 'rbxnight' | 'rbxkitchen' | 'rbxdayin' | 'rbxday' | 'rbxhouse' | 'rbxdark' | 'rbxdusk' | 'rbxdawn' | 'rbxvoid' | 'rbxautumn' | 'rbxsky' | 'rbxsunny' | 'rbxcloud' | 'rbxmoon' | 'rbxhome' | 'rbxeve' | 'rbxfog' | 'rbxwood' | 'rbxlamp';
 
 /** soft 5-step toon ramp (linear filtered): deep, slightly cool core shadow -> clean white. Replaces v3 `ramp` (0.47/0.75/1.0 nearest). */
 export const LOOK_RAMP = (() => {
@@ -448,3 +448,41 @@ LOOK_SKY.rbxhome = LOOK_SKY.day; LOOK_CHAR_TINT.rbxhome = '#fff2e6'; LOOK_HALO.r
 LOOK_GRADE.rbxhome = {ky: [0.0, 0.06, 0.2, 0.47, 0.74, 0.91, 0.995], sat: [1.03, 1.08, 1.0], tintS: [0.012, -0.002], tintM: [0.0, 0.0], tintH: [-0.002, 0.004], vig: [0.2, 0.45]};
 if (LOOK_COLOUR) LOOK_COLOUR.rbxhome = {vib: [0.08, 0.08, 0.3, 0.5], hue: [0.0, 0.0, 0.0, 0.0], hue2: [0.0, 0.95]};
 (LOOK_POST as any).rbxhome = {ink: false, noise: 0.006, bloomI: 0.5, bloomT: 0.8, dof: 0.8};
+
+// ---- 09_red_town (2026-12-08). A yellow town ringed by a black forest.
+// 'rbxeve': the last of the sunset — warm low key from the west over the trees (the sun is behind the forest), violet sky fill,
+// the yellow houses glow gold, the forest goes nearly black; light warm haze.
+(LOOK_LIGHT as any).rbxeve = {sun: '#ff9a50', sunI: XV('esun', 2.6), sunOff: [-9, 2.6, -6] as [number, number, number],
+  skyFill: '#6a5c9a', groundFill: '#3a2a2a', hemiI: XV('ehemi', 0.95), amb: '#8a6a8a', ambI: 0.26,
+  rim: '#ffb070', rimI: 1.3, bounce: '#ff9a6a', bounceI: 0.2, shadowRadius: 8};
+(LOOK_FOG as any).rbxeve = {color: '#4a3446', near: 40, far: 620};
+LOOK_SKY.rbxeve = LOOK_SKY.day; LOOK_CHAR_TINT.rbxeve = '#ffe8d8'; LOOK_HALO.rbxeve = {color: '#ffd0a0', opacity: 0.0}; LOOK_BG.rbxeve = '#3a2a40';
+LOOK_GRADE.rbxeve = {ky: [0.0, 0.05, 0.18, 0.45, 0.72, 0.9, 0.99], sat: [1.0, 1.1, 1.0], tintS: [0.016, 0.004], tintM: [-0.004, 0.004], tintH: [-0.012, 0.006], vig: [0.26, 0.5]};
+if (LOOK_COLOUR) LOOK_COLOUR.rbxeve = {vib: [0.06, 0.08, 0.3, 0.5], hue: [0.0, 0.0, 0.0, 0.0], hue2: [0.0, 0.95]};
+(LOOK_POST as any).rbxeve = {ink: false, noise: 0.008, bloomI: 0.6, bloomT: 0.78, dof: 0.9};
+// 'rbxfog': the town at night after the sirens — cold moon key, sodium-yellow street light carries the houses, ground fog, the forest a black wall.
+(LOOK_LIGHT as any).rbxfog = {sun: '#9ab0f0', sunI: XV('fsun', 1.7), sunOff: [-5.4, 5.6, -10.6] as [number, number, number],
+  skyFill: '#2a3a6a', groundFill: '#12141e', hemiI: XV('fhemi', 0.7), amb: '#34406a', ambI: 0.2,
+  rim: '#8aa4ff', rimI: 1.2, bounce: '#3a3020', bounceI: 0.1, shadowRadius: 6};
+(LOOK_FOG as any).rbxfog = {color: '#10172a', near: 30, far: 520};
+LOOK_SKY.rbxfog = LOOK_SKY.day; LOOK_CHAR_TINT.rbxfog = '#dfe4ff'; LOOK_HALO.rbxfog = {color: '#ffd9a0', opacity: 0.0}; LOOK_BG.rbxfog = '#080c1a';
+LOOK_GRADE.rbxfog = {ky: [0.0, 0.045, 0.16, 0.42, 0.7, 0.9, 0.995], sat: [1.05, 1.1, 1.0], tintS: [0.02, -0.006], tintM: [0.004, 0.0], tintH: [-0.004, 0.008], vig: [0.28, 0.52]};
+if (LOOK_COLOUR) LOOK_COLOUR.rbxfog = {vib: [0.1, 0.08, 0.3, 0.5], hue: [0.0, 0.0, 0.0, 0.0], hue2: [0.0, 0.95]};
+(LOOK_POST as any).rbxfog = {ink: false, noise: 0.007, bloomI: 0.85, bloomT: 0.7, dof: 0.7};
+// 'rbxwood': deep in the forest at night — almost no fill, thin cold moon shafts, thick near fog (trees fade out at ~40 m).
+(LOOK_LIGHT as any).rbxwood = {sun: '#8aa0e8', sunI: XV('wsun', 1.5), sunOff: [-4, 7, -6] as [number, number, number],
+  skyFill: '#22305a', groundFill: '#0c0e14', hemiI: XV('whemi', 0.55), amb: '#2a3458', ambI: 0.16,
+  rim: '#9ab0ff', rimI: 1.4, bounce: '#1a1a22', bounceI: 0.05, shadowRadius: 5};
+(LOOK_FOG as any).rbxwood = {color: '#0c1222', near: 6, far: 70};
+LOOK_SKY.rbxwood = LOOK_SKY.day; LOOK_CHAR_TINT.rbxwood = '#d8e0ff'; LOOK_HALO.rbxwood = {color: '#ffd9a0', opacity: 0.0}; LOOK_BG.rbxwood = '#070a14';
+LOOK_GRADE.rbxwood = {ky: [0.0, 0.04, 0.15, 0.4, 0.68, 0.88, 0.99], sat: [1.05, 1.1, 1.0], tintS: [0.022, -0.006], tintM: [0.004, 0.0], tintH: [-0.004, 0.006], vig: [0.32, 0.55]};
+if (LOOK_COLOUR) LOOK_COLOUR.rbxwood = {vib: [0.12, 0.08, 0.3, 0.5], hue: [0.0, 0.0, 0.0, 0.0], hue2: [0.0, 0.95]};
+(LOOK_POST as any).rbxwood = {ink: false, noise: 0.008, bloomI: 0.8, bloomT: 0.7, dof: 0.8};
+// 'rbxlamp': inside Kai's house at night (the hall): warm lamp light, the cold night through the open door.
+(LOOK_LIGHT as any).rbxlamp = {sun: '#9ab0f0', sunI: 0.7, sunOff: [-5.4, 5.6, -10.6] as [number, number, number],
+  skyFill: '#5a6898', groundFill: '#3a3028', hemiI: 0.5, amb: '#6a6a80', ambI: 0.2, rim: '#9ab0ff', rimI: 0.6, bounce: '#ffd9b0', bounceI: 0.25, shadowRadius: 6};
+(LOOK_FOG as any).rbxlamp = {color: '#10172a', near: 40, far: 600};
+LOOK_SKY.rbxlamp = LOOK_SKY.day; LOOK_CHAR_TINT.rbxlamp = '#fff0e0'; LOOK_HALO.rbxlamp = {color: '#ffd9a0', opacity: 0.0}; LOOK_BG.rbxlamp = '#080c1a';
+LOOK_GRADE.rbxlamp = {ky: [0.0, 0.055, 0.19, 0.46, 0.73, 0.91, 0.995], sat: [1.03, 1.08, 1.0], tintS: [0.014, -0.002], tintM: [0.0, 0.0], tintH: [-0.002, 0.004], vig: [0.24, 0.5]};
+if (LOOK_COLOUR) LOOK_COLOUR.rbxlamp = {vib: [0.08, 0.08, 0.3, 0.5], hue: [0.0, 0.0, 0.0, 0.0], hue2: [0.0, 0.95]};
+(LOOK_POST as any).rbxlamp = {ink: false, noise: 0.007, bloomI: 0.55, bloomT: 0.8, dof: 0.8};
