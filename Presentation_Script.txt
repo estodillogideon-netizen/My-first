@@ -1,0 +1,53 @@
+SLIDE 1 – MEASUREMENTS & MATERIALS
+
+OPENING
+Good morning/afternoon everyone. Today we will present our Classroom Renovation Project. We will show how we computed the measurements, how much material we need, and how much the whole project will cost.
+
+ROOM SIZE (point to the dark box on the right)
+First, the size of our classroom. It is 8.77 meters long, 6.95 meters wide, and 3.10 meters high. Its volume is 188.95 cubic meters, and the total area of all four walls is 97.464 square meters.
+
+PERIMETER, FLOOR AND CEILING (rows 1-3)
+To get the perimeter, we add the length and width and multiply by 2. That gives 31.44 meters.
+For the floor area, we multiply length times width: 60.95 square meters. The ceiling has the same area, since it is the same size as the floor.
+
+WALLS (row 4)
+For the walls, we multiply the length of each wall by the height, then by 2, because opposite walls are the same.
+Walls 1 and 2 are 54.374 square meters. Walls 3 and 4 are 43.09 square meters.
+
+DOORS, WINDOWS AND BOARD (rows 5-7)
+We have 2 doors, with a total area of 4.598 square meters.
+We have 4 small windows and 1 three-panel window, for a total of 12.166 square meters.
+The classroom board is 6.06 square meters.
+
+WALL PAINTING AREA (green row)
+We don't paint over the doors and windows, so we subtract them from the total wall area.
+97.464 minus 16.764 gives 80.70 square meters to paint. If we also skip the board, it's 74.64 square meters.
+
+MATERIALS NEEDED (point to the 4 cards)
+From these areas, we computed the materials:
+- 187 floor tiles. Each tile is 60 by 60 centimeters, so the floor needs about 170 tiles. We added 10% extra for broken or cut tiles.
+- 16 bags of tile adhesive, because one bag covers 4 square meters.
+- 7 gallons of wall paint and 5 gallons of ceiling paint. That's enough for 2 coats, with each gallon covering 25 square meters.
+
+
+SLIDE 2 – COST ESTIMATION
+
+THE TABLE (point to the left)
+Next is the cost. We went to City Hardware to get the actual prices for our materials and furniture.
+To get the cost of each item, we multiplied the quantity by the City Hardware price. For example, 187 tiles times 200 pesos each is 37,400 pesos.
+Some of the bigger items are the student chairs at 77,025 pesos, the student tables at 61,500 pesos, and 2 air-conditioning units at 91,998 pesos.
+For the doors and windows, City Hardware had different types and models, so we used a price range, from the cheapest to the most expensive option.
+
+SUBTOTALS (point to the two light boxes)
+We grouped the costs into two parts:
+- Renovation materials (paint, tiles, adhesive, doors and windows) cost between 107,580.25 and 126,560.34 pesos.
+- Furniture and accessories (tables, chairs, office furniture, curtains, mirrors and aircon) cost 271,793 pesos.
+
+FINAL BUDGET (point to the dark box)
+Adding these together, our final estimated budget is between 379,373.25 and 398,353.34 pesos.
+
+CLOSING
+All the prices we showed are actual prices from City Hardware. The final cost can still change a little if prices go up or if we add installation costs.
+To sum up, renovating this classroom will cost about 380,000 to 400,000 pesos.
+Thank you for listening! We are happy to answer any questions.
+
