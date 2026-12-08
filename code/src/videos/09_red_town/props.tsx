@@ -23,30 +23,72 @@ export const AppleCrate: React.FC<{p: V3; ry?: number}> = ({p, ry = 0}) => {
 
 // ---------------------------------------------------------------- the blood handprint (his mark): a long-fingered hand, smeared, dripping
 let _hand: THREE.Texture | null = null;
+/** a real-looking print: the hand shape is drawn as a MASK, then filled with uneven blood (thick at the edges and the finger pads,
+ *  thin and broken in the middle of the palm where the skin did not touch), soft smeared edges, tiny skin-ridge gaps, a few runs */
 function handTex() {
-  if (_hand) return _hand; const W = 256, H = 384, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d')!, r = R(21);
-  const blood = (a: number) => `rgba(${120 + r() * 40},${4 + r() * 8},${8 + r() * 8},${a})`;
-  g.fillStyle = blood(0.92); g.beginPath(); g.ellipse(128, 210, 52, 62, 0, 0, 7); g.fill();   // palm
-  const F: [number, number, number, number][] = [[-48, 150, -0.35, 120], [-18, 140, -0.1, 150], [14, 140, 0.06, 158], [44, 150, 0.25, 140], [-68, 230, -1.05, 95]];   // long fingers (+ thumb)
-  for (const [dx, y0, a, L] of F) { g.save(); g.translate(128 + dx, y0); g.rotate(a); g.fillStyle = blood(0.9);
-    for (let k = 0; k < 3; k++) { g.beginPath(); g.ellipse(0, -L * (k + 0.5) / 3, 11 - k * 1.5, L / 6 + 3, 0, 0, 7); g.fill(); } g.restore(); }
-  for (let k = 0; k < 160; k++) { g.fillStyle = blood(0.15 + r() * 0.3); g.beginPath(); g.arc(128 + (r() - 0.5) * 150, 210 + (r() - 0.5) * 180 - 40, 1 + r() * 5, 0, 7); g.fill(); }   // smear + spatter
-  for (let k = 0; k < 7; k++) { const x = 90 + r() * 80, y = 240 + r() * 30, len = 50 + r() * 100; const gr = g.createLinearGradient(0, y, 0, y + len); gr.addColorStop(0, 'rgba(130,8,10,0.9)'); gr.addColorStop(1, 'rgba(90,4,6,0.2)');
-    g.fillStyle = gr; g.fillRect(x - 2.5, y, 5, len); g.beginPath(); g.arc(x, y + len, 4.5, 0, 7); g.fill(); }   // drips
-  _hand = new THREE.CanvasTexture(c); _hand.colorSpace = THREE.SRGBColorSpace; _hand.anisotropy = 8; return _hand;
+  if (_hand) return _hand; const W = 512, H = 768, r = R(21);
+  const mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return [c, c.getContext('2d')!] as const; };
+  // 1. the hand mask (white on clear): long bony fingers with knuckle creases, a narrow palm, the heel of the hand
+  const [mc, m] = mk(); m.fillStyle = '#fff'; m.strokeStyle = '#fff'; m.lineCap = 'round'; m.lineJoin = 'round';
+  m.beginPath(); m.moveTo(176, 420); m.bezierCurveTo(150, 520, 190, 600, 256, 610); m.bezierCurveTo(330, 606, 360, 520, 342, 410); m.bezierCurveTo(320, 380, 200, 380, 176, 420); m.fill();
+  const F: [number, number, number, number, number][] = [[186, 400, -0.30, 250, 26], [234, 388, -0.08, 300, 27], [282, 390, 0.08, 310, 26], [326, 405, 0.27, 255, 23], [168, 500, -1.0, 175, 27]];
+  for (const [x0, y0, a, L, w] of F) { const segs = [0.42, 0.32, 0.26]; let x = x0, y = y0, d = 0;
+    for (let k = 0; k < 3; k++) { const l = L * segs[k], aa = a + (k - 1) * 0.06, x1 = x + Math.sin(aa) * l, y1 = y - Math.cos(aa) * l;
+      m.lineWidth = w * (1 - k * 0.12); m.beginPath(); m.moveTo(x + Math.sin(aa) * 6, y - Math.cos(aa) * 6); m.lineTo(x1 - Math.sin(aa) * 5, y1 + Math.cos(aa) * 5); m.stroke(); x = x1; y = y1; d += l; } }
+  // 2. the blood: dark base, wetter thick rims, pale broken centre of the palm, pooled finger pads
+  const [bc, g] = mk(); g.drawImage(mc, 0, 0); g.globalCompositeOperation = 'source-in';
+  const base = g.createRadialGradient(256, 470, 30, 256, 420, 330); base.addColorStop(0, '#6a0306'); base.addColorStop(0.5, '#7e0508'); base.addColorStop(1, '#5a0204'); g.fillStyle = base; g.fillRect(0, 0, W, H);
+  g.globalCompositeOperation = 'source-atop';
+  for (let k = 0; k < 900; k++) { const x = 150 + r() * 220, y = 100 + r() * 520, rr = 1 + r() * 7; g.fillStyle = `rgba(${150 + r() * 60},${10 + r() * 20},${12 + r() * 16},${0.08 + r() * 0.2})`; g.beginPath(); g.arc(x, y, rr, 0, 7); g.fill(); }   // uneven wet blotches
+  for (let k = 0; k < 260; k++) { const x = 190 + r() * 140, y = 430 + r() * 150; g.fillStyle = `rgba(230,200,120,${0.12 + r() * 0.35})`; g.beginPath(); g.ellipse(x, y, 2 + r() * 9, 1 + r() * 4, r() * 3, 0, 7); g.fill(); }   // skin that barely touched
+  g.strokeStyle = 'rgba(230,200,120,0.35)'; g.lineWidth = 1.2; for (let k = 0; k < 120; k++) { const x = 150 + r() * 220, y = 120 + r() * 480; g.beginPath(); g.arc(x, y, 6 + r() * 10, r() * 6, r() * 6 + 1.2); g.stroke(); }   // ridge gaps
+  g.globalCompositeOperation = 'source-over';
+  // 3. final: soft smear round the edge (blurred copy, offset down = it was dragged), then the sharp print on top, then runs + spatter
+  const [fc, f] = mk(); f.filter = 'blur(6px)'; f.globalAlpha = 0.45; f.drawImage(bc, 0, 10); f.drawImage(bc, 4, 22); f.filter = 'blur(1.2px)'; f.globalAlpha = 1; f.drawImage(bc, 0, 0); f.filter = 'none';
+  for (let k = 0; k < 9; k++) { const x = 190 + r() * 140, y = 560 + r() * 40, len = 60 + r() * 150, w = 3 + r() * 5;
+    const gr = f.createLinearGradient(0, y, 0, y + len); gr.addColorStop(0, 'rgba(110,4,7,0.95)'); gr.addColorStop(0.8, 'rgba(95,3,6,0.85)'); gr.addColorStop(1, 'rgba(80,2,4,0.6)');
+    f.fillStyle = gr; f.beginPath(); f.moveTo(x - w / 2, y); f.lineTo(x + w / 2, y); f.lineTo(x + w * 0.35, y + len); f.lineTo(x - w * 0.35, y + len); f.fill(); f.beginPath(); f.ellipse(x, y + len, w * 0.7, w * 0.9, 0, 0, 7); f.fill(); }
+  for (let k = 0; k < 70; k++) { const a = r() * 7, d = 170 + r() * 120; f.fillStyle = `rgba(110,4,7,${0.4 + r() * 0.5})`; f.beginPath(); f.arc(256 + Math.cos(a) * d * 0.7, 380 + Math.sin(a) * d, 0.8 + r() * 2.6, 0, 7); f.fill(); }
+  _hand = new THREE.CanvasTexture(fc); _hand.colorSpace = THREE.SRGBColorSpace; _hand.anisotropy = 8; return _hand;
 }
 /** a handprint decal on a wall / trunk: p = centre (just off the surface), ry / rx = facing, s = size (m, height of the print) */
 export const HandPrint: React.FC<{p: V3; ry?: number; rx?: number; rz?: number; s?: number; op?: number}> = ({p, ry = 0, rx = 0, rz = 0, s = 0.5, op = 1}) => {
   const m = useMemo(() => new THREE.MeshStandardMaterial({map: handTex(), transparent: true, roughness: 0.35, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4}), []);
   m.opacity = op; return <mesh position={p} rotation={[rx, ry, rz, 'YXZ']} material={m} receiveShadow><planeGeometry args={[s * 0.667, s]} /></mesh>;
 };
-/** fresh blood running down from a print: n thin runs that grow from y0 (the print's bottom) at u = seconds since they started */
+/** fresh blood running down from a print: thin wet runs (round, tapered, glossy) that crawl down from the print's bottom, each with a
+ *  heavier drop at its head; u = seconds since they started */
 export const Drips: React.FC<{p: V3; ry: number; u: number; s?: number}> = ({p, ry, u, s = 0.5}) => {
-  const m = useMemo(() => new THREE.MeshPhysicalMaterial({color: '#7a0608', roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.1}), []);
-  const runs = [[-0.09, 0.0, 0.9], [-0.02, 0.15, 1.3], [0.05, 0.05, 0.7], [0.11, 0.3, 1.1]];
-  const cs = Math.cos(ry), sn = Math.sin(ry);
-  return <group position={p} rotation={[0, ry, 0]}>{runs.map(([x, d, v], i) => { const L = Math.max(0, Math.min(0.6, (u - d) * 0.22 * v)); if (L < 0.005) return null;
-    return <group key={i}><mesh material={m} position={[x * s * 2, -s * 0.35 - L / 2, 0.006]}><boxGeometry args={[0.012, L, 0.006]} /></mesh>
-      <mesh material={m} position={[x * s * 2, -s * 0.35 - L, 0.008]}><sphereGeometry args={[0.011, 8, 6]} /></mesh></group>; })}</group>;
-  void cs; void sn;
+  const m = useMemo(() => new THREE.MeshPhysicalMaterial({color: '#5c0205', roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.05, sheen: 0.3, sheenColor: new THREE.Color('#ff3a3a')}), []);
+  const geo = useMemo(() => { const g = new THREE.CylinderGeometry(0.45, 1, 1, 10, 1, true); g.translate(0, -0.5, 0); g.scale(1, 1, 0.45); return g; }, []);
+  const drop = useMemo(() => { const g = new THREE.SphereGeometry(1, 12, 10); g.scale(1, 1.35, 0.55); return g; }, []);
+  const runs: [number, number, number, number][] = [[-0.04, 0.0, 0.9, 0.0022], [-0.012, 0.15, 1.3, 0.0017], [0.018, 0.05, 0.7, 0.0026], [0.042, 0.3, 1.1, 0.0015], [0.0, 0.45, 0.6, 0.0014]];
+  return <group position={p} rotation={[0, ry, 0]}>{runs.map(([x, d, v, w], i) => { const t = Math.max(0, u - d), L = 0.3 * (1 - Math.exp(-t * 0.5 * v)); if (L < 0.004) return null;
+    const y0 = -s * 0.36, wob = 0.004 * Math.sin(i * 3.1 + L * 20);
+    return <group key={i}><mesh material={m} geometry={geo} position={[x * s, y0, 0.002]} scale={[w, L, w]} rotation={[0, 0, wob]} />
+      <mesh material={m} geometry={drop} position={[x * s + wob * L, y0 - L, 0.003]} scale={w * 2.3} /></group>; })}</group>;
+};
+
+// ---------------------------------------------------------------- Kai's bedroom: Mom's low stool, the bedroom door with its thumb-turn lock
+/** a low round wooden stool (p = floor centre, h = seat height) */
+export const Stool: React.FC<{p: V3; h?: number}> = ({p, h = 0.33}) => {
+  const o = useMemo(() => { const g = new THREE.Group(), m = new THREE.MeshStandardMaterial({color: '#7a5a3a', roughness: 0.7});
+    const seat = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.19, 0.04, 24), m); seat.position.y = h - 0.02; g.add(seat);
+    for (let k = 0; k < 3; k++) { const a = k * 2.094, leg = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.022, h - 0.04, 8), m); leg.position.set(0.12 * Math.cos(a), (h - 0.04) / 2, 0.12 * Math.sin(a)); leg.rotation.set(0.12 * Math.sin(a), 0, -0.12 * Math.cos(a)); g.add(leg); }
+    g.traverse((q) => { q.castShadow = q.receiveShadow = true; }); return g; }, [h]);
+  return <primitive object={o} position={p} />;
+};
+/** the bedroom door, closed in its doorway (wall at x = -0.4, opening z 15.6 .. 16.6, floor y 3.5), a brass thumb-turn on the bedroom side.
+ *  turn = 0..1 (the lock turned) */
+export const BedroomDoor: React.FC<{turn?: number}> = ({turn = 0}) => {
+  const o = useMemo(() => { const g = new THREE.Group(), leaf = new THREE.MeshStandardMaterial({color: '#e8dcc4', roughness: 0.6}), brass = new THREE.MeshStandardMaterial({color: '#c8a050', metalness: 0.8, roughness: 0.3});
+    const d = new THREE.Mesh(new THREE.BoxGeometry(0.04, 2.08, 0.98), leaf); d.position.set(-0.4, 3.5 + 1.04, 16.1); g.add(d);
+    for (const [y, h] of [[4.95, 0.8], [3.95, 0.9]]) for (const z of [15.85, 16.35]) { const pnl = new THREE.Mesh(new THREE.BoxGeometry(0.012, h, 0.36), new THREE.MeshStandardMaterial({color: '#ddd0b6', roughness: 0.65})); pnl.position.set(-0.426, y, z); g.add(pnl); }
+    const knob = new THREE.Mesh(new THREE.SphereGeometry(0.035, 14, 10), brass); knob.position.set(-0.45, 3.5 + 0.95, 16.48); g.add(knob);
+    const plate = new THREE.Mesh(new THREE.BoxGeometry(0.01, 0.14, 0.07), brass); plate.position.set(-0.425, 3.5 + 1.15, 16.45); g.add(plate);
+    const turnG = new THREE.Group(); turnG.position.set(-0.44, 3.5 + 1.15, 16.45); const tab = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.06, 0.016), brass); turnG.add(tab);
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.02, 14), brass); hub.rotation.z = Math.PI / 2; hub.position.x = 0.01; turnG.add(hub); g.add(turnG);
+    g.traverse((q) => { q.castShadow = q.receiveShadow = true; }); return {g, turnG}; }, []);
+  o.turnG.rotation.x = turn * Math.PI / 2;
+  return <primitive object={o.g} />;
 };

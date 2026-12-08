@@ -102,6 +102,8 @@ export const HALL = {p: at(PI / 2, 11), ry: ryOut(PI / 2) + PI};
 export const HALL_CLOCK: V3 = (() => { const [x, , z] = at(PI / 2, 11 - 4.2); return [x, 8.6, z]; })();
 
 // ------------------------------------------------------------------ forest
+/** single trees taken out for a camera line (h_him: the trunks between the lens and him) */
+const CUT: [number, number][] = [[-28.50, -35.05], [-26.22, -32.22]];
 export type Pine = {x: number; y: number; z: number; s: number; h: number; lean: number; ry: number; dead: boolean; near: boolean};
 let _pines: Pine[] | null = null;
 export function pines(): Pine[] {
@@ -112,7 +114,9 @@ export function pines(): Pine[] {
       if (onRoad(x, z, 4) || pathD(x, z) < 2.6 || Math.hypot(x - OUT_GAP[0], z - OUT_GAP[1]) < 3.2 || CLEAR.some(([cx, cz, cr]) => Math.hypot(x - cx, z - cz) < cr)) { r(); r(); r(); r(); continue; }
       const big = r(), s = 0.75 + r() * 0.5, dead = r() < (near ? (d < 30 ? 0.22 : 0.16) : 0.06) && !onRoad(x, z, 10) && pathD(x, z) > 9;   // dead branches reach ~10 m: none over the roads / the path
       const hh = 16 + big * 18 + Math.min(8, d / 50); if (!dead && near && onRoad(x, z, 0.24 * hh * s * 0.62 * 1.15 - 1)) continue;   // no low boughs over the roads
-      o.push({x, y: hgt(x, z), z, s, h: hh, lean: (r() - 0.5) * (dead ? 0.16 : 0.07), ry: r() * 2 * PI, dead, near}); } };
+      const lean = (r() - 0.5) * (dead ? 0.16 : 0.07), ry = r() * 2 * PI;
+      if (CUT.some(([cx, cz]) => Math.hypot(x - cx, z - cz) < 0.3)) continue;   // removed AFTER all its random draws (the rest of the forest stays put)
+      o.push({x, y: hgt(x, z), z, s, h: hh, lean, ry, dead, near}); } };
   put(3.9, 0, 170, true); put(9.5, 170, 920, false);
   return (_pines = o);
 }

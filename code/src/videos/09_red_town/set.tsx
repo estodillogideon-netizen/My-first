@@ -11,7 +11,7 @@ import {shotAt} from '../../engine/core/clock';
 import type {Stage} from './stage';
 import {KAI, GIRL} from './cast';
 import {SHOT_REAL as RT} from './timeline';
-import {AppleCrate, HandPrint, Drips} from './props';
+import {AppleCrate, HandPrint, Drips, Stool, BedroomDoor} from './props';
 import * as Q from './places';
 import {todOf} from './look';
 
@@ -40,7 +40,10 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
     // ---------------------------------------------------------------- HOOK
     case 'h_town': case 'h_sign': case 'h_stop': return <World t={t} cam={cam} tod={tod} />;
     case 'h_him': return <><World t={t} cam={cam} tod={tod} mist={1.4} moon={0} /><RedCoat c={Q.himHook(t)} />
-      <pointLight position={[Q.HIM_SPOT[0] + 2, 6, Q.HIM_SPOT[2] + 6]} intensity={22} distance={16} decay={1.4} color="#8aa0e8" />
+      <pointLight position={[Q.HIM_SPOT[0] + 2, 6, Q.HIM_SPOT[2] + 6]} intensity={30} distance={16} decay={1.4} color="#8aa0e8" />
+      <pointLight position={[Q.HIM_SPOT[0] - 1, 9, Q.HIM_SPOT[2] - 11]} intensity={60} distance={30} decay={1.3} color="#5a78c8" />
+      <pointLight position={[Q.HIM_SPOT[0] + 7, 4, Q.HIM_SPOT[2] + 1]} intensity={14} distance={14} decay={1.4} color="#6a84c8" />
+      <pointLight position={[Q.HIM_SPOT[0] + 3.0, 3.2, Q.HIM_SPOT[2] + 9.6]} intensity={9} distance={9} decay={1.3} color="#7a90d0" />
       <pointLight position={[Q.HIM_SPOT[0] - 2.5, 3, Q.HIM_SPOT[2] - 2]} intensity={10} distance={8} decay={1.5} color="#ff6a50" /></>;
     case 'h_apples': return <><World t={t} cam={cam} tod={tod} /><AppleCrate p={Q.CRATE} ry={0.2} /><pointLight position={[0.7, 1.7, 9.4]} intensity={2.5} distance={4} decay={1.6} color="#ffd9a0" /></>;
     case 'h_shoes': { const x = Q.shoesX(t), kai: RobloxP = {who: KAI, p: [x, 0.1, Q.SHOES_Z - 0.35], ry: PI2, t, walk: (x - Q.SHOES_X0) / 0.5, stepLen: 0.5, stride: 1, blink: true, expr: 'smile'};
@@ -60,8 +63,15 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
       <pointLight position={[Q.MARK_P[0] - Math.sin(Q.MARK_RY) * -1.6, 2.4, Q.MARK_P[2] - Math.cos(Q.MARK_RY) * -1.6]} intensity={4} distance={5} decay={1.5} color="#ffc070" /></>;
     case 'm_blood': return <><World t={t} cam={cam} tod={tod} /><HandPrint p={Q.MARK_P} ry={Q.MARK_RY} s={0.5} /><Drips p={Q.MARK_P} ry={Q.MARK_RY} u={t - Q.PRESS0} />
       <pointLight position={[Q.MARK_P[0] + Math.sin(Q.MARK_RY) * 1.2, 2.3, Q.MARK_P[2] + Math.cos(Q.MARK_RY) * 1.2]} intensity={3} distance={4} decay={1.5} color="#ffc070" /></>;
-    case 'm_morning': case 'm_fourteen': return <><World t={t} cam={cam} tod={tod} lamps={0.3} mist={1.6} />{(n === 'm_morning' ? [Q.MARK_LOT] : Q.MARKED).map((L) => <HandPrint key={L.idx} p={Q.markOf(L)} ry={L.ry + Math.PI} s={0.5} />)}
+    case 'm_morning': case 'm_fourteen': return <><World t={t} cam={cam} tod={tod} lamps={0.3} mist={1.6} />{(n === 'm_morning' ? [Q.MARK_LOT] : Q.MARKED).map((L) => <HandPrint key={L.idx} p={Q.markOf(L)} ry={L.ry + Math.PI} s={n === 'm_fourteen' ? 0.85 : 0.5} />)}
       {n === 'm_morning' && <Drips p={Q.MARK_P} ry={Q.MARK_RY} u={9} />}</>;
+    // ---------------------------------------------------------------- Kai and Mom: the bedroom, the bandage, the lock
+    case 'k_promise': case 'k_woods': case 'k_hurt': case 'k_bandage': case 'k_lock': return <><World t={t} cam={cam} tod={tod} kai={{hall: 0.6, bed: 1.2}} mist={0.5} />
+      <Roblox c={Q.kaiBed(t, n)} />{n === 'k_lock' ? <Roblox c={Q.momLock(t)} /> : <><Stool p={Q.STOOL} h={Q.STOOL_H} /><Roblox c={Q.momStool(t, n)} /></>}
+      <BedroomDoor turn={n === 'k_lock' ? Q.lockTurn(t) : 0} />
+      <pointLight position={[-3.0, 5.6, 15.2]} intensity={3.5} distance={5} decay={1.5} color="#ffd6a0" />
+      <pointLight position={[-2.2, 5.0, 13.4]} intensity={1.6} distance={4} decay={1.6} color="#8aa0d8" />
+      <pointLight position={[-4.45, 5.05, 15.05]} intensity={1.4} distance={2.2} decay={1.5} color="#ffd2a0" />{/* Mom's face (the bedside lamp side) */}</>;
     default: return <World t={t} cam={cam} tod={tod} />;
   }
 };

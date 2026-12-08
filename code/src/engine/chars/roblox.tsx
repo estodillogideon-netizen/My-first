@@ -1233,10 +1233,10 @@ function solveHands(rig: Rig, c: RobloxP) {
 
 /** world position of a named point on a posed character: 'earL' | 'earR' | 'head' | 'handL' | 'handR' | 'palmL' | 'palmR' | 'chest' */
 const PROBES = new Map<string, Rig>();
-export function robloxPoint(c: RobloxP, name: 'earL' | 'earR' | 'head' | 'handL' | 'handR' | 'palmL' | 'palmR' | 'chest', space: 'world' | 'local' = 'world'): V3 {
+export function robloxPoint(c: RobloxP, name: 'earL' | 'earR' | 'head' | 'handL' | 'handR' | 'palmL' | 'palmR' | 'chest' | 'kneeL' | 'kneeR', space: 'world' | 'local' = 'world'): V3 {
   let rig = PROBES.get(c.who); if (!rig) { rig = buildRoblox(c.who, 'blank'); PROBES.set(c.who, rig); }
   poseRoblox(rig, c);
-  const obj = name === 'earL' || name === 'earR' ? rig.head.getObjectByName(name)! : name === 'head' ? rig.head : name === 'chest' ? rig.chest
+  const obj = name === 'kneeL' || name === 'kneeR' ? rig.shin[name === 'kneeL' ? 0 : 1] : name === 'earL' || name === 'earR' ? rig.head.getObjectByName(name)! : name === 'head' ? rig.head : name === 'chest' ? rig.chest
     : rig.hand[name.endsWith('L') ? 0 : 1].getObjectByName(name.startsWith('palm') ? 'palm' : 'grip')!;
   const v = rsPos(rig, obj).multiplyScalar(rig.s.stud); if (space === 'local') return [v.x, v.y, v.z];
   v.applyAxisAngle(new THREE.Vector3(0, 1, 0), c.ry).add(new THREE.Vector3(...c.p)); return [v.x, v.y, v.z];

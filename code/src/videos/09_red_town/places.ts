@@ -61,3 +61,34 @@ export const printOp = (t: number) => sm((t - PRESS0 - 0.1) / 0.2);
 /** the 14 marked houses (m_fourteen): Edge Road lots near Kai's, both ways (+ the Hales') */
 export const MARKED = lots().filter((L) => L.ring === 'edge').sort((a, b) => Math.abs(a.th + PI / 2) - Math.abs(b.th + PI / 2)).slice(0, 15).filter((L) => L.idx !== 4).slice(0, 14);
 export const markOf = (L: ReturnType<typeof lots>[number]): V3 => lotFront(L, MARK_U, MARK_Y, 0.03);
+
+// ---------------------------------------------------------------- Kai and Mom (24.6 - 33.0): his bedroom upstairs, every night
+// Kai sits on the edge of his bed (faces +x), Mom on a low stool in front of his left knee, winding the gauze. The bedroom door (x -0.4) is locked.
+import type {RobloxP} from '../../engine/chars/roblox';
+import {robloxPoint, sitHeight} from '../../engine/chars/roblox';
+import {KAI, MOM} from './cast';
+export const BED_SEAT = 3.5 + 0.55, STOOL_H = 0.33;
+export const KAI_BED: V3 = [-4.5, BED_SEAT - sitHeight(KAI), 15.55];
+export const STOOL: V3 = [-3.75, 3.5, 16.1];
+const kaiBed0: RobloxP = {who: KAI, p: KAI_BED, ry: PI / 2, sit: 1, sitFix: true};
+export const KNEE_L = robloxPoint(kaiBed0, 'kneeL'), KNEE_R = robloxPoint(kaiBed0, 'kneeR');
+/** the middle of the gauze on his RIGHT shin (just under the knee): Mom sits on that side, so both faces turn to the window-side cameras */
+export const GAUZE: V3 = [KNEE_R[0] + 0.02, KNEE_R[1] - 0.09, KNEE_R[2]];
+export const MOM_RY = yawTo(STOOL, GAUZE);
+/** Mom's quote (she says it, the narrator's words): "Never go into the woods. And never, ever get hurt." */
+export const QUOTE0 = R.k_woods - 0.5, QUOTE1 = R.k_bandage;
+export const kaiBed = (t: number, n: string): RobloxP => ({...kaiBed0, t, blink: true, idle: 0.6, expr: n === 'k_hurt' ? 'worried' : n === 'k_promise' ? 'neutral' : 'sad',
+  look: n === 'k_lock' ? -0.9 : 0.25, nod: n === 'k_bandage' ? 0.35 : 0.12});
+export const momStool = (t: number, n: string): RobloxP => { const wind = n === 'k_bandage' ? t - R.k_bandage : 0, a = wind * 4.2;
+  const hands = n === 'k_bandage' ? {l: [GAUZE[0] + 0.07 * Math.cos(a), GAUZE[1] + 0.04 * Math.sin(a), GAUZE[2] - 0.07] as V3, r: [GAUZE[0] + 0.07 * Math.cos(a + 2.4), GAUZE[1] + 0.03 * Math.sin(a + 2.4), GAUZE[2] + 0.08] as V3, k: 1, space: 'world' as const}
+    : {l: [KNEE_L[0] + 0.05, KNEE_L[1] + 0.05, KNEE_L[2]] as V3, r: [KNEE_R[0] + 0.05, KNEE_R[1] + 0.05, KNEE_R[2] + 0.02] as V3, k: 1, space: 'world' as const};
+  return {who: MOM, p: STOOL, ry: MOM_RY, sit: 1, sitFix: true, t, blink: true, idle: 0.6, lean: n === 'k_bandage' ? 0.45 : 0.25, nod: n === 'k_bandage' ? 0.4 : -0.1,
+    expr: n === 'k_bandage' ? 'neutral' : 'angry', talk: talkAt(t, QUOTE0, QUOTE1), hands}; };
+export const MOM_HEAD = robloxPoint(momStool(R.k_woods + 0.5, 'k_woods'), 'head');
+export const KAI_HEAD = robloxPoint(kaiBed(R.k_promise, 'k_promise'), 'head');
+/** k_lock: the bedroom door (doorway at x = -0.4, z 15.6 .. 16.6); the thumb-turn on the inside, Mom's hand turns it */
+export const LOCK: V3 = [-0.5, 3.5 + 1.15, 16.45];
+export const lockTurn = (t: number) => sm((t - R.k_lock - 0.15) / 0.3);
+export const momLock = (t: number): RobloxP => { const k = sm((t - R.k_lock + 0.3) / 0.35);
+  return {who: MOM, p: [-0.9, 3.5, 16.85], ry: PI / 2 + 0.25, t, idle: 0.4, expr: 'neutral', look: 0.5,
+    hands: {l: {at: [LOCK[0] - 0.06, LOCK[1], LOCK[2] + 0.02], palm: [1, 0, 0], fingers: [0, 1, 0]}, kl: k, space: 'world'}}; };
