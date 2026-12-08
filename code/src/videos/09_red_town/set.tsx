@@ -22,10 +22,10 @@ type P = {d: unknown; f: number; st: Stage; cam: THREE.Vector3; vel: (THREE.Vect
 /** no red in Kai's house either (the rusty coat on the hooks, the hall rug, the desk chair) */
 const KAI_TINT: Record<string, string> = {'paint:#b5543c': '#5a6248', krug: '#a88a3a', 'paint:#e0453a': '#d8b040', door: '#3a4a3a'};
 /** the whole outdoor world for a time of day. lamps = street lights on (0..1); mist = ground fog amount */
-const World: React.FC<{t: number; cam: THREE.Vector3; tod: Tod; kai?: KaiHouseP; lamps?: number; mist?: number; siren?: number}> = ({t, cam, tod, kai = {}, lamps, mist = 1, siren = 0}) => {
+const World: React.FC<{t: number; cam: THREE.Vector3; tod: Tod; kai?: KaiHouseP; lamps?: number; mist?: number; siren?: number; moon?: number}> = ({t, cam, tod, kai = {}, lamps, mist = 1, siren = 0, moon = 1}) => {
   const eve = tod === 'rbxeve', lk = lamps ?? (eve ? 0.75 : 1);
   return <>
-    {eve ? <DuskSky cam={cam} /> : <NightSky cam={cam} />}
+    {eve ? <DuskSky cam={cam} /> : <NightSky cam={cam} moon={moon} />}
     <RedTown /><RForest /><RGlows k={lk} /><RLamps at={cam} n={6} k={lk} />
     <KaiHouse t={t} hall={1} bed={0.5} porchL={1} tint={KAI_TINT} {...kai} />
     {mist > 0 && <RMist cam={cam} t={t} r={210} r0={EDGE.r + 8} n={260} op={(eve ? 0.09 : 0.14) * mist} col={eve ? '#b08a9a' : '#6a7aa8'} />}
@@ -39,10 +39,10 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
   switch (n) {
     // ---------------------------------------------------------------- HOOK
     case 'h_town': case 'h_sign': case 'h_stop': return <World t={t} cam={cam} tod={tod} />;
-    case 'h_him': return <><World t={t} cam={cam} tod={tod} mist={1.4} /><RedCoat c={Q.himHook(t)} />
+    case 'h_him': return <><World t={t} cam={cam} tod={tod} mist={1.4} moon={0} /><RedCoat c={Q.himHook(t)} />
       <pointLight position={[Q.HIM_SPOT[0] + 2, 6, Q.HIM_SPOT[2] + 6]} intensity={22} distance={16} decay={1.4} color="#8aa0e8" />
       <pointLight position={[Q.HIM_SPOT[0] - 2.5, 3, Q.HIM_SPOT[2] - 2]} intensity={10} distance={8} decay={1.5} color="#ff6a50" /></>;
-    case 'h_apples': return <><World t={t} cam={cam} tod={tod} /><AppleCrate p={Q.CRATE} ry={0.2} /></>;
+    case 'h_apples': return <><World t={t} cam={cam} tod={tod} /><AppleCrate p={Q.CRATE} ry={0.2} /><pointLight position={[0.7, 1.7, 9.4]} intensity={2.5} distance={4} decay={1.6} color="#ffd9a0" /></>;
     case 'h_shoes': { const x = Q.shoesX(t), kai: RobloxP = {who: KAI, p: [x, 0.1, Q.SHOES_Z - 0.35], ry: PI2, t, walk: (x - Q.SHOES_X0) / 0.5, stepLen: 0.5, stride: 1, blink: true, expr: 'smile'};
       const girl: RobloxP = {who: GIRL, p: [x + 0.7, 0.1, Q.SHOES_Z + 0.4], ry: PI2, t, walk: (x + 0.7 - Q.SHOES_X0) / 0.48, stepLen: 0.48, stride: 1, blink: true, expr: 'smile'};
       return <><World t={t} cam={cam} tod={tod} /><Roblox c={kai} /><Roblox c={girl} /></>; }

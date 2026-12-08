@@ -27,7 +27,7 @@ export const outWalk = (t: number) => Math.max(0, t - R.h_out + 0.6) * OUT_V;
 export const himOut = (t: number): RedCoatP => { const w = outWalk(t), turn = sm((t - R.h_out - 0.5) / 0.7);
   return {p: [OUT_GAP[0] + 0.15 * w, 0, OUT_GAP[1] - 2.2 + w], ry: 0.12, t, walk: w, stride: 1, hunch: 0.65, lean: 0.05, head: [0.55 * turn, 0.05, 0.12 * turn], breath: 0.6, eyes: 1, armL: {curl: 0.45}, armR: {curl: 0.6}}; };
 /** the kids' walk (h_shoes): along the sidewalk in front of the houses west of Kai's, walking +x */
-export const SHOES_Z = 5.25, SHOES_X0 = -9.5, SHOES_V = 1.15;
+export const SHOES_Z = 5.25, SHOES_X0 = -9.0, SHOES_V = 0.7;
 export const shoesX = (t: number) => SHOES_X0 + (t - R.h_shoes + 0.4) * SHOES_V;
 /** the crate of yellow apples on Kai's porch (h_apples) */
-export const CRATE: V3 = [2.1, 0.5, 10.75];
+export const CRATE: V3 = [0.0, 0.5, 10.35];

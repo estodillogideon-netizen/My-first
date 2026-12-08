@@ -50,7 +50,7 @@ export const WOODS_PATH: [number, number][] = [[-3, -6.5], [-4, -16], [-7, -28],
 /** the gap in the tree line where HE steps out onto Edge Road (h_out) */
 export const OUT_GAP: [number, number] = [-26, -15];
 /** small clearings where he stands (no tree trunk through him): [x, z, radius] */
-export const CLEAR: [number, number, number][] = [[-30, -40, 3.2], [-12, -70, 3.5], [-4, -96, 3.5]];
+export const CLEAR: [number, number, number][] = [[-30, -40, 3.2], [-12, -70, 3.5], [-4, -96, 3.5], [79, 134, 6.5], [62, 150, 5]];   // + no pines leaning into the town-sign shot
 const segD = (x: number, z: number, a: [number, number], b: [number, number]) => { const dx = b[0] - a[0], dz = b[1] - a[1], u = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz))); return Math.hypot(x - a[0] - dx * u, z - a[1] - dz * u); };
 export const pathD = (x: number, z: number) => { let m = 1e9; for (let i = 0; i + 1 < WOODS_PATH.length; i++) m = Math.min(m, segD(x, z, WOODS_PATH[i], WOODS_PATH[i + 1])); return m; };
 const onRoad = (x: number, z: number, m = 0) => { const r = rOf(x, z), th = thOf(x, z);
@@ -109,9 +109,10 @@ export function pines(): Pine[] {
   const put = (step: number, d0: number, d1: number, near: boolean) => {
     for (let gx = -1000; gx < 1000; gx += step) for (let gz = -930; gz < 1070; gz += step) { const x = gx + r() * step, z = gz + r() * step, d = outside(x, z);
       if (d < d0 || d >= d1 || rOf(x, z) > 1000) { r(); r(); r(); r(); continue; }
-      if (onRoad(x, z, 1) || pathD(x, z) < 2.6 || Math.hypot(x - OUT_GAP[0], z - OUT_GAP[1]) < 3.2 || CLEAR.some(([cx, cz, cr]) => Math.hypot(x - cx, z - cz) < cr)) { r(); r(); r(); r(); continue; }
-      const big = r(), s = 0.75 + r() * 0.5, dead = r() < (near ? (d < 30 ? 0.22 : 0.16) : 0.06) && !onRoad(x, z, 6) && pathD(x, z) > 7;   // dead branches reach ~8 m: none over the roads / the path
-      o.push({x, y: hgt(x, z), z, s, h: 16 + big * 18 + Math.min(8, d / 50), lean: (r() - 0.5) * (dead ? 0.16 : 0.07), ry: r() * 2 * PI, dead, near}); } };
+      if (onRoad(x, z, 4) || pathD(x, z) < 2.6 || Math.hypot(x - OUT_GAP[0], z - OUT_GAP[1]) < 3.2 || CLEAR.some(([cx, cz, cr]) => Math.hypot(x - cx, z - cz) < cr)) { r(); r(); r(); r(); continue; }
+      const big = r(), s = 0.75 + r() * 0.5, dead = r() < (near ? (d < 30 ? 0.22 : 0.16) : 0.06) && !onRoad(x, z, 10) && pathD(x, z) > 9;   // dead branches reach ~10 m: none over the roads / the path
+      const hh = 16 + big * 18 + Math.min(8, d / 50); if (!dead && near && onRoad(x, z, 0.24 * hh * s * 0.62 * 1.15 - 1)) continue;   // no low boughs over the roads
+      o.push({x, y: hgt(x, z), z, s, h: hh, lean: (r() - 0.5) * (dead ? 0.16 : 0.07), ry: r() * 2 * PI, dead, near}); } };
   put(3.9, 0, 170, true); put(9.5, 170, 920, false);
   return (_pines = o);
 }
