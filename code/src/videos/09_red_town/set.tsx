@@ -11,7 +11,9 @@ import {shotAt} from '../../engine/core/clock';
 import type {Stage} from './stage';
 import {KAI, GIRL} from './cast';
 import {SHOT_REAL as RT} from './timeline';
-import {AppleCrate, HandPrint, Drips, Stool, BedroomDoor, Log, PrintField, BloodDrop} from './props';
+import {AppleCrate, HandPrint, Drips, Stool, BedroomDoor, Log, PrintField, BloodDrop, Bench, HairLeaves, Strip, Blob, DripFall} from './props';
+import {HungCoat, LooseMask} from '../../engine/chars/redcoat';
+import {robloxPoint} from '../../engine/chars/roblox';
 import {RDog} from '../../engine/kits/lightsout/props';
 import * as Q from './places';
 import {todOf} from './look';
@@ -104,6 +106,34 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
         <pointLight position={[him.p[0] - 1.5, 4.5, him.p[2] - 3]} intensity={18} distance={12} decay={1.4} color="#8aa0e8" /></>; }
     case 'd_run': return <><World t={t} cam={cam} tod={tod} mist={1.4} /><Roblox c={Q.kaiBack(t)} />
       <pointLight position={[Q.kaiBack(t).p[0] + 1.5, 3, Q.BACK_Z + 4]} intensity={6} distance={9} decay={1.5} color="#ffc890" /></>;
+    // ---------------------------------------------------------------- THE ENDING: the front door, then the hall
+    case 'o_door': case 'o_leaves': { const mom = Q.momDoor(t), mh = robloxPoint(mom, 'head');
+      return <><World t={t} cam={cam} tod={tod} kai={{door: Q.doorAng(t), hall: 1, porchL: 0.8, bed: 0.3}} /><Roblox c={Q.kaiPorch(t)} /><Roblox c={mom} />
+        <HairLeaves p={mh} ry={mom.ry as number} s={1.1} />
+        <pointLight position={[0.3, 2.3, 13.9]} intensity={4} distance={5} decay={1.5} color="#ffc890" />
+        <pointLight position={[-0.4, 1.6, 12.1]} intensity={1.2} distance={2.2} decay={1.5} color="#ffd8b0" />
+        <pointLight position={[1.6, 2.2, 9.6]} intensity={3} distance={5} decay={1.5} color="#8aa0e0" /></>; }
+    case 'o_fix': case 'o_peel': case 'o_touch': case 'o_smell': case 'o_saw': case 'o_hand': case 'o_yellow': case 'o_everyone': case 'o_but': case 'o_fourteen': case 'o_found':
+    case 'o_last': case 'o_hook': case 'o_coat': case 'o_table': case 'o_mask': case 'o_smile': {
+      const mom = Q.momHall(t, n), kai = Q.kaiHall(t, n), mh = robloxPoint(mom, 'head'), hr = robloxPoint(mom, 'handR'), hl = robloxPoint(mom, 'handL');
+      const dim = Q.sm((t - RT.o_last) / 2.2), after = (k: string) => t >= RT[k];
+      const peel = Q.sm((t - RT.o_peel - 0.2) / 0.9), scratch = after('o_hand');
+      return <><World t={t} cam={cam} tod={tod} kai={{door: 0, hall: 1 - 0.55 * dim, porchL: 0.8, bed: 0.3}} />
+        <Bench p={Q.BENCH} /><Stool p={Q.STOOL2} /><Roblox c={kai} /><Roblox c={mom} /><HairLeaves p={mh} ry={mom.ry as number} s={1.1} />
+        <Blob p={Q.BLOOD_H} r={0.05} flat={0.35} /><Strip a={[Q.BLOOD_H[0] + 0.02, Q.BLOOD_H[1] - 0.01, Q.BLOOD_H[2] - 0.02]} b={[Q.BLOOD_H[0] + 0.07, Q.BLOOD_H[1] - 0.2, Q.BLOOD_H[2] - 0.03]} w={0.016} col="#6a0205" gloss />
+        {n === 'o_peel' && peel > 0.02 && <Strip a={[Q.BLOOD_H[0] + 0.01, Q.BLOOD_H[1] + 0.01, Q.BLOOD_H[2] - 0.03]} b={[hr[0] - 0.03, hr[1], hr[2]]} w={0.045} />}
+        {(after('o_touch') && t > RT.o_touch + 0.4 && !after('o_saw')) && <Blob p={[hr[0] - 0.07, hr[1] - 0.02, hr[2]]} r={0.016} />}
+        {scratch && <Strip a={[hl[0] - 0.075, hl[1] + 0.05, hl[2] - 0.045]} b={[hl[0] - 0.075, hl[1] - 0.04, hl[2] + 0.05]} w={0.018} col="#f0c818" gloss />}
+        {n === 'o_yellow' && <BloodDrop p={[hl[0] - 0.08, hl[1] - 0.04, hl[2] + 0.04]} u={t - RT.o_yellow - 0.05} len={0.12} col="#e0b810" />}
+        <group position={Q.HOOK4} scale={0.85}><HungCoat p={[0, 0, 0]} ry={-PI2} /></group>
+        {[[0, 1.3, 13.2], [0.37, 1.36, 13.42], [0.71, 1.31, 13.3]].map(([o, x, z], i) => <DripFall key={i} p={[x, Q.FL + 0.12, z]} t={t} off={o} floor={Q.FL} every={1.05} />)}
+        <Blob p={[1.32, Q.FL + 0.002, 13.3]} r={0.16} flat={0.012} />
+        <group position={Q.MASK_T} rotation={[0, PI2, 0]}><LooseMask p={[0, 0, 0]} rot={[-0.3, 0, 0]} s={0.8} /></group>
+        <pointLight position={[-1.3, 1.75, 13.15]} intensity={2.2 - 0.8 * dim} distance={3.5} decay={1.5} color="#ffc070" />
+        <pointLight position={[0.2, 1.4, 14.9]} intensity={1.6} distance={3} decay={1.5} color="#ffd8b0" />
+        {after('o_hook') && <pointLight position={[0.6, 2.0, 13.9]} intensity={3 * Q.sm((t - RT.o_hook) / 0.8)} distance={2.6} decay={1.5} color="#ffd8c0" />}
+        {after('o_table') && <pointLight position={[-0.7, 1.75, 12.6]} intensity={2.5 * Q.sm((t - RT.o_table) / 0.6)} distance={1.8} decay={1.5} color="#ffe0c0" />}
+        <pointLight position={[0.4, 0.75, 13.9]} intensity={0.9 * dim} distance={2} decay={1.5} color="#ff9060" /></>; }
     default: return <World t={t} cam={cam} tod={tod} />;
   }
 };

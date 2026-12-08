@@ -175,3 +175,43 @@ export const PRINTS: PrintSpot[] = (() => { const out: PrintSpot[] = [], E = new
     for (let k = 0; k < n; k++) { const y = 0.9 + rnd() * 2.3, u = y / q.h, rad = (0.03 - 0.02 * Math.min(1, u / trunkH)) * q.h * q.s * W + 0.012, a = face + (rnd() - 0.5) * 2.2;
       A.set(0, y + 0.3, 0).applyQuaternion(Q4); out.push({p: [q.x + A.x + Math.sin(a) * rad, q.y - 0.3 + A.y, q.z + A.z + Math.cos(a) * rad], ry: a, rz: (rnd() - 0.5) * 0.9, s: 0.36 + rnd() * 0.16}); } }
   return out; })();
+
+// ---------------------------------------------------------------- the ending (60.4 - end): Kai's front door, then the HALL. Kai on a bench against the
+// left wall (beside the console, which holds the mask), Mom on the stool facing him; the coat hooks on the right wall behind her (the free 4th hook holds HIS coat).
+export const FL = 0.5;
+export const DOOR0 = R.o_door + 0.35;
+export const doorAng = (t: number) => -1.5 * sm((t - DOOR0) / 0.75);
+const pant = (t: number, k = 1) => k * (0.32 + 0.22 * Math.sin(t * 8.5));
+export const kaiPorch = (t: number): RobloxP => ({who: KAI_RIP, p: [-0.15, FL, 10.95], ry: 0.08, t, blink: true, idle: 1, expr: 'scared', talk: pant(t, 0.7), nod: -0.05 + 0.04 * Math.sin(t * 8.5)});
+export const momDoor = (t: number): RobloxP => { const k = sm((t - DOOR0 + 0.1) / 0.6);
+  return {who: MOM, p: [0.22, FL, 13.15 - 0.35 * k], ry: PI, t, blink: true, idle: 1, expr: 'neutral', talk: pant(t), lean: 0.12 + 0.05 * Math.sin(t * 8.5), nod: 0.05 * Math.sin(t * 8.5 + 1)}; };
+export const BENCH: V3 = [-1.22, FL, 13.95];
+export const STOOL2: V3 = [-0.4, FL, 13.52];
+export const KAI_HALL: V3 = [-1.2, FL + 0.33 - sitHeight(KAI_RIP), 13.95];
+const kaiHall0: RobloxP = {who: KAI_RIP, p: KAI_HALL, ry: PI / 2, sit: 1, sitFix: true};
+export const KNEE_H = robloxPoint(kaiHall0, 'kneeL');
+export const BLOOD_H: V3 = [KNEE_H[0] + 0.07, KNEE_H[1] + 0.08, KNEE_H[2]];   // the cut, on the front of the left knee (toward Mom)
+const MOMQ = [[62.9, 65.0], [72.4, 75.3], [75.5, 80.75]];
+const momTalk = (t: number) => MOMQ.reduce((a, [x, y]) => Math.max(a, talkAt(t, x, y)), 0);
+export const kaiHall = (t: number, n: string): RobloxP => ({...kaiHall0, t, blink: true, idle: 0.7,
+  expr: ['o_fix', 'o_peel', 'o_touch', 'o_smell', 'o_but', 'o_fourteen', 'o_found'].includes(n) ? 'worried' : 'scared',
+  nod: n === 'o_peel' || n === 'o_touch' ? 0.35 : 0.05, look: n === 'o_table' || n === 'o_mask' ? -1.2 : n === 'o_hook' || n === 'o_coat' ? 0.25 : 0});
+export const HAND_UP0 = R.o_hand + 0.1;
+export const momHall = (t: number, n: string): RobloxP => {
+  const base: RobloxP = {who: MOM, p: STOOL2, ry: yawTo(STOOL2, BLOOD_H), sit: 1, sitFix: true, t, blink: n !== 'o_smell', idle: 0.7, lean: 0.2, nod: 0.05, talk: momTalk(t), expr: 'smile'};
+  const head = robloxPoint({...base, t: 0}, 'head');
+  if (n === 'o_peel') { const k = sm((t - R.o_peel - 0.2) / 0.9);
+    return {...base, lean: 0.34, nod: 0.45, expr: 'neutral', hands: {r: [BLOOD_H[0] + 0.05 + 0.3 * k, BLOOD_H[1] + 0.02 + 0.18 * k, BLOOD_H[2] - 0.04], l: [KNEE_H[0] + 0.04, KNEE_H[1] - 0.12, KNEE_H[2] + 0.08], k: 1, space: 'world'}}; }
+  if (n === 'o_touch') { const k = sm((t - R.o_touch - 0.05) / 0.45);
+    return {...base, lean: 0.36, nod: 0.45, expr: 'neutral', hands: {r: [BLOOD_H[0] + 0.02 + 0.2 * (1 - k), BLOOD_H[1] - 0.1 + 0.22 * (1 - k), BLOOD_H[2]], k: 1, space: 'world'}}; }
+  if (n === 'o_smell') { const k = sm((t - R.o_smell + 0.05) / 0.5);
+    const a: V3 = [BLOOD_H[0] + 0.04, BLOOD_H[1], BLOOD_H[2]], b: V3 = [head[0] - 0.2, head[1] - 0.12, head[2] - 0.02];
+    return {...base, lean: 0.25 - 0.1 * k, nod: -0.1 * k, expr: k > 0.6 ? 'sleep' : 'neutral', hands: {r: [lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k)], k: 1, space: 'world'}}; }
+  if (n === 'o_hand' || n === 'o_yellow' || n === 'o_saw') { const k = n === 'o_saw' ? 0 : sm((t - HAND_UP0) / 0.6);
+    return {...base, expr: 'neutral', hands: {l: [lerp(STOOL2[0] - 0.12, STOOL2[0] - 0.34, k), lerp(FL + 0.62, FL + 0.98, k), lerp(STOOL2[2] + 0.18, STOOL2[2] + 0.12, k)], kl: 1, space: 'world'}}; }
+  if (n === 'o_last' || n === 'o_hook' || n === 'o_coat' || n === 'o_table' || n === 'o_mask' || n === 'o_smile') return {...base, expr: 'grin', lean: 0.3, nod: -0.05};
+  if (n === 'o_fix') return {...base, expr: 'smile', lean: 0.25 + 0.1 * sm((t - R.o_fix - 1) / 1)};
+  return base; };
+/** the coat on the 4th hook (right wall x 1.5, z 13.31), the mask on the console (left wall, x -1.3, top y FL + 0.875) */
+export const HOOK4: V3 = [1.4, FL + 1.66, 13.31];
+export const MASK_T: V3 = [-1.3, FL + 0.875 + 0.13, 12.58];

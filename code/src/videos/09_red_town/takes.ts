@@ -28,6 +28,26 @@ export const SUBJ: Record<string, (t: number) => [V3, number]> = {
   kaiBack: (t) => [up(Q.kaiBack(t).p, 0.85), rOf(3.6, 40)],
 };
 const DONE: Take[] = [
+  // ---------------------------------------------------------------- THE ENDING (the front door, then the hall)
+  KD('o_door', 'over his shoulder on the porch: the door swings in, Mom in the warm hall light, out of breath', [0.2, 1.6, 12.75], 3.12, 174.2, 14.5, 36, {push: 1.12, crane: 3, arc: -4}),
+  KD('o_leaves', 'CU, a little high, drifting round: dead leaves in her hair', [0.22, 2.08, 12.72], 1.25, 161.2, 22.3, 36, {push: 1.06, arc: 14}),
+  KD('o_fix', 'the hall, two-shot from the stairs: Kai on the bench, Mom on the stool reaching for his knee. Let me fix that.', [-0.8, 1.3, 13.8], 1.85, 9.7, 12.2, 42, {push: 1.08, arc: -14}),
+  KD('o_peel', 'CU high: her fingers peel the bandage off the cut', [-0.8, 1.1, 13.8], 1.35, 0.0, 22.0, 40, {push: 1.12, arc: 8}),
+  KD('o_touch', 'ECU: her fingertip in his blood', [-0.85, 1.05, 13.8], 1.15, 22.0, 34.0, 40, {push: 1.1, arc: -8}),
+  KD('o_smell', 'CU profile: she lifts the red fingertip to her nose, eyes closing', [-0.55, 1.65, 13.6], 1.5, -22.4, 9.3, 40, {push: 1.1, arc: -8}),
+  KD('o_saw', 'snap CU: Kai sees', [-1.2, 1.57, 13.95], 1.6, 54.8, 4.4, 40, {push: 1.2, arc: 0}),
+  KD('o_hand', 'his POV: her hand, a thorn scratch across the back of it', [-0.65, 1.46, 13.7], 0.75, -121.6, 6.7, 40, {push: 1.08, crane: -4}),
+  KD('o_yellow', 'ECU: the scratch bleeds YELLOW, a drop runs', [-0.73, 1.43, 13.72], 0.5, -126.1, 8.7, 36, {push: 1.06, crane: -8}),
+  KD('o_everyone', 'over Kai: Mom, soft, smiling. Everyone in this town bleeds yellow', [-0.53, 1.71, 13.6], 1.8, -40.0, 20.1, 38, {push: 1.12, arc: 4}),
+  KD('o_but', 'low CU, tilted: Kai. Everyone but you.', [-1.2, 1.55, 13.95], 1.4, 52.4, -23.1, 40, {push: 1.08, roll: 5, roll1: 7}),
+  KD('o_fourteen', 'Mom single, slow arc: fourteen houses, fourteen humans', [-0.53, 1.68, 13.6], 1.5, -81.0, 20, 40, {push: 1.06, arc: -10, crane: 4, roll: 2}),
+  KD('o_found', 'low angle up at her: I found them all', [-0.53, 1.7, 13.6], 1.3, -20, -28, 40, {push: 1.1, arc: 6}),
+  KD('o_last', 'ECU on her grin, creeping in, the light going down: I kept you for last', [-0.6, 1.7, 13.62], 1.0, -15.1, 2.5, 38, {push: 1.15, roll: 3, roll1: 6}),
+  KD('o_hook', 'over Kai, past her head: on the hook, a long red coat', [1.4, 1.35, 13.31], 2.69, -70.8, 13.1, 46, {push: 1.1, arc: 0}),
+  KD('o_coat', 'CU on the hem, tilting down: still wet, it drips', [1.33, 0.85, 13.3], 1.6, -112.6, 18.9, 40, {push: 1.06, crane: -14}),
+  KD('o_table', 'swing round to the console: on the table', [-1.3, 1.5, 12.58], 0.89, 65.0, 14.1, 40, {push: 1.1, arc: 20}),
+  KD('o_mask', 'CU: a white mask', [-1.3, 1.5, 12.58], 0.5, 87.5, 14.9, 38, {push: 1.1, arc: -6}),
+  KD('o_smile', 'dolly zoom on the carved smile: Smiling.', [-1.27, 1.46, 12.58], 0.36, 90.0, 7.1, 36, {push: 1.0, fov1: 22, arc: 0}),
   // ---------------------------------------------------------------- HOOK
   KD('h_town', 'drone, high: Ambervale — a ring of yellow houses glowing in a black forest, the sunset behind the trees; slow descending arc', [0, 22, 72], 215, 56.6, 17.0, 42, {push: 1.07, arc: -6, crane: -2}),
   KD('h_sign', 'on the only road in, low: the town sign AMBERVALE / NO RED, the town lights behind it', [66.6, 2.4, 129.5], 12.8, 23.2, -3.5, 40, {push: 1.07, arc: 4}),
@@ -77,6 +97,6 @@ const DONE: Take[] = [
 ];
 // the rest of the story: placeholder wide on Edge Road until it is staged
 export const TAKES: Take[] = Object.keys(R).sort((a, b) => R[a] - R[b]).map((n) => DONE.find((d) => d.name === n) ?? T(n, 'placeholder', K(R[n], [P(0, 6, -6, 9)], 'WS', 180, 6, 40, {push: 1.03})));
-export const KICKS: Kick[] = [{t: Q.FALL0 + 0.3, a: 0.4, z: 0.03}, {t: Q.CRACK + 0.02, a: 0.25, z: 0.02}, ...Q.SNIFFS.slice(1).map((t) => ({t, a: 0.12, z: 0.015}))];
+export const KICKS: Kick[] = [{t: R.o_saw + 0.05, a: 0.2, z: 0.03}, {t: Q.FALL0 + 0.3, a: 0.4, z: 0.03}, {t: Q.CRACK + 0.02, a: 0.25, z: 0.02}, ...Q.SNIFFS.slice(1).map((t) => ({t, a: 0.12, z: 0.015}))];
 export const WHIPS: Whip[] = [];
 export const FLASHES: Flash[] = [];

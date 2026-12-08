@@ -114,9 +114,43 @@ export const PrintField: React.FC<{spots: {p: V3; ry: number; rz: number; s: num
   o.m.opacity = op; return <primitive object={o.im} />;
 };
 /** a drop of blood rolling down from the cut (p = start, u = seconds since it started, dir = down the shin, len = how far it goes) */
-export const BloodDrop: React.FC<{p: V3; u: number; len?: number}> = ({p, u, len = 0.16}) => {
-  const m = useMemo(() => new THREE.MeshPhysicalMaterial({color: '#6a0205', roughness: 0.1, clearcoat: 1, clearcoatRoughness: 0.05}), []);
+export const BloodDrop: React.FC<{p: V3; u: number; len?: number; col?: string}> = ({p, u, len = 0.16, col = '#6a0205'}) => {
+  const m = useMemo(() => new THREE.MeshPhysicalMaterial({color: col, roughness: 0.1, clearcoat: 1, clearcoatRoughness: 0.05, emissive: col, emissiveIntensity: col === '#6a0205' ? 0 : 0.12}), [col]);
   if (u < 0) return null; const k = Math.min(1, u / 1.6), y = -len * (k * k * (3 - 2 * k));
   return <group position={p}><mesh material={m} position={[0, y / 2, 0]} scale={[0.014, Math.max(0.002, -y), 0.01]}><cylinderGeometry args={[1, 1, 1, 8]} /></mesh>
     <mesh material={m} position={[0, y, 0]} scale={[0.024, 0.032, 0.02]}><sphereGeometry args={[1, 12, 10]} /></mesh></group>;
+};
+
+// ---------------------------------------------------------------- the ending props
+/** the hall bench (p = floor centre, long along z) */
+export const Bench: React.FC<{p: V3; L?: number; h?: number}> = ({p, L = 1.0, h = 0.33}) => {
+  const m = useMemo(() => new THREE.MeshStandardMaterial({color: '#6a4a30', roughness: 0.7}), []);
+  return <group position={p}><mesh material={m} position={[0, h - 0.025, 0]} castShadow receiveShadow><boxGeometry args={[0.38, 0.05, L]} /></mesh>
+    {[-1, 1].map((sz) => [-1, 1].map((sx) => <mesh key={sz + '_' + sx} material={m} position={[sx * 0.15, (h - 0.05) / 2, sz * (L / 2 - 0.06)]} castShadow><boxGeometry args={[0.05, h - 0.05, 0.05]} /></mesh>))}</group>;
+};
+/** dead leaves caught in hair: p = head centre, ry = facing */
+export const HairLeaves: React.FC<{p: V3; ry: number; s?: number}> = ({p, ry, s = 1}) => {
+  const L = useMemo(() => { const cols = ['#7a4a1e', '#9a6a26', '#5a3a1a', '#8a5a20', '#6a5020'];
+    const sp: [number, number, number, number, number, number][] = [[0.1, 0.2, 0.02, 0.5, 0.3, 0], [-0.13, 0.17, -0.05, -0.4, 1.2, 1], [0.02, 0.23, -0.1, 0.9, 2.1, 2], [0.17, 0.06, -0.08, 0.2, -0.7, 3], [-0.18, 0.04, 0.03, -1.1, 0.4, 4], [-0.06, 0.21, 0.08, 0.3, -1.9, 1]];
+    return sp.map(([x, y, z, rx, rz, c]) => ({x, y, z, rx, rz, m: new THREE.MeshStandardMaterial({color: cols[c], roughness: 0.85, side: THREE.DoubleSide})})); }, []);
+  return <group position={p} rotation={[0, ry, 0]} scale={s}>{L.map((q, i) => <mesh key={i} material={q.m} position={[q.x, q.y, q.z]} rotation={[q.rx, q.rz, q.rz * 0.5]} scale={[0.045, 0.075, 1]} castShadow><circleGeometry args={[1, 7]} /></mesh>)}
+    {L.slice(0, 4).map((q, i) => <mesh key={'t' + i} material={q.m} position={[q.x * 0.9, q.y + 0.01, q.z]} rotation={[q.rx, 0, 0.6]} scale={[0.004, 0.05, 0.004]}><cylinderGeometry args={[1, 1, 1, 4]} /></mesh>)}</group>;
+};
+/** a strip between two points (the peeled bandage, a scratch line) */
+export const Strip: React.FC<{a: V3; b: V3; w?: number; col?: string; gloss?: boolean}> = ({a, b, w = 0.035, col = '#efe8da', gloss = false}) => {
+  const m = useMemo(() => gloss ? new THREE.MeshPhysicalMaterial({color: col, roughness: 0.12, clearcoat: 1, emissive: col, emissiveIntensity: 0.7}) : new THREE.MeshStandardMaterial({color: col, roughness: 0.9, side: THREE.DoubleSide}), [col, gloss]);
+  const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), L = A.distanceTo(B); if (L < 1e-4) return null;
+  const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), B.clone().sub(A).normalize());
+  return <mesh material={m} position={A.clone().add(B).multiplyScalar(0.5).toArray() as V3} quaternion={q} castShadow><boxGeometry args={[w, L, w * 0.25]} /></mesh>;
+};
+/** a small glossy blob (blood on a fingertip, a puddle when flat) */
+export const Blob: React.FC<{p: V3; r: number; col?: string; flat?: number}> = ({p, r, col = '#6a0205', flat = 1}) => {
+  const m = useMemo(() => new THREE.MeshPhysicalMaterial({color: col, roughness: 0.08, clearcoat: 1, clearcoatRoughness: 0.05}), [col]);
+  return <mesh material={m} position={p} scale={[r, r * flat, r]}><sphereGeometry args={[1, 14, 10]} /></mesh>;
+};
+/** drops falling from a hem every `every` s (p = the hem point, floor = y where they land) */
+export const DripFall: React.FC<{p: V3; t: number; floor: number; every?: number; off?: number}> = ({p, t, floor, every = 0.9, off = 0}) => {
+  const m = useMemo(() => new THREE.MeshPhysicalMaterial({color: '#6a0205', roughness: 0.08, clearcoat: 1}), []);
+  const u = ((t + off) % every + every) % every, grow = Math.min(1, u / 0.5), fall = Math.max(0, u - 0.5), y = p[1] - 0.5 * 9.8 * fall * fall;
+  return <>{y > floor && <mesh material={m} position={[p[0], y - 0.012 * grow, p[2]]} scale={[0.012 * grow, 0.018 * grow, 0.012 * grow]}><sphereGeometry args={[1, 10, 8]} /></mesh>}</>;
 };
