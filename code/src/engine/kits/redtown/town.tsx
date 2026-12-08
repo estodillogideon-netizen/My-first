@@ -88,7 +88,7 @@ export function lamps(): V3[] {
   const n1 = Math.round(2 * PI * 65 / 26); for (let k = 0; k < n1; k++) { const th = -PI + (k + 0.25) / n1 * 2 * PI; if (SPOKES.some((s) => Math.abs(Math.atan2(Math.sin(th - s), Math.cos(th - s))) * 65 < 6)) continue; o.push(at(th, 65.6)); }
   const n2 = Math.round(2 * PI * 41 / 24); for (let k = 0; k < n2; k++) { const th = -PI + (k + 0.5) / n2 * 2 * PI; if (SPOKES.some((s) => Math.abs(Math.atan2(Math.sin(th - s), Math.cos(th - s))) * 41 < 6)) continue; o.push(at(th, 40.6)); }
   for (const s of SPOKES) for (const rr of [22, 54]) o.push(at(s + 5.4 / rr, rr));
-  for (let rr = 96; rr < 300; rr += 40) o.push(at(EXIT_TH + 5.4 / rr, rr));
+  for (let rr = 136; rr < 300; rr += 40) o.push(at(EXIT_TH + 5.4 / rr, rr));
   return (_lamps = o.filter(([x, , z]) => !(Math.abs(x) < 7 && z > 5 && z < 20)));
 }
 export const LAMP_Y = 4.4;
@@ -110,7 +110,7 @@ export function pines(): Pine[] {
     for (let gx = -1000; gx < 1000; gx += step) for (let gz = -930; gz < 1070; gz += step) { const x = gx + r() * step, z = gz + r() * step, d = outside(x, z);
       if (d < d0 || d >= d1 || rOf(x, z) > 1000) { r(); r(); r(); r(); continue; }
       if (onRoad(x, z, 1) || pathD(x, z) < 2.6 || Math.hypot(x - OUT_GAP[0], z - OUT_GAP[1]) < 3.2 || CLEAR.some(([cx, cz, cr]) => Math.hypot(x - cx, z - cz) < cr)) { r(); r(); r(); r(); continue; }
-      const big = r(), s = 0.75 + r() * 0.5, dead = r() < (near ? (d < 30 ? 0.22 : 0.16) : 0.06);
+      const big = r(), s = 0.75 + r() * 0.5, dead = r() < (near ? (d < 30 ? 0.22 : 0.16) : 0.06) && !onRoad(x, z, 6) && pathD(x, z) > 7;   // dead branches reach ~8 m: none over the roads / the path
       o.push({x, y: hgt(x, z), z, s, h: 16 + big * 18 + Math.min(8, d / 50), lean: (r() - 0.5) * (dead ? 0.16 : 0.07), ry: r() * 2 * PI, dead, near}); } };
   put(3.9, 0, 170, true); put(9.5, 170, 920, false);
   return (_pines = o);
@@ -123,9 +123,8 @@ function townSignTex() {
   for (let k = 0; k < 900; k++) { g.fillStyle = `rgba(${60 + r() * 40},${40 + r() * 20},10,${0.05 + r() * 0.12})`; g.fillRect(r() * 1024, r() * 640, 2 + r() * 30, 1 + r() * 2); }
   g.strokeStyle = '#1e1a14'; g.lineWidth = 14; g.strokeRect(22, 22, 980, 596);
   g.fillStyle = '#1e1a14'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.font = '400 92px "Archivo Black", "Arial Black", sans-serif'; g.fillText('AMBERVALE', 512, 120);
-  g.font = '400 230px "Archivo Black", "Arial Black", sans-serif'; g.fillText('NO RED', 512, 335);
-  g.font = '400 64px "Archivo Black", "Arial Black", sans-serif'; g.fillText('SIRENS AT 9 · STAY INSIDE', 512, 530);
+  const fit = (txt: string, px: number, y: number, maxW = 880) => { let f = px; g.font = `400 ${f}px "Archivo Black", "Arial Black", sans-serif`; while (g.measureText(txt).width > maxW) { f -= 4; g.font = `400 ${f}px "Archivo Black", "Arial Black", sans-serif`; } g.fillText(txt, 512, y); };
+  fit('AMBERVALE', 92, 120); fit('NO RED', 230, 335); fit('SIRENS AT 9 · STAY INSIDE', 64, 530);
   for (let k = 0; k < 60; k++) { g.fillStyle = `rgba(30,20,10,${0.1 + r() * 0.2})`; g.beginPath(); g.arc(r() * 1024, r() * 640, 1 + r() * 4, 0, 7); g.fill(); }
   return ctex(c); }
 function stopTex() { const [c, g] = cv(256, 256); g.fillStyle = '#f2c41e'; g.fillRect(0, 0, 256, 256); g.strokeStyle = '#ffffff'; g.lineWidth = 0; g.fillStyle = '#111'; g.textAlign = 'center'; g.textBaseline = 'middle';
@@ -310,7 +309,7 @@ function duskTex() {
 export const DuskSky: React.FC<{cam: THREE.Vector3}> = ({cam}) => {
   const o = useMemo(() => { const m = new THREE.Mesh(new THREE.SphereGeometry(1250, 64, 32), new THREE.MeshBasicMaterial({map: duskTex(), side: THREE.BackSide, fog: false, depthWrite: false})); m.renderOrder = -10;
     // sphere u = 0.5 is at -x... rotate so the glow (u 0.5) lands on SUN_DIR
-    m.rotation.y = Math.atan2(SUN_DIR.z, -SUN_DIR.x) * -1 + 0; return m; }, []);
+    m.rotation.y = Math.atan2(-SUN_DIR.z, SUN_DIR.x); return m; }, []);
   o.position.copy(cam); return <primitive object={o} />;
 };
 function mistTex() { const [c, g] = cv(256, 256), r = R(17); for (let k = 0; k < 40; k++) { const x = 60 + r() * 136, y = 70 + r() * 116, rr = 30 + r() * 60, gr = g.createRadialGradient(x, y, 0, x, y, rr); gr.addColorStop(0, 'rgba(255,255,255,0.18)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 256, 256); } return ctex(c); }

@@ -15,7 +15,7 @@ import {AppleCrate} from './props';
 import * as Q from './places';
 import {todOf} from './look';
 
-export const AUDIO: {voice: string | null; bed: string | null} = {voice: 'red_town/voice_v1.wav', bed: null};
+export const AUDIO: {voice: string | null; bed: string | null} = {voice: 'red_town/voice_v1.wav', bed: 'red_town/bed_v1.wav'};
 export const useSetData = () => null;
 type P = {d: unknown; f: number; st: Stage; cam: THREE.Vector3; vel: (THREE.Vector3 | null)[]; tod: Tod};
 
@@ -40,14 +40,17 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
     // ---------------------------------------------------------------- HOOK
     case 'h_town': case 'h_sign': case 'h_stop': return <World t={t} cam={cam} tod={tod} />;
     case 'h_him': return <><World t={t} cam={cam} tod={tod} mist={1.4} /><RedCoat c={Q.himHook(t)} />
-      <pointLight position={[Q.HIM_SPOT[0] + 2, 6, Q.HIM_SPOT[2] + 6]} intensity={14} distance={16} decay={1.4} color="#8aa0e8" /></>;
+      <pointLight position={[Q.HIM_SPOT[0] + 2, 6, Q.HIM_SPOT[2] + 6]} intensity={22} distance={16} decay={1.4} color="#8aa0e8" />
+      <pointLight position={[Q.HIM_SPOT[0] - 2.5, 3, Q.HIM_SPOT[2] - 2]} intensity={10} distance={8} decay={1.5} color="#ff6a50" /></>;
     case 'h_apples': return <><World t={t} cam={cam} tod={tod} /><AppleCrate p={Q.CRATE} ry={0.2} /></>;
     case 'h_shoes': { const x = Q.shoesX(t), kai: RobloxP = {who: KAI, p: [x, 0.1, Q.SHOES_Z - 0.35], ry: PI2, t, walk: (x - Q.SHOES_X0) / 0.5, stepLen: 0.5, stride: 1, blink: true, expr: 'smile'};
       const girl: RobloxP = {who: GIRL, p: [x + 0.7, 0.1, Q.SHOES_Z + 0.4], ry: PI2, t, walk: (x + 0.7 - Q.SHOES_X0) / 0.48, stepLen: 0.48, stride: 1, blink: true, expr: 'smile'};
       return <><World t={t} cam={cam} tod={tod} /><Roblox c={kai} /><Roblox c={girl} /></>; }
     case 'h_woods': return <World t={t} cam={cam} tod={tod} mist={1.5} />;
     case 'h_siren': return <World t={t} cam={cam} tod={tod} siren={Q.sm((t - RT.h_siren - 0.05) / 0.25)} />;
-    case 'h_out': return <><World t={t} cam={cam} tod={tod} mist={1.3} siren={1} /><RedCoat c={Q.himOut(t)} /></>;
+    case 'h_out': { const c = Q.himOut(t); return <><World t={t} cam={cam} tod={tod} mist={1.3} siren={1} /><RedCoat c={c} />
+      <pointLight position={[c.p[0] + 3.5, 4.2, c.p[2] + 7]} intensity={16} distance={16} decay={1.5} color="#ffb04a" />
+      <pointLight position={[c.p[0] - 3, 5, c.p[2] - 4]} intensity={40} distance={12} decay={1.5} color="#9ab0ff" /></>; }
     default: return <World t={t} cam={cam} tod={tod} />;
   }
 };

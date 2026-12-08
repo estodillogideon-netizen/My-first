@@ -455,7 +455,7 @@ if (LOOK_COLOUR) LOOK_COLOUR.rbxhome = {vib: [0.08, 0.08, 0.3, 0.5], hue: [0.0, 
 (LOOK_LIGHT as any).rbxeve = {sun: '#ff9a50', sunI: XV('esun', 2.6), sunOff: [-9, 2.6, -6] as [number, number, number],
   skyFill: '#6a5c9a', groundFill: '#3a2a2a', hemiI: XV('ehemi', 0.95), amb: '#8a6a8a', ambI: 0.26,
   rim: '#ffb070', rimI: 1.3, bounce: '#ff9a6a', bounceI: 0.2, shadowRadius: 8};
-(LOOK_FOG as any).rbxeve = {color: '#4a3446', near: 40, far: 620};
+(LOOK_FOG as any).rbxeve = {color: '#4a3446', near: 60, far: 1100};
 LOOK_SKY.rbxeve = LOOK_SKY.day; LOOK_CHAR_TINT.rbxeve = '#ffe8d8'; LOOK_HALO.rbxeve = {color: '#ffd0a0', opacity: 0.0}; LOOK_BG.rbxeve = '#3a2a40';
 LOOK_GRADE.rbxeve = {ky: [0.0, 0.05, 0.18, 0.45, 0.72, 0.9, 0.99], sat: [1.0, 1.1, 1.0], tintS: [0.016, 0.004], tintM: [-0.004, 0.004], tintH: [-0.012, 0.006], vig: [0.26, 0.5]};
 if (LOOK_COLOUR) LOOK_COLOUR.rbxeve = {vib: [0.06, 0.08, 0.3, 0.5], hue: [0.0, 0.0, 0.0, 0.0], hue2: [0.0, 0.95]};

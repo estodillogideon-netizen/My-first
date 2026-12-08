@@ -12,15 +12,15 @@ const KD = (name: string, why: string, sub: V3, d: number, az: number, el: numbe
   T(name, why, K(R[name], [P(sub[0], sub[1], sub[2], +(d * 0.45 * Math.tan(fov * Math.PI / 360)).toFixed(3))], 'MS', az, el, fov, {push: 1.04, ...o}));
 const DONE: Take[] = [
   // ---------------------------------------------------------------- HOOK
-  KD('h_town', 'drone, high: Ambervale — a ring of yellow houses glowing in a black forest, the sunset behind the trees; slow descending arc', [0, 0, 72], 239.63, 55.4, 28.1, 40, {push: 1.08, arc: -6, crane: -3}),
-  KD('h_sign', 'on the only road in, low: the town sign AMBERVALE / NO RED, the town lights behind it', [66.6, 2.4, 129.5], 6.39, 48.9, -6.3, 40, {push: 1.07, arc: 4}),
+  KD('h_town', 'drone, high: Ambervale — a ring of yellow houses glowing in a black forest, the sunset behind the trees; slow descending arc', [0, 22, 72], 215, 56.6, 17.0, 42, {push: 1.07, arc: -6, crane: -2}),
+  KD('h_sign', 'on the only road in, low: the town sign AMBERVALE / NO RED, the town lights behind it', [66.6, 2.4, 129.5], 12.8, 23.2, -3.5, 40, {push: 1.07, arc: 4}),
   KD('h_him', 'deep between the pines: a tall figure in a long red coat, white mask; the head tilts', [-30, 1.9, -40], 8.13, 21.3, 2.5, 34, {push: 1.12, arc: 0}),
   KD('h_apples', 'close: a crate of YELLOW apples on Kai\'s porch', [2.1, 0.75, 10.75], 1.32, -169.5, 25.3, 38, {push: 1.08, arc: 6}),
   KD('h_shoes', 'ground level on the sidewalk: kids\' feet walk by in yellow shoes', [-8.5, 0.3, 5.2], 2.09, -175.2, 1.2, 40, {push: 1.04, arc: 8}),
   KD('h_stop', 'a YELLOW stop sign on the corner, the forest wall behind it; slow arc', [39.4, 2.3, 23.9], 3.97, -37.9, -3.8, 38, {push: 1.06, arc: 7}),
-  KD('h_woods', 'from Edge Road at the last light: the black tree line, mist on the verge; slow push in', [-14, 7, -22], 24.49, 12.5, -10.8, 42, {push: 1.1, arc: 0}),
+  KD('h_woods', 'down Edge Road at the last light: the black forest wall towers over the road and the houses, the sunset behind it; slow push', [-10, 9, -6], 36.5, 73.4, -9.3, 44, {push: 1.08, arc: -3}),
   KD('h_siren', 'low in the plaza, looking up: the siren tower horns, the beacon starts to pulse, the town hall clock at 9:00', [2, 15, 72], 18.03, -153.4, -41.0, 55, {push: 1.05, arc: -4}),
-  KD('h_out', 'low at the road: he steps out of the trees, very tall, and turns his mask toward the houses', [-25.5, 1.7, -12.5], 7.09, 29.7, -8.5, 40, {push: 1.06, arc: -5}),
+  KD('h_out', 'low at the road: he steps out of the trees, very tall, and turns his mask toward the houses', [-25.4, 2.2, -12.2], 5.22, 29.2, -17.4, 42, {push: 1.06, arc: -5}),
 ];
 // the rest of the story: placeholder wide on Edge Road until it is staged
 export const TAKES: Take[] = Object.keys(R).sort((a, b) => R[a] - R[b]).map((n) => DONE.find((d) => d.name === n) ?? T(n, 'placeholder', K(R[n], [P(0, 6, -6, 9)], 'WS', 180, 6, 40, {push: 1.03})));
