@@ -3,13 +3,30 @@
 import {K, type Take, type Kick, type Whip, type Flash, type Props, type Setup} from '../../engine/camera/takes_api';
 import {SHOT_REAL as R} from './timeline';
 import {type V3} from './places';
+import * as Q from './places';
+import {rcPoint} from '../../engine/chars/redcoat';
 export const PROPS: Props = {};
 const P = (x: number, y: number, z: number, r: number) => `pos:${x.toFixed(2)},${y.toFixed(2)},${z.toFixed(2)},${r}`;
 const SM: Partial<Setup> = {settle: [0, 0.01], ease: 'io', track: 16, smooth: 8};
 const T = (name: string, why: string, k: ReturnType<typeof K>): Take => ({name, why, keys: [{...SM, ...k}]});
 /** a take by camera DISTANCE (m) instead of frame radius (MS framing: r = d * 0.45 * tan(fov / 2)) */
-const KD = (name: string, why: string, sub: V3, d: number, az: number, el: number, fov: number, o: Record<string, number> = {}) =>
+const KD = (name: string, why: string, sub: V3, d: number, az: number, el: number, fov: number, o: Partial<Setup> = {}) =>
   T(name, why, K(R[name], [P(sub[0], sub[1], sub[2], +(d * 0.45 * Math.tan(fov * Math.PI / 360)).toFixed(3))], 'MS', az, el, fov, {push: 1.04, ...o}));
+/** a take on a MOVING subject (a SUBJ function below), framed as if from distance d */
+const KF = (name: string, why: string, fn: string, d: number, az: number, el: number, fov: number, o: Partial<Setup> = {}) =>
+  T(name, why, K(R[name], ['fn:' + fn], 'MS', az, el, fov, {push: 1.04, ...o}));
+const rOf = (d: number, fov: number) => +(d * 0.45 * Math.tan(fov * Math.PI / 360)).toFixed(3);
+const up = (p: V3, y: number): V3 => [p[0], p[1] + y, p[2]];
+/** moving subjects ('fn:name'): [point, frame radius] at real time t */
+export const SUBJ: Record<string, (t: number) => [V3, number]> = {
+  dog: (t) => [up(Q.dogAt(t).p, 0.4), rOf(3.2, 44)],
+  kaiRun: (t) => [up(Q.kaiAfter(t).p, 0.85), rOf(3.4, 40)],
+  kaiDeep: (t) => [up(Q.kaiDeep(t).p, 0.95), rOf(2.7, 38)],
+  kaiTrip: (t) => { const q = Q.kaiTrip(t), a = 1.32 * q.fall, L = 0.55; return [[q.p[0] + Math.sin(q.ry) * L * Math.sin(a), q.p[1] + L * Math.cos(a), q.p[2] + Math.cos(q.ry) * L * Math.sin(a)], rOf(3.0, 42)]; },
+  himTurn: (t) => [up(Q.himWoods(t, 'd_turn').p, 2.2), rOf(11.5, 32)],
+  himStreet: (t) => [up(Q.himStreet(t).p, 2.1), rOf(4.6, 40)],
+  kaiBack: (t) => [up(Q.kaiBack(t).p, 0.85), rOf(3.6, 40)],
+};
 const DONE: Take[] = [
   // ---------------------------------------------------------------- HOOK
   KD('h_town', 'drone, high: Ambervale — a ring of yellow houses glowing in a black forest, the sunset behind the trees; slow descending arc', [0, 22, 72], 215, 56.6, 17.0, 42, {push: 1.07, arc: -6, crane: -2}),
@@ -31,15 +48,35 @@ const DONE: Take[] = [
   KD('m_blood', 'ECU: the blood runs down the yellow paint', [-18.66, 2.12, 14.67], 0.6, 173.4, 6.0, 30, {push: 1.08, crane: -4}),
   KD('m_morning', 'the morning: the Hales\' house, the handprint, curtains shut, mist, silence', [-18.3, 2.2, 14.5], 6.01, -165.8, 1.7, 40, {push: 1.07, arc: 0}),
   KD('m_fourteen', 'from the forest verge across Edge Road: the row of yellow houses, a red handprint by every door', [-22, 2.3, 16.5], 18.79, 154.2, 0.8, 55, {push: 1.08, arc: 3}),
+  // ---------------------------------------------------------------- the woods
+  KD('d_sunset', 'low behind Kai and Biscuit on the sidewalk: the black forest wall across the road, the sunset behind it; crane down + push', [-0.5, 0.9, 5.2], 4.06, 9.0, 17.4, 42, {push: 1.12, crane: -9, arc: -5}),
+  KF('d_biscuit', 'ground level, chasing: Biscuit bolts across the road into the dark gap in the trees', 'dog', 3.2, 18, 6, 44, {push: 1.0, arc: 10, track: 6, roll: -3, roll1: 2}),
+  KF('d_after', 'low in front: Kai runs straight at us, into the woods', 'kaiRun', 3.4, 185, 8, 40, {push: 1.0, track: 6, roll: 4, roll1: -2}),
+  KF('d_deeper', 'walking backwards in front of him on the deer path, handheld: the light going, the trees closing in', 'kaiDeep', 2.7, 182, 4, 38, {push: 1.06, arc: 14, track: 8, roll: -2.5, roll1: 2.5}),
+  KD('d_sirens', 'from the town side: the sirens wail, orange light pulses through the trunks, he turns to it', [-9.17, 0.95, -49.52], 3.5, 12, 10, 40, {push: 1.14, arc: -8}),
+  KD('d_nine', 'CU, slow creep, tilted: his face, the orange pulse on it', [-9.17, 1.3, -49.5], 0.87, 18.6, 2.9, 34, {push: 1.12, roll: 6, roll1: 3}),
+  KF('d_trip', 'on the ground beside the path: he runs, his foot hits the log, he goes down hard', 'kaiTrip', 3.0, 95, 2, 42, {push: 1.0, track: 5, arc: 6}),
+  KD('d_rip', 'CU looking down at his knee: the bandage torn open', [-9.5, 0.62, -58.6], 1.76, -153.4, 28.0, 40, {push: 1.12, arc: 10}),
+  KD('d_bleed', 'ECU: red blood runs down from the knee', [-9.5, 0.7, -58.65], 1.12, 173.2, -11.2, 44, {push: 1.1, crane: 6}),
+  KD('d_crack', 'low in front of him: a crack in the dark, his head snaps up', [-9.46, 1.11, -58.49], 1.05, -166.0, -7.6, 36, {push: 1.08, roll: -4, roll1: 0}),
+  KD('d_coat', 'over his shoulder, long lens: between the trunks, a long red coat', [-11.1, 2.3, -68.7], 9.24, 11.7, -5.7, 28, {push: 1.0, arc: 0}),
+  KD('d_mask', 'MCU from below: the white mask turns toward us', [-10.93, 3.09, -68.56], 1.6, 8.3, -8, 34, {push: 1.12, roll: -5, roll1: 0}),
+  KD('d_sniff', 'CU, low side: the head jerks up, it sniffs', [-11.3, 3.12, -68.3], 1.05, 35, -12, 32, {push: 1.1, arc: -6}),
+  KD('d_twice', 'ECU: the carved smile, a second sniff', [-11.4, 3.12, -68.2], 0.55, 4, -4, 30, {push: 1.16}),
+  KD('d_trees', 'orbiting him on the log: every trunk round him has red handprints', [-9.46, 1.0, -58.49], 3.2, 120, 6, 46, {push: 1.0, arc: 75}),
+  KD('d_prints', 'crane up and away: hundreds of handprints on the trunks, Kai tiny in the middle', [-9.5, 1.6, -58.3], 4.0, 30, 8, 56, {push: 0.86, crane: 16, arc: 30}),
+  KF('d_turn', 'behind Kai on the log, long lens: it turns toward town and walks, straight past him', 'himTurn', 11.5, 10, 3, 32, {push: 1.06, track: 10}),
+  KF('d_street', 'low behind HIM: he walks out of the trees toward the lit houses of Kai\'s street', 'himStreet', 4.6, 180, 6, 40, {push: 1.06, track: 10, arc: -6}),
+  KF('d_run', 'trucking beside him: Kai runs along the tree line, home the back way', 'kaiBack', 3.6, 15, 6, 40, {push: 1.0, track: 6, roll: 3, roll1: -3}),
   // ---------------------------------------------------------------- Kai and Mom: his bedroom at night
   KD('k_promise', 'two-shot from the window side: Kai on the edge of his bed, Mom on a low stool, her hands on his knees', [-4.05, 4.5, 15.75], 2.07, 177.8, 9.7, 40, {push: 1.05, arc: 4}),
   KD('k_woods', 'over Kai\'s shoulder: Mom, serious: "Never go into the woods."', [-3.9, 4.7, 15.97], 1.22, -148.4, 11.5, 36, {push: 1.06, arc: -3}),
   KD('k_hurt', 'ECU, slow creep: Mom\'s eyes: "never, ever get hurt"', [-3.9, 4.74, 15.97], 0.78, -147.4, 7.7, 30, {push: 1.08, arc: 0}),
-  KD('k_bandage', 'CU, a little high: her hands wind the gauze round his shin, her face above', [-4.15, 4.2, 15.6], 1.24, 172.5, 22.8, 38, {push: 1.05, arc: 3}),
-  KD('k_lock', 'ECU on the bedroom door: her hand turns the lock. Click.', [-0.5, 4.65, 16.45], 1.17, -141.7, 26.4, 34, {push: 1.07, arc: 0}),
+  KD('k_bandage', 'CU, a little high: her hands wind the gauze round his shin, her face above', [-4.1, 4.35, 15.75], 2.05, 130.5, 18.6, 40, {push: 1.1, arc: 10}),
+  KD('k_lock', 'ECU on the bedroom door: her hand turns the lock. Click.', [-0.62, 4.78, 16.6], 1.25, -176.2, 1.0, 44, {push: 1.1, arc: 0}),
 ];
 // the rest of the story: placeholder wide on Edge Road until it is staged
 export const TAKES: Take[] = Object.keys(R).sort((a, b) => R[a] - R[b]).map((n) => DONE.find((d) => d.name === n) ?? T(n, 'placeholder', K(R[n], [P(0, 6, -6, 9)], 'WS', 180, 6, 40, {push: 1.03})));
-export const KICKS: Kick[] = [];
+export const KICKS: Kick[] = [{t: Q.FALL0 + 0.3, a: 0.4, z: 0.03}, {t: Q.CRACK + 0.02, a: 0.25, z: 0.02}, ...Q.SNIFFS.slice(1).map((t) => ({t, a: 0.12, z: 0.015}))];
 export const WHIPS: Whip[] = [];
 export const FLASHES: Flash[] = [];

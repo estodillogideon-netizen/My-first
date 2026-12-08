@@ -56,6 +56,7 @@ export type RHands = {l?: HandTarget; r?: HandTarget; k?: number; kl?: number; k
 const TEX = new Map<string, THREE.Texture>();
 function canvasTex(key: string, w: number, h: number, paint: (g: CanvasRenderingContext2D, w: number, h: number) => void, color = true) {
   if (TEX.has(key)) return TEX.get(key)!;
+  if (typeof document === 'undefined') { const t0 = new THREE.Texture(); TEX.set(key, t0); return t0; }
   const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d')!; paint(g, w, h);
   const t = new THREE.CanvasTexture(c); if (color) t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8;
   TEX.set(key, t); return t;

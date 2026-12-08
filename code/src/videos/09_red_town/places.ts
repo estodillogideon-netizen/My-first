@@ -92,3 +92,86 @@ export const lockTurn = (t: number) => sm((t - R.k_lock - 0.15) / 0.3);
 export const momLock = (t: number): RobloxP => { const k = sm((t - R.k_lock + 0.3) / 0.35);
   return {who: MOM, p: [-0.9, 3.5, 16.85], ry: PI / 2 + 0.25, t, idle: 0.4, expr: 'neutral', look: 0.5,
     hands: {l: {at: [LOCK[0] - 0.06, LOCK[1], LOCK[2] + 0.02], palm: [1, 0, 0], fingers: [0, 1, 0]}, kl: k, space: 'world'}}; };
+
+// ---------------------------------------------------------------- the woods (33.0 - 60.4): Biscuit runs in at sunset, Kai follows the deer path, trips at T,
+// HIM in the clearing 13 m on, the handprints on every trunk round T. Distances along the path = s (m) from its mouth at Edge Road.
+import * as THREE from 'three';
+import {WOODS_PATH, pines} from '../../engine/kits/redtown/town';
+import {KAI_RIP} from './cast';
+const SEGS = WOODS_PATH.slice(1).map((b, i) => { const a = WOODS_PATH[i]; return {a, b, L: Math.hypot(b[0] - a[0], b[1] - a[1])}; });
+/** a point on the deer path at s metres in: [x, z, heading ry] (s < 0 = back toward the road along the first segment) */
+export const pathAt = (s: number): [number, number, number] => { let k = 0; while (k < SEGS.length - 1 && s > SEGS[k].L) { s -= SEGS[k].L; k++; }
+  const {a, b, L} = SEGS[k], u = s / L; return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, Math.atan2(b[0] - a[0], b[1] - a[1])]; };
+/** the run in from the sidewalk: sidewalk -> across the road -> the path mouth, then the path (d = metres from the sidewalk) */
+const RUN0: [number, number][] = [[-0.6, 4.9], [-2.0, -1.5], [WOODS_PATH[0][0], WOODS_PATH[0][1]]], RUN_L = [Math.hypot(-1.4, -6.4), Math.hypot(WOODS_PATH[0][0] + 2.0, WOODS_PATH[0][1] + 1.5)];
+export const runAt = (d: number): V3 & {ry?: number} => { if (d < RUN_L[0]) { const u = d / RUN_L[0]; return [RUN0[0][0] + (RUN0[1][0] - RUN0[0][0]) * u, d < 0.6 ? 0.1 : 0.03, RUN0[0][1] + (RUN0[1][1] - RUN0[0][1]) * u]; }
+  d -= RUN_L[0]; if (d < RUN_L[1]) { const u = d / RUN_L[1]; return [RUN0[1][0] + (RUN0[2][0] - RUN0[1][0]) * u, 0.03, RUN0[1][1] + (RUN0[2][1] - RUN0[1][1]) * u]; }
+  const [x, z] = pathAt(d - RUN_L[1]); return [x, 0.03, z]; };
+const runRy = (d: number) => { const a = runAt(d), b = runAt(d + 0.3); return Math.atan2(b[0] - a[0], b[2] - a[2]); };
+/** d_sunset: Kai and Biscuit on the sidewalk in front of the house, the forest across the road */
+export const KAI_SW: V3 = [-0.9, 0.1, 5.4], DOG_SW: V3 = [-0.1, 0.1, 5.1];
+export const kaiSunset = (t: number): RobloxP => ({who: KAI, p: KAI_SW, ry: PI - 0.15, t, blink: true, expr: 'smile', look: 0.25 * Math.sin((t - R.d_sunset) * 0.9)});
+export const DOG_V = 9.0, DOG_T0 = R.d_biscuit + 0.12;
+export const dogD = (t: number) => Math.max(0, t - DOG_T0) * DOG_V * sm((t - DOG_T0 + 0.2) / 0.4);
+export const dogAt = (t: number): {p: V3; ry: number; walk: number; look: number} => { const d = dogD(t);
+  if (t < DOG_T0) return {p: DOG_SW, ry: PI + 0.1, walk: 0, look: t > R.d_biscuit - 0.6 ? -0.5 * sm((t - R.d_biscuit + 0.6) / 0.3) : 0.3 * Math.sin(t * 2)};
+  const p = runAt(d + 0.55); return {p: [p[0] + 0.7, p[1], p[2]], ry: runRy(d + 0.55), walk: d / 0.32, look: 0}; };
+export const KAI_V = 4.6, KAI_T0 = R.d_after - 0.25;
+export const kaiAfter = (t: number): RobloxP => { const d = Math.max(0, t - KAI_T0) * KAI_V; const p = runAt(d);
+  return {who: KAI, p, ry: runRy(d), t, walk: d / 0.62, stepLen: 0.62, stride: 1.6, run: 1, expr: 'scared', blink: true}; };
+/** d_deeper: walking the path, the light going */
+export const DEEP_S0 = 30, DEEP_V = 1.15;
+export const kaiDeep = (t: number): RobloxP => { const s = DEEP_S0 + Math.max(0, t - R.d_deeper + 0.3) * DEEP_V, [x, z, ry] = pathAt(s);
+  return {who: KAI, p: [x, 0.03, z], ry, t, walk: (s - DEEP_S0) / 0.5, stepLen: 0.5, stride: 1, expr: 'worried', blink: true, look: 0.55 * Math.sin((t - R.d_deeper) * 1.7), lean: 0.06}; };
+/** d_sirens / d_nine: he stops and looks back toward town */
+export const STOP_S = 44;
+export const kaiStop = (t: number, n: string): RobloxP => { const [x, z, ry] = pathAt(STOP_S), k = sm((t - R.d_sirens - 0.25) / 0.5);
+  return {who: KAI, p: [x, 0.03, z], ry: ry + 2.1 * k, t, look: 0.85 * k, expr: n === 'd_nine' ? 'scared' : 'worried', blink: true, idle: 1}; };
+/** the trip: he runs (s 49 -> T), the toe catches the fallen log at T, he goes down */
+export const T_S = 52.6; export const TP = (() => { const [x, z, ry] = pathAt(T_S); return {x, z, ry}; })();
+export const TRIP_V = 4.2, FALL0 = wordsAt(/tripped/i, 41.5, 43)[0] + 0.1;
+export const tripS = (t: number) => Math.min(T_S, T_S - TRIP_V * (FALL0 - t));
+export const kaiTrip = (t: number): {c: RobloxP; fall: number; p: V3; ry: number} => { const s = tripS(t), [x, z, ry] = pathAt(s), fall = sm((t - FALL0) / 0.32);
+  const fwd = 0.45 * fall; return {c: {who: KAI, p: [0, 0, 0], ry: 0, t, walk: s / 0.6, stepLen: 0.6, stride: 1.6 * (1 - fall), run: 1 - fall, expr: 'scared', blink: false,
+    hands: fall > 0 ? {l: [-0.25, 0.75, 0.55], r: [0.25, 0.75, 0.55], k: fall, space: 'local'} : undefined}, fall, p: [x + Math.sin(ry) * fwd, 0.03, z + Math.cos(ry) * fwd], ry}; };
+/** the fallen log he trips on (across the path at T), and sits on after (top ~0.36 m) */
+export const LOG = {p: [TP.x + Math.sin(TP.ry) * 0.55, 0.19, TP.z + Math.cos(TP.ry) * 0.55] as V3, ry: TP.ry + PI / 2, L: 3.2, r: 0.19};
+/** sitting on the log, facing on along the path (toward the clearing) */
+export const KAI_LOG: V3 = [LOG.p[0] - Math.sin(TP.ry) * 0.02, 0.37 - sitHeight(KAI_RIP), LOG.p[2] - Math.cos(TP.ry) * 0.02];
+export const kaiLog = (t: number, n: string): RobloxP => { const up = n === 'd_crack' ? sm((t - R.d_crack - 0.35) / 0.25) : 0, scan = n === 'd_trees' || n === 'd_prints' ? 1.1 * Math.sin((t - R.d_trees) * 1.6) : 0;
+  return {who: KAI_RIP, p: KAI_LOG, ry: TP.ry, sit: 1, sitFix: true, t, blink: false, idle: 0.8, expr: ['d_rip', 'd_bleed'].includes(n) ? 'sad' : 'scared',
+    nod: n === 'd_rip' || n === 'd_bleed' ? 0.55 : n === 'd_crack' ? 0.5 * (1 - up) : -0.05, look: scan + (n === 'd_crack' ? 0.0 : 0),
+    hands: n === 'd_rip' || n === 'd_bleed' ? {l: [-0.12, 0.42, 0.42], r: [0.14, 0.42, 0.42], k: 0.8, space: 'local'} : n === 'd_crack' || n.startsWith('d_') && !['d_trees', 'd_prints'].includes(n) ? {l: [-0.22, 0.37, 0.05], r: [0.22, 0.37, 0.05], k: 0.9, space: 'local'} : undefined}; };
+export const KNEE_RIP = robloxPoint({who: KAI_RIP, p: KAI_LOG, ry: TP.ry, sit: 1, sitFix: true}, 'kneeL');
+export const KAI_LOG_HEAD = robloxPoint({who: KAI_RIP, p: KAI_LOG, ry: TP.ry, sit: 1, sitFix: true}, 'head');
+/** HIM in the clearing on the path (13 m on). He stands side-on, sniffing the air; his body turns to Kai; sniffs twice; turns to town and walks */
+export const HIM_W: V3 = [CLEAR[1][0] + 0.4, 0, CLEAR[1][1] + 1.2];
+export const TO_KAI = yawTo(HIM_W, [TP.x, 0, TP.z]);
+const BY_KAI: V3 = [TP.x + 2.3 * Math.cos(TP.ry), 0, TP.z - 2.3 * Math.sin(TP.ry)];   // he passes Kai 2.3 m to the side
+export const WALK0 = R.d_turn + 0.9;
+export const SNIFFS = [...wordsAt(/sniffed/i, 50, 51), ...wordsAt(/once/i, 50.8, 51.6), ...wordsAt(/twice/i, 51.5, 52.3)];
+export const CRACK = wordsAt(/cracked/i, 44.5, 46)[0];
+export const himWoods = (t: number, n: string): RedCoatP => { const turnIn = sm((t - R.d_mask - 0.2) / 1.5), side = 1.25 * (1 - turnIn);
+  const sn = SNIFFS.reduce((m, a) => Math.max(m, t >= a - 0.08 ? Math.exp(-(t - a) * 3.2) * sm((t - a + 0.08) / 0.08) : 0), 0);
+  const away = sm((t - R.d_turn - 0.1) / 0.8), w = Math.max(0, t - WALK0) * 1.05, toward = yawTo(HIM_W, BY_KAI), L = Math.hypot(BY_KAI[0] - HIM_W[0], BY_KAI[2] - HIM_W[2]);
+  const p: V3 = [HIM_W[0] + (BY_KAI[0] - HIM_W[0]) * Math.min(1, w / L), 0, HIM_W[2] + (BY_KAI[2] - HIM_W[2]) * Math.min(1, w / L)];
+  const ry = t >= R.d_turn ? TO_KAI + (toward - TO_KAI) * away + 0.5 * Math.sin(PI * away) : TO_KAI + side;
+  return {p, ry, t, walk: w, stride: t > WALK0 ? 1 : 0, hunch: 0.68, lean: 0.05 + 0.1 * sn, breath: 1, eyes: 1, sniff: sn,
+    head: [n === 'd_coat' ? 0.15 * Math.sin(t * 0.7) : n === 'd_mask' ? -0.5 * (1 - turnIn) : 0, n === 'd_sniff' || n === 'd_twice' ? -0.32 : 0.05, n === 'd_mask' ? 0.25 * turnIn : n === 'd_twice' ? 0.3 : 0.1], armL: {curl: 0.55}, armR: {curl: 0.7}}; };
+/** d_street: further on, he comes out of the trees toward Kai's street (the porch lights across Edge Road) */
+export const himStreet = (t: number): RedCoatP => { const w = Math.max(0, t - R.d_street + 0.8) * 1.05, [x, z, ry] = pathAt(9.5 - w);
+  return {p: [x, 0, z], ry: ry + PI, t, walk: w, stride: 1, hunch: 0.65, lean: 0.06, breath: 0.8, eyes: 1, head: [0.25, 0.05, 0.1], armL: {curl: 0.5}, armR: {curl: 0.6}}; };
+/** d_run: Kai runs home the back way: just inside the tree line, parallel to Edge Road, toward his house (+x) */
+export const BACK_Z = -10.6, BACK_V = 5.2, BACK_X0 = -22;
+export const kaiBack = (t: number): RobloxP => { const d = Math.max(0, t - R.d_run + 0.5) * BACK_V; return {who: KAI_RIP, p: [BACK_X0 + d, 0.03, BACK_Z + 0.25 * Math.sin(d * 0.3)], ry: PI / 2 + 0.06 * Math.sin(d * 0.3), t, walk: d / 0.62, stepLen: 0.62, stride: 1.6, run: 1, expr: 'scared', blink: true}; };
+
+// ---------------------------------------------------------------- the handprints round T: every trunk within 15 m, 2-4 prints each, facing roughly toward T
+export type PrintSpot = {p: V3; ry: number; rz: number; s: number};
+export const PRINTS: PrintSpot[] = (() => { const out: PrintSpot[] = [], E = new THREE.Euler(), Q4 = new THREE.Quaternion(), A = new THREE.Vector3(); let seed = 77;
+  const rnd = () => ((seed = (seed * 16807 + 11) % 2147483647) / 2147483647);
+  for (const q of pines()) { const dx = TP.x - q.x, dz = TP.z - q.z, D = Math.hypot(dx, dz); if (!q.near || D > 19 || D < 0.8) continue;
+    const n = 3 + Math.floor(rnd() * 4), face = Math.atan2(dx, dz), W = q.dead ? 0.8 : 0.62, trunkH = q.dead ? 1 : 0.45;
+    E.set(q.lean, q.ry, q.lean * 0.6); Q4.setFromEuler(E);
+    for (let k = 0; k < n; k++) { const y = 0.9 + rnd() * 2.3, u = y / q.h, rad = (0.03 - 0.02 * Math.min(1, u / trunkH)) * q.h * q.s * W + 0.012, a = face + (rnd() - 0.5) * 2.2;
+      A.set(0, y + 0.3, 0).applyQuaternion(Q4); out.push({p: [q.x + A.x + Math.sin(a) * rad, q.y - 0.3 + A.y, q.z + A.z + Math.cos(a) * rad], ry: a, rz: (rnd() - 0.5) * 0.9, s: 0.36 + rnd() * 0.16}); } }
+  return out; })();

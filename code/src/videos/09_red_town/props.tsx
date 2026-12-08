@@ -92,3 +92,31 @@ export const BedroomDoor: React.FC<{turn?: number}> = ({turn = 0}) => {
   o.turnG.rotation.x = turn * Math.PI / 2;
   return <primitive object={o.g} />;
 };
+
+// ---------------------------------------------------------------- the woods: the fallen log, a field of handprints (one instanced mesh), the drop on his knee
+/** a fallen mossy log (p = centre, ry = its axis heading, L = length, r = radius) */
+export const Log: React.FC<{p: V3; ry: number; L: number; r: number}> = ({p, ry, L, r}) => {
+  const o = useMemo(() => { const g = new THREE.Group(), bark = new THREE.MeshStandardMaterial({color: '#2e241c', roughness: 1, flatShading: true}), moss = new THREE.MeshStandardMaterial({color: '#28361e', roughness: 1, flatShading: true}), end = new THREE.MeshStandardMaterial({color: '#6a5238', roughness: 0.9});
+    const geo = new THREE.CylinderGeometry(r * 0.92, r, L, 9, 4); const pa = geo.attributes.position as THREE.BufferAttribute, rr = R(9); for (let i = 0; i < pa.count; i++) { const k = 1 + (rr() - 0.5) * 0.12; pa.setX(i, pa.getX(i) * k); pa.setZ(i, pa.getZ(i) * k); } geo.computeVertexNormals();
+    const m = new THREE.Mesh(geo, bark); m.rotation.z = Math.PI / 2; g.add(m);
+    const ms = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.95, r * 1.02, L * 0.7, 9, 1, true, -0.9, 1.8), moss); ms.rotation.z = Math.PI / 2; ms.position.y = 0.01; g.add(ms);
+    for (const s of [-1, 1]) { const e = new THREE.Mesh(new THREE.CircleGeometry(r * 0.9, 9), end); e.position.x = s * L / 2; e.rotation.y = s * Math.PI / 2; g.add(e); }
+    const br = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.05, 0.7, 5), bark); br.position.set(L * 0.2, r + 0.2, 0); br.rotation.set(0.4, 0, -0.6); g.add(br);
+    g.traverse((q) => { q.castShadow = q.receiveShadow = true; }); return g; }, [L, r]);
+  return <primitive object={o} position={p} rotation={[0, ry, 0]} />;
+};
+/** many handprints at once (one InstancedMesh): spots = [{p, ry, rz, s}] (op fades them all) */
+export const PrintField: React.FC<{spots: {p: V3; ry: number; rz: number; s: number}[]; op?: number}> = ({spots, op = 1}) => {
+  const o = useMemo(() => { const m = new THREE.MeshStandardMaterial({map: handTex(), emissiveMap: handTex(), emissive: '#ffffff', emissiveIntensity: 0.45, transparent: true, roughness: 0.35, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4});
+    const im = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.667, 1), m, spots.length), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler();
+    spots.forEach((q, i) => { E.set(0, q.ry, q.rz, 'YXZ'); Q.setFromEuler(E); M.compose(new THREE.Vector3(...q.p), Q, new THREE.Vector3(q.s, q.s, q.s)); im.setMatrixAt(i, M); });
+    im.instanceMatrix.needsUpdate = true; im.frustumCulled = false; im.receiveShadow = true; return {im, m}; }, [spots]);
+  o.m.opacity = op; return <primitive object={o.im} />;
+};
+/** a drop of blood rolling down from the cut (p = start, u = seconds since it started, dir = down the shin, len = how far it goes) */
+export const BloodDrop: React.FC<{p: V3; u: number; len?: number}> = ({p, u, len = 0.16}) => {
+  const m = useMemo(() => new THREE.MeshPhysicalMaterial({color: '#6a0205', roughness: 0.1, clearcoat: 1, clearcoatRoughness: 0.05}), []);
+  if (u < 0) return null; const k = Math.min(1, u / 1.6), y = -len * (k * k * (3 - 2 * k));
+  return <group position={p}><mesh material={m} position={[0, y / 2, 0]} scale={[0.014, Math.max(0.002, -y), 0.01]}><cylinderGeometry args={[1, 1, 1, 8]} /></mesh>
+    <mesh material={m} position={[0, y, 0]} scale={[0.024, 0.032, 0.02]}><sphereGeometry args={[1, 12, 10]} /></mesh></group>;
+};

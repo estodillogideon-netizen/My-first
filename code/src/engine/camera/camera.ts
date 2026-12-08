@@ -15,6 +15,9 @@ import {stage, velocities} from '../core/staging';
 import {computePose, PersonP} from '../chars/rig';
 import {SK, LOOKS, CART_K} from '../chars/charparts';
 import {TAKES, PROPS, KICKS, WHIPS, FLASHES} from '@story/takes';
+import * as STORY_TAKES from '@story/takes';
+/** 2026-12-08 (09): 'fn:name' subjects = a moving point the story computes: export const SUBJ = {name: (t) => [[x, y, z], r]} in takes.ts (t = real seconds) */
+const SUBJ: Record<string, (t: number) => [V3, number]> = (STORY_TAKES as any).SUBJ ?? {};
 import type {Size, Setup, Move, Take} from './takes_api';
 export type {Size, Setup, Move, Take};
 export {TAKES, PROPS, KICKS, WHIPS, FLASHES, oldF, realOf, span, shotEndReal, T};
@@ -108,7 +111,7 @@ function sampleAt(sub: string[], size: Size, f: number, cam: THREE.Vector3): Sam
       for (const y of [0, 1.45]) for (const d of [-0.14, 0.14]) pts.push(V(c.p[0] + d, y, c.p[2]), V(c.p[0], y, c.p[2] + d));
       anchor.add(V(c.p[0], 1.0, c.p[2])); na++;
     } else if (k === 'cart') { const c = st.carts[+arg]; if (!c) continue; const b = cartBox(c); pts.push(...b); anchor.add(V(c.p[0], 0.55 * (c.sc ?? 1) * CART_K, c.p[2])); na++; }
-    else { const [p, h] = propBox(k, arg);
+    else { const [p, h] = k === 'fn' ? ((): [V3, V3] => { const [q, r] = SUBJ[arg](realOf(f / 30)); return [q, [r, r, r]]; })() : propBox(k, arg);
       for (const d of [[h[0], 0, 0], [-h[0], 0, 0], [0, h[1], 0], [0, -h[1], 0], [0, 0, h[2]], [0, 0, -h[2]]]) pts.push(V(p[0] + d[0], p[1] + d[1], p[2] + d[2]));
       anchor.add(V(...p)); na++; }
   }

@@ -11,7 +11,8 @@ import {shotAt} from '../../engine/core/clock';
 import type {Stage} from './stage';
 import {KAI, GIRL} from './cast';
 import {SHOT_REAL as RT} from './timeline';
-import {AppleCrate, HandPrint, Drips, Stool, BedroomDoor} from './props';
+import {AppleCrate, HandPrint, Drips, Stool, BedroomDoor, Log, PrintField, BloodDrop} from './props';
+import {RDog} from '../../engine/kits/lightsout/props';
 import * as Q from './places';
 import {todOf} from './look';
 
@@ -74,6 +75,35 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
       <pointLight position={[-3.0, 5.6, 15.2]} intensity={3.5} distance={5} decay={1.5} color="#ffd6a0" />
       <pointLight position={[-2.2, 5.0, 13.4]} intensity={1.6} distance={4} decay={1.6} color="#8aa0d8" />
       <pointLight position={[-4.45, 5.05, 15.05]} intensity={1.4} distance={2.2} decay={1.5} color="#ffd2a0" />{/* Mom's face (the bedside lamp side) */}</>;
+    // ---------------------------------------------------------------- the woods
+    case 'd_sunset': case 'd_biscuit': case 'd_after': { const dg = Q.dogAt(t), kai = n === 'd_after' ? Q.kaiAfter(t) : Q.kaiSunset(t);
+      return <><World t={t} cam={cam} tod={tod} mist={1.2} /><Roblox c={kai} />{Q.dogD(t) < 26 && <RDog p={dg.p} ry={dg.ry} walk={dg.walk} wag={t * 3} look={dg.look} fur="#c8894a" collar="#f2c230" glow={0.15} />}
+        <pointLight position={[1.2, 2.4, 7.2]} intensity={5} distance={9} decay={1.5} color="#ffc890" /></>; }
+    case 'd_deeper': case 'd_sirens': case 'd_nine': { const kai = n === 'd_deeper' ? Q.kaiDeep(t) : Q.kaiStop(t, n), sir = n === 'd_deeper' ? 0 : 0.55 + 0.45 * Math.max(0, Math.sin(t * 7));
+      return <><World t={t} cam={cam} tod={tod} mist={1.5} moon={0} /><Roblox c={kai} />
+        <pointLight position={[kai.p[0] + 2, 5.5, kai.p[2] + 3]} intensity={16} distance={14} decay={1.4} color="#7a90d8" />
+        <pointLight position={[kai.p[0] - 0.6, 1.9, kai.p[2] - 1.6]} intensity={2.2} distance={4} decay={1.5} color="#9ab0f0" />
+        {sir > 0 && <pointLight position={[kai.p[0] + 3, 14, kai.p[2] + 22]} intensity={140 * sir} distance={40} decay={1.2} color="#ffa040" />}</>; }
+    case 'd_trip': { const k = Q.kaiTrip(t);
+      return <><World t={t} cam={cam} tod={tod} mist={1.4} moon={0} /><Log {...Q.LOG} />
+        <group position={k.p} rotation={[1.32 * k.fall, k.ry, 0, 'YXZ']}><Roblox c={k.c} /></group>
+        <pointLight position={[Q.TP.x + 2.5, 5, Q.TP.z + 2.5]} intensity={16} distance={14} decay={1.4} color="#7a90d8" />
+        <pointLight position={[Q.TP.x + 1.8, 1.5, Q.TP.z - 0.2]} intensity={5} distance={5} decay={1.5} color="#c0c8ff" /></>; }
+    case 'd_rip': case 'd_bleed': case 'd_crack': case 'd_coat': case 'd_mask': case 'd_sniff': case 'd_twice': case 'd_trees': case 'd_prints': case 'd_turn': {
+      const him = Q.himWoods(t, n), lit = n === 'd_trees' || n === 'd_prints' ? 1 : 0.55;
+      return <><World t={t} cam={cam} tod={tod} mist={1.3} moon={0} /><Log {...Q.LOG} /><Roblox c={Q.kaiLog(t, n)} /><PrintField spots={Q.PRINTS} />
+        {n === 'd_bleed' && <BloodDrop p={[Q.KNEE_RIP[0] + Math.sin(Q.TP.ry) * 0.075, Q.KNEE_RIP[1] - 0.05, Q.KNEE_RIP[2] + Math.cos(Q.TP.ry) * 0.075]} u={t - RT.d_bleed - 0.1} />}
+        {!['d_rip', 'd_bleed'].includes(n) && <RedCoat c={him} />}
+        <pointLight position={[Q.TP.x + 1.5, 5.5, Q.TP.z + 1.0]} intensity={14 * lit + 6} distance={16} decay={1.3} color="#7a90d8" />
+        <pointLight position={[Q.TP.x - 0.4, 1.4, Q.TP.z - 0.9]} intensity={['d_rip', 'd_bleed'].includes(n) ? 2.6 : 1.4} distance={3} decay={1.5} color="#c0c8ff" />
+        <pointLight position={[Q.HIM_W[0] + 2.2, 4.5, Q.HIM_W[2] + 3.5]} intensity={22} distance={12} decay={1.4} color="#8aa0e8" />
+        <pointLight position={[Q.HIM_W[0] - 2.5, 3.2, Q.HIM_W[2] - 2.5]} intensity={10} distance={8} decay={1.5} color="#ff6a50" />
+        {(lit > 0.9 || n === 'd_turn') && <pointLight position={[Q.TP.x, 3.4, Q.TP.z]} intensity={22} distance={15} decay={1.25} color="#b8c0f0" />}</>; }
+    case 'd_street': { const him = Q.himStreet(t);
+      return <><World t={t} cam={cam} tod={tod} mist={1.4} moon={0} /><RedCoat c={him} />
+        <pointLight position={[him.p[0] - 1.5, 4.5, him.p[2] - 3]} intensity={18} distance={12} decay={1.4} color="#8aa0e8" /></>; }
+    case 'd_run': return <><World t={t} cam={cam} tod={tod} mist={1.4} /><Roblox c={Q.kaiBack(t)} />
+      <pointLight position={[Q.kaiBack(t).p[0] + 1.5, 3, Q.BACK_Z + 4]} intensity={6} distance={9} decay={1.5} color="#ffc890" /></>;
     default: return <World t={t} cam={cam} tod={tod} />;
   }
 };
