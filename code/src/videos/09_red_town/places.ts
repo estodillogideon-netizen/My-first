@@ -215,3 +215,48 @@ export const momHall = (t: number, n: string): RobloxP => {
 /** the coat on the 4th hook (right wall x 1.5, z 13.31), the mask on the console (left wall, x -1.3, top y FL + 0.875) */
 export const HOOK4: V3 = [1.4, FL + 1.66, 13.31];
 export const MASK_T: V3 = [-1.3, FL + 0.875 + 0.13, 12.58];
+
+// ---------------------------------------------------------------- townspeople (v2, 2026-12-08: "why is there no other people?")
+import {TOWN} from './cast';
+import {EXIT_TH} from '../../engine/kits/redtown/town';
+import type {RExpr} from '../../engine/chars/roblox';
+type Walker = {who: string; a: V3; dir: number; t0: number; v: number; run?: boolean; expr?: RExpr; look?: number; lean?: number; d1?: number};
+/** someone walking (or running) along heading dir (ry) at v m/s, passing a at t0 (also before t0); stops d1 m past a */
+const walkerAt = (w: Walker, t: number): RobloxP => { const d = Math.min((t - w.t0) * w.v, w.d1 ?? 1e9), step = w.run ? 0.62 : 0.5, moving = w.d1 === undefined || d < w.d1;
+  return {who: w.who, p: [w.a[0] + Math.sin(w.dir) * d, w.a[1], w.a[2] + Math.cos(w.dir) * d], ry: w.dir, t, walk: d / step, stepLen: step, stride: moving ? (w.run ? 1.6 : 1) : 0, run: w.run ? 1 : 0,
+    expr: w.expr ?? 'neutral', blink: true, look: w.look ?? 0, lean: w.lean ?? 0}; };
+/** a point on the road out: r from the town centre along EXIT_TH, off = metres sideways (+ = toward +th) */
+const roadP = (r: number, off: number, y = 0.1): V3 => [Math.cos(EXIT_TH) * r - Math.sin(EXIT_TH) * off, y, 72 + Math.sin(EXIT_TH) * r + Math.cos(EXIT_TH) * off];
+const INTO_TOWN = Math.atan2(-Math.cos(EXIT_TH), -Math.sin(EXIT_TH));
+/** the camera's right (screen +u) on the ground for a camera at c looking at s */
+const rightOf = (c: [number, number], s: [number, number]) => { const fx = s[0] - c[0], fz = s[1] - c[1], n = Math.hypot(fx, fz); return Math.atan2(-fz / n, fx / n); };
+const STOP_R = rightOf([37.28, 26.91], [39.4, 23.9]);
+const SIREN_R = rightOf([-4.6, 58.6], [0.2, 65.5]);
+/** a person standing, looking at p (the handprint), with a little life */
+const stander = (who: string, p: V3, at: V3, t: number, o: Partial<RobloxP> = {}): RobloxP => ({who, p, ry: yawTo(p, at), t, blink: true, expr: 'worried', idle: 1, ...o});
+const WALKERS: Record<string, Walker[]> = {
+  // on the sidewalk of the road in, beyond the sign, walking into town
+  h_sign: [{who: TOWN[1], a: roadP(83, -5.0), dir: INTO_TOWN, t0: R.h_sign - 1, v: 1.25}, {who: TOWN[5], a: roadP(83.6, -4.3), dir: INTO_TOWN, t0: R.h_sign - 1, v: 1.25}],
+  // a grown-up walks the other way behind the kids (feet only)
+  h_shoes: [{who: TOWN[0], a: [-7.1, 0.1, 6.05], dir: -PI / 2, t0: R.h_shoes - 0.4, v: 1.35}],
+  // two people cross Edge Road behind the stop sign, heading home
+  h_stop: [{who: TOWN[6], a: [37.28 + 0.576 * 10 - Math.sin(STOP_R) * 3.2, 0.03, 26.91 - 0.818 * 10 - Math.cos(STOP_R) * 3.2], dir: STOP_R, t0: R.h_stop - 0.3, v: 1.45, look: 0.3},
+    {who: TOWN[4], a: [37.28 + 0.576 * 12.5 + Math.sin(STOP_R) * 3.8, 0.03, 26.91 - 0.818 * 12.5 + Math.cos(STOP_R) * 3.8], dir: STOP_R + PI, t0: R.h_stop - 0.3, v: 1.6}],
+  // the sirens: everyone in the plaza runs home
+  h_siren: [{who: TOWN[0], a: [-0.19, 0.03, 64.06], dir: SIREN_R + 0.15, t0: R.h_siren + 0.25, v: 3.6, run: true, expr: 'scared'},
+    {who: TOWN[1], a: [-0.08, 0.03, 66.42], dir: SIREN_R + 0.45, t0: R.h_siren + 0.25, v: 3.1, run: true, expr: 'scared', look: 0.5},
+    {who: TOWN[5], a: [0.35, 0.03, 67.4], dir: SIREN_R + 0.45, t0: R.h_siren + 0.25, v: 3.1, run: true, expr: 'scared'},
+    {who: TOWN[2], a: [-2.06, 0.03, 64.14], dir: SIREN_R + PI - 0.4, t0: R.h_siren + 0.25, v: 1.9, expr: 'worried', lean: 0.12},
+    {who: TOWN[7], a: [2.84, 0.03, 66.22], dir: SIREN_R + PI + 0.5, t0: R.h_siren + 0.25, v: 3.8, run: true, expr: 'scared'}],
+};
+/** the townspeople in a shot at time t */
+export const townAt = (t: number, n: string): RobloxP[] => {
+  const w = WALKERS[n]; if (w) return w.map((q) => walkerAt(q, t));
+  if (n === 'm_morning') return [   // the neighbours on the lawn, staring at the print
+    stander(TOWN[1], [-18.74, 0.03, 11.31], MARK_P, t, {hands: {r: [-0.04, 1.42, 0.2], k: 0.9}, nod: -0.05, look: -0.1}),
+    stander(TOWN[2], [-18.0, 0.03, 12.46], MARK_P, t, {look: 0.25}),
+    stander(TOWN[5], [-19.75, 0.03, 11.3], MARK_P, t, {expr: 'scared', nod: -0.12})];
+  if (n === 'm_fourteen') return MARKED.slice(0, 3).flatMap((L, i) => { const a = lotFront(L, -1.75 + (i % 2 ? 0.8 : -0.6), 0, 3.2), b = lotFront(L, -0.6, 0, 4.4), m = markOf(L);
+    return [stander(TOWN[(i * 3) % 8], [a[0], 0.03, a[2]], m, t + i), stander(TOWN[(i * 3 + 4) % 8], [b[0], 0.03, b[2]], m, t + 2 * i, {look: 0.3})]; });
+  return [];
+};

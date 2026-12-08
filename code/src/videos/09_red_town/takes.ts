@@ -56,7 +56,10 @@ const DONE: Take[] = [
   KD('h_shoes', 'ground level on the sidewalk: kids\' feet walk by in yellow shoes', [-8.2, 0.3, 5.2], 2.09, -175.2, 1.2, 40, {push: 1.04, arc: 0}),
   KD('h_stop', 'a YELLOW stop sign on the corner, the forest wall behind it; slow arc', [39.4, 2.3, 23.9], 3.97, -37.9, -3.8, 38, {push: 1.06, arc: 7}),
   KD('h_woods', 'down Edge Road at the last light: the black forest wall towers over the road and the houses, the sunset behind it; slow push', [-10, 9, -6], 36.5, 73.4, -9.3, 44, {push: 1.08, arc: -3}),
-  KD('h_siren', 'low in the plaza, looking up: the siren tower horns, the beacon starts to pulse, the town hall clock at 9:00', [2, 15, 72], 18.03, -153.4, -41.0, 55, {push: 1.05, arc: -4}),
+  // v2: opens on the plaza, people running home as the sirens start, then tilts up to the horns
+  {name: 'h_siren', why: 'the plaza at nine: people run home, the camera tilts up the siren tower to the horns, the beacon pulsing', keys: [
+    {...SM, ...K(R.h_siren, [P(0.2, 1.5, 65.5, rOf(7.3, 46))], 'MS', -145.2, 1.4, 46, {push: 1.0, arc: 0})},
+    {...SM, ...K(R.h_siren + 0.5, [P(2, 15, 72, rOf(18.03, 55))], 'MS', -153.4, -41.0, 55, {push: 1.04, arc: -3, move: 'dolly', lead: 0.12, dur: 0.95})}]},
   KD('h_out', 'low at the road: he steps out of the trees, very tall, and turns his mask toward the houses', [-25.6, 2.2, -12.6], 5.22, 29.2, -17.4, 42, {push: 1.06, arc: -2}),
   // ---------------------------------------------------------------- HIM: under the lamp, the mark on the Hales' wall
   KD('m_coat', 'low under the sodium lamp: his long red coat, the camera rises up it', [-17.78, 1.9, 7.55], 2.95, 164.3, -25.3, 40, {push: 1.04, crane: 14, arc: 3}),
