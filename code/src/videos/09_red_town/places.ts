@@ -227,7 +227,10 @@ const walkerAt = (w: Walker, t: number): RobloxP => { const d = Math.min((t - w.
     expr: w.expr ?? 'neutral', blink: true, look: w.look ?? 0, lean: w.lean ?? 0}; };
 /** a point on the road out: r from the town centre along EXIT_TH, off = metres sideways (+ = toward +th) */
 const roadP = (r: number, off: number, y = 0.1): V3 => [Math.cos(EXIT_TH) * r - Math.sin(EXIT_TH) * off, y, 72 + Math.sin(EXIT_TH) * r + Math.cos(EXIT_TH) * off];
-const INTO_TOWN = Math.atan2(-Math.cos(EXIT_TH), -Math.sin(EXIT_TH));
+const INTO_TOWN = Math.atan2(-Math.cos(EXIT_TH), -Math.sin(EXIT_TH)); void INTO_TOWN; void roadP;
+/** a point at angle th, radius r round the town centre; SIGN_DIR = along Edge Road's outer sidewalk toward the road in */
+const polarP = (th: number, r: number, y = 0.1): V3 => [Math.cos(th) * r, y, 72 + Math.sin(th) * r];
+const SIGN_DIR = Math.atan2(-Math.sin(0.606), Math.cos(0.606)); void SIGN_DIR; void polarP;
 /** the camera's right (screen +u) on the ground for a camera at c looking at s */
 const rightOf = (c: [number, number], s: [number, number]) => { const fx = s[0] - c[0], fz = s[1] - c[1], n = Math.hypot(fx, fz); return Math.atan2(-fz / n, fx / n); };
 const STOP_R = rightOf([37.28, 26.91], [39.4, 23.9]);
@@ -236,7 +239,7 @@ const SIREN_R = rightOf([-4.6, 58.6], [0.2, 65.5]);
 const stander = (who: string, p: V3, at: V3, t: number, o: Partial<RobloxP> = {}): RobloxP => ({who, p, ry: yawTo(p, at), t, blink: true, expr: 'worried', idle: 1, ...o});
 const WALKERS: Record<string, Walker[]> = {
   // on the sidewalk of the road in, beyond the sign, walking into town
-  h_sign: [{who: TOWN[1], a: roadP(83, -5.0), dir: INTO_TOWN, t0: R.h_sign - 1, v: 1.25}, {who: TOWN[5], a: roadP(83.6, -4.3), dir: INTO_TOWN, t0: R.h_sign - 1, v: 1.25}],
+  // (h_sign: walkers tried 2026-12-08 v2, too small under the board to read; the sign stays alone)
   // a grown-up walks the other way behind the kids (feet only)
   h_shoes: [{who: TOWN[0], a: [-7.1, 0.1, 6.05], dir: -PI / 2, t0: R.h_shoes - 0.4, v: 1.35}],
   // two people cross Edge Road behind the stop sign, heading home
@@ -253,10 +256,12 @@ const WALKERS: Record<string, Walker[]> = {
 export const townAt = (t: number, n: string): RobloxP[] => {
   const w = WALKERS[n]; if (w) return w.map((q) => walkerAt(q, t));
   if (n === 'm_morning') return [   // the neighbours on the lawn, staring at the print
-    stander(TOWN[1], [-18.74, 0.03, 11.31], MARK_P, t, {hands: {r: [-0.04, 1.42, 0.2], k: 0.9}, nod: -0.05, look: -0.1}),
-    stander(TOWN[2], [-18.0, 0.03, 12.46], MARK_P, t, {look: 0.25}),
-    stander(TOWN[5], [-19.75, 0.03, 11.3], MARK_P, t, {expr: 'scared', nod: -0.12})];
-  if (n === 'm_fourteen') return MARKED.slice(0, 3).flatMap((L, i) => { const a = lotFront(L, -1.75 + (i % 2 ? 0.8 : -0.6), 0, 3.2), b = lotFront(L, -0.6, 0, 4.4), m = markOf(L);
-    return [stander(TOWN[(i * 3) % 8], [a[0], 0.03, a[2]], m, t + i), stander(TOWN[(i * 3 + 4) % 8], [b[0], 0.03, b[2]], m, t + 2 * i, {look: 0.3})]; });
+    stander(TOWN[1], [-18.40, 0.03, 12.46], MARK_P, t, {hands: {r: [-0.04, 1.42, 0.2], k: 0.9}, nod: -0.05, look: -0.1}),
+    stander(TOWN[2], [-17.66, 0.03, 13.3], MARK_P, t, {look: 0.25}),
+    stander(TOWN[5], [-19.41, 0.03, 12.45], MARK_P, t, {expr: 'scared', nod: -0.12})];
+  if (n === 'm_fourteen') { const m = markOf(MARK_LOT), L2 = lotFront(MARK_LOT, 1.2, 0, 3.0), L3 = lotFront(MARK_LOT, 2.0, 0, 3.6);
+    return [stander(TOWN[0], [-16.05, 0.1, 7.28], m, t), stander(TOWN[6], [-16.75, 0.1, 7.7], m, t + 1, {look: -0.35}),
+      stander(TOWN[3], [-18.44, 0.1, 8.35], m, t + 2), stander(TOWN[4], [-19.37, 0.1, 8.25], m, t + 3, {look: 0.4}), stander(TOWN[7], [-21.4, 0.1, 9.5], m, t + 4),
+      stander(TOWN[2], [L2[0], 0.03, L2[2]], m, t + 5), stander(TOWN[5], [L3[0], 0.03, L3[2]], m, t + 6, {expr: 'scared'})]; }
   return [];
 };
