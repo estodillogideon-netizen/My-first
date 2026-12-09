@@ -188,7 +188,7 @@ export const SchoolBus: React.FC<BusP> = ({p, ry, door = 0, roll = 0, tail = 0, 
   o.wheels.forEach((w) => { w.rotation.z = -roll / BUS.wheelR; });
   o.tailM.emissiveIntensity = 3.2 * tail; o.inLamp.emissiveIntensity = 1.4 * inside;
   o.g.position.set(p[0], p[1] + shake * 0.02 * Math.sin(t * 23), p[2]); o.g.rotation.set(shake * 0.004 * Math.sin(t * 17), ry, 0);
-  return <>{<primitive object={o.g} />}{tail > 0 && <pointLight position={busW(p, ry, [BUS.rear - 0.6, 1.3, 0])} intensity={6 * tail} distance={9} decay={1.6} color="#ff2a18" />}
+  return <>{<primitive object={o.g} />}{tail > 0 && <pointLight position={busW(p, ry, [BUS.rear - 2.2, 0.5, 0])} intensity={5 * tail} distance={9} decay={1.6} color="#ff2a18" />}
     {inside > 0 && [BUS.front - 2.6, -0.6, -4.2].map((x) => <pointLight key={x} position={busW(p, ry, [x, 2.55, 0])} intensity={4 * inside} distance={4.5} decay={1.6} color="#c4d0e8" />)}
     {door > 0.01 && <pointLight position={busW(p, ry, [(BUS.door[0] + BUS.door[1]) / 2, 1.5, -0.7])} intensity={3.5 * door} distance={3.5} decay={1.6} color="#c8d4ec" />}</>;
 };

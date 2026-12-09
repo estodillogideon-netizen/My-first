@@ -214,12 +214,14 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
     case 'r_doors': case 'r_crowd': case 'r_silent': { const e = Q.eliRun(t), l = side(Q.eliRun(t, 0.2), 0.5);
       const lead: RobloxP[] = n === 'r_silent' ? [0, 1, 2].map((k) => { const x = 22 - (t - R.r_silent) * 4.2 + k * 1.6, z = -1.8 + k * 1.1;
         return {who: TOWN[(k * 2) % TOWN.length], p: [x, 0.02, z], ry: -PI / 2, t, walk: x / -0.9, stepLen: 0.9, stride: 1.5, run: 1, expr: 'neutral'}; }) : [];
-      return <><Town t={t} cam={cam} eli={{door: 1.35}} doors={(L) => Q.doorOpen(L, t)} />{eliBus()}
+      return <><Town t={t} cam={cam} eli={{door: 1.35}} doors={(L) => Q.doorOpen(L, t)} fog={n === 'r_doors' ? 0.45 : 1} />{eliBus()}
         {pair(t, e, l).map((c, i) => <Roblox key={i} c={c} />)}
+        {n === 'r_doors' && <pointLight position={[-30, 4, 5]} intensity={5} distance={16} decay={1.3} color="#a8b8e0" />}
         <Crowd t={t} people={Q.runners(t)} />{lead.map((c, i) => <Roblox key={'r' + i} c={c} />)}</>; }
     // ---------------------------------------------------------------- INSIDE THE BUS
     case 'b_open': { const e = Q.eliRun(t), l = side(Q.eliRun(t, 0.2), 0.5);
       return <><Town t={t} cam={cam} eli={{door: 1.35}} doors={(L) => Q.doorOpen(L, t)} />{eliBus()}
+        <pointLight position={EB(t, [3.95, 1.7, -1.9])} intensity={6 * Q.eliDoor(t)} distance={5} decay={1.5} color="#c4d0e8" />
         {pair(t, {...e, ry: Q.BUS_RY + PI}, {...l, ry: Q.BUS_RY + PI}, false).map((c, i) => <Roblox key={i} c={{...c, stride: 0}} />)}<Crowd t={t} people={Q.runners(t)} /></>; }
     case 'b_inside': case 'b_aisle': case 'b_mia': case 'b_saved': case 'b_rule': case 'd_turn': case 'd_dad': case 'd_left': {
       const long = n === 'b_inside' || n === 'b_aisle', aisle = 60;
@@ -241,9 +243,9 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
     case 'x_hold': case 'x_look': case 'x_noblink': { const up = n === 'x_hold' ? 0 : Q.sm((t - R.x_look - 0.2) / 0.5);
       const eSeat = EB(t, [2.3, BUS.floor + 0.48 + 0.05 - sitHeight(ELI), -0.92]), lSeat = EB(t, [2.3, BUS.floor + 0.48 + 0.05 - sitHeight(LILY), -0.42]);
       return <><Town t={t} cam={cam} doors={(L) => Q.doorOpen(L, t)} />{eliBus({inside: 1.1, shake: 1, skip: (k) => MIA_SKIP(k) || (k.side < 0 && Math.abs(k.x - 2.3) < 0.9)})}
-        <pointLight position={EB(t, [3.0, 2.5, -0.3])} intensity={3} distance={4} decay={1.6} color="#c4d0e8" />
-        <Roblox c={{who: ELI, p: eSeat, ry: Q.BUS_RY - PI / 2, sit: 1, sitFix: true, t, expr: n === 'x_noblink' ? 'worried' : 'sad', blink: true, look: n === 'x_hold' ? 0.3 : -0.35 * up}} />
-        <Roblox c={{who: LILY, p: lSeat, ry: Q.BUS_RY - PI / 2, sit: 1, sitFix: true, t, expr: n === 'x_noblink' ? 'neutral' : 'neutral', look: 0.75 * up, nod: -0.35 * up,
+        <pointLight position={EB(t, [3.1, 2.45, -0.6])} intensity={5} distance={3} decay={1.6} color="#c4d0e8" />
+        <Roblox c={{who: ELI, p: eSeat, ry: Q.BUS_RY + PI / 2, sit: 1, sitFix: true, t, expr: n === 'x_noblink' ? 'worried' : 'sad', blink: true, look: n === 'x_hold' ? -0.3 : 0.35 * up}} />
+        <Roblox c={{who: LILY, p: lSeat, ry: Q.BUS_RY + PI / 2, sit: 1, sitFix: true, t, expr: n === 'x_noblink' ? 'neutral' : 'neutral', look: -0.75 * up, nod: -0.35 * up,
           hands: {l: EB(t, [2.42, BUS.floor + 0.95, -0.72]), r: EB(t, [2.18, BUS.floor + 0.92, -0.72]), k: 1, space: 'world'}}} /></>; }
     case 'x_back': case 'x_porch': case 'x_pulled': {
       const pull = n === 'x_pulled' ? Q.sm((t - R.x_pulled - 0.1) / 1.0) : 0, shut = n === 'x_pulled' ? Q.sm((t - R.x_pulled - 1.15) / 0.4) : 0;
@@ -258,8 +260,9 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
         <pointLight position={[0.2, 2.9, 10.6]} intensity={5} distance={6} decay={1.5} color="#ffcf90" /></>; }
     case 'z_fog': case 'z_check': {
       const lilyP = EB(t, [BUS.rear + 0.5, BUS.floor + 0.47, 0]);
-      return <><Town t={t} cam={cam} fog={1.3} />{eliBus({tail: 1, inside: 0.5})}
+      return <><Town t={t} cam={cam} fog={1.3} />{eliBus({tail: n === 'z_check' ? 0.5 : 1, inside: 0.5})}
         <Roblox c={{who: LILY, p: lilyP, ry: Q.BUS_RY + PI / 2 + PI, t, expr: 'neutral', hands: {l: EB(t, [BUS.rear - 0.02, 2.15, 0.22]), r: EB(t, [BUS.rear - 0.02, 2.12, -0.22]), k: 1, space: 'world'}}} />
+        {n === 'z_check' && <pointLight position={EB(t, [BUS.rear + 1.3, 2.4, 0])} intensity={3.5} distance={2.6} decay={1.6} color="#b8c8e8" />}
         {n === 'z_fog' && <Crowd t={t} people={Q.watchers()} />}</>; }
     default: return <><Town t={t} cam={cam} />{eliBus()}</>;
   }

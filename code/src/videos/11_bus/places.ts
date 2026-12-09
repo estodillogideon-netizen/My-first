@@ -94,7 +94,7 @@ export function eliRun(t: number, lag = 0): {p: V3; ry: number; u: number; done:
   const Z = P[P.length - 1]; return {p: Z, ry: Math.atan2(P[5][0] - P[4][0], P[5][2] - P[4][2]), u, done: true};
 }
 /** when each Maple St door opens (r_doors: all at once), and the runners pouring out toward the bus */
-export const doorsOpenT = (L: Lot) => R.r_doors + 0.35 + 0.25 * rnd(L.idx * 3);
+export const doorsOpenT = (L: Lot) => R.r_doors + 0.1 + 0.25 * rnd(L.idx * 3);
 export const doorOpen = (L: Lot, t: number) => 1.45 * sm((t - doorsOpenT(L)) / 0.45);
 const MAPLE = lots().filter((L) => L.row === 'mn' || L.row === 'ms');
 /** hundreds of townspeople: out of every Maple door (3 each) + from between the houses, running silently at the bus, then after it */
