@@ -1,6 +1,8 @@
 # Sleepwalk Town — narration script v1 (Kai, 12) ~1:50
 
 In this town, at midnight, everyone gets out of bed… still asleep.
+> CAMERA (user note): on this line, start close on one front door opening, then pull WAY out (crane up + back) to show the whole street,
+> every door opening at once and hundreds of sleepwalkers stepping out in pajamas, eyes closed, all walking the same way.
 They all walk to the old factory on the hill. And in the morning, nobody remembers.
 
 Mr. Lopez the baker walks there in his apron, still holding a tray of bread.
