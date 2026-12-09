@@ -21,7 +21,7 @@ const R = (s: number) => () => ((s = (s * 16807 + 11) % 2147483647) / 2147483647
 export const MILL_O: V3 = [0, 0, -300];
 export const mw = (p: V3): V3 => [p[0] + MILL_O[0], p[1] + MILL_O[1], p[2] + MILL_O[2]];
 export const MILL = {L: 64, Wz: 20, H: 16, belt: {x0: 27, x1: 44.5, y: 0.95, w: 1.5}, eye: [49, 10.2, -1.5] as V3, screen: [45.5, 3.4, -6.2] as V3,
-  drum: {x0: 44.5, x1: 52.5, y: 4.4, r: 3.0}, out: {x: 55, y: 1.0}, gate: {x: 0.3, z0: -5, z1: 5, h: 8}, lever: [42.6, 0, -3.6] as V3,
+  drum: {x0: 44.5, x1: 52.5, y: 4.4, r: 3.0}, out: {x: 55, y: 1.0}, gate: {x: 0.3, z0: -5, z1: 5, h: 8}, lever: [42.0, 0, -5.0] as V3,
   kai: {h: [12.5, 0, 9.0] as V3}};
 const cv = (w: number, h: number) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')!] as const; };
 const ctex = (c: HTMLCanvasElement) => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
@@ -196,7 +196,7 @@ export const Machine: React.FC<MachineP> = ({t, glow = 1, aim, beam = 0, screen 
     for (const xx of [x0 - 0.46, x1 + 0.46]) add(new THREE.BoxGeometry(0.08, 1.1, 2.0), portM, xx, 1.7, 0);
     add(new THREE.BoxGeometry(2.4, 3.0, 3.2), dark, x0 - 1.2, 2.7, 0);   // the feeder hood over the belt end
     // pipes to the roof
-    for (const [px, pz, pr] of [[x0 + 1, 2.2, 0.35], [cx, -1.6, 0.45], [x1 - 1, 1.8, 0.3], [cx + 1.5, 2.6, 0.25]] as [number, number, number][]) {
+    for (const [px, pz, pr] of [[x0 + 1, 2.2, 0.35], [cx - 1.6, 2.9, 0.45], [x1 - 1, 1.8, 0.3], [cx + 1.5, 2.6, 0.25]] as [number, number, number][]) {
       add(new THREE.CylinderGeometry(pr, pr, 16 - y - r * 0.6, 16), copper, px, (16 + y + r * 0.6) / 2, pz); add(new THREE.TorusGeometry(pr + 0.06, 0.06, 8, 20), dark, px, y + r * 0.9, pz, PI / 2); }
     // gauges + lights on the front
     const lights: THREE.MeshStandardMaterial[] = [];
@@ -262,7 +262,7 @@ export const Lever: React.FC<{pull: number}> = ({pull}) => {
 /** the countdown board on the wall over the machine (f_last): NIGHTS LEFT n */
 export const NightsBoard: React.FC<{n: number; glow?: number}> = ({n, glow = 1}) => {
   const tex = useMemo(() => signTex([`NIGHTS LEFT: ${n}`], '#1a0a08', '#ff5a3a', 1024, 200), [n]);
-  const p = mw([48.5, 13.2, -19.6]);
+  const p = mw([44, 13.2, -19.6]);
   return <group position={p}><mesh position={[0, 0, -0.08]}><boxGeometry args={[11.6, 2.4, 0.2]} /><meshStandardMaterial color="#202226" metalness={0.5} roughness={0.5} /></mesh>
     <mesh position={[0, 0, 0.03]}><planeGeometry args={[11, 1.9]} /><meshBasicMaterial map={tex} toneMapped={false} color={new THREE.Color(glow, glow, glow)} /></mesh></group>;
 };

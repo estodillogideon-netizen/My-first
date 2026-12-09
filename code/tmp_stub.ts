@@ -1,0 +1,2 @@
+const ctx: any = new Proxy({}, {get: (_t, k) => k === 'createLinearGradient' || k === 'createRadialGradient' || k === 'createPattern' ? () => ({addColorStop() {}}) : k === 'getImageData' ? () => ({data: new Uint8ClampedArray(4)}) : k === 'measureText' ? () => ({width: 10}) : () => {}, set: () => true});
+(globalThis as any).document = {createElement: () => ({width: 0, height: 0, getContext: () => ctx, style: {}})};

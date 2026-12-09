@@ -32,7 +32,7 @@ export const doorOpenT = (i: number) => i === HERO_DOOR ? R.h_door + 0.05 : isNe
 export const doorOpen = (i: number, t: number) => sm((t - doorOpenT(i)) / (i === HERO_DOOR ? 0.65 : 0.9));
 /** the walk out of a door: inside the hall -> porch step -> path -> gate -> sidewalk -> into the road, then up the street (+x) */
 type Pt = [number, number, number];
-const SLEEP_V = 0.62, SLEEP_STEP = 0.42;
+export const SLEEP_V = 0.62, SLEEP_STEP = 0.42;
 export function doorPath(i: number, k: number): Pt[] {
   const d = DOORS[i], s = d.side, j = (rnd(i * 7 + k) - 0.5) * 0.35, lane = ROAD_Z + (s > 0 ? -1 : 1) * (1.2 + 2.2 * rnd(i * 3 + k * 5));
   const walkZ = s > 0 ? 6.25 : 18.75;
@@ -103,3 +103,105 @@ export function momHouse(u: number): {p: V3; ry: number} {
 /** path distance of Mom per shot (cut-to-cut continuity is cheated: she is further along in each new shot) */
 export const MOM_V = 0.5;
 export const momU = (t: number, shot: string) => ({n_steps: 3.0, n_slippers: 4.6, n_door: 11.0}[shot] ?? 0) + MOM_V * (t - (R[shot] ?? t));
+
+// ---------------------------------------------------------------- inside the mill (kits/sleepwalk/mill; local coords -> world with mw)
+import {mw, MILL} from '../../engine/kits/sleepwalk/mill';
+export {mw, MILL};
+type W = {p: V3; ry: number; gait: 'work' | 'stand' | 'sleep'; id: number};
+/** the night shift: everyone at a job (local mill coords). Static places; ids are stable */
+export const WORKERS: W[] = (() => { const o: W[] = []; let id = 9000; const A = (p: V3, ry: number, gait: W['gait'] = 'work') => o.push({p, ry, gait, id: id++});
+  for (const x of [11.4, 13.8, 16.2, 18.4]) A([x, 0, -7.0], PI);                     // painting Kai's house copy + neighbours
+  for (const x of [4.6, 6.8, 21.4, 25.2]) A([x, 0, -7.0], PI);
+  for (const x of [5.6, 8.0, 10.4, 15.4, 18.0, 20.6]) A([x, 0, 6.9], 0);                 // hammering the stud frames
+  for (const [x, y] of [[7.0, 1.63], [9.6, 1.63], [17.0, 1.63], [20.0, 3.43], [6.2, 3.43]]) A([x, y, 5.55], 0);   // up on the scaffolds
+  for (const x of [30.6, 32.4, 35.4]) A([x, 0, -15.0], PI);                             // the school
+  for (const x of [30.4, 32.6, 34.0]) A([x, 0.2, 13.1], 0);                             // the kitchen
+  for (let x = 28.5; x < 43; x += 2.4) { A([x, 0, -1.55], 0); A([x + 1.2, 0, 1.55], PI); }   // along the belt
+  for (let k = 0; k < 14; k++) A([3 + k * 1.7, 0, (k % 2 ? 2.2 : -2.2) + (rnd(k) - 0.5) * 0.6], PI / 2 + (rnd(k * 3) - 0.5) * 2.5, 'stand');   // on the street copy
+  return o; })();
+/** a slow stream of sleepwalkers carrying things through the aisles (local) */
+export function millWalkers(t: number, n = 40): CrowdP[] {
+  const out: CrowdP[] = [];
+  for (let i = 0; i < n; i++) { const v = SLEEP_V * (0.85 + 0.3 * rnd(i + 70)), dir = i % 2 ? 1 : -1, span = 54, u = (rnd(i * 5 + 2) * span + t * v) % span;
+    const x = dir > 0 ? 4 + u : 58 - u, z = [-5.0, -4.2, 4.4, 5.2, -12.8, 12.4][i % 6] + (rnd(i * 9) - 0.5) * 0.5;
+    if (x > 26 && x < 46 && Math.abs(z) < 3) continue;
+    out.push(pjPerson(i + 7000, mw([x, 0, z]), dir > 0 ? PI / 2 : -PI / 2, {walk: (t * v) / SLEEP_STEP + rnd(i) * 7, gait: 'sleep'})); }
+  return out;
+}
+export const workerCrowd = (skip: (w: W) => boolean = () => false): CrowdP[] => WORKERS.filter((w) => !skip(w)).map((w) => pjPerson(w.id, mw(w.p), w.ry, {gait: w.gait}));
+/** a worker drawn as a full character (near the lens): hammering / painting arms */
+export const workerRoblox = (w: W, t: number): RobloxP => ({who: PJ[w.id % 8], p: mw(w.p), ry: w.ry, t, expr: 'sleep', sleepwalk: w.gait === 'stand' ? 1 : 0,
+  arms: w.gait === 'work' ? {flex: 1.1 + 0.45 * Math.max(0, Math.sin(t * 5 + w.id)), abd: 0.15, elbow: 0.7 + 0.3 * Math.sin(t * 5 + w.id), k: 1} : undefined, nod: 0.25});
+/** blank grey bodies riding the belt into the machine (lying, head first) */
+export function beltBodies(t: number): CrowdP[] {
+  const {x0, x1, y} = MILL.belt, out: CrowdP[] = [], gap = 2.6, v = 0.45;
+  for (let k = 0; k < 9; k++) { const x = x0 + 0.6 + ((k * gap + t * v) % (x1 - x0 - 0.6)); if (x > x1 - 0.9) continue;
+    out.push({p: mw([x, y + 0.06, 0]), ry: -PI / 2, gait: 'lie', s: 1, top: '#9aa0a8', pants: '#8a9098', skin: '#b8bcc2', hair: '#9aa0a8', eyes: 0, id: 8000 + k}); }
+  return out;
+}
+/** the copies: rows standing in the bay (+z side, facing -z), eyes open */
+export const COPY_ROWS = 6, COPY_COLS = 18;
+export const copySpot = (r: number, c: number): V3 => [40.4 + c * 1.2 + (r % 2) * 0.6, 0, 7.6 + r * 1.6];
+export function copyCrowd(skipFront = true): CrowdP[] {
+  const out: CrowdP[] = [];
+  for (let r = 0; r < COPY_ROWS; r++) for (let c = 0; c < COPY_COLS; c++) { if (skipFront && r === 0 && c >= 3 && c < 11) continue;
+    out.push(pjPerson(6000 + r * 40 + c, mw(copySpot(r, c)), PI, {gait: 'stand', eyes: 1})); }
+  return out;
+}
+/** the front row of copies, drawn as full characters: the baker, the twins, Mrs Kim, the mailman, Mom, two neighbours */
+export const COPY_FRONT = [LOPEZ, TWIN_A, TWIN_B, KIM, MAIL, MOM, PJ[2], PJ[5]];
+export const copyFront = (t: number): RobloxP[] => COPY_FRONT.map((who, k) => ({who, p: mw(copySpot(0, 3 + k)), ry: PI, t, expr: 'neutral' as const}));
+/** the real people asleep on the cots (-z side) */
+export function sleepers(): CrowdP[] {
+  const out: CrowdP[] = []; let i = 0;
+  for (let x = 40; x < 63; x += 2.4) for (const z of [-17.2, -14.6, -12.0, -9.4]) out.push(pjPerson(5000 + i++, mw([x, 0.32, z + 0.1]), 0, {gait: 'lie'}));
+  return out;
+}
+/** the copies walking out of the gate (f_home): a line from the bay to the gate (local x decreasing) */
+export function copiesLeaving(t: number, n = 70): CrowdP[] {
+  const out: CrowdP[] = [], v = 0.75, span = 46;
+  for (let i = 0; i < n; i++) { const u = (i * 0.66 + t * v) % span, x = 47 - u, z = (i % 3 - 1) * 0.75 + (x < 8 ? 0 : 3.6 * Math.min(1, (x - 8) / 12));
+    out.push(pjPerson(4000 + i, mw([x, 0, z]), -PI / 2, {walk: t * v / 0.5 + i, gait: 'walk', eyes: 1})); }
+  return out;
+}
+/** Kai and Mom in the mill */
+export const KAI_GATE: V3 = [2.2, 0, -0.6];
+export const MOM_LINE: V3 = [38.2, 0, -1.6];
+export const KAI_LINE: V3 = [37.2, 0, -2.3];
+export const KAI_SCAN: V3 = [41.2, 0, -6.4];
+
+// ---------------------------------------------------------------- the town at midnight: the examples (street lanes near the curb, walking +x)
+/** Mr Lopez with his tray (e_baker, e_bread: one continuous walk) */
+export const lopezAt = (t: number): V3 => [-24 + SLEEP_V * (t - R.e_baker), 0.02, 9.95];
+/** the twins hand in hand (e_twins, e_step) */
+export const twinsX = (t: number) => -40 + 0.55 * (t - R.e_twins);
+export const TWIN_Z: [number, number] = [9.7, 10.3];
+/** Mrs Kim: out of her door without the cane (e_kim), then running down the street (e_run) */
+export const KIM_DOOR = DOORS.findIndex((d) => d.idx === 4);
+export const kimWalk = (t: number) => { const u = 0.55 + Math.max(0, (t - R.e_kim - 0.1) * 0.42); return {...along(doorPath(KIM_DOOR, 9), u), u}; };
+export const kimRunX = (t: number) => -14 + 2.7 * (t - R.e_run);
+export const KIM_RUN_Z = 8.95;
+/** the mailman on the near sidewalk: walks, stops at the mailbox of house #5 and posts a letter (e_mail, e_nobody) */
+export const MAIL_DOOR = DOORS.findIndex((d) => d.idx === 5);
+export const MAILBOX: V3 = [DOORS[MAIL_DOOR].x + 1.05, 1.15, 3.95 + 0.3];
+export const mailX = (t: number) => { const t0 = R.e_mail, stop = MAILBOX[0] - 0.45, x0 = stop - SLEEP_V * 1.1; const ta = t0 + 1.1;
+  return t < ta ? x0 + SLEEP_V * (t - t0) : t < ta + 1.6 + (R.e_dogs - R.e_mail) ? stop : stop; };
+export const MAIL_Z = 5.15;
+/** the dogs trotting with the crowd (e_dogs) */
+export const DOGS: {x0: number; z: number; fur: string; s: number}[] = [{x0: -6, z: 9.8, fur: '#c8894a', s: 1.1}, {x0: -8.5, z: 10.9, fur: '#2a2420', s: 0.9}, {x0: -4.2, z: 11.7, fur: '#e8e0d0', s: 0.75},
+  {x0: -10.4, z: 9.6, fur: '#8a6a4a', s: 1.25}, {x0: -2.6, z: 10.4, fur: '#b8a080', s: 0.85}];
+export const dogX = (k: number, t: number) => DOGS[k].x0 + 0.66 * (t - R.e_dogs);
+/** the town-rule sign on the near sidewalk */
+export const SIGN: V3 = [-30, 0, 7.35];
+/** a sleepwalker walking toward the lens (r_never) */
+export const neverAt = (t: number): V3 => [-36 + SLEEP_V * (t - R.r_never), 0.02, 11.6];
+/** Mom on the road + Kai a step behind, faking it (n_join) */
+export const momRoad = (t: number): V3 => [-9 + SLEEP_V * (t - R.n_join), 0.02, 10.4];
+export const kaiRoad = (t: number): V3 => [-10.5 + SLEEP_V * (t - R.n_join), 0.02, 10.0];
+/** the morning (h_morning): the man from the green door picks up his paper, yawning; people going to work */
+export function morningFolk(t: number): CrowdP[] {
+  const out: CrowdP[] = [];
+  for (let i = 0; i < 26; i++) { const dir = i % 2 ? 1 : -1, z = dir > 0 ? 5.2 + rnd(i) * 1.6 : 19.2 + rnd(i) * 1.6, v = 1.1 + 0.3 * rnd(i * 3), x = (dir > 0 ? -60 : 60) + dir * (((rnd(i * 7) * 120) + t * v) % 120);
+    out.push(pjPerson(3000 + i, [x, 0.12, z], dir > 0 ? PI / 2 : -PI / 2, {walk: t * v / 0.5 + i, gait: 'walk', eyes: 1, top: ['#3a5a8a', '#8a3a3a', '#4a6a4a', '#e8e0d0', '#2a2a30', '#c89030'][i % 6], pants: ['#2a3040', '#4a4a52', '#6a5a4a'][i % 3]})); }
+  return out;
+}
