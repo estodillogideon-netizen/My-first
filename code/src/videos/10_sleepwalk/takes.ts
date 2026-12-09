@@ -63,7 +63,7 @@ const DONE: Take[] = [
   KF('n_slippers', 'close and low: Mom\'s slippers stepping down the stairs, one tread at a time', 'momFeet', 1.1, 0, 12, 36, {push: 1.04}),
   KD('n_door', 'from the stairs behind Kai: Mom opens the front door onto the street full of sleepwalkers', [-13.7, 1.3, -1.0], 5.5, 171.9, 10.0, 42, {push: 1.06, arc: 2}),
   KD('z_asleep', 'Kai in bed, eyes closing, for the first time', [-8.45, 4.4, -5.65], 1.15, -8, 78, 44, {push: 0.93, arc: 4}),
-  KD('z_slippers', 'from the top of the stairs: Kai\'s slippers on a step, morning light from the front door', [-14.5, 1.9, -7.85], 2.2, -178.8, 47.0, 36, {push: 1.14, arc: 3}),
+  KD('z_slippers', 'from the top of the stairs: Kai\'s slippers on a step, morning light from the front door', [-14.5, 2.05, -7.85], 1.0, -175, 64, 40, {push: 1.08, arc: 3}),
   // ---------------------------------------------------------------- THE MILL
   KD('f_houses', 'sleepwalkers hammering the stud frames of new houses', [8, 1.8, -293.4], 7.0, -160, 14, 38, {push: 1.04, arc: 5}),
   KD('f_street', 'a copy of our street: Kai\'s house, cream with the green door, being painted', [15, 2.4, -307.5], 7.68, 9.8, -1.9, 38, {push: 1.06, arc: -4}),
