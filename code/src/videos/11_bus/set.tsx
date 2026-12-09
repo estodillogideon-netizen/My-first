@@ -257,7 +257,7 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
         {n === 'x_back' ? <Crowd t={t} people={Q.chasers(t, 180)} /> : null}
         <Roblox c={lily} />{(n !== 'x_porch' || t > R.x_porch + 2.0) && <Roblox c={mom} />}
         <PorchGlass />
-        {n !== 'x_back' && <pointLight position={[0.3, 1.9, 8.4]} intensity={3.5} distance={4} decay={1.6} color="#c8d4ec" />}
+        {n !== 'x_back' && <pointLight position={[0.3, 3.2, 8.4]} intensity={5} distance={5} decay={1.6} color="#c8d4ec" />}
         <pointLight position={[0.2, 2.9, 10.6]} intensity={5} distance={6} decay={1.5} color="#ffcf90" /></>; }
     case 'z_fog': case 'z_check': {
       const lilyP = EB(t, [BUS.rear + 0.5, BUS.floor + 0.1, 0]);
