@@ -19,7 +19,7 @@ export const V5 = V4 || X('v5');
 
 /** time of day / light setup per story beat (todAt): day street, golden-hour street (later beats), practical-lit workshop interior */
 /** indoor (ENGINE v1.1): daylight interior (the grocery) - day rig, calmer colour so teal/blue tiles and shelves do not clip */
-export type Tod = 'day' | 'golden' | 'workshop' | 'indoor' | 'roblox' | 'rbxsoft' | 'rbxnight' | 'rbxkitchen' | 'rbxdayin' | 'rbxday' | 'rbxhouse' | 'rbxdark' | 'rbxdusk' | 'rbxdawn' | 'rbxvoid' | 'rbxautumn' | 'rbxsky' | 'rbxsunny' | 'rbxcloud' | 'rbxmoon' | 'rbxhome' | 'rbxeve' | 'rbxfog' | 'rbxwood' | 'rbxlamp';
+export type Tod = 'day' | 'golden' | 'workshop' | 'indoor' | 'roblox' | 'rbxsoft' | 'rbxnight' | 'rbxkitchen' | 'rbxdayin' | 'rbxday' | 'rbxhouse' | 'rbxdark' | 'rbxdusk' | 'rbxdawn' | 'rbxvoid' | 'rbxautumn' | 'rbxsky' | 'rbxsunny' | 'rbxcloud' | 'rbxmoon' | 'rbxhome' | 'rbxeve' | 'rbxfog' | 'rbxwood' | 'rbxlamp' | 'rbxsleep' | 'rbxmill';
 
 /** soft 5-step toon ramp (linear filtered): deep, slightly cool core shadow -> clean white. Replaces v3 `ramp` (0.47/0.75/1.0 nearest). */
 export const LOOK_RAMP = (() => {
@@ -486,3 +486,22 @@ LOOK_SKY.rbxlamp = LOOK_SKY.day; LOOK_CHAR_TINT.rbxlamp = '#fff0e0'; LOOK_HALO.r
 LOOK_GRADE.rbxlamp = {ky: [0.0, 0.055, 0.19, 0.46, 0.73, 0.91, 0.995], sat: [1.03, 1.08, 1.0], tintS: [0.014, -0.002], tintM: [0.0, 0.0], tintH: [-0.002, 0.004], vig: [0.24, 0.5]};
 if (LOOK_COLOUR) LOOK_COLOUR.rbxlamp = {vib: [0.08, 0.08, 0.3, 0.5], hue: [0.0, 0.0, 0.0, 0.0], hue2: [0.0, 0.95]};
 (LOOK_POST as any).rbxlamp = {ink: false, noise: 0.007, bloomI: 0.55, bloomT: 0.8, dof: 0.8};
+
+// ---- 10_sleepwalk (2026-12-09). 'rbxsleep': the suburb at midnight seen far down the street (rbxnight, but the fog opens to ~380 m so the
+// lit factory on the hill at the street's end reads; a little more moon + sky fill so pastel pajama crowds read in the wides).
+(LOOK_LIGHT as any).rbxsleep = {...(LOOK_LIGHT as any).rbxnight, sunI: XV('wsun', 1.9), hemiI: XV('whemi', 0.95), ambI: 0.26};
+(LOOK_FOG as any).rbxsleep = {color: '#1a2546', near: 60, far: 380};
+LOOK_SKY.rbxsleep = LOOK_SKY.rbxnight; LOOK_CHAR_TINT.rbxsleep = LOOK_CHAR_TINT.rbxnight; LOOK_HALO.rbxsleep = LOOK_HALO.rbxnight; LOOK_BG.rbxsleep = LOOK_BG.rbxnight;
+LOOK_GRADE.rbxsleep = LOOK_GRADE.rbxnight;
+if (LOOK_COLOUR) LOOK_COLOUR.rbxsleep = LOOK_COLOUR.rbxnight;
+(LOOK_POST as any).rbxsleep = {...(LOOK_POST as any).rbxnight};
+// 'rbxmill': inside the factory at night: hanging sodium lamps (the set's own point lights), cold moonlight through the tall windows,
+// haze; warm-cold contrast, bloom on the lamps and the machine.
+(LOOK_LIGHT as any).rbxmill = {sun: '#9ab0f0', sunI: XV('msun', 1.2), sunOff: [-6, 9, -7] as [number, number, number],
+  skyFill: '#4a5a8a', groundFill: '#3a2a20', hemiI: XV('mhemi', 0.75), amb: '#6a6a80', ambI: 0.25,
+  rim: '#9ab0ff', rimI: 0.7, bounce: '#ffc890', bounceI: 0.3, shadowRadius: 8};
+(LOOK_FOG as any).rbxmill = {color: '#1c1a22', near: 25, far: 140};
+LOOK_SKY.rbxmill = LOOK_SKY.day; LOOK_CHAR_TINT.rbxmill = '#fff0e0'; LOOK_HALO.rbxmill = {color: '#ffd9a0', opacity: 0.0}; LOOK_BG.rbxmill = '#0c0a10';
+LOOK_GRADE.rbxmill = {ky: [0.0, 0.05, 0.17, 0.43, 0.71, 0.9, 0.99], sat: [1.04, 1.08, 1.0], tintS: [0.012, -0.004], tintM: [0.004, 0.0], tintH: [-0.004, 0.006], vig: [0.22, 0.5]};
+if (LOOK_COLOUR) LOOK_COLOUR.rbxmill = {vib: [0.06, 0.08, 0.3, 0.5], hue: [0.0, 0.0, 0.0, 0.0], hue2: [0.0, 0.95]};
+(LOOK_POST as any).rbxmill = {ink: false, noise: 0.01, bloomI: 0.7, bloomT: 0.75, dof: 1.0};

@@ -137,6 +137,10 @@ function houses(): House[] {
 const FRONT_N = -1.2, FRONT_F = 26.2;
 /** lot of a house (for shops): x, width, depth, side, front z */
 export const houseLot = (idx: number) => { const H = houses()[idx]; return {x: H.x, w: H.w, d: H.d, side: H.side, front: H.side > 0 ? FRONT_N : FRONT_F}; };
+/** 2026-12-09 (10_sleepwalk): every front door, for doors that open and people stepping out. x = door centre, face = z of the door's
+ *  outer face, side +1 = house faces +z (near row), gate = z of the picket fence gap in front of it, porch = z of the porch step's outer edge */
+export const houseDoors = () => houses().map((H) => { const s = H.side, fz = s > 0 ? FRONT_N : FRONT_F, front = fz + s * 0.06;
+  return {idx: H.idx, x: H.x + (H.garage ? -H.w * 0.12 : 0), face: front + s * 0.09, side: s, col: H.door, gate: s > 0 ? FENCE_N : FENCE_F, porch: front + s * 1.6, rail: H.rail, floors: H.floors, hx: H.x, w: H.w}; });
 type SBox = [number, number, number, number, number, number, string];
 /** solids for the gates (camera-inside / occlusion): houses (+roof), street lamps. Same layout as build(). */
 export function suburbSolids(): SBox[] {
