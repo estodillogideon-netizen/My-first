@@ -248,16 +248,20 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
         <Roblox c={{who: LILY, p: lSeat, ry: Q.BUS_RY + PI / 2, sit: 1, sitFix: true, t, expr: n === 'x_noblink' ? 'neutral' : 'neutral', look: -0.75 * up, nod: -0.35 * up,
           hands: {l: EB(t, [2.42, BUS.floor + 0.95, -0.72]), r: EB(t, [2.18, BUS.floor + 0.92, -0.72]), k: 1, space: 'world'}}} /></>; }
     case 'x_back': case 'x_porch': case 'x_pulled': {
+      // the REAL Lily, inside the house at the downstairs front window (right of the door), banging on the glass; Mom drags her back into the dark room
       const pull = n === 'x_pulled' ? Q.sm((t - R.x_pulled - 0.1) / 1.0) : 0, shut = n === 'x_pulled' ? Q.sm((t - R.x_pulled - 1.15) / 0.4) : 0;
-      const lily: RobloxP = {who: LILY, p: Q.lerp3([0.25, 0.5, 10.2], [0.05, 0.5, 12.4], pull), ry: PI, t, expr: 'scared', blink: true, talk: 0.5 + 0.4 * Math.abs(Math.sin(t * 7)), lean: -0.1 * pull,
-        hands: {l: [0.0 + 0.12 * Math.sin(t * 11), 1.55 + 0.15 * Math.abs(Math.sin(t * 11)), 9.6], r: [0.5 - 0.12 * Math.sin(t * 11 + 1), 1.55 + 0.15 * Math.abs(Math.sin(t * 11 + 1)), 9.6], k: 1 - pull, space: 'world'}};
-      const mom: RobloxP = {who: MOM, p: Q.lerp3([0.1, 0.5, 11.3], [0.05, 0.5, 13.3], pull), ry: PI, t, expr: 'smile', hands: {l: [0.0, 1.35, lily.p[2] + 0.1], r: [0.45, 1.35, lily.p[2] + 0.1], k: n === 'x_porch' ? Q.sm((t - R.x_porch - 2.3) / 0.4) : 1, space: 'world'}};
-      return <><Town t={t} cam={cam} eli={{door: 1.35 * (1 - shut), porchL: 1}} doors={(L) => Q.doorOpen(L, t)} />
+      const GZ = 12.2, WX = 3.4;   // the window glass (front wall z 12, window x 2.4..4.4, sill 1.4)
+      const lily: RobloxP = {who: LILY, p: Q.lerp3([WX, 1.02, 12.62], [WX + 0.1, 0.5, 14.4], pull), ry: PI, t, expr: 'scared', blink: true, talk: 0.5 + 0.4 * Math.abs(Math.sin(t * 7)), lean: 0.06 - 0.16 * pull,
+        hands: {l: [WX - 0.22 + 0.06 * Math.sin(t * 11), 2.02 + 0.12 * Math.abs(Math.sin(t * 11)), GZ], r: [WX + 0.22 - 0.06 * Math.sin(t * 11 + 1), 2.02 + 0.12 * Math.abs(Math.sin(t * 11 + 1)), GZ], k: 1 - pull, space: 'world'}};
+      const mom: RobloxP = {who: MOM, p: Q.lerp3([WX + 0.05, 0.5, 13.45], [WX + 0.15, 0.5, 15.2], pull), ry: PI, t, expr: 'smile', hands: {l: [WX - 0.2, lily.p[1] + 0.85, lily.p[2] + 0.12], r: [WX + 0.25, lily.p[1] + 0.85, lily.p[2] + 0.12], k: n === 'x_porch' ? Q.sm((t - R.x_porch - 2.3) / 0.4) : 1, space: 'world'}};
+      return <><Town t={t} cam={cam} eli={{door: 1.35 * (1 - shut), porchL: 1, clearWin: true}} doors={(L) => Q.doorOpen(L, t)} />
         {n === 'x_back' ? eliBus({inside: 1.0, shake: 1}) : null}
         {n === 'x_back' ? <Crowd t={t} people={Q.chasers(t, 180)} /> : null}
         <Roblox c={lily} />{(n !== 'x_porch' || t > R.x_porch + 2.0) && <Roblox c={mom} />}
-        <PorchGlass />
-        {n !== 'x_back' && <pointLight position={[0.3, 3.2, 8.4]} intensity={5} distance={5} decay={1.6} color="#c8d4ec" />}
+        <mesh position={[WX, 0.76, 12.85]} castShadow receiveShadow><boxGeometry args={[1.7, 0.52, 0.7]} /><meshStandardMaterial color="#5a4a52" roughness={0.95} /></mesh>
+        <mesh position={[WX, 1.15, 13.12]} castShadow><boxGeometry args={[1.7, 0.6, 0.16]} /><meshStandardMaterial color="#5a4a52" roughness={0.95} /></mesh>
+        <pointLight position={[WX - 0.6, 2.4, 13.2]} intensity={3} distance={4} decay={1.6} color="#ffc890" />
+        {n !== 'x_back' && <pointLight position={[WX + 1.4, 3.0, 10.6]} intensity={4} distance={4.5} decay={1.6} color="#c8d4ec" />}
         <pointLight position={[0.2, 2.9, 10.6]} intensity={5} distance={6} decay={1.5} color="#ffcf90" /></>; }
     case 'z_fog': case 'z_check': {
       const lilyP = EB(t, [BUS.rear + 0.5, BUS.floor + 0.1, 0]);
@@ -277,9 +281,3 @@ const LilyBed: React.FC = () => { const [x, y, z] = Q.LILY_BED; return <group>
   <mesh position={[x, y + 0.45, z - 0.75]} castShadow><boxGeometry args={[0.6, 0.12, 0.35]} /><meshStandardMaterial color="#f4efe6" roughness={0.9} /></mesh>
   <mesh position={[x, y + 0.6, z - 0.95]}><boxGeometry args={[1.0, 0.9, 0.06]} /><meshStandardMaterial color="#e8e0d0" roughness={0.8} /></mesh>
   <pointLight position={[x - 0.7, y + 0.3, z - 0.9]} intensity={1.2} distance={2.5} decay={1.6} color="#ffd890" /></group>; };
-/** a glass storm door on the front of the porch (Lily bangs on it) */
-const PorchGlass: React.FC = () => <group position={[0.25, 0.5, 9.55]}>
-  <mesh position={[0, 1.15, 0]}><planeGeometry args={[1.0, 1.9]} /><meshPhysicalMaterial color="#b8c4d0" transparent opacity={0.22} roughness={0.08} metalness={0.1} depthWrite={false} side={THREE.DoubleSide} /></mesh>
-  {[-0.52, 0.52].map((x) => <mesh key={x} position={[x, 1.1, 0]}><boxGeometry args={[0.05, 2.2, 0.05]} /><meshStandardMaterial color="#e8e4da" /></mesh>)}
-  <mesh position={[0, 2.13, 0]}><boxGeometry args={[1.09, 0.06, 0.05]} /><meshStandardMaterial color="#e8e4da" /></mesh>
-  <mesh position={[0, 0.12, 0]}><boxGeometry args={[1.09, 0.24, 0.05]} /><meshStandardMaterial color="#e8e4da" /></mesh></group>;

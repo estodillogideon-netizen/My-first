@@ -106,8 +106,8 @@ const DONE: Take[] = [
   KB('x_look', 'Lily looks up at him', [2.3, 2.15, -0.55], [3.7, 2.35, 0.3], 42, {arc: 0}),
   KB('x_noblink', 'her eyes: wide open. She doesn\'t blink.', [2.3, 2.12, -0.42], [3.35, 2.2, 0.15], 40, {arc: 0}),
   KB('x_back', 'through the back window: the street, the crowd running after us', [-20, 1.8, 0], [-2.2, 2.35, 0.05], 40, {arc: 0}),
-  KC('x_porch', 'the porch: the REAL Lily, screaming, banging on the glass', [0.2, 1.4, 10.0], [0.6, 1.45, 6.8], 40, {arc: 0}),
-  KC('x_pulled', 'Mom\'s arms close round her and drag her back inside; the door shuts', [0.1, 1.5, 11.0], [-0.9, 1.5, 7.2], 40, {arc: 0}),
+  KC('x_porch', 'the house: in the downstairs window, the REAL Lily screaming, banging on the glass', [3.4, 1.7, 12.4], [3.9, 1.75, 8.6], 40, {arc: 0}),
+  KC('x_pulled', 'Mom\'s arms close round her and drag her back from the window into the dark; the front door shuts', [3.4, 1.8, 12.8], [4.6, 1.8, 8.4], 42, {arc: 0}),
   KC('z_fog', 'locked: the bus\'s red tail lights sink into the fog; the town stands in the street, watching', [-115, 1.4, 1.5], [-45, 4.5, -1.0], 38, {arc: 0}),
   KB('z_check', 'riding behind the bus: Lily at the back window, hands on the glass, staring at you. She doesn\'t blink.', [BUS.rear, 2.05, 0], [BUS.rear - 3.2, 2.1, 0.1], 40, {arc: 0}),
 ];

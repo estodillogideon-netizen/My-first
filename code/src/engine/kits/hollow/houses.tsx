@@ -83,7 +83,7 @@ export const KH = {w: 12, d: 10, F: 0.5, C1: 3.3, U: 3.5, C2: 6.3, top: 6.5,
   win: {x0: -4.2, x1: -2.4, y0: 4.3, y1: 5.7}, hallLamp: [0, 2.95, -2.2] as V3, bedLamp: [-4.3, 4.45, 0.0] as V3};
 /** local -> world for Kai's house (ry = 0) */
 export const kai = (p: V3): V3 => [KAI_H.x + p[0], p[1], KAI_H.z + p[2]];
-function buildKai() {
+function buildKai(clearWin = false) {
   const bag = new Bag(), labels: Label[] = [], {w, d, F, C1, U, C2, top} = KH, hw = w / 2, hd = d / 2, t = 0.12, ti = 0.08;
   const SID = 'siding:#efe2c4', ROOF = 'roof:#3a3f4a', SH = '#2f5a4a';
   // foundation + floors + ceilings
@@ -108,7 +108,7 @@ function buildKai() {
   bag.add(ROOF, gableRoof(w, d, 3.2, 0.55), 0, top, 0); bag.add('trim', wbox(w + 1.2, 0.12, 0.12), 0, top + 3.15, 0);
   bag.add('brick:#8a4a3a', wbox(1.0, 4.4, 1.0), 4.0, top + 1.9, 2.0); bag.add('stone', wbox(1.15, 0.2, 1.15), 4.0, top + 4.1, 2.0);
   // windows: bedroom (clear glass), the rest lit (warm, curtains drawn)
-  windowAt(bag, true, -hd, -1, -4.4, -2.4, 1.4, 2.8, 'glass', SH); windowAt(bag, true, -hd, -1, 2.4, 4.4, 1.4, 2.8, 'glass', SH);
+  windowAt(bag, true, -hd, -1, -4.4, -2.4, 1.4, 2.8, 'glass', SH); windowAt(bag, true, -hd, -1, 2.4, 4.4, 1.4, 2.8, clearWin ? 'kglass' : 'glass', SH);
   windowAt(bag, true, -hd, -1, KH.win.x0, KH.win.x1, KH.win.y0, KH.win.y1, 'kglass', SH); windowAt(bag, true, -hd, -1, 2.4, 4.2, 4.3, 5.7, 'glass', SH);
   for (const [a0, a1, y0, y1] of BACK) windowAt(bag, true, hd, 1, a0, a1, y0, y1, 'glass');
   for (const [a0, a1, y0, y1] of LEFT) windowAt(bag, false, -hw, -1, a0, a1, y0, y1, 'glass'); for (const [a0, a1, y0, y1] of RIGHT) windowAt(bag, false, hw, 1, a0, a1, y0, y1, 'glass');
@@ -177,12 +177,12 @@ function kaiMats() {
   };
   return (k: string) => (M[k] ??= X[k]?.() ?? base(k));
 }
-export type KaiHouseP = {door?: number; hall?: number; bed?: number; porchL?: number; shake?: number; t?: number; clock?: string; doorShake?: number; claw?: boolean;
+export type KaiHouseP = {/** the downstairs front-right window clear (no lit curtain): someone inside can be seen */ clearWin?: boolean; door?: number; hall?: number; bed?: number; porchL?: number; shake?: number; t?: number; clock?: string; doorShake?: number; claw?: boolean;
   /** 09 (2026-12-08): recolour materials by key (e.g. {'paint:#b5543c': '#5a6a3a', krug: '#b8902a'}), door = the door leaf colour */
   tint?: Record<string, string>};
 /** Kai's house at KAI_H (world). door = open angle (rad, inward); hall / bed / porchL = lights 0..1; shake = whole house tremble (m); doorShake = the door rattles (rad) */
-export const KaiHouse: React.FC<KaiHouseP> = ({door = 0, hall = 1, bed = 0.6, porchL = 1, shake = 0, t = 0, clock = '3:00', doorShake = 0, tint}) => {
-  const o = useMemo(() => { const {bag, labels} = buildKai(), mats = kaiMats(), g = new THREE.Group(); for (const m of meshesOf(bag, labels, mats)) { const k = m.userData.key as string;
+export const KaiHouse: React.FC<KaiHouseP> = ({door = 0, hall = 1, bed = 0.6, porchL = 1, shake = 0, t = 0, clock = '3:00', doorShake = 0, tint, clearWin = false}) => {
+  const o = useMemo(() => { const {bag, labels} = buildKai(clearWin), mats = kaiMats(), g = new THREE.Group(); for (const m of meshesOf(bag, labels, mats)) { const k = m.userData.key as string;
       if (tint && k && tint[k] && (m as THREE.Mesh).material) { const mm = ((m as THREE.Mesh).material as THREE.MeshStandardMaterial).clone(); mm.map = null; mm.color.set(tint[k]); (m as THREE.Mesh).material = mm; } g.add(m); }
     // front door leaf (hinge at x = +0.55): panels, half-moon window, brass knob both sides
     const leaf = new THREE.Group(), dm = new THREE.MeshStandardMaterial({color: tint?.door ?? '#2f5a4a', roughness: 0.5}), br = mats('brass'), gl = new THREE.MeshStandardMaterial({color: '#fff2c8', emissive: '#ffcf80', emissiveIntensity: 0.6, roughness: 0.2});
@@ -199,7 +199,7 @@ export const KaiHouse: React.FC<KaiHouseP> = ({door = 0, hall = 1, bed = 0.6, po
     const hallL = new THREE.PointLight('#ffcf8a', 0, 9, 1.5), bedL = new THREE.PointLight('#ffb870', 0, 6, 1.6), porchP = new THREE.PointLight('#ffd08a', 0, 9, 1.6);
     hallL.position.set(...KH.hallLamp); bedL.position.set(...KH.bedLamp); porchP.position.set(1.0, KH.F + 1.9, -KH.d / 2 - 0.6); g.add(hallL, bedL, porchP);
     const glowM = new THREE.SpriteMaterial({map: GLOW(), color: '#ffcf80', transparent: true, opacity: 0.8, depthWrite: false, blending: THREE.AdditiveBlending}); const sp = new THREE.Sprite(glowM); sp.scale.set(1.4, 1.4, 1); sp.position.set(1.0, KH.F + 2.0, -KH.d / 2 - 0.25); g.add(sp);
-    g.position.set(KAI_H.x, 0, KAI_H.z); return {g, pivot, clk, hallL, bedL, porchP, glowM}; }, []);
+    g.position.set(KAI_H.x, 0, KAI_H.z); return {g, pivot, clk, hallL, bedL, porchP, glowM}; }, [clearWin]);
   o.pivot.rotation.y = -door + doorShake * Math.sin(t * 61); (o.clk.material as THREE.MeshBasicMaterial).map = clockTex(clock);
   o.hallL.intensity = 9 * hall; o.bedL.intensity = 3.5 * bed; o.porchP.intensity = 6 * porchL; o.glowM.opacity = 0.8 * porchL;
   o.g.position.set(KAI_H.x + shake * Math.sin(t * 47), shake * 0.4 * Math.abs(Math.sin(t * 31)), KAI_H.z + shake * Math.sin(t * 53 + 1));
