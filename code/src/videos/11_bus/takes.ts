@@ -54,7 +54,7 @@ const DONE: Take[] = [
   // ---------------------------------------------------------------- ELI / MIA / NOAH
   KC('m_eli', 'Eli on the edge of his bed at 3 AM, awake, watching the window', [-4.45, 4.75, 15.0], [-3.35, 4.95, 13.15], 44, {arc: 2}),
   KC('m_since', 'a fresh poster on the bus-stop post: MIA R., 16', [-43.6, 1.55, -4.6], [-43.35, 1.65, -2.85], 40, {arc: 2}),
-  KC('m_mia', 'a memory: Eli and Mia laughing on his porch steps', [-0.05, 0.95, 9.9], [1.3, 1.9, 6.4], 40, {arc: 3}),
+  KC('m_mia', 'a memory: Eli and Mia laughing on his porch steps', [-0.05, 0.95, 9.9], [1.3, 2.15, 6.4], 40, {arc: 3}),
   KC('m_noah', 'Noah walks out of his house toward the open bus, neighbours watching from their windows', [15.0, 1.0, 9.0], [11.6, 1.7, 3.9], 44, {arc: 0}),
   KC('m_back', 'a week later: Noah standing at the gate in the fog, Mia frozen in the doorway', [15.0, 1.4, 9.0], [13.6, 1.5, 1.6], 40, {arc: 0}),
   KC('m_same', 'Noah: same dinosaur pajamas, same smile', [15.1, 0.95, 6.0], [14.4, 1.1, 3.2], 40, {arc: 2}),
@@ -108,9 +108,11 @@ const DONE: Take[] = [
   KB('x_back', 'through the back window: the street, the crowd running after us', [-20, 1.8, 0], [-2.2, 2.35, 0.05], 40, {arc: 0}),
   KC('x_porch', 'the porch: the REAL Lily, screaming, banging on the glass', [0.2, 1.4, 10.0], [0.6, 1.45, 6.8], 40, {arc: 0}),
   KC('x_pulled', 'Mom\'s arms close round her and drag her back inside; the door shuts', [0.1, 1.5, 11.0], [-0.9, 1.5, 7.2], 40, {arc: 0}),
-  KC('z_fog', 'locked: the bus\'s red tail lights sink into the fog; the town stands in the street, watching', [-20, 1.6, 1.0], [36, 3.4, -1.0], 38, {arc: 0}),
+  KC('z_fog', 'locked: the bus\'s red tail lights sink into the fog; the town stands in the street, watching', [-115, 1.4, 1.5], [-45, 4.5, -1.0], 38, {arc: 0}),
   KB('z_check', 'riding behind the bus: Lily at the back window, hands on the glass, staring at you. She doesn\'t blink.', [BUS.rear, 2.05, 0], [BUS.rear - 3.2, 2.1, 0.1], 40, {arc: 0}),
 ];
+// no depth-of-field blur anywhere in this film: every frame sharp
+for (const tk of DONE) for (const k of tk.keys) k.dof = 0;
 export const TAKES: Take[] = Object.keys(R).sort((a, b) => R[a] - R[b]).map((n) => DONE.find((d) => d.name === n) ?? T(n, 'placeholder', K(R[n], [P(0, 3, 6, 6)], 'WS', 180, 6, 40, {push: 1.0})));
 export const KICKS: Kick[] = [];
 export const WHIPS: Whip[] = [];

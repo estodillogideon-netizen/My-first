@@ -67,7 +67,7 @@ function sideTex(flip: boolean) {
   g.fillStyle = 'rgba(70,50,20,0.5)'; for (let x = 6; x < W; x += 12) { g.fillRect(x, 8, 3, 3); g.fillRect(x, H - 14, 3, 3); }
   // lettering
   g.save();   // (box faces are not mirrored: the lettering reads correctly on both sides without flipping)
-  g.fillStyle = '#16140f'; g.font = '900 64px "Arial Black", "Archivo Black", sans-serif'; g.textAlign = 'center'; g.fillText('PINE HOLLOW SCHOOL DIST.', W * 0.47, 92);
+  g.fillStyle = '#16140f'; g.font = '900 64px "Arial Black", "Archivo Black", sans-serif'; g.textAlign = 'center'; { const tw = g.measureText('PINE HOLLOW SCHOOL DIST.').width, k = Math.min(1, W * 0.62 / tw); g.font = `900 ${Math.floor(64 * k)}px "Arial Black", "Archivo Black", sans-serif`; } g.fillText('PINE HOLLOW SCHOOL DIST.', W * 0.47, 92);
   g.font = '900 54px "Arial Black", sans-serif'; g.fillText('13', W * 0.9, 92); g.restore();
   // grime: dirt from the bottom, rust streaks under rivets, scratches, rust blooms round the wheel arches
   const dg = g.createLinearGradient(0, H * 0.5, 0, H); dg.addColorStop(0, 'rgba(50,35,15,0)'); dg.addColorStop(1, 'rgba(50,35,15,0.55)'); g.fillStyle = dg; g.fillRect(0, 0, W, H);
@@ -100,7 +100,7 @@ export const SchoolBus: React.FC<BusP> = ({p, ry, door = 0, roll = 0, tail = 0, 
     const wiped = new THREE.MeshPhysicalMaterial({map: fogTex(99), color: '#aab4be', roughness: 0.3, metalness: 0.0, transparent: true, opacity: 0.28, depthWrite: false});
     const glassClear = new THREE.MeshPhysicalMaterial({color: '#4a5560', roughness: 0.08, metalness: 0.2, transparent: true, opacity: 0.35, depthWrite: false});
     const tailM = M('#5a0a0a', {emissive: '#ff2010', emissiveIntensity: 0, roughness: 0.3}), inLamp = M('#e8e8e0', {emissive: '#dfe6ff', emissiveIntensity: 0, roughness: 0.4});
-    const seatM = M('#2f4a3a', {roughness: 0.55}), floorM = M('#1c1c1e', {roughness: 0.9}), wallIn = M('#c8c4b8', {roughness: 0.8}), ceilM = M('#d8d4c8', {roughness: 0.85});
+    const seatM = M('#2f4a3a', {roughness: 0.55}), floorM = M('#1c1c1e', {roughness: 0.9}), wallIn = M('#c8c4b8', {roughness: 0.8}), ceilM = M('#77736a', {roughness: 0.9});
     const add = (geo: THREE.BufferGeometry, m: THREE.Material | THREE.Material[], x: number, y: number, z: number, par: THREE.Object3D = g, cast = true) => { const q = new THREE.Mesh(geo, m); q.position.set(x, y, z); q.castShadow = cast; q.receiveShadow = true; par.add(q); return q; };
     const B = (w: number, h: number, d: number) => new THREE.BoxGeometry(w, h, d);
     const {rear, front, nose, hw, floor, belt, winTop, roof, crown} = BUS, L = front - rear, cx = (front + rear) / 2;
@@ -186,7 +186,7 @@ export const SchoolBus: React.FC<BusP> = ({p, ry, door = 0, roll = 0, tail = 0, 
   o.shellG.visible = shell;
   o.leaves.forEach((pv, k) => { pv.rotation.y = (k === 0 ? -1 : 1) * door * 1.45; });   // the leaves fold INTO the stairwell
   o.wheels.forEach((w) => { w.rotation.z = -roll / BUS.wheelR; });
-  o.tailM.emissiveIntensity = 3.2 * tail; o.inLamp.emissiveIntensity = 1.4 * inside;
+  o.tailM.emissiveIntensity = 3.2 * tail; o.inLamp.emissiveIntensity = 0.8 * inside;
   o.g.position.set(p[0], p[1] + shake * 0.02 * Math.sin(t * 23), p[2]); o.g.rotation.set(shake * 0.004 * Math.sin(t * 17), ry, 0);
   return <>{<primitive object={o.g} />}{tail > 0 && <pointLight position={busW(p, ry, [BUS.rear - 2.2, 0.5, 0])} intensity={5 * tail} distance={9} decay={1.6} color="#ff2a18" />}
     {inside > 0 && [BUS.front - 2.6, -0.6, -4.2].map((x) => <pointLight key={x} position={busW(p, ry, [x, 2.55, 0])} intensity={4 * inside} distance={4.5} decay={1.6} color="#c4d0e8" />)}
