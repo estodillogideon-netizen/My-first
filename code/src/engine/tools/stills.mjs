@@ -14,3 +14,4 @@ for (const f of frames.split(',').map(Number)) {
   await renderStill({composition, serveUrl, output: path.join(out, `f${String(f).padStart(4, '0')}.png`), frame: f, ...opts});
   console.log('frame', f, ((Date.now() - t) / 1000).toFixed(1) + 's');
 }
+fs.rmSync(serveUrl, {recursive: true, force: true});   // (2026-12-09) remove the temp bundle: each one copies public/ (~250 MB) and they filled the disk

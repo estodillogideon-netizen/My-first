@@ -19,7 +19,7 @@ export const V5 = V4 || X('v5');
 
 /** time of day / light setup per story beat (todAt): day street, golden-hour street (later beats), practical-lit workshop interior */
 /** indoor (ENGINE v1.1): daylight interior (the grocery) - day rig, calmer colour so teal/blue tiles and shelves do not clip */
-export type Tod = 'day' | 'golden' | 'workshop' | 'indoor' | 'roblox' | 'rbxsoft' | 'rbxnight' | 'rbxkitchen' | 'rbxdayin' | 'rbxday' | 'rbxhouse' | 'rbxdark' | 'rbxdusk' | 'rbxdawn' | 'rbxvoid' | 'rbxautumn' | 'rbxsky' | 'rbxsunny' | 'rbxcloud' | 'rbxmoon' | 'rbxhome' | 'rbxeve' | 'rbxfog' | 'rbxwood' | 'rbxlamp' | 'rbxsleep' | 'rbxmill' | 'rbxwalk';
+export type Tod = 'day' | 'golden' | 'workshop' | 'indoor' | 'roblox' | 'rbxsoft' | 'rbxnight' | 'rbxkitchen' | 'rbxdayin' | 'rbxday' | 'rbxhouse' | 'rbxdark' | 'rbxdusk' | 'rbxdawn' | 'rbxvoid' | 'rbxautumn' | 'rbxsky' | 'rbxsunny' | 'rbxcloud' | 'rbxmoon' | 'rbxhome' | 'rbxeve' | 'rbxfog' | 'rbxwood' | 'rbxlamp' | 'rbxsleep' | 'rbxmill' | 'rbxwalk' | 'rbxbus' | 'rbxbusin';
 
 /** soft 5-step toon ramp (linear filtered): deep, slightly cool core shadow -> clean white. Replaces v3 `ramp` (0.47/0.75/1.0 nearest). */
 export const LOOK_RAMP = (() => {
@@ -510,3 +510,20 @@ if (LOOK_COLOUR) LOOK_COLOUR.rbxmill = {vib: [0.06, 0.08, 0.3, 0.5], hue: [0.0, 
 (LOOK_POST as any).rbxmill = {ink: false, noise: 0.01, bloomI: 0.7, bloomT: 0.75, dof: 1.0};
 LOOK_SKY.rbxwalk = LOOK_SKY.rbxsleep; LOOK_CHAR_TINT.rbxwalk = LOOK_CHAR_TINT.rbxsleep; LOOK_HALO.rbxwalk = LOOK_HALO.rbxsleep; LOOK_BG.rbxwalk = LOOK_BG.rbxsleep;
 LOOK_GRADE.rbxwalk = LOOK_GRADE.rbxsleep; if (LOOK_COLOUR) LOOK_COLOUR.rbxwalk = LOOK_COLOUR.rbxsleep; (LOOK_POST as any).rbxwalk = (LOOK_POST as any).rbxsleep;
+
+// ---- 11_bus (2026-12-09). 'rbxbus': Pine Hollow at 3 AM: cold grey-green moon key through thick fog (near 10, far 120), almost no colour,
+// the few live sodium lamps + lit windows carry the picture; deep vignette, more grain.
+(LOOK_LIGHT as any).rbxbus = {sun: '#a8b8d8', sunI: XV('bsun', 1.35), sunOff: [-6, 9, -8] as [number, number, number],
+  skyFill: '#3a4a60', groundFill: '#161c22', hemiI: XV('bhemi', 0.7), amb: '#4a5a6a', ambI: 0.22,
+  rim: '#9ab0c8', rimI: 0.7, bounce: '#22282e', bounceI: 0.08, shadowRadius: 8};
+(LOOK_FOG as any).rbxbus = {color: '#1c232a', near: 10, far: 120};
+LOOK_SKY.rbxbus = LOOK_SKY.day; LOOK_CHAR_TINT.rbxbus = '#dde4ea'; LOOK_HALO.rbxbus = {color: '#ffd9a0', opacity: 0.0}; LOOK_BG.rbxbus = '#11161c';
+LOOK_GRADE.rbxbus = {ky: [0.0, 0.045, 0.15, 0.39, 0.66, 0.87, 0.985], sat: [0.82, 0.86, 0.9], tintS: [0.006, 0.01], tintM: [0.0, 0.004], tintH: [-0.004, 0.004], vig: [0.3, 0.55]};
+if (LOOK_COLOUR) LOOK_COLOUR.rbxbus = {vib: [0.0, 0.04, 0.2, 0.4], hue: [0.0, 0.0, 0.0, 0.0], hue2: [0.0, 0.95]};
+(LOOK_POST as any).rbxbus = {ink: false, noise: 0.016, bloomI: 0.8, bloomT: 0.7, dof: 1.1};
+// 'rbxbusin': inside a dark house at 3 AM (Eli's room, the hall): moonlight through the window, no lamps.
+(LOOK_LIGHT as any).rbxbusin = {...(LOOK_LIGHT as any).rbxlamp, sunI: XV('bisun', 0.8), ambI: 0.18};
+(LOOK_FOG as any).rbxbusin = {color: '#10151c', near: 30, far: 400};
+LOOK_SKY.rbxbusin = LOOK_SKY.day; LOOK_CHAR_TINT.rbxbusin = '#e0e6f0'; LOOK_HALO.rbxbusin = {color: '#ffd9a0', opacity: 0.0}; LOOK_BG.rbxbusin = '#080b10';
+LOOK_GRADE.rbxbusin = {...LOOK_GRADE.rbxbus}; if (LOOK_COLOUR) LOOK_COLOUR.rbxbusin = LOOK_COLOUR.rbxbus;
+(LOOK_POST as any).rbxbusin = {ink: false, noise: 0.016, bloomI: 0.6, bloomT: 0.78, dof: 0.9};
