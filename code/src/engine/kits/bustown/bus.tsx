@@ -13,7 +13,7 @@ import {pjPerson, type CrowdP} from '../../chars/crowd';
 
 export type V3 = [number, number, number];
 const PI = Math.PI;
-const R = (s: number) => () => ((s = (s * 16807 + 11) % 2147483647) / 2147483647);
+const R = (s: number) => { s = Math.abs(s) || 1; return () => ((s = (s * 16807 + 11) % 2147483647) / 2147483647); };
 const cv = (w: number, h: number) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')!] as const; };
 const ctex = (c: HTMLCanvasElement) => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
 
@@ -90,13 +90,14 @@ function fogTex(seed: number) { const [c, g] = cv(256, 256), r = R(seed); g.fill
   return ctex(c); }
 
 // ------------------------------------------------------------------ the bus
-export type BusP = {p: V3; ry: number; door?: number; roll?: number; tail?: number; inside?: number; aisle?: number; shell?: boolean; t?: number; shake?: number; /** 0..1: the kids' hands on the glass (each one presses in at its own moment) */ hands?: number};
-export const SchoolBus: React.FC<BusP> = ({p, ry, door = 0, roll = 0, tail = 0, inside = 0, aisle = 10.2, shell = true, t = 0, shake = 0, hands = 0}) => {
+export type BusP = {p: V3; ry: number; door?: number; roll?: number; tail?: number; inside?: number; aisle?: number; shell?: boolean; t?: number; shake?: number; /** 0..1: the kids' hands on the glass (each one presses in at its own moment) */ hands?: number; /** a door-side window (index) whose glass is wiped almost clear: a face behind it reads */ clear?: number};
+export const SchoolBus: React.FC<BusP> = ({p, ry, door = 0, roll = 0, tail = 0, inside = 0, aisle = 10.2, shell = true, t = 0, shake = 0, hands = 0, clear = -1}) => {
   const o = useMemo(() => {
     const g = new THREE.Group(), M = (c: string, o: THREE.MeshStandardMaterialParameters = {}) => new THREE.MeshStandardMaterial({color: c, roughness: 0.6, metalness: 0.1, ...o});
     const yellow = M('#a87616', {roughness: 0.7, metalness: 0.12}), black = M('#141414', {roughness: 0.5}), chrome = M('#8a8e94', {roughness: 0.25, metalness: 0.85}), rubber = M('#151515', {roughness: 0.9}), rust = M('#7a4a22', {roughness: 0.9});
     const sideR = new THREE.MeshStandardMaterial({map: sideTex(false), roughness: 0.7, metalness: 0.1}), sideL = new THREE.MeshStandardMaterial({map: sideTex(true), roughness: 0.7, metalness: 0.1});
     const glass = (seed: number) => new THREE.MeshPhysicalMaterial({map: fogTex(seed), color: '#aab4be', roughness: 0.5, metalness: 0.0, transparent: true, opacity: 0.9, depthWrite: false});
+    const wiped = new THREE.MeshPhysicalMaterial({map: fogTex(99), color: '#aab4be', roughness: 0.3, metalness: 0.0, transparent: true, opacity: 0.28, depthWrite: false});
     const glassClear = new THREE.MeshPhysicalMaterial({color: '#4a5560', roughness: 0.08, metalness: 0.2, transparent: true, opacity: 0.35, depthWrite: false});
     const tailM = M('#5a0a0a', {emissive: '#ff2010', emissiveIntensity: 0, roughness: 0.3}), inLamp = M('#e8e8e0', {emissive: '#dfe6ff', emissiveIntensity: 0, roughness: 0.4});
     const seatM = M('#2f4a3a', {roughness: 0.55}), floorM = M('#1c1c1e', {roughness: 0.9}), wallIn = M('#c8c4b8', {roughness: 0.8}), ceilM = M('#d8d4c8', {roughness: 0.85});
@@ -113,7 +114,7 @@ export const SchoolBus: React.FC<BusP> = ({p, ry, door = 0, roll = 0, tail = 0, 
       for (let i = 0; i + 1 < xs.length; i += 2) { const a = xs[i], b = xs[i + 1]; if (b - a < 0.01) continue; if (sgn < 0 && a < BUS.door[1] && b > BUS.door[0]) { /* door gap */ if (BUS.door[0] - a > 0.02) add(B(BUS.door[0] - a, winTop - belt, 0.05), yellow, (a + BUS.door[0]) / 2, (belt + winTop) / 2, sgn * hw, shellG); continue; }
         add(B(b - a, winTop - belt, 0.05), yellow, (a + b) / 2, (belt + winTop) / 2, sgn * hw, shellG); }
       add(B(L, roof - winTop, 0.05), yellow, cx, (winTop + roof) / 2, sgn * hw, shellG);
-      WIN_X.forEach((x, i) => { add(new THREE.PlaneGeometry(WIN.w, WIN.y1 - WIN.y0), glass(i * 2 + (sgn > 0 ? 1 : 0) + 11), x, (WIN.y0 + WIN.y1) / 2, sgn * (hw + 0.03), shellG, false).rotation.y = sgn > 0 ? 0 : PI;
+      WIN_X.forEach((x, i) => { add(new THREE.PlaneGeometry(WIN.w, WIN.y1 - WIN.y0), (sgn < 0 && i === clear ? wiped : glass(i * 2 + (sgn > 0 ? 1 : 0) + 11)), x, (WIN.y0 + WIN.y1) / 2, sgn * (hw + 0.03), shellG, false).rotation.y = sgn > 0 ? 0 : PI;
         add(B(WIN.w + 0.06, 0.05, 0.06), chrome, x, WIN.y0 - 0.02, sgn * (hw + 0.02), shellG); add(B(WIN.w + 0.06, 0.04, 0.06), chrome, x, (WIN.y0 + WIN.y1) / 2 + 0.06, sgn * (hw + 0.02), shellG); }); }
     // the door (right front): two folding glass leaves + a black frame; the step well
     const doorG = new THREE.Group(); doorG.position.set(BUS.door[0], floor - 0.55, -hw); shellG.add(doorG);
@@ -161,7 +162,7 @@ export const SchoolBus: React.FC<BusP> = ({p, ry, door = 0, roll = 0, tail = 0, 
     const handIM = new THREE.InstancedMesh(handGeo(), handM, BUS_HANDS.length); handIM.renderOrder = 6; handIM.frustumCulled = false; shellG.add(handIM);
     const inG = new THREE.Group(); g.add(inG);
     return {g, shellG, inG, handIM, leaves, wheels, tailM, inLamp, seatM, floorM, wallIn, ceilM, glass, M, add, B, builtAisle: -1};
-  }, []);
+  }, [clear]);
   // (re)build the interior when the aisle length changes
   if (o.builtAisle !== aisle) { o.inG.clear(); const {add, B} = o, {front, hw, floor, belt, winTop, roof} = BUS, x0 = front - aisle, cx = (front + x0) / 2;
     add(B(aisle, 0.04, 2 * hw - 0.1), o.floorM, cx, floor, 0, o.inG); add(B(aisle, 0.05, 0.5), new THREE.MeshStandardMaterial({color: '#2a2a2a', roughness: 0.95}), cx, floor + 0.025, 0, o.inG);

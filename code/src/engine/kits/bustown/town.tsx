@@ -16,7 +16,7 @@ import type {Label} from '../sky/sky';
 export type V3 = [number, number, number];
 type SBox = [number, number, number, number, number, number, string];
 const PI = Math.PI;
-const R = (s: number) => () => ((s = (s * 16807 + 11) % 2147483647) / 2147483647);
+const R = (s: number) => { s = Math.abs(s) || 1; return () => ((s = (s * 16807 + 11) % 2147483647) / 2147483647); };
 const cv = (w: number, h: number) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')!] as const; };
 const ctex = (c: HTMLCanvasElement) => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
 

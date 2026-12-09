@@ -160,5 +160,5 @@ export const WAIT_LOT: Lot = lots().find((L) => L.row === 'ms' && Math.abs(L.x +
 /** Mia's poster on the bus-stop sign post, facing the street */
 export const MIA_POSTER: V3 = [-43.6, 1.62, -4.63];
 /** z_fog: the townspeople who stopped running, standing in the street watching the bus go (backs to the camera) */
-export function watchers(): CrowdP[] { const o: CrowdP[] = []; for (let i = 0; i < 90; i++) o.push(pjPerson(6000 + i, [-8 + rnd(i * 3) * 40, 0.02, (rnd(i * 7) - 0.5) * 8], -PI / 2 + (rnd(i) - 0.5) * 0.4, {gait: 'stand', eyes: 1})); return o; }
+export function watchers(): CrowdP[] { const o: CrowdP[] = []; for (let i = 0; i < 90; i++) o.push(pjPerson(6000 + i, [-8 + rnd(i * 3) * 36, 0.02, (rnd(i * 7) - 0.5) * 8], -PI / 2 + (rnd(i) - 0.5) * 0.4, {gait: 'stand', eyes: 1})); return o; }
 import {lotW as lotW0} from '../../engine/kits/bustown/town';
