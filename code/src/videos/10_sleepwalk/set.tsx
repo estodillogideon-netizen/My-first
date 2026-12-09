@@ -66,9 +66,9 @@ export const SetBefore: React.FC<P> = ({f}) => {
         <Crowd t={t} people={Q.streetStream(t, 170, -60, 195, 5, [p[0] - 3, p[0] + 6], R.e_baker + 1)} /></>; }
     case 'e_twins': case 'e_step': { const x = Q.twinsX(t), u = (t - R.e_twins) * 0.55;
       const tw = (who: string, z: number, hand: 'l' | 'r'): RobloxP => ({who, p: [x, 0.02, z], ry: Math.PI / 2, t, walk: u / 0.36, stepLen: 0.36, stride: 0.6, sleepwalk: 1, expr: 'sleep',
-        hands: {[hand]: [hand === 'r' ? -0.29 : 0.29, 0.62, 0.12], ['k' + hand]: 1, k: 1} as RobloxP['hands']});
+        hands: {[hand]: [hand === 'r' ? -0.42 : 0.42, 0.62, 0.12], ['k' + hand]: 1, k: 1} as RobloxP['hands']});
       return <><Street t={t} /><Roblox c={tw(TWIN_A, Q.TWIN_Z[0], 'r')} /><Roblox c={tw(TWIN_B, Q.TWIN_Z[1], 'l')} />
-        <Crowd t={t} people={Q.streetStream(t, 170, -60, 195, 6, [x - 3, x + 3], R.e_twins + 1)} /></>; }
+        <Crowd t={t} people={Q.streetStream(t, 170, -60, 195, 6, [x - 3, x + 8], R.e_twins + 1)} /></>; }
     case 'e_kim': { const q = Q.kimWalk(t), d = DOORS[Q.KIM_DOOR];
       const kim: RobloxP = {who: KIM, p: q.p, ry: q.ry, t, walk: q.u / 0.34, stepLen: 0.34, stride: 0.5, sleepwalk: 1, expr: 'sleep', lean: 0.12};
       return <><Street t={t} /><Roblox c={kim} /><Cane p={[d.x + 0.78, 0.3, d.face + 0.12]} ry={0} lean={-0.16} />
@@ -78,11 +78,13 @@ export const SetBefore: React.FC<P> = ({f}) => {
       return <><Street t={t} /><Roblox c={kim} /><Crowd t={t} people={Q.streetStream(t, 170, -60, 195, 8)} /></>; }
     case 'e_mail': case 'e_nobody': { const x = Q.mailX(t), walking = t < R.e_mail + 1.1, post = Q.sm((t - R.e_mail - 1.15) / 0.45);
       const slot: [number, number, number] = [Q.MAILBOX[0] - 0.05, Q.MAILBOX[1] + 0.05, Q.MAILBOX[2] + 0.2];
-      const ins = Q.sm((t - R.e_nobody - 0.5) / 0.5), lp = Q.lerp3([x + 0.35, 1.05, Q.MAIL_Z - 0.1], [slot[0], slot[1] - 0.02, slot[2] + 0.3 - 0.45 * ins], post);
-      const man: RobloxP = {who: MAIL, p: [x, 0.14, Q.MAIL_Z], ry: walking ? Math.PI / 2 : Math.PI / 2 - 0.9 * post, t, walk: Math.min(t - R.e_mail, 1.1) * 0.62 / 0.42, stepLen: 0.42, stride: walking ? 0.55 : 0,
-        sleepwalk: 1, expr: 'sleep', hands: post > 0 ? {r: [slot[0] - 0.02, slot[1] - 0.04, lp[2] + 0.13] as [number, number, number], kr: post, k: 1, space: 'world'} : undefined};
-      return <><Street t={t} /><Roblox c={man} /><MailBag p={[x + 0.05, 0.85, Q.MAIL_Z + 0.3]} ry={Math.PI / 2} />
-        {<Letter p={lp} rot={[0, -Math.PI / 2, 0]} />}
+      // e_nobody (close-up): his hand has let go; the envelope sticks out of the box, TO: blank, then slides in by itself
+      const hold = n === 'e_nobody', ins = Q.sm((t - R.e_nobody - 0.45) / 0.5);
+      const lp = hold ? [slot[0], slot[1] - 0.02, slot[2] + 0.17 - 0.4 * ins] as [number, number, number] : Q.lerp3([x + 0.35, 1.05, Q.MAIL_Z - 0.1], [slot[0], slot[1] - 0.02, slot[2] + 0.3], post);
+      const man: RobloxP = {who: MAIL, p: [x, 0.14, Q.MAIL_Z], ry: walking ? Math.PI / 2 : Math.PI / 2 - 0.6 * post, t, walk: Math.min(t - R.e_mail, 1.1) * 0.62 / 0.42, stepLen: 0.42, stride: walking ? 0.55 : 0,
+        sleepwalk: hold ? 0 : 1 - post, expr: 'sleep', hands: post > 0 && !hold ? {l: [lp[0] - 0.02, lp[1] - 0.03, lp[2] + 0.12] as [number, number, number], kl: post, k: 1, space: 'world'} : undefined};   // the mailbox is on his LEFT
+      return <><Street t={t} />{!hold && <><Roblox c={man} /><MailBag p={[x + 0.05, 0.85, Q.MAIL_Z + 0.3]} ry={Math.PI / 2} /></>}   {/* the insert sees only the box + the letter */}
+        {<Letter p={lp} rot={[-Math.PI / 2, 0, Math.PI / 2]} />}
         <Crowd t={t} people={Q.streetStream(t, 170, -60, 195, 9)} /></>; }
     case 'e_dogs': return <><Street t={t} />{Q.DOGS.map((d, k) => <RDog key={k} p={[Q.dogX(k, t), 0.02, d.z]} ry={Math.PI / 2} s={d.s} walk={(Q.dogX(k, t) - d.x0) / 0.28} wag={0.3} collar="#c0392b" glow={0} fur={d.fur} look={0} />)}
       <Crowd t={t} people={Q.streetStream(t, 170, -60, 195, 10, [-16, 2], R.e_dogs)} /></>;

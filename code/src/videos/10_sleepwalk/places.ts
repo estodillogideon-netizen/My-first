@@ -120,7 +120,7 @@ export const WORKERS: W[] = (() => { const o: W[] = []; let id = 9000; const A =
   for (const x of [11.4, 13.8, 16.2, 18.4]) A([x, 0, -7.0], PI);                     // painting Kai's house copy + neighbours
   for (const x of [4.6, 6.8, 21.4, 25.2]) A([x, 0, -7.0], PI);
   for (const x of [5.6, 8.0, 10.4, 15.4, 18.0, 20.6]) A([x, 0, 6.9], 0);                 // hammering the stud frames
-  for (const [x, y] of [[7.0, 1.63], [9.6, 1.63], [17.0, 1.63], [20.0, 3.43], [6.2, 3.43]]) A([x, y, 5.55], 0);   // up on the scaffolds
+  for (const [x, y] of [[7.0, 1.63], [9.6, 1.63], [17.0, 1.63], [20.0, 3.43], [6.2, 3.43]]) A([x, y, 6.35], 0);   // up on the scaffolds (ON the planks, z 5.95..7.15)
   for (const x of [30.6, 32.4, 35.4]) A([x, 0, -15.0], PI);                             // the school
   for (const x of [30.4, 32.6, 34.0]) A([x, 0.2, 13.1], 0);                             // the kitchen
   for (let x = 28.5; x < 43; x += 2.4) { A([x, 0, -1.55], 0); A([x + 1.2, 0, 1.55], PI); }   // along the belt
@@ -130,8 +130,11 @@ export const WORKERS: W[] = (() => { const o: W[] = []; let id = 9000; const A =
 export function millWalkers(t: number, n = 40): CrowdP[] {
   const out: CrowdP[] = [];
   for (let i = 0; i < n; i++) { const v = SLEEP_V, dir = i % 2 ? 1 : -1, span = 54, per = Math.ceil(n / 6), u = ((Math.floor(i / 6) + 0.3 * rnd(i * 5 + 2)) * span / per + t * v) % span;
-    const x = dir > 0 ? 4 + u : 58 - u, z = [-5.6, -3.8, 3.8, 5.6, -12.8, 12.4][i % 6] + (rnd(i * 9) - 0.5) * 0.2;   // lanes 1.8 m apart, one speed: nobody walks through anybody
-    if (x > 26 && x < 46 && Math.abs(z) < 3) continue;
+    const x = dir > 0 ? 4 + u : 58 - u, z = [-5.6, -3.8, 3.8, 4.9, -12.8, 12.4][i % 6] + (rnd(i * 9) - 0.5) * 0.2;   // lanes apart, one speed: nobody walks through anybody
+    if (x > 26 && x < 46 && Math.abs(z) < 3) continue;                       // the belt + its workers
+    if (x > 38 && z > 2) continue;                                            // the rows of copies (and the f_copies lens)
+    if (x > 27.5 && z > 10) continue;                                         // the kitchen platform
+    if (x > 39 && z < -10) continue;                                          // the cots
     out.push(pjPerson(i + 7000, mw([x, 0, z]), dir > 0 ? PI / 2 : -PI / 2, {walk: (t * v) / SLEEP_STEP + rnd(i) * 7, gait: 'sleep'})); }
   return out;
 }
@@ -182,7 +185,7 @@ export const KAI_SCAN: V3 = [41.2, 0, -6.4];
 export const lopezAt = (t: number): V3 => [-24 + SLEEP_V * (t - R.e_baker), 0.02, 9.95];
 /** the twins hand in hand (e_twins, e_step) */
 export const twinsX = (t: number) => -40 + 0.55 * (t - R.e_twins);
-export const TWIN_Z: [number, number] = [9.7, 10.3];
+export const TWIN_Z: [number, number] = [9.55, 10.45];   // 0.9 m apart: shoulders clear, the inner hands just meet
 /** Mrs Kim: out of her door without the cane (e_kim), then running down the street (e_run) */
 export const KIM_DOOR = DOORS.findIndex((d) => d.idx === 4);
 export const kimWalk = (t: number) => { const u = 1.21 + Math.max(0, (t - R.e_kim - 0.1) * 0.42); return {...along(doorPath(KIM_DOOR, 9), u), u}; };
