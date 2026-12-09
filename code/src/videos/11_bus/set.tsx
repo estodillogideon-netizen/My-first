@@ -259,10 +259,10 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
         <PorchGlass />
         <pointLight position={[0.2, 2.9, 10.6]} intensity={5} distance={6} decay={1.5} color="#ffcf90" /></>; }
     case 'z_fog': case 'z_check': {
-      const lilyP = EB(t, [BUS.rear + 0.5, BUS.floor + 0.47, 0]);
+      const lilyP = EB(t, [BUS.rear + 0.5, BUS.floor + 0.1, 0]);
       return <><Town t={t} cam={cam} fog={1.3} />{eliBus({tail: n === 'z_check' ? 0.5 : 1, inside: 0.5})}
         <Roblox c={{who: LILY, p: lilyP, ry: Q.BUS_RY + PI / 2 + PI, t, expr: 'neutral', hands: {l: EB(t, [BUS.rear - 0.02, 2.15, 0.22]), r: EB(t, [BUS.rear - 0.02, 2.12, -0.22]), k: 1, space: 'world'}}} />
-        {n === 'z_check' && <pointLight position={EB(t, [BUS.rear + 1.3, 2.4, 0])} intensity={3.5} distance={2.6} decay={1.6} color="#b8c8e8" />}
+        {n === 'z_check' && <pointLight position={EB(t, [BUS.rear - 0.6, 2.3, 0])} intensity={4} distance={1.5} decay={1.6} color="#b8c8e8" />}
         {n === 'z_fog' && <Crowd t={t} people={Q.watchers()} />}</>; }
     default: return <><Town t={t} cam={cam} />{eliBus()}</>;
   }

@@ -30,7 +30,7 @@ const KB = (name: string, why: string, sub: V3, cam: V3, fov: number, o: Partial
   const S0 = busW([0, 0, 0], Q.BUS_RY, sub), C0 = busW([0, 0, 0], Q.BUS_RY, cam), v = [C0[0] - S0[0], C0[1] - S0[1], C0[2] - S0[2]], dist = Math.hypot(v[0], v[1], v[2]);
   const r = dist * 0.45 * Math.tan(fov * Math.PI / 360) / 1.194;
   SUBJ[name] = (t) => [busW(Q.eliBus(t), Q.BUS_RY, sub), r];
-  return KF(name, why, name, 0, Math.atan2(v[0], v[2]) * 180 / Math.PI, Math.asin(v[1] / dist) * 180 / Math.PI, fov, o);
+  return KF(name, why, name, 0, Math.atan2(v[0], v[2]) * 180 / Math.PI, Math.asin(v[1] / dist) * 180 / Math.PI, fov, {smooth: 0, track: 0, ...o});   // rides rigidly with the bus: no smoothing (a clamped window lags a fast bus)
 };
 const DONE: Take[] = [
   // ---------------------------------------------------------------- THE HOOK
