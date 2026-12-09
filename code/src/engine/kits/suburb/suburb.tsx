@@ -381,9 +381,10 @@ export function materials(night = false) {
 /** lampsOff (2026-11-30, 10_midnight_day, opt-in): daytime with the street + porch lamps switched off (frosted unlit glass, no emissive glow) */
 /** glow (2026-12-03, 05_lights_out, opt-in, night only): 0..1 multipliers for the street/porch lamp heads and the lit windows,
  *  set every frame (no rebuild) so the town can go dark. Per-lamp control: draw your own glow heads over the dimmed ones. */
-export const Suburb: React.FC<{night?: boolean; lampsOff?: boolean; shops?: boolean; glow?: {lamp: number; win: number}}> = ({night = false, lampsOff = false, shops = false, glow}) => {
+/** skip (2026-12-09, 10_sleepwalk, opt-in): house indexes left out (their lot stays empty grass) so a story house can stand there */
+export const Suburb: React.FC<{night?: boolean; lampsOff?: boolean; shops?: boolean; glow?: {lamp: number; win: number}; skip?: number[]}> = ({night = false, lampsOff = false, shops = false, glow, skip = []}) => {
   const objs = useMemo(() => {
-    const {bag, cars} = build(shops ? SHOP_LOTS : []), get = materials(night), out: THREE.Mesh[] = [], glowMats: THREE.MeshStandardMaterial[] = [];
+    const {bag, cars} = build([...(shops ? SHOP_LOTS : []), ...skip]), get = materials(night), out: THREE.Mesh[] = [], glowMats: THREE.MeshStandardMaterial[] = [];
     for (const [key, list] of bag.parts) { const g = mergeGeometries(list, false); if (!g) continue; g.computeBoundingSphere();
       let mat = get(key);
       if (night && (key === 'lamp' || key === 'glass')) { mat = (mat as THREE.MeshStandardMaterial).clone(); const sm = mat as THREE.MeshStandardMaterial;
@@ -396,7 +397,7 @@ export const Suburb: React.FC<{night?: boolean; lampsOff?: boolean; shops?: bool
     sky.position.set(0, -40, 12.5); out.push(sky);
     if (!night) for (const c of clouds()) out.push(c);
     return {out, cars, glowMats};
-  }, [night, lampsOff, shops]);
+  }, [night, lampsOff, shops, skip.join(',')]);
   for (const m of objs.glowMats) m.emissiveIntensity = m.userData.ei0 * (glow ? (m.userData.glowKey === 'lamp' ? glow.lamp : glow.win) : 1);
   return <>{shops && <Shops night={night} />}{objs.out.map((o, i) => <primitive key={i} object={o} />)}{objs.cars.map((c, i) => <RCar key={'c' + i} p={c.p} ry={c.ry} col={c.col} />)}</>;
 };

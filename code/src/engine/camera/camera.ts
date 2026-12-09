@@ -267,8 +267,8 @@ function solvedAt(rt: number): Solved & {u: number; moving: boolean; move?: Move
     return {p: aim.clone().addScaledVector(fwd, -d), fwd, fov: A.fov + (B.fov - A.fov) * e, anchor: aim, az, el, u, moving, move: mv, j};
   }
   // pan / whip: aim leads, position lags; dolly: both together
-  const ea = mv === 'dolly' ? e : easeF('ref', u / 0.7), ep = mv === 'dolly' ? e : easeF('io', (u - 0.35) / 0.65);
-  const p = lerpV(A.p, B.p, ep), aim = lerpV(A.anchor, B.anchor, ea), fwd = aim.clone().sub(p).normalize();
+  const ea = mv === 'dolly' ? Math.pow(e, s.aimLag ?? 1) : easeF('ref', u / 0.7), ep = mv === 'dolly' ? e : easeF('io', (u - 0.35) / 0.65);
+  const p = mv === 'dolly' && s.via ? (() => { const c = V(...s.via!), q = 1 - ep; return A.p.clone().multiplyScalar(q * q).addScaledVector(c, 2 * q * ep).addScaledVector(B.p, ep * ep); })() : lerpV(A.p, B.p, ep), aim = lerpV(A.anchor, B.anchor, ea), fwd = aim.clone().sub(p).normalize();
   return {p, fwd, fov: A.fov + (B.fov - A.fov) * ep, anchor: aim, az: angLerp(A.az, B.az, ea), el: A.el + (B.el - A.el) * ea, u, moving, move: mv, j};
 }
 export function camAt(rt: number): Cam {

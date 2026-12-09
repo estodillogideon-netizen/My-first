@@ -2,9 +2,9 @@
 // 'rbxday' (the morning street), 'rbxdayin' (school), 'rbxhouse' (the last morning on the stairs).
 import type {Tod} from '../../engine/look/look';
 import {SHOT_START} from './timeline';
-const TODS: Record<string, Tod> = {h_morning: 'rbxday', k_school: 'rbxdayin', z_slippers: 'rbxhouse', h_clock: 'rbxkitchen',
-  k_me: 'rbxkitchen', k_never: 'rbxkitchen', k_window: 'rbxkitchen', k_mom: 'rbxkitchen', k_eyes: 'rbxkitchen', k_hear: 'rbxkitchen', n_steps: 'rbxkitchen', n_slippers: 'rbxkitchen',
-  z_asleep: 'rbxkitchen'};
+const TODS: Record<string, Tod> = {h_morning: 'rbxday', k_school: 'rbxdayin', z_slippers: 'rbxhouse', h_clock: 'rbxlamp',
+  k_me: 'rbxlamp', k_never: 'rbxlamp', k_window: 'rbxlamp', k_mom: 'rbxlamp', k_eyes: 'rbxlamp', k_hear: 'rbxlamp', n_steps: 'rbxlamp', n_slippers: 'rbxlamp', n_door: 'rbxlamp',
+  z_asleep: 'rbxlamp'};
 const FACTORY = ['f_inside', 'f_houses', 'f_street', 'f_school', 'f_kitchen', 'f_line', 'f_machine', 'f_making', 'f_copies', 'f_last', 'f_home', 'f_stay',
   'c_wake', 'c_stop', 'c_turn', 'c_copy', 't_dreams', 't_zero', 't_boom', 't_wake'];
 export const todOf = (n: string): Tod => TODS[n] ?? (FACTORY.includes(n) ? 'rbxmill' : 'rbxsleep');

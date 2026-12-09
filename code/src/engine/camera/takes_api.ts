@@ -19,6 +19,10 @@ export type Setup = {
   why?: string;
   // ---- continuous takes (v4): how the camera travels INTO this key from the previous key of the take ----
   move?: Move; lead?: number; dur?: number; bump?: number; blur?: number;
+  /** dolly only (2026-12-09, 10_sleepwalk): the camera position bends through this control point (quadratic curve) instead of a straight line */
+  via?: [number, number, number];
+  /** dolly only: the aim eases in later than the position (aim progress = e^aimLag), so a pull-back keeps looking at its subject before it turns */
+  aimLag?: number;
 };
 export type Move = 'arc' | 'pullpush' | 'pan' | 'dolly' | 'whip';
 const U = (at: number, sub: string | string[], size: Size, az: number, el: number, fov: number, o: Partial<Setup> = {}): Setup =>

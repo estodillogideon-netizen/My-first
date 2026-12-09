@@ -22,7 +22,13 @@ const rnd = (i: number) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453;
 export const KAI_DOOR = DOORS.findIndex((d) => d.idx === 3);      // Kai's house: near row, two floors, x -13.6
 export const HERO_DOOR = DOORS.findIndex((d) => d.idx === 13);    // across the street: the first door that opens (h_door)
 /** when each door opens (story seconds): the hero door first, then a wave out along the street */
-export const doorOpenT = (i: number) => i === HERO_DOOR ? R.h_door + 0.05 : R.h_door - 16 + 0.03 * Math.abs(DOORS[i].x - DOORS[HERO_DOOR].x) + 2.0 * rnd(i);
+/** the doors the crane sees open (a wave rolling down the street) */
+const isWave = (i: number) => DOORS[i].x > -30 && DOORS[i].x < 95;
+const isNear = (i: number) => Math.abs(DOORS[i].x - DOORS[HERO_DOOR].x) < 16 && i !== HERO_DOOR;
+/** the hero door opens first; its neighbours open with it (the crane reveals every door opening at once); the rest of the street opened earlier */
+export const doorOpenT = (i: number) => i === HERO_DOOR ? R.h_door + 0.05 : isNear(i) ? R.h_door + 0.35 + 0.05 * Math.abs(DOORS[i].x - DOORS[HERO_DOOR].x) + 0.5 * rnd(i)
+  : isWave(i) ? R.h_door + 0.4 + 0.02 * Math.abs(DOORS[i].x - DOORS[HERO_DOOR].x) + 0.7 * rnd(i)
+  : R.h_door - 16 + 0.03 * Math.abs(DOORS[i].x - DOORS[HERO_DOOR].x) + 2.0 * rnd(i);
 export const doorOpen = (i: number, t: number) => sm((t - doorOpenT(i)) / (i === HERO_DOOR ? 0.65 : 0.9));
 /** the walk out of a door: inside the hall -> porch step -> path -> gate -> sidewalk -> into the road, then up the street (+x) */
 type Pt = [number, number, number];
@@ -44,7 +50,7 @@ export function along(P: Pt[], u: number): {p: V3; ry: number} {
 }
 /** how many come out of each door (1-4) and when the k-th one steps out */
 export const nOut = (i: number) => i === KAI_DOOR ? 0 : i === HERO_DOOR ? 1 : 3 + Math.floor(rnd(i * 13) * 3.6);
-export const outT = (i: number, k: number) => doorOpenT(i) + (i === HERO_DOOR && k === 0 ? 0.62 : 0.5 + k * 2.1 + 0.8 * rnd(i * 5 + k));
+export const outT = (i: number, k: number) => doorOpenT(i) + (i === HERO_DOOR && k === 0 ? 0.62 : isNear(i) || isWave(i) ? 0.55 + k * 1.3 + 0.4 * rnd(i * 5 + k) : 0.5 + k * 2.1 + 0.8 * rnd(i * 5 + k));
 /** the street crowd at story time t (instanced). skipHero: leave out the ones drawn as full characters */
 export function streetCrowd(t: number, xMin = -130, xMax = 170, skip: (i: number, k: number) => boolean = () => false): CrowdP[] {
   const out: CrowdP[] = [];
@@ -59,12 +65,12 @@ export function doorWalker(i: number, k: number, t: number, who: string, o: Part
   return {who, p: q.p, ry: q.ry, t, walk: u / SLEEP_STEP, stepLen: SLEEP_STEP, stride: 0.55, sleepwalk: 1, expr: 'sleep', ...o};
 }
 /** doors whose people are drawn as full characters in h_door (near the camera's crane path) */
-export const NEAR_DOORS = DOORS.map((d, i) => i).filter((i) => Math.abs(DOORS[i].x - DOORS[HERO_DOOR].x) < 16 && i !== HERO_DOOR);
+export const NEAR_DOORS = DOORS.map((d, i) => i).filter(isNear);
 /** the river down the main street: people already on the road walking +x (flat street, lanes z 9.4..15.6) */
-export function streetStream(t: number, n: number, x0: number, x1: number, seed = 0, gap?: [number, number]): CrowdP[] {
+export function streetStream(t: number, n: number, x0: number, x1: number, seed = 0, gap?: [number, number], gapT = t): CrowdP[] {
   const out: CrowdP[] = [], span = x1 - x0;
   for (let i = 0; i < n; i++) { const v = SLEEP_V * (0.85 + 0.3 * rnd(i + seed)), x = x0 + ((rnd(i * 3 + seed) * span + t * v) % span), z = ROAD_Z + (rnd(i * 7 + seed) - 0.5) * 6.2;
-    if (gap && x > gap[0] && x < gap[1]) continue;
+    const xg = x0 + ((rnd(i * 3 + seed) * span + gapT * v) % span); if (gap && xg > gap[0] && xg < gap[1]) continue;
     out.push(pjPerson(i + seed * 1000 + 5000, [x, 0.02, z], PI / 2 + (rnd(i * 11) - 0.5) * 0.15, {walk: (t * v) / SLEEP_STEP + rnd(i) * 7, gait: 'sleep'})); }
   return out;
 }
@@ -76,3 +82,24 @@ export function roadStream(t: number, n: number, x0: number, x1: number, seed = 
   return out;
 }
 void hillY; void KAI; void MOM; void LOPEZ; void TWIN_A; void TWIN_B; void KIM; void MAIL; void PJ;
+
+// ---------------------------------------------------------------- Kai's house (kits/sleepwalk/home: KaiHouse local points -> world with kw)
+import {kw, kry} from '../../engine/kits/sleepwalk/home';
+import {KH} from '../../engine/kits/hollow/houses';
+export {kw, kry};
+/** Kai lying in bed (local: bed along z, pillow at z -0.25): feet point + world heading of the body (head toward -z world) */
+export const BED_FEET = kw([-5.15, KH.U + 0.78, -1.6]);
+export const BED_HEAD = kw([-5.15, KH.U + 0.85, -0.3]);
+/** the stairs: tread surface height at local z (16 treads, 0.3 deep, 0.1875 rise, bottom at z -0.75) */
+export const stairY = (z: number) => cl(KH.F + 0.1875 * ((z + 0.45) / 0.3 + 1) + 0.025, KH.F, KH.U);
+/** Mom's sleepwalk through the house (local points): her room -> the top of the stairs -> down -> the hall -> out the front door -> the street */
+const MOM_PATH_L: V3[] = [[3.2, KH.U, 3.9], [0.95, KH.U, 4.35], [0.95, KH.U, 4.05], [0.95, KH.F, -0.75], [0.25, KH.F, -2.6], [0.0, KH.F, -5.2], [0.0, KH.F, -7.2], [0.0, 0.0, -8.0], [0.6, 0.0, -10.8], [2.2, 0.0, -14.0]];
+/** where Mom is in the house at path distance u (world point + world heading); y follows the treads on the stairs */
+export function momHouse(u: number): {p: V3; ry: number} {
+  const q = along(MOM_PATH_L.map((p) => [p[0], p[1], p[2]] as Pt), u), L = q.p;
+  const y = L[2] < 4.1 && L[2] > -0.8 && Math.abs(L[0] - 0.95) < 0.3 ? stairY(L[2]) : L[1];
+  return {p: kw([L[0], y, L[2]]), ry: kry(q.ry)};
+}
+/** path distance of Mom per shot (cut-to-cut continuity is cheated: she is further along in each new shot) */
+export const MOM_V = 0.5;
+export const momU = (t: number, shot: string) => ({n_steps: 3.0, n_slippers: 4.6, n_door: 11.0}[shot] ?? 0) + MOM_V * (t - (R[shot] ?? t));

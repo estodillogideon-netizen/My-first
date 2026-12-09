@@ -7,7 +7,7 @@ import * as THREE from 'three';
 
 export type CrowdGait = 'sleep' | 'walk' | 'stand' | 'work' | 'lie';
 export type CrowdP = {p: [number, number, number]; ry: number; walk?: number; gait?: CrowdGait; s?: number; top: string; pants: string; skin: string; hair: string;
-  /** 0 = eyes closed (sleep face), 1 = open */ eyes?: number; seed?: number};
+  /** 0 = eyes closed (sleep face), 1 = open */ eyes?: number; seed?: number; /** stable identity (pjPerson index) */ id?: number};
 const STUD = 0.33;   // metres per stud (Roblox adult ~ 1.8 m)
 // part sizes in metres for s = 1 (adult)
 const LEG = {w: 0.33, h: 0.7, d: 0.33}, TOR = {w: 0.68, h: 0.7, d: 0.34}, ARM = {w: 0.32, h: 0.68, d: 0.32}, HEAD = {w: 0.42, h: 0.42, d: 0.4}, HAIR = {w: 0.45, h: 0.14, d: 0.43};
@@ -78,5 +78,5 @@ export function pjPerson(i: number, p: [number, number, number], ry: number, o: 
   let s = (i * 9301 + 49297) % 233280; const r = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
   const kid = r() < 0.22;
   return {p, ry, top: PJ_TOPS[Math.floor(r() * PJ_TOPS.length)], pants: PJ_PANTS[Math.floor(r() * PJ_PANTS.length)], skin: SKINS[Math.floor(r() * SKINS.length)],
-    hair: HAIRS[Math.floor(r() * HAIRS.length)], s: kid ? 0.68 + r() * 0.1 : 0.92 + r() * 0.12, seed: r() * 10, ...o};
+    hair: HAIRS[Math.floor(r() * HAIRS.length)], s: kid ? 0.68 + r() * 0.1 : 0.92 + r() * 0.12, seed: r() * 10, id: i, ...o};
 }

@@ -129,11 +129,17 @@ function hallTex() {   // the dim warm hallway seen through an open front door a
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 /** open: 0..1 per door index (DOORS[i]); the leaf narrows toward its hinge as it swings in, over a lit doorway */
-export const OpenDoors: React.FC<{open: (i: number) => number; only?: number[]}> = ({open, only}) => {
+function spillTex() {   // warm light falling out of an open door onto the porch (a soft trapezoid)
+  const c = document.createElement('canvas'); c.width = 64; c.height = 128; const g = c.getContext('2d')!;
+  const gr = g.createLinearGradient(0, 0, 0, 128); gr.addColorStop(0, 'rgba(255,190,110,0.95)'); gr.addColorStop(1, 'rgba(255,170,90,0)');
+  g.fillStyle = gr; g.beginPath(); g.moveTo(18, 0); g.lineTo(46, 0); g.lineTo(62, 128); g.lineTo(2, 128); g.closePath(); g.filter = 'blur(4px)'; g.fill();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+export const OpenDoors: React.FC<{open: (i: number) => number; only?: number[]; skip?: number[]}> = ({open, only, skip = []}) => {
   const rig = useMemo(() => {
-    const hall = new THREE.MeshStandardMaterial({map: hallTex(), emissive: '#ffffff', emissiveMap: hallTex(), emissiveIntensity: 0.9, roughness: 1});
+    const hall = new THREE.MeshStandardMaterial({map: hallTex(), emissive: '#ffffff', emissiveMap: hallTex(), emissiveIntensity: 1.5, roughness: 1}), spill = spillTex();
     const list = DOORS.map((d, i) => {
-      if (only && !only.includes(i)) return null;
+      if ((only && !only.includes(i)) || skip.includes(i)) return null;
       const g = new THREE.Group(), s = d.side, ry = s > 0 ? 0 : Math.PI;
       g.position.set(d.x, 0, d.face); g.rotation.y = ry;
       // the hole sits in front of the merged door + its knob; the leaf in front of the hole. Local +x = world +x on the near row, -x on the far
@@ -144,12 +150,14 @@ export const OpenDoors: React.FC<{open: (i: number) => number; only?: number[]}>
       const leafM = new THREE.MeshStandardMaterial({color: d.col, roughness: 0.55});
       const leaf = new THREE.Mesh(new THREE.BoxGeometry(1.1, 2.25, 0.05), leafM); leaf.geometry.translate(-hs * 0.55, 0.125 + 1.125, 0); leaf.castShadow = true; piv.add(leaf);
       const knob = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 8), new THREE.MeshStandardMaterial({color: '#d9b04a', metalness: 0.8, roughness: 0.3})); knob.position.set(-hs * 0.95, 1.2, 0.05); piv.add(knob);
-      return {g, hole, piv, leafM, base: new THREE.Color(d.col)};
+      const spillM = new THREE.MeshBasicMaterial({map: spill, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0, fog: false, toneMapped: false});
+      const sp = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 2.4), spillM); sp.rotation.x = -Math.PI / 2; sp.position.set(0, 0.315, 1.3); sp.renderOrder = 2; g.add(sp);
+      return {g, hole, piv, leafM, spillM, base: new THREE.Color(d.col)};
     });
     return list;
-  }, [only?.join(',')]);
+  }, [only?.join(','), skip.join(',')]);
   rig.forEach((r, i) => { if (!r) return; const a = Math.min(1, Math.max(0, open(i))) * 1.35;
-    r.hole.visible = a > 0.01; r.piv.scale.x = Math.max(0.02, Math.cos(a)); r.leafM.color.copy(r.base).multiplyScalar(1 - 0.55 * Math.sin(a)); r.piv.visible = true; });
+    r.hole.visible = a > 0.01; r.piv.scale.x = Math.max(0.02, Math.cos(a)); r.leafM.color.copy(r.base).multiplyScalar(1 - 0.55 * Math.sin(a)); r.piv.visible = true; r.spillM.opacity = 0.55 * Math.sin(a / 1.35 * Math.PI / 2); });
   return <>{rig.map((r, i) => r && <primitive key={i} object={r.g} />)}</>;
 };
 void sm;
