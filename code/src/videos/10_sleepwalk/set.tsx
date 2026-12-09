@@ -63,7 +63,7 @@ export const SetBefore: React.FC<P> = ({f}) => {
     case 'e_baker': case 'e_bread': { const p = Q.lopezAt(t), u = (t - R.e_baker) * 0.62;
       const lop: RobloxP = {who: LOPEZ, p, ry: Math.PI / 2, t, walk: u / 0.42, stepLen: 0.42, stride: 0.55, sleepwalk: 1, expr: 'sleep', hands: {l: [0.24, 1.13, 0.4], r: [-0.24, 1.13, 0.4], k: 1}};
       return <><Street t={t} /><Roblox c={lop} /><BreadTray p={[p[0] + 0.42, 1.16, p[2]]} ry={Math.PI / 2} />
-        <Crowd t={t} people={Q.streetStream(t, 170, -60, 195, 5, [p[0] - 3, p[0] + 3], R.e_baker + 1)} /></>; }
+        <Crowd t={t} people={Q.streetStream(t, 170, -60, 195, 5, [p[0] - 3, p[0] + 6], R.e_baker + 1)} /></>; }
     case 'e_twins': case 'e_step': { const x = Q.twinsX(t), u = (t - R.e_twins) * 0.55;
       const tw = (who: string, z: number, hand: 'l' | 'r'): RobloxP => ({who, p: [x, 0.02, z], ry: Math.PI / 2, t, walk: u / 0.36, stepLen: 0.36, stride: 0.6, sleepwalk: 1, expr: 'sleep',
         hands: {[hand]: [hand === 'r' ? -0.29 : 0.29, 0.62, 0.12], ['k' + hand]: 1, k: 1} as RobloxP['hands']});
@@ -74,7 +74,7 @@ export const SetBefore: React.FC<P> = ({f}) => {
       return <><Street t={t} /><Roblox c={kim} /><Cane p={[d.x + 0.78, 0.3, d.face + 0.12]} ry={0} lean={-0.16} />
         <Crowd t={t} people={Q.streetStream(t, 120, -60, 195, 7)} /></>; }
     case 'e_run': { const x = Q.kimRunX(t);
-      const kim: RobloxP = {who: KIM, p: [x, 0.02, Q.KIM_RUN_Z], ry: Math.PI / 2, t, walk: (x + 14) / 0.95, stepLen: 0.95, stride: 1.5, run: 1, sleepwalk: 0.35, expr: 'sleep'};
+      const kim: RobloxP = {who: KIM, p: [x, 0.02, Q.KIM_RUN_Z], ry: Math.PI / 2, t, walk: (x + 17.2) / 0.95, stepLen: 0.95, stride: 1.5, run: 1, sleepwalk: 0.35, expr: 'sleep'};
       return <><Street t={t} /><Roblox c={kim} /><Crowd t={t} people={Q.streetStream(t, 170, -60, 195, 8)} /></>; }
     case 'e_mail': case 'e_nobody': { const x = Q.mailX(t), walking = t < R.e_mail + 1.1, post = Q.sm((t - R.e_mail - 1.15) / 0.45);
       const slot: [number, number, number] = [Q.MAILBOX[0] - 0.05, Q.MAILBOX[1] + 0.05, Q.MAILBOX[2] + 0.2];
@@ -117,8 +117,7 @@ export const SetBefore: React.FC<P> = ({f}) => {
     case 'n_steps': case 'n_slippers': case 'n_door': { const q = Q.momHouse(Q.momU(t, n)), u = Q.momU(t, n);
       const momC: RobloxP = {who: MOM, p: q.p, ry: q.ry, t, walk: u / 0.42, stepLen: 0.42, stride: 0.55, sleepwalk: 1, expr: 'sleep'};
       const door = n === 'n_door' ? 1.35 * Q.sm((t - R.n_door - 0.15) / 1.1) : 0;
-      const kai: RobloxP | null = n === 'n_slippers' ? {who: KAI, p: Q.kw([-0.6, KH_U, -1.0]), ry: Q.kry(0.55), t, expr: 'worried', blink: true, look: 0.3, lean: 0.1}
-        : n === 'n_door' ? {who: KAI, p: Q.kw([0.3, KH_F, -1.5]), ry: Q.kry(Math.PI - 0.15), t, expr: 'scared', blink: true} : null;
+      const kai: RobloxP | null = n === 'n_door' ? {who: KAI, p: Q.kw([0.3, KH_F, -1.5]), ry: Q.kry(Math.PI - 0.15), t, expr: 'scared', blink: true} : null;
       return <><Street t={t} kai={{hall: 0.25, door}} /><Roblox c={momC} />{kai && <Roblox c={kai} />}<River t={t} n={120} /></>; }
     case 'z_slippers': return <><Street t={t} night={false} doors={false} kai={{hall: 0, porchL: 0}} />
       <Slippers p={Q.kw([0.9, Q.stairY(1.65), 1.65])} ry={Q.kry(Math.PI) + 0.25} />

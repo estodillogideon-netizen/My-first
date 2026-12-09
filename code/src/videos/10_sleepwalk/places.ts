@@ -180,7 +180,7 @@ export const TWIN_Z: [number, number] = [9.7, 10.3];
 /** Mrs Kim: out of her door without the cane (e_kim), then running down the street (e_run) */
 export const KIM_DOOR = DOORS.findIndex((d) => d.idx === 4);
 export const kimWalk = (t: number) => { const u = 0.55 + Math.max(0, (t - R.e_kim - 0.1) * 0.42); return {...along(doorPath(KIM_DOOR, 9), u), u}; };
-export const kimRunX = (t: number) => -14 + 2.7 * (t - R.e_run);
+export const kimRunX = (t: number) => -17.2 + 2.7 * (t - R.e_run);
 export const KIM_RUN_Z = 8.95;
 /** the mailman on the near sidewalk: walks, stops at the mailbox of house #5 and posts a letter (e_mail, e_nobody) */
 export const MAIL_DOOR = DOORS.findIndex((d) => d.idx === 5);
