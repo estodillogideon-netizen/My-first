@@ -146,7 +146,12 @@ export const OpenDoors: React.FC<{open: (i: number) => number; only?: number[]; 
       // row: the hinge goes on the side away from the original knob (world -x), so the knob ends up where the old one was.
       const hs = s > 0 ? -1 : 1;
       const hole = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 2.25), hall); hole.position.set(0, 0.125 + 1.125, 0.1); hole.visible = false; g.add(hole);
-      const piv = new THREE.Group(); piv.position.set(hs * 0.55, 0, 0.13); g.add(piv);
+      // a deep door frame (v2): jambs + head + threshold 0.62 deep, the leaf at its front, so a sleepwalker can stand INSIDE the doorway
+      const trim = new THREE.MeshStandardMaterial({color: '#ece6da', roughness: 0.7}), sill = new THREE.MeshStandardMaterial({color: '#7a5a3e', roughness: 0.8});
+      for (const x of [-0.62, 0.62]) { const j = new THREE.Mesh(new THREE.BoxGeometry(0.14, 2.52, 0.64), trim); j.position.set(x, 0.125 + 1.26, 0.42); j.castShadow = true; j.receiveShadow = true; g.add(j); }
+      { const h = new THREE.Mesh(new THREE.BoxGeometry(1.38, 0.16, 0.64), trim); h.position.set(0, 0.125 + 2.33, 0.42); h.castShadow = true; g.add(h);
+        const th = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.03, 0.64), sill); th.position.set(0, 0.14, 0.42); th.receiveShadow = true; g.add(th); }
+      const piv = new THREE.Group(); piv.position.set(hs * 0.55, 0, 0.76); g.add(piv);
       const leafM = new THREE.MeshStandardMaterial({color: d.col, roughness: 0.55});
       const leaf = new THREE.Mesh(new THREE.BoxGeometry(1.1, 2.25, 0.05), leafM); leaf.geometry.translate(-hs * 0.55, 0.125 + 1.125, 0); leaf.castShadow = true; piv.add(leaf);
       const knob = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 8), new THREE.MeshStandardMaterial({color: '#d9b04a', metalness: 0.8, roughness: 0.3})); knob.position.set(-hs * 0.95, 1.2, 0.05); piv.add(knob);

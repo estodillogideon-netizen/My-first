@@ -4,6 +4,8 @@
 // Use it for the far crowd; put full <Roblox> characters in front of the lens.
 import React, {useMemo} from 'react';
 import * as THREE from 'three';
+import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 export type CrowdGait = 'sleep' | 'walk' | 'stand' | 'work' | 'lie';
 export type CrowdP = {p: [number, number, number]; ry: number; walk?: number; gait?: CrowdGait; s?: number; top: string; pants: string; skin: string; hair: string;
@@ -13,27 +15,44 @@ const STUD = 0.33;   // metres per stud (Roblox adult ~ 1.8 m)
 const LEG = {w: 0.33, h: 0.7, d: 0.33}, TOR = {w: 0.68, h: 0.7, d: 0.34}, ARM = {w: 0.32, h: 0.68, d: 0.32}, HEAD = {w: 0.42, h: 0.42, d: 0.4}, HAIR = {w: 0.45, h: 0.14, d: 0.43};
 void STUD;
 
+// v2 (2026-12-09): rounded heads + a face decal plane, fuller hair (cap + back), pajama print on the cloth (polka dots, collar + buttons on the
+// front of the top), so the crowd reads like the hero <Roblox> characters next to it instead of flat blocks.
 function faceTex(open: boolean) {
   const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d')!;
-  g.fillStyle = '#ffffff'; g.fillRect(0, 0, 128, 128); g.strokeStyle = '#2a201c'; g.lineWidth = 6; g.lineCap = 'round';
+  g.clearRect(0, 0, 128, 128); g.strokeStyle = '#2a201c'; g.lineWidth = 6; g.lineCap = 'round';
   if (open) { g.fillStyle = '#2a201c'; for (const x of [44, 84]) { g.beginPath(); g.ellipse(x, 56, 6, 9, 0, 0, Math.PI * 2); g.fill(); } }
   else for (const x of [44, 84]) { g.beginPath(); g.arc(x, 52, 10, 0.15 * Math.PI, 0.85 * Math.PI); g.stroke(); }
+  g.lineWidth = 3; for (const x of [44, 84]) { g.beginPath(); g.moveTo(x - 10, 34); g.lineTo(x + 9, 33); g.stroke(); }   // brows
+  g.fillStyle = 'rgba(230,110,110,0.28)'; for (const x of [32, 96]) { g.beginPath(); g.ellipse(x, 74, 10, 6, 0, 0, Math.PI * 2); g.fill(); }   // blush
   g.lineWidth = 4; g.beginPath(); g.moveTo(54, 88); g.quadraticCurveTo(64, open ? 94 : 91, 74, 88); g.stroke();
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
+/** pajama cloth: a light base with white polka dots (the instance colour tints it); front=true adds a collar V and a button line */
+function clothTex(front: boolean) {
+  const N = 128, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d')!;
+  g.fillStyle = '#dcdcdc'; g.fillRect(0, 0, N, N); g.fillStyle = '#ffffff';
+  for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) { g.beginPath(); g.arc(16 + x * 32 + (y % 2) * 16, 16 + y * 32, 4.5, 0, Math.PI * 2); g.fill(); }
+  if (front) { g.strokeStyle = '#f4f4f4'; g.lineWidth = 9; g.beginPath(); g.moveTo(30, 0); g.lineTo(64, 34); g.lineTo(98, 0); g.stroke();
+    g.fillStyle = '#9a9a9a'; for (const y of [50, 76, 102]) { g.beginPath(); g.arc(64, y, 5, 0, Math.PI * 2); g.fill(); } }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
 const box = (w: number, h: number, d: number, py: number) => { const g = new THREE.BoxGeometry(w, h, d); g.translate(0, py, 0); return g; };   // pivot at the joint
+const rbox = (w: number, h: number, d: number, r: number, px: number, py: number, pz: number) => { const g = new RoundedBoxGeometry(w, h, d, 3, r); g.translate(px, py, pz); return g; };
 
-type Parts = {legL: THREE.InstancedMesh; legR: THREE.InstancedMesh; tor: THREE.InstancedMesh; armL: THREE.InstancedMesh; armR: THREE.InstancedMesh; head: THREE.InstancedMesh; hair: THREE.InstancedMesh};
+type Parts = {legL: THREE.InstancedMesh; legR: THREE.InstancedMesh; tor: THREE.InstancedMesh; armL: THREE.InstancedMesh; armR: THREE.InstancedMesh; head: THREE.InstancedMesh; face: THREE.InstancedMesh; hair: THREE.InstancedMesh};
 function build(n: number, open: boolean): Parts {
-  const mat = () => new THREE.MeshStandardMaterial({color: '#ffffff', roughness: 0.75});
-  const faceM = new THREE.MeshStandardMaterial({color: '#ffffff', roughness: 0.7, map: faceTex(open)});
-  const mk = (g: THREE.BufferGeometry, m: THREE.Material | THREE.Material[]) => { const im = new THREE.InstancedMesh(g, m, n); im.castShadow = true; im.receiveShadow = true; im.frustumCulled = false;
+  const cloth = clothTex(false), front = clothTex(true);
+  const mat = (map?: THREE.Texture) => new THREE.MeshStandardMaterial({color: '#ffffff', roughness: 0.75, map: map ?? null});
+  const faceM = new THREE.MeshStandardMaterial({color: '#ffffff', roughness: 0.7, map: faceTex(open), transparent: true, alphaTest: 0.05, depthWrite: false,
+    polygonOffset: true, polygonOffsetFactor: -2});
+  const mk = (g: THREE.BufferGeometry, m: THREE.Material | THREE.Material[], shadow = true) => { const im = new THREE.InstancedMesh(g, m, n); im.castShadow = shadow; im.receiveShadow = true; im.frustumCulled = false;
     im.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3); return im; };
-  const sk = mat();
-  // head: box faces order +x -x +y -y +z -z; the face decal on +z (front)
-  return {legL: mk(box(LEG.w, LEG.h, LEG.d, -LEG.h / 2), mat()), legR: mk(box(LEG.w, LEG.h, LEG.d, -LEG.h / 2), mat()), tor: mk(box(TOR.w, TOR.h, TOR.d, TOR.h / 2), mat()),
-    armL: mk(box(ARM.w, ARM.h, ARM.d, -ARM.h / 2 + 0.06), mat()), armR: mk(box(ARM.w, ARM.h, ARM.d, -ARM.h / 2 + 0.06), mat()),
-    head: mk(box(HEAD.w, HEAD.h, HEAD.d, HEAD.h / 2), [sk, sk, sk, sk, faceM, sk]), hair: mk(box(HAIR.w, HAIR.h, HAIR.d, 0), mat())};
+  const cl = mat(cloth), tm = [cl, cl, cl, cl, mat(front), cl];   // box faces +x -x +y -y +z -z: collar + buttons on the front
+  const faceG = new THREE.PlaneGeometry(0.36, 0.36); faceG.translate(0, HEAD.h / 2, HEAD.d / 2 + 0.004);
+  const hairG = mergeGeometries([rbox(HAIR.w, 0.2, HAIR.d, 0.06, 0, 0.03, -0.01), rbox(HAIR.w, 0.3, 0.12, 0.05, 0, -0.13, -HEAD.d / 2 + 0.03)])!;
+  return {legL: mk(box(LEG.w, LEG.h, LEG.d, -LEG.h / 2), cl), legR: mk(box(LEG.w, LEG.h, LEG.d, -LEG.h / 2), cl), tor: mk(box(TOR.w, TOR.h, TOR.d, TOR.h / 2), tm),
+    armL: mk(box(ARM.w, ARM.h, ARM.d, -ARM.h / 2 + 0.06), cl), armR: mk(box(ARM.w, ARM.h, ARM.d, -ARM.h / 2 + 0.06), cl),
+    head: mk(rbox(HEAD.w, HEAD.h, HEAD.d, 0.08, 0, HEAD.h / 2, 0), mat()), face: mk(faceG, faceM, false), hair: mk(hairG, mat())};
 }
 const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), V = new THREE.Vector3(), S1 = new THREE.Vector3(1, 1, 1), C = new THREE.Color();
 /** world matrix of a part: body frame (pos, ry, scale) * joint offset (local) * joint rotation */
@@ -60,9 +79,10 @@ export const Crowd: React.FC<{people: CrowdP[]; t: number; open?: boolean}> = ({
     put(P.armL, i, B, [TOR.w / 2 + ARM.w / 2, sh, 0], lie ? 0 : aL, g === 'sleep' ? 0.05 : 0); put(P.armR, i, B, [-TOR.w / 2 - ARM.w / 2, sh, 0], lie ? 0 : aR, g === 'sleep' ? -0.05 : 0);
     const nod = g === 'sleep' ? 0.18 : g === 'work' ? 0.35 : 0, tilt = g === 'sleep' ? 0.16 * Math.sin(sd * 5) : 0;
     put(P.head, i, B, [0, hip + TOR.h, 0], nod, tilt);
+    put(P.face, i, B, [0, hip + TOR.h, 0], nod, tilt);
     put(P.hair, i, B, [0, hip + TOR.h + HEAD.h - 0.02 + 0.02 * Math.cos(nod), -0.02 - 0.03 * Math.sin(nod)], nod, tilt);
     P.legL.setColorAt(i, C.set(c.pants)); P.legR.setColorAt(i, C.set(c.pants)); P.tor.setColorAt(i, C.set(c.top));
-    P.armL.setColorAt(i, C.set(c.top)); P.armR.setColorAt(i, C.set(c.top)); P.head.setColorAt(i, C.set(c.skin)); P.hair.setColorAt(i, C.set(c.hair));
+    P.armL.setColorAt(i, C.set(c.top)); P.armR.setColorAt(i, C.set(c.top)); P.head.setColorAt(i, C.set(c.skin)); P.face.setColorAt(i, C.set('#ffffff')); P.hair.setColorAt(i, C.set(c.hair));
   });
   for (const im of all) { im.count = people.length; im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; }
   return <>{all.map((o, i) => <primitive key={i} object={o} />)}</>;

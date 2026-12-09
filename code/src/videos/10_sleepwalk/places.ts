@@ -37,7 +37,7 @@ export const SLEEP_V = 0.62, SLEEP_STEP = 0.42;
 export function doorPath(i: number, k: number): Pt[] {
   const d = DOORS[i], s = d.side, j = (rnd(i * 7 + k) - 0.5) * 0.35, lane = ROAD_Z + (s > 0 ? -1 : 1) * (1.2 + 2.2 * rnd(i * 3 + k * 5));
   const walkZ = s > 0 ? 6.25 : 18.75;
-  const ins = i === HERO_DOOR && k === 0 ? 0.5 : 0.85;
+  const ins = i === HERO_DOOR && k === 0 ? -0.36 : 0.85;   // the hero waits INSIDE the deep door frame (between the lit hall and the leaf)
   return [[d.x + j, 0.3, d.face - s * ins], [d.x + j, 0.3, d.face + s * 0.9], [d.x + j * 0.5, 0.12, d.porch + s * 0.4], [d.x, 0.12, d.gate], [d.x + 0.8, 0.12, walkZ],
     [d.x + 4.5, 0.02, lane], [d.x + 400, 0.02, lane]];
 }
@@ -179,7 +179,7 @@ export const twinsX = (t: number) => -40 + 0.55 * (t - R.e_twins);
 export const TWIN_Z: [number, number] = [9.7, 10.3];
 /** Mrs Kim: out of her door without the cane (e_kim), then running down the street (e_run) */
 export const KIM_DOOR = DOORS.findIndex((d) => d.idx === 4);
-export const kimWalk = (t: number) => { const u = 0.55 + Math.max(0, (t - R.e_kim - 0.1) * 0.42); return {...along(doorPath(KIM_DOOR, 9), u), u}; };
+export const kimWalk = (t: number) => { const u = 1.21 + Math.max(0, (t - R.e_kim - 0.1) * 0.42); return {...along(doorPath(KIM_DOOR, 9), u), u}; };
 export const kimRunX = (t: number) => -17.2 + 2.7 * (t - R.e_run);
 export const KIM_RUN_Z = 8.95;
 /** the mailman on the near sidewalk: walks, stops at the mailbox of house #5 and posts a letter (e_mail, e_nobody) */

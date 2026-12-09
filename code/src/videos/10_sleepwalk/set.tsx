@@ -50,7 +50,7 @@ const KH_U = 3.5, KH_F = 0.5;
 export const SetBefore: React.FC<P> = ({f}) => {
   const t = f / 30, n = shotAt(f).name, tod = todOf(n); void tod;
   switch (n) {
-    case 'h_door': { const hero = Q.doorWalker(Q.HERO_DOOR, 0, t, PJ[0]);
+    case 'h_door': { const hero = Q.doorWalker(Q.HERO_DOOR, 0, t, PJ[0], {sleepwalk: Q.sm((t - Q.doorOpenT(Q.HERO_DOOR) - 0.25) / 0.5)});   // arms rise as the door opens
       const near = Q.NEAR_DOORS.flatMap((i) => Array.from({length: Q.nOut(i)}, (_, k) => Q.outT(i, k) <= t ? Q.doorWalker(i, k, t, PJ[1 + (i * 3 + k) % 7]) : null).filter(Boolean)) as RobloxP[];
       return <><Street t={t} /><Roblox c={hero} />{near.map((c, k) => <Roblox key={k} c={c} />)}
         <Crowd t={t} people={[...Q.streetCrowd(t, -130, 190, (i) => i === Q.HERO_DOOR || Q.NEAR_DOORS.includes(i)), ...Q.streetStream(t, 170, -60, 195, 1, [-14, 26], R.h_door + 3.4)]} />
