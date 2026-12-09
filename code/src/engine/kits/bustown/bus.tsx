@@ -128,7 +128,7 @@ export const SchoolBus: React.FC<BusP> = ({p, ry, door = 0, roll = 0, tail = 0, 
       return pv; });
     add(B(BUS.door[1] - BUS.door[0], 0.06, 0.6), rubber, (BUS.door[0] + BUS.door[1]) / 2, floor - 0.55, -hw + 0.3, shellG); add(B(BUS.door[1] - BUS.door[0], 0.06, 0.45), rubber, (BUS.door[0] + BUS.door[1]) / 2, floor - 0.25, -hw + 0.4, shellG);
     // roof: a curved crown (a squashed half cylinder) + 4 warning lights per end, the roof hatch
-    { const c = new THREE.CylinderGeometry(1, 1, L, 28, 1, false, -PI / 2, PI); c.rotateZ(PI / 2); c.scale(1, (crown - roof) / 1, hw); add(c, yellow, cx, roof, 0, shellG); }
+    { const c = new THREE.CylinderGeometry(1, 1, L, 28, 1, false, 0, PI); c.rotateZ(PI / 2); /* theta 0..PI: after the turn the half-dome is on TOP, full width */ c.scale(1, (crown - roof) / 1, hw); add(c, yellow, cx, roof, 0, shellG); }
     for (const [x, sgn] of [[front - 0.12, 1], [rear + 0.12, -1]] as [number, number][]) for (const z of [-0.85, -0.45, 0.45, 0.85]) add(new THREE.CylinderGeometry(0.09, 0.1, 0.12, 12), Math.abs(z) > 0.6 ? M('#5a3a0a', {roughness: 0.3}) : M('#4a0a0a', {roughness: 0.3}), x, roof + 0.02, z, shellG).rotation.z = sgn * PI / 2;
     add(B(0.8, 0.08, 0.8), M('#b88a20'), cx - 1, crown + 0.02, 0, shellG);
     // front wall with the windshield, the SCHOOL BUS sign; rear wall with the emergency door + window, tail lights, sign
