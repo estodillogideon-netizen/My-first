@@ -261,8 +261,10 @@ export const Lever: React.FC<{pull: number}> = ({pull}) => {
 };
 /** the countdown board on the wall over the machine (f_last): NIGHTS LEFT n */
 export const NightsBoard: React.FC<{n: number; glow?: number}> = ({n, glow = 1}) => {
-  const tex = useMemo(() => signTex([`NIGHTS LEFT: ${n}`], '#1a0a08', '#ff5a3a', 1024, 200), [n]);
-  const p = mw([44, 13.2, -19.6]);
-  return <group position={p}><mesh position={[0, 0, -0.08]}><boxGeometry args={[11.6, 2.4, 0.2]} /><meshStandardMaterial color="#202226" metalness={0.5} roughness={0.5} /></mesh>
-    <mesh position={[0, 0, 0.03]}><planeGeometry args={[11, 1.9]} /><meshBasicMaterial map={tex} toneMapped={false} color={new THREE.Color(glow, glow, glow)} /></mesh></group>;
+  const tex = useMemo(() => { const [c, g] = cv(600, 360); g.fillStyle = '#1a0a08'; g.fillRect(0, 0, 600, 360); g.fillStyle = '#ff5a3a'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = '900 64px "Archivo Black", "Arial Black", sans-serif'; g.fillText('NIGHTS LEFT', 300, 72); g.font = '900 210px "Archivo Black", "Arial Black", sans-serif'; g.fillText(`${n}`, 300, 238);
+    g.strokeStyle = '#ff5a3a'; g.lineWidth = 8; g.strokeRect(14, 14, 572, 332); return ctex(c); }, [n]);
+  const p = mw([44, 12.4, -19.6]);
+  return <group position={p}><mesh position={[0, 0, -0.08]}><boxGeometry args={[6.4, 4.0, 0.2]} /><meshStandardMaterial color="#202226" metalness={0.5} roughness={0.5} /></mesh>
+    <mesh position={[0, 0, 0.03]}><planeGeometry args={[6.0, 3.6]} /><meshBasicMaterial map={tex} toneMapped={false} color={new THREE.Color(glow, glow, glow)} /></mesh></group>;
 };

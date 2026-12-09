@@ -19,7 +19,7 @@ import {SHOT_REAL as R} from './timeline';
 import * as Q from './places';
 import {todOf} from './look';
 
-export const AUDIO: {voice: string | null; bed: string | null} = {voice: 'sleepwalk/voice_v1.wav', bed: null};
+export const AUDIO: {voice: string | null; bed: string | null} = {voice: 'sleepwalk/voice_v1.wav', bed: 'sleepwalk/bed_v1.wav'};
 export const useSetData = () => null;
 export const SSAA: Record<string, number> = {};
 type P = {d: unknown; f: number; st: Stage; cam: THREE.Vector3; vel: (THREE.Vector3 | null)[]; tod: Tod};
@@ -79,7 +79,7 @@ export const SetBefore: React.FC<P> = ({f}) => {
       const slot: [number, number, number] = [Q.MAILBOX[0] - 0.05, Q.MAILBOX[1] + 0.05, Q.MAILBOX[2] + 0.2];
       const man: RobloxP = {who: MAIL, p: [x, 0.14, Q.MAIL_Z], ry: walking ? Math.PI / 2 : Math.PI / 2 - 0.9 * post, t, walk: Math.min(t - R.e_mail, 1.1) * 0.62 / 0.42, stepLen: 0.42, stride: walking ? 0.55 : 0,
         sleepwalk: 1, expr: 'sleep', hands: post > 0 ? {r: slot, kr: post, k: 1, space: 'world'} : undefined};
-      const lp: [number, number, number] = post > 0.95 ? [slot[0], slot[1] - 0.02 - 0.12 * Q.cl((t - R.e_mail - 1.7) / 0.6), slot[2] - 0.02] : [x + 0.35, 1.05, Q.MAIL_Z - 0.1];
+      const lp: [number, number, number] = post > 0.95 ? [slot[0], slot[1] - 0.02 - 0.12 * Q.cl((t - R.e_nobody - 0.55) / 0.4), slot[2] - 0.02] : [x + 0.35, 1.05, Q.MAIL_Z - 0.1];
       return <><Street t={t} /><Roblox c={man} /><MailBag p={[x + 0.05, 0.85, Q.MAIL_Z + 0.3]} ry={Math.PI / 2} />
         {(n === 'e_nobody' || post > 0.3) && <Letter p={lp} rot={[0, Math.PI / 2, Math.PI / 2]} />}
         <Crowd t={t} people={Q.streetStream(t, 170, -60, 195, 9)} /></>; }

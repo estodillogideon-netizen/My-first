@@ -19,7 +19,7 @@ export const V5 = V4 || X('v5');
 
 /** time of day / light setup per story beat (todAt): day street, golden-hour street (later beats), practical-lit workshop interior */
 /** indoor (ENGINE v1.1): daylight interior (the grocery) - day rig, calmer colour so teal/blue tiles and shelves do not clip */
-export type Tod = 'day' | 'golden' | 'workshop' | 'indoor' | 'roblox' | 'rbxsoft' | 'rbxnight' | 'rbxkitchen' | 'rbxdayin' | 'rbxday' | 'rbxhouse' | 'rbxdark' | 'rbxdusk' | 'rbxdawn' | 'rbxvoid' | 'rbxautumn' | 'rbxsky' | 'rbxsunny' | 'rbxcloud' | 'rbxmoon' | 'rbxhome' | 'rbxeve' | 'rbxfog' | 'rbxwood' | 'rbxlamp' | 'rbxsleep' | 'rbxmill';
+export type Tod = 'day' | 'golden' | 'workshop' | 'indoor' | 'roblox' | 'rbxsoft' | 'rbxnight' | 'rbxkitchen' | 'rbxdayin' | 'rbxday' | 'rbxhouse' | 'rbxdark' | 'rbxdusk' | 'rbxdawn' | 'rbxvoid' | 'rbxautumn' | 'rbxsky' | 'rbxsunny' | 'rbxcloud' | 'rbxmoon' | 'rbxhome' | 'rbxeve' | 'rbxfog' | 'rbxwood' | 'rbxlamp' | 'rbxsleep' | 'rbxmill' | 'rbxwalk';
 
 /** soft 5-step toon ramp (linear filtered): deep, slightly cool core shadow -> clean white. Replaces v3 `ramp` (0.47/0.75/1.0 nearest). */
 export const LOOK_RAMP = (() => {
@@ -491,6 +491,9 @@ if (LOOK_COLOUR) LOOK_COLOUR.rbxlamp = {vib: [0.08, 0.08, 0.3, 0.5], hue: [0.0, 
 // lit factory on the hill at the street's end reads; a little more moon + sky fill so pastel pajama crowds read in the wides).
 (LOOK_LIGHT as any).rbxsleep = {...(LOOK_LIGHT as any).rbxnight, sunI: XV('wsun', 1.9), hemiI: XV('whemi', 0.95), ambI: 0.26};
 (LOOK_FOG as any).rbxsleep = {color: '#1a2546', near: 60, far: 380};
+// 'rbxwalk': rbxsleep with the moon in FRONT of the sleepwalkers (they walk +x): faces lit for the close example shots
+(LOOK_LIGHT as any).rbxwalk = {...(LOOK_LIGHT as any).rbxsleep, sunOff: [7, 9, 6] as [number, number, number], ambI: 0.3};
+(LOOK_FOG as any).rbxwalk = (LOOK_FOG as any).rbxsleep;
 LOOK_SKY.rbxsleep = LOOK_SKY.rbxnight; LOOK_CHAR_TINT.rbxsleep = LOOK_CHAR_TINT.rbxnight; LOOK_HALO.rbxsleep = LOOK_HALO.rbxnight; LOOK_BG.rbxsleep = LOOK_BG.rbxnight;
 LOOK_GRADE.rbxsleep = LOOK_GRADE.rbxnight;
 if (LOOK_COLOUR) LOOK_COLOUR.rbxsleep = LOOK_COLOUR.rbxnight;
@@ -505,3 +508,5 @@ LOOK_SKY.rbxmill = LOOK_SKY.day; LOOK_CHAR_TINT.rbxmill = '#fff0e0'; LOOK_HALO.r
 LOOK_GRADE.rbxmill = {ky: [0.0, 0.05, 0.17, 0.43, 0.71, 0.9, 0.99], sat: [1.04, 1.08, 1.0], tintS: [0.012, -0.004], tintM: [0.004, 0.0], tintH: [-0.004, 0.006], vig: [0.22, 0.5]};
 if (LOOK_COLOUR) LOOK_COLOUR.rbxmill = {vib: [0.06, 0.08, 0.3, 0.5], hue: [0.0, 0.0, 0.0, 0.0], hue2: [0.0, 0.95]};
 (LOOK_POST as any).rbxmill = {ink: false, noise: 0.01, bloomI: 0.7, bloomT: 0.75, dof: 1.0};
+LOOK_SKY.rbxwalk = LOOK_SKY.rbxsleep; LOOK_CHAR_TINT.rbxwalk = LOOK_CHAR_TINT.rbxsleep; LOOK_HALO.rbxwalk = LOOK_HALO.rbxsleep; LOOK_BG.rbxwalk = LOOK_BG.rbxsleep;
+LOOK_GRADE.rbxwalk = LOOK_GRADE.rbxsleep; if (LOOK_COLOUR) LOOK_COLOUR.rbxwalk = LOOK_COLOUR.rbxsleep; (LOOK_POST as any).rbxwalk = (LOOK_POST as any).rbxsleep;
