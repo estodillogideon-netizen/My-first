@@ -23,7 +23,7 @@ export const S = (n: string) => SHOT_START[n];
 export const W = (shot: string, word: string) => { const a = SHOT_REAL[shot]; const w = WORDS_REAL.find((q) => q[1] >= a - 0.01 && norm(q[0]) === norm(word)); if (!w) throw new Error('word ' + word); return Math.round((w[1] - a) * 30); };
 
 // ---------- real clock (voice seconds) ----------
-export const oldF = (rt: number) => warp(rt) * 30;
+export const oldF = (rt: number) => Math.round(warp(rt) * 30 * 1e6) / 1e6;   // rounded: float noise must not move a cut by a frame
 /** old-timeline seconds -> real seconds (inverse of warp) */
 export const realOf = (os: number) => {
   const A = WARP; if (os <= 0) return 0;

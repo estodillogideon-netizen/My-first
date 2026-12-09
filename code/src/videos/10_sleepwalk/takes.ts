@@ -34,7 +34,7 @@ const DONE: Take[] = [
   {name: 'h_door', why: 'close on the green door across the street: it opens, a man in pajamas walks out asleep... then the camera pulls back and cranes up over the street: every door open, people stepping out, the factory glowing at the end', keys: [
     KK(R.h_door, [4.8, 1.4, 26.0], 3.0, -170, 2.5, 40, {push: 1.03, arc: 3}),
     KK(R.h_door + 1.45, [70, 0, 12.5], 60.2, -90.4, 17.6, 50, {move: 'dolly', via: [3.6, 1.7, 11.5], aimLag: 4, lead: 0.15, dur: 3.6, push: 1.02})]},
-  KD('h_hill', 'long lens from the road: the river of sleepwalkers climbing the hill to HOLLOWAY MILL, smoke, lit windows', [240, 22, 12.5], 58.2, -90.2, -16.9, 32, {push: 1.06, arc: 0}),
+  KD('h_hill', 'long lens from the road: the river of sleepwalkers climbing the hill to HOLLOWAY MILL, smoke, lit windows', [240, 22, 12.5], 58.2, -90.2, -13, 32, {push: 1.06, arc: 0}),
   // ---------------------------------------------------------------- THE TOWN: the morning + the examples
   KD('h_morning', 'the next morning: the man from the green door picks up his paper, stretching; people off to work, nobody remembers', [4.5, 1.35, 24.8], 2.6, -150, 6, 40, {push: 1.04, arc: 4}),
   KF('e_baker', 'tracking Mr Lopez in his apron, a tray of fresh bread in his hands, eyes closed in the river of sleepwalkers', 'lopez', 3.0, 128, 6, 40, {push: 1.04}),
