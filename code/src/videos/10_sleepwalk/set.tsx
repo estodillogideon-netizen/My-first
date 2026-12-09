@@ -146,9 +146,12 @@ const Mill: React.FC<{t: number; n: string}> = ({t, n}) => {
     : n === 'c_copy' ? {lines: ['NEW SUBJECT', 'KAI'], col: '#ffb040', wave: 0.6} : {lines: ['DREAM SCAN', 'COPYING...'], wave: 0.5};
   const awake = n === 't_wake', near = NEAR[n];
   const isNear = (w: typeof Q.WORKERS[number]) => !!near && Math.hypot(w.p[0] - near[0], w.p[2] - near[2]) < 6.5 && w.gait !== 'stand';
-  const crowd = [...Q.workerCrowd(isNear).map((c) => awake ? {...c, gait: 'stand' as const, eyes: 1} : c), ...(awake ? [] : Q.millWalkers(t)), ...Q.beltBodies(awake || n === 't_boom' ? R.t_boom : t),
+  // spots the hero characters stand on: no worker may share them (Mom stands IN the belt line at x 38.2)
+  const TAKEN: [number, number, number][] = [Q.MOM_LINE, Q.KAI_LINE, Q.KAI_SCAN, [42.85, 0, -5.0]];
+  const taken = (w: typeof Q.WORKERS[number]) => TAKEN.some((q) => Math.hypot(w.p[0] - q[0], w.p[2] - q[2]) < 1.1);
+  const crowd = [...Q.workerCrowd((w) => isNear(w) || taken(w)).map((c) => awake ? {...c, gait: 'stand' as const, eyes: 1} : c), ...(awake ? [] : Q.millWalkers(t)), ...Q.beltBodies(awake || n === 't_boom' ? R.t_boom : t),
     ...Q.copyCrowd(), ...Q.sleepers().map((c) => awake ? {...c, eyes: 1} : c), ...(n === 'f_home' ? Q.copiesLeaving(t) : [])];
-  const nearR = near ? Q.WORKERS.filter(isNear).map((w) => ({...Q.workerRoblox(w, t), ...(awake ? {expr: 'wow' as const, arms: undefined} : {})})) : [];
+  const nearR = near ? Q.WORKERS.filter((w) => isNear(w) && !taken(w)).map((w) => ({...Q.workerRoblox(w, t), ...(awake ? {expr: 'wow' as const, arms: undefined} : {})})) : [];
   // Kai + Mom
   const pull = n === 'c_stop' ? Q.sm((t - R.c_stop - 0.2) / 0.45) : 0;
   const kai: RobloxP | null = n === 'f_inside' ? {who: KAI, p: Q.mw([Q.KAI_GATE[0] + Q.SLEEP_V * (t - R.f_inside), 0, Q.KAI_GATE[2]]), ry: Math.PI / 2, t, walk: Q.SLEEP_V * (t - R.f_inside) / 0.42, stepLen: 0.42, stride: 0.55, sleepwalk: 0.7, expr: 'scared', blink: true}

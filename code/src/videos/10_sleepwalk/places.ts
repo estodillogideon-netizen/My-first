@@ -68,18 +68,24 @@ export function doorWalker(i: number, k: number, t: number, who: string, o: Part
 /** doors whose people are drawn as full characters in h_door (near the camera's crane path) */
 export const NEAR_DOORS = DOORS.map((d, i) => i).filter(isNear);
 /** the river down the main street: people already on the road walking +x (flat street, lanes z 9.4..15.6) */
+/** a crowd lattice (v2): lanes across, evenly spaced slots along, ONE speed, so no two people ever share a body (random placement +
+ * per-person speeds made walkers overlap and pass through each other). Returns the base x offset (0..span) and the lane offset. */
+function lattice(i: number, n: number, span: number, lanes: number, laneW: number, seed: number): {xb: number; dz: number} {
+  const L = i % lanes, slot = Math.floor(i / lanes), per = Math.ceil(n / lanes), sp = span / per;
+  return {xb: (slot + (L % 2 ? 0.5 : 0) + 0.3 * (rnd(i * 3 + seed) - 0.5)) * sp, dz: (L - (lanes - 1) / 2) * laneW + 0.24 * (rnd(i * 7 + seed) - 0.5)};
+}
 export function streetStream(t: number, n: number, x0: number, x1: number, seed = 0, gap?: [number, number], gapT = t): CrowdP[] {
-  const out: CrowdP[] = [], span = x1 - x0;
-  for (let i = 0; i < n; i++) { const v = SLEEP_V * (0.85 + 0.3 * rnd(i + seed)), x = x0 + ((rnd(i * 3 + seed) * span + t * v) % span), z = ROAD_Z + (rnd(i * 7 + seed) - 0.5) * 6.2;
-    const xg = x0 + ((rnd(i * 3 + seed) * span + gapT * v) % span); if (gap && xg > gap[0] && xg < gap[1]) continue;
-    out.push(pjPerson(i + seed * 1000 + 5000, [x, 0.02, z], PI / 2 + (rnd(i * 11) - 0.5) * 0.15, {walk: (t * v) / SLEEP_STEP + rnd(i) * 7, gait: 'sleep'})); }
+  const out: CrowdP[] = [], span = x1 - x0, v = SLEEP_V;
+  for (let i = 0; i < n; i++) { const q = lattice(i, n, span, 5, 1.3, seed), x = x0 + ((q.xb + t * v) % span), z = ROAD_Z + q.dz;
+    const xg = x0 + ((q.xb + gapT * v) % span); if (gap && xg > gap[0] && xg < gap[1]) continue;
+    out.push(pjPerson(i + seed * 1000 + 5000, [x, 0.02, z], PI / 2 + (rnd(i * 11) - 0.5) * 0.12, {walk: (t * v) / SLEEP_STEP + rnd(i) * 7, gait: 'sleep'})); }
   return out;
 }
 /** the river of sleepwalkers on the road up the hill (h_hill, n_join): a stream along +x, lanes across the road */
 export function roadStream(t: number, n: number, x0: number, x1: number, seed = 0): CrowdP[] {
-  const out: CrowdP[] = [], span = x1 - x0;
-  for (let i = 0; i < n; i++) { const v = SLEEP_V * (0.85 + 0.3 * rnd(i + seed)), x = x0 + ((rnd(i * 3 + seed) * span + t * v) % span), dz = (rnd(i * 7 + seed) - 0.5) * 7.2;
-    const p = roadAt(Math.min(x, GATE_X - 1), dz); out.push(pjPerson(i + seed * 1000, [p[0], p[1] - 0.02, p[2]], PI / 2 + (rnd(i * 11) - 0.5) * 0.15, {walk: (t * v) / SLEEP_STEP + rnd(i) * 7, gait: 'sleep'})); }
+  const out: CrowdP[] = [], span = x1 - x0, v = SLEEP_V;
+  for (let i = 0; i < n; i++) { const q = lattice(i, n, span, 7, 1.0, seed), x = x0 + ((q.xb + t * v) % span);
+    const p = roadAt(Math.min(x, GATE_X - 1), q.dz); out.push(pjPerson(i + seed * 1000, [p[0], p[1] - 0.02, p[2]], PI / 2 + (rnd(i * 11) - 0.5) * 0.12, {walk: (t * v) / SLEEP_STEP + rnd(i) * 7, gait: 'sleep'})); }
   return out;
 }
 void hillY; void KAI; void MOM; void LOPEZ; void TWIN_A; void TWIN_B; void KIM; void MAIL; void PJ;
@@ -123,8 +129,8 @@ export const WORKERS: W[] = (() => { const o: W[] = []; let id = 9000; const A =
 /** a slow stream of sleepwalkers carrying things through the aisles (local) */
 export function millWalkers(t: number, n = 40): CrowdP[] {
   const out: CrowdP[] = [];
-  for (let i = 0; i < n; i++) { const v = SLEEP_V * (0.85 + 0.3 * rnd(i + 70)), dir = i % 2 ? 1 : -1, span = 54, u = (rnd(i * 5 + 2) * span + t * v) % span;
-    const x = dir > 0 ? 4 + u : 58 - u, z = [-5.0, -4.2, 4.4, 5.2, -12.8, 12.4][i % 6] + (rnd(i * 9) - 0.5) * 0.5;
+  for (let i = 0; i < n; i++) { const v = SLEEP_V, dir = i % 2 ? 1 : -1, span = 54, per = Math.ceil(n / 6), u = ((Math.floor(i / 6) + 0.3 * rnd(i * 5 + 2)) * span / per + t * v) % span;
+    const x = dir > 0 ? 4 + u : 58 - u, z = [-5.6, -3.8, 3.8, 5.6, -12.8, 12.4][i % 6] + (rnd(i * 9) - 0.5) * 0.2;   // lanes 1.8 m apart, one speed: nobody walks through anybody
     if (x > 26 && x < 46 && Math.abs(z) < 3) continue;
     out.push(pjPerson(i + 7000, mw([x, 0, z]), dir > 0 ? PI / 2 : -PI / 2, {walk: (t * v) / SLEEP_STEP + rnd(i) * 7, gait: 'sleep'})); }
   return out;
