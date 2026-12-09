@@ -29,24 +29,33 @@ export const elw = (p: V3): V3 => [ELI.x + p[0], p[1], ELI.z + p[2]];
 export const STOP = {x: -46, z: -5.5};
 /** the playground lot (south row) */
 export const PLAY = {x: 60, z: -20};
-export type Lot = {idx: number; x: number; z: number; ry: number; side: 1 | -1; w: number; d: number; wall: string; roof: string; door: string; trim: string; gableFront: boolean; porch: boolean; lit: boolean[]; curtain: boolean[]};
+/** row: 'mn' / 'ms' = Maple St north / south; 'bn' 'fn' = the back street north (Birch St, z +45): near + far side; 'bs' 'fs' = south (Oak St, z -45).
+ *  fz = front wall z, yard = metres from the front wall to the fence / sidewalk */
+export type Lot = {idx: number; row: 'mn' | 'ms' | 'bn' | 'fn' | 'bs' | 'fs'; x: number; z: number; ry: number; side: 1 | -1; fz: number; yard: number; w: number; d: number; wall: string; roof: string; door: string; trim: string; gableFront: boolean; porch: boolean; lit: boolean[]; curtain: boolean[]};
 const WALLS = ['#6b7a86', '#8a8a70', '#7a5a52', '#a89f8a', '#5d6b5a', '#8f949a', '#c8bfa8', '#4f5a66', '#9a8670', '#6e6a78'];
 const ROOFS = ['#2e3034', '#3a3330', '#2c3438', '#34302c', '#26292e'];
 const DOORS = ['#5a2a24', '#2a3a34', '#1e2a3a', '#4a3a2a', '#3a2a3a', '#6a5a3a'];
+/** the back streets (Birch St north, Oak St south): centre |z|, half width */
+export const BACK = {z: 45, road: 4};
 /** window slots of a house (local; front wall z = -d/2): lower left/right, upper left/right */
 export const winSlots = (w: number) => [{lx: -w * 0.29, y0: 1.4, y1: 2.8, ww: 1.5}, {lx: w * 0.29, y0: 1.4, y1: 2.8, ww: 1.5}, {lx: -w * 0.29, y0: 4.25, y1: 5.65, ww: 1.4}, {lx: w * 0.29, y0: 4.25, y1: 5.65, ww: 1.4}];
 let _lots: Lot[] | null = null;
+const STEP = 13;
 export function lots(): Lot[] {
   if (_lots) return _lots; const o: Lot[] = []; let idx = 0;
-  for (const side of [1, -1] as const) for (let k = 0; ; k++) {
-    const x = (side > 0 ? -180 : -172.5) + k * 15; if (x > 182) break;
-    if (side > 0 && Math.abs(x - ELI.x) < 9) continue;                     // Eli's house stands here
-    if (side < 0 && Math.abs(x - PLAY.x) < 9) continue;                    // the playground
+  // [row, x positions, front wall z, faces (-1 = -z, +1 = +z), yard]
+  const xs = (a: number) => { const q: number[] = []; for (let x = a; x < 186; x += STEP) q.push(x); return q; };
+  const maple = [...Array.from({length: 13}, (_, k) => -15 - STEP * k).reverse(), ...Array.from({length: 13}, (_, k) => 15 + STEP * k)].filter((x) => x > -186 && x < 186);
+  const ROWS: [Lot['row'], number[], number, 1 | -1, number][] = [
+    ['mn', maple, ST.front, -1, ST.front - ST.verge], ['ms', xs(-182.5).filter((x) => Math.abs(x - PLAY.x) > 12), -ST.front, 1, ST.front - ST.verge],
+    ['bn', xs(-178), BACK.z - BACK.road - 6, 1, 5], ['fn', xs(-184), BACK.z + BACK.road + 4.5, -1, 3.3],
+    ['bs', xs(-180), -(BACK.z - BACK.road - 6), -1, 5], ['fs', xs(-176), -(BACK.z + BACK.road + 4.5), 1, 3.3]];
+  for (const [row, X, fz, dir, yard] of ROWS) for (const x of X) {
     const r = R(idx * 97 + 13); for (let q = 0; q < 4; q++) r();
-    const w = 9.6 + r() * 2.2, d = 9 + r() * 1.2;
-    o.push({idx: idx++, x, z: side * (ST.front + d / 2), ry: side > 0 ? 0 : PI, side, w, d, wall: WALLS[Math.floor(r() * WALLS.length)], roof: ROOFS[Math.floor(r() * ROOFS.length)],
-      door: DOORS[Math.floor(r() * DOORS.length)], trim: r() < 0.7 ? 'trim' : 'paint:#d8d2c2', gableFront: r() < 0.45, porch: r() < 0.8,
-      lit: [r() < 0.25, r() < 0.2, r() < 0.3, r() < 0.3], curtain: [r() < 0.6, r() < 0.6, r() < 0.5, r() < 0.5]});
+    const w = 9.4 + r() * 2.2, d = 9 + r() * 1.2, back = row === 'bn' || row === 'fn' || row === 'bs' || row === 'fs';
+    o.push({idx: idx++, row, x, z: fz - dir * d / 2, ry: dir < 0 ? 0 : PI, side: fz > 0 ? 1 : -1, fz, yard, w, d, wall: WALLS[Math.floor(r() * WALLS.length)], roof: ROOFS[Math.floor(r() * ROOFS.length)],
+      door: DOORS[Math.floor(r() * DOORS.length)], trim: r() < 0.7 ? 'trim' : 'paint:#d8d2c2', gableFront: r() < 0.45, porch: r() < (back ? 0.5 : 0.8),
+      lit: [r() < (back ? 0.1 : 0.25), r() < (back ? 0.08 : 0.2), r() < (back ? 0.12 : 0.3), r() < (back ? 0.12 : 0.3)], curtain: [r() < 0.6, r() < 0.6, r() < 0.5, r() < 0.5]});
   }
   return (_lots = o);
 }
@@ -64,7 +73,7 @@ export const LIGHT_LIVE = [-16, 16, 80];
 export const lightHead = (x: number): V3 => [x, 7.05, POLE_Z + 2.2];
 
 // ------------------------------------------------------------------ textures
-function posterTex(i: number) {
+export function posterTex(i: number, name?: string, age?: number) {
   const r = R(i * 53 + 7), [c, g] = cv(240, 320), paper = ['#f2eee2', '#ece6d2', '#f4f0e8', '#e8e0c8'][i % 4];
   g.fillStyle = paper; g.fillRect(0, 0, 240, 320);
   g.fillStyle = '#b8201c'; g.font = '900 46px "Archivo Black", "Arial Black", sans-serif'; g.textAlign = 'center'; g.fillText('MISSING', 120, 52);
@@ -74,8 +83,8 @@ function posterTex(i: number) {
   g.fillStyle = '#1e1e1e'; g.fillRect(102, 124, 8, 10); g.fillRect(130, 124, 8, 10); g.fillRect(108, 148, 24, 4);
   g.fillStyle = `rgb(${70 + r() * 90},${70 + r() * 90},${70 + r() * 90})`; g.fillRect(62, 172, 116, 44);
   const NAMES = ['EMMA', 'LIAM', 'NOAH', 'AVA', 'MASON', 'ZOE', 'ETHAN', 'LILY', 'JACK', 'MILA', 'OWEN', 'RUBY', 'LEO', 'NORA', 'SAM', 'IVY', 'MAX', 'CHLOE', 'ALEX', 'MAYA'];
-  g.fillStyle = '#1e1e1e'; g.font = '800 26px Arial, sans-serif'; g.fillText(NAMES[i % NAMES.length] + ' ' + String.fromCharCode(65 + Math.floor(r() * 26)) + '.', 120, 246);
-  g.font = '600 18px Arial, sans-serif'; g.fillText('AGE ' + (7 + Math.floor(r() * 9)) + '  ·  LAST SEEN 3:00 AM', 120, 272);
+  g.fillStyle = '#1e1e1e'; g.font = '800 26px Arial, sans-serif'; g.fillText(name ?? (NAMES[i % NAMES.length] + ' ' + String.fromCharCode(65 + Math.floor(r() * 26)) + '.'), 120, 246);
+  g.font = '600 18px Arial, sans-serif'; { const ag = 7 + Math.floor(r() * 9); g.fillText('AGE ' + (age ?? ag) + '  ·  LAST SEEN 3:00 AM', 120, 272); }
   g.font = '500 15px Arial, sans-serif'; g.fillText('PLEASE CALL 555-01' + (10 + i % 89), 120, 298);
   // age: yellowed, creased, water stains
   for (let k = 0; k < 6; k++) { g.fillStyle = `rgba(120,90,40,${0.04 + r() * 0.08})`; g.beginPath(); g.ellipse(r() * 240, r() * 320, 20 + r() * 60, 14 + r() * 40, r() * 3, 0, 7); g.fill(); }
@@ -117,8 +126,11 @@ function house(bag: Bag, L: Lot) {
     put(L.trim, wbox(0.05, s.y1 - s.y0, 0.04), s.lx, (s.y0 + s.y1) / 2, -hd + 0.01); put(L.trim, wbox(s.ww, 0.05, 0.04), s.lx, (s.y0 + s.y1) / 2 + 0.12, -hd + 0.01);
     put('shutter:' + (L.wall === '#4f5a66' ? '#2a2a2e' : '#2e3a36'), wbox(0.42, s.y1 - s.y0 + 0.1, 0.05), s.lx - s.ww / 2 - 0.36, (s.y0 + s.y1) / 2, -hd - 0.05);
     put('shutter:' + (L.wall === '#4f5a66' ? '#2a2a2e' : '#2e3a36'), wbox(0.42, s.y1 - s.y0 + 0.1, 0.05), s.lx + s.ww / 2 + 0.36, (s.y0 + s.y1) / 2, -hd - 0.05); });
-  // the door (closed) + frame
-  put('door:' + L.door, wbox(1.08, 2.23, 0.06), 0, F + 1.12, -hd + 0.06); put('brass', new THREE.SphereGeometry(0.04, 10, 8), -0.42, F + 1.0, -hd - 0.0);
+  // parents nailed their kids' windows shut: rough planks across some upstairs windows (Maple St)
+  if ((L.row === 'mn' || L.row === 'ms') && !(L.row === 'mn' && Math.abs(L.x + 15) < 1)) { const rb = R(L.idx * 5 + 2); for (const i of [2, 3]) if (rb() < 0.5) { const sl = slots[i];
+    for (let k = 0; k < 3; k++) put('plank', wbox(sl.ww + 0.35, 0.16, 0.035), sl.lx, sl.y0 + 0.25 + k * (sl.y1 - sl.y0 - 0.4) / 2 + (rb() - 0.5) * 0.08, -hd - 0.09, 0); } }
+  // the door + frame (Maple St doors are drawn by <TownDoors> so they can open)
+  if (L.row !== 'mn' && L.row !== 'ms') put('door:' + L.door, wbox(1.08, 2.23, 0.06), 0, F + 1.12, -hd + 0.06); 
   for (const sx of [-1, 1]) put(L.trim, wbox(0.14, 2.35, 0.12), sx * 0.62, F + 1.15, -hd - 0.03); put(L.trim, wbox(1.5, 0.18, 0.14), 0, 2.85, -hd - 0.04);
   // corner boards, frieze, roof
   for (const [x, z] of [[-hw, -hd], [hw, -hd], [-hw, hd], [hw, hd]]) put(L.trim, wbox(0.2, top - F, 0.2), x, (top + F) / 2, z);
@@ -131,7 +143,7 @@ function house(bag: Bag, L: Lot) {
   if (L.porch) porch(bag, {x: L.x, z: L.z, ry: L.ry, w, d}, Math.min(5.4, w * 0.5), 2.3, F, 'roof:' + L.roof);
   else for (let k = 0; k < 3; k++) put('stone', wbox(1.6, 0.16, 0.32), 0, F - 0.1 - k * 0.15, -hd - 0.16 - k * 0.3);
   // front path to the fence gate
-  const pathLen = ST.front - ST.verge - (L.porch ? 2.3 + 0.9 : 0.9); put('path', wbox(1.2, 0.06, pathLen), 0, 0.04, -hd - (L.porch ? 3.2 : 1.0) - pathLen / 2);
+  const pathLen = L.yard - (L.porch ? 2.3 + 0.9 : 0.9); if (pathLen > 0.2) put('path', wbox(1.2, 0.06, pathLen), 0, 0.04, -hd - (L.porch ? 3.2 : 1.0) - pathLen / 2);
 }
 function picket(bag: Bag, x0: number, x1: number, z: number, gaps: number[]) {
   for (let x = x0; x < x1; x += 0.3) { if (gaps.some((gx) => Math.abs(x - gx) < 0.75)) continue; bag.add('fence', wbox(0.1, 0.95, 0.05), x, 0.5, z); bag.add('fence', new THREE.ConeGeometry(0.075, 0.13, 4), x, 1.04, z, PI / 4); }
@@ -206,19 +218,23 @@ function build() {
   // ground: road, curbs, sidewalks, verges, yards
   bag.add('asphalt', wbox(ST.x1 - ST.x0, 0.04, ST.road * 2), 0, 0.0, 0);
   for (const s of [-1, 1]) { bag.add('curb', wbox(ST.x1 - ST.x0, 0.16, 0.2), 0, 0.06, s * (ST.road + 0.1)); bag.add('concrete', wbox(ST.x1 - ST.x0, 0.1, ST.walk - ST.road - 0.2), 0, 0.07, s * (ST.road + 0.2 + (ST.walk - ST.road - 0.2) / 2));
-    bag.add('lawn', wbox(ST.x1 - ST.x0, 0.06, 60 - ST.walk), 0, 0.03, s * (ST.walk + (60 - ST.walk) / 2)); }
+    const b0 = BACK.z - BACK.road - 1.2, b1 = BACK.z + BACK.road + 1.2;
+    bag.add('lawn', wbox(ST.x1 - ST.x0, 0.06, b0 - ST.walk), 0, 0.03, s * (ST.walk + (b0 - ST.walk) / 2)); bag.add('lawn', wbox(ST.x1 - ST.x0, 0.06, 100 - b1), 0, 0.03, s * (b1 + (100 - b1) / 2));
+    // the back street: asphalt, curbs, sidewalks
+    bag.add('asphalt', wbox(ST.x1 - ST.x0, 0.04, BACK.road * 2), 0, 0.0, s * BACK.z);
+    for (const e of [-1, 1]) { bag.add('curb', wbox(ST.x1 - ST.x0, 0.16, 0.2), 0, 0.06, s * BACK.z + e * (BACK.road + 0.1)); bag.add('concrete', wbox(ST.x1 - ST.x0, 0.1, 1.0), 0, 0.07, s * BACK.z + e * (BACK.road + 0.7)); } }
   for (let x = ST.x0 + 1; x < ST.x1; x += 4.5) for (const dz of [-0.07, 0.07]) bag.add('paintYd', wbox(2.6, 0.012, 0.09), x, 0.026, dz);   // faded double yellow, dashed by wear
   for (const s of [-1, 1]) for (let x = ST.x0 + 3; x < ST.x1; x += 9) bag.add('paintWd', wbox(5, 0.012, 0.11), x, 0.026, s * 3.55);
   // houses + fences + bikes
   const L = lots(); for (const H of L) house(bag, H);
-  for (const s of [-1, 1] as const) { const gates = L.filter((H) => H.side === s).map((H) => H.x); if (s > 0) gates.push(ELI.x); picket(bag, ST.x0, ST.x1, s * ST.verge, gates); }
+  for (const s of [-1, 1] as const) { const gates = L.filter((H) => H.row === (s > 0 ? 'mn' : 'ms')).map((H) => H.x); if (s > 0) gates.push(ELI.x); picket(bag, ST.x0, ST.x1, s * ST.verge, gates); }
   for (const [x, z, ry, c] of [[-28, -9.5, 0.4, '#c83a3a'], [32, 9.2, -0.8, '#3a7bd5'], [-91, 9.6, 2.1, '#e8a030'], [94, -9.4, 1.2, '#4aa870'], [-136, -9.8, 0.3, '#9a4ab8'], [138, 9.5, 2.5, '#e05a8a']] as [number, number, number, string][]) bike(bag, x, z, ry, c);
   // poles, wires (3 lines on the crossarm), street lights
   for (const x of POLES_X) pole(bag, x);
   for (let i = 0; i + 1 < POLES_X.length; i++) for (const dz of [-1.05, 0, 1.05]) wire(bag, [POLES_X[i], 8.52, POLE_Z + dz], [POLES_X[i + 1], 8.52, POLE_Z + dz], 0.55);
   // dead trees: verges + yards
   const r = R(5); for (let x = ST.x0 + 6; x < ST.x1; x += 11 + r() * 9) { const s = r() < 0.5 ? 1 : -1; if (Math.abs(x - STOP.x) < 4 || POLES_X.some((p) => Math.abs(p - x) < 3)) continue; deadTree(bag, x, s * (6.95 + r() * 0.3), 1.1 + r() * 0.5, Math.round(x)); }
-  for (const H of L) if (R(H.idx * 3 + 1)() < 0.55) deadTree(bag, H.x + (H.w / 2 + 1.2) * (H.idx % 2 ? 1 : -1), H.side * (ST.front - 2.2), 1.3 + R(H.idx)() * 0.5, H.idx + 400);
+  for (const H of L) if (H.yard > 3 && R(H.idx * 3 + 1)() < 0.55) deadTree(bag, H.x + (H.w / 2 + 1.2) * (H.idx % 2 ? 1 : -1), H.fz + (H.ry === 0 ? -2.2 : 2.2), 1.3 + R(H.idx)() * 0.5, H.idx + 400);
   busStop(bag, labels); playground(bag);
   // the street name on poles at the stop
   return {bag, labels};
@@ -226,7 +242,7 @@ function build() {
 export function busTownMats() {
   const base = hollowMats(), M: Record<string, THREE.Material> = {}, std = (o: THREE.MeshStandardMaterialParameters) => new THREE.MeshStandardMaterial({roughness: 0.85, metalness: 0, ...o});
   const X: Record<string, () => THREE.Material> = {
-    roomLit: () => std({color: '#3a2c20', emissive: '#ffb468', emissiveIntensity: 0.55, roughness: 0.95}), roomDark: () => std({color: '#0c0d10', roughness: 1}),
+    roomLit: () => std({color: '#3a2c20', emissive: '#ffb468', emissiveIntensity: 0.55, roughness: 0.95}), roomDark: () => std({color: '#0c0d10', emissive: '#ffb468', emissiveIntensity: 0, roughness: 1}), plank: () => std({color: '#5a4a38', roughness: 0.95}),
     room0: () => std({color: '#0a0a0c', roughness: 1}), floorIn: () => std({color: '#2a1e16', roughness: 0.9}),
     curtLit: () => std({color: '#b89a6a', emissive: '#ffb468', emissiveIntensity: 0.35, roughness: 1}), curtDark: () => std({color: '#3a3430', roughness: 1}),
     wglass: () => new THREE.MeshPhysicalMaterial({color: '#7a8aa0', roughness: 0.08, metalness: 0.1, transparent: true, opacity: 0.22, depthWrite: false, envMapIntensity: 0.6}),
@@ -241,11 +257,12 @@ export function busTownMats() {
   return (key: string) => (M[key] ??= X[key]?.() ?? base(key));
 }
 /** the static town. rooms = lit-window brightness 0..1 (2:59: the town turns its lights off), lamps = live street lights 0..1 */
-export const PineHollow: React.FC<{rooms?: number; lamps?: number}> = ({rooms = 1, lamps = 1}) => {
+export const PineHollow: React.FC<{rooms?: number; lamps?: number; allLit?: number; doors?: (L: Lot) => number}> = ({rooms = 1, lamps = 1, allLit = 0, doors = () => 0}) => {
   const o = useMemo(() => { const {bag, labels} = build(), mats = busTownMats(); return {objs: meshesOf(bag, labels, mats), mats}; }, []);
+  (o.mats('roomDark') as THREE.MeshStandardMaterial).emissiveIntensity = 0.32 * allLit; (o.mats('roomDark') as THREE.MeshStandardMaterial).color.set(allLit > 0 ? '#2a2018' : '#0c0d10');
   (o.mats('roomLit') as THREE.MeshStandardMaterial).emissiveIntensity = 0.55 * rooms; (o.mats('curtLit') as THREE.MeshStandardMaterial).emissiveIntensity = 0.35 * rooms;
   (o.mats('lampLive') as THREE.MeshStandardMaterial).emissiveIntensity = 3.0 * lamps;
-  return <>{o.objs.map((m, i) => <primitive key={i} object={m} />)}</>;
+  return <>{o.objs.map((m, i) => <primitive key={i} object={m} />)}<TownDoors open={doors} /></>;
 };
 /** the empty swings, swaying (t seconds, k = amplitude) */
 export const Swings: React.FC<{t: number; k?: number}> = ({t, k = 1}) => {
@@ -260,7 +277,7 @@ export const Swings: React.FC<{t: number; k?: number}> = ({t, k = 1}) => {
 /** a dark tree line (instanced cones) behind both rows of yards */
 export const TreeLine: React.FC = () => {
   const o = useMemo(() => { const r = R(77), pts: [number, number, number][] = [];
-    for (const s of [-1, 1]) for (let x = ST.x0 - 40; x < ST.x1 + 40; x += 2.2 + r() * 2) pts.push([x, s * (34 + r() * 14), 9 + r() * 9]);
+    for (const s of [-1, 1]) for (let x = ST.x0 - 40; x < ST.x1 + 40; x += 2.2 + r() * 2) pts.push([x, s * (72 + r() * 16), 10 + r() * 10]);
     const geo = mergeGeometries([(() => { const c = new THREE.ConeGeometry(0.28, 0.75, 7); c.translate(0, 0.62, 0); return c; })(), (() => { const c = new THREE.CylinderGeometry(0.03, 0.04, 0.3, 5); c.translate(0, 0.15, 0); return c; })()].map((q) => q.toNonIndexed()), false)!;
     const im = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({color: '#141a16', roughness: 1, flatShading: true}), pts.length), M = new THREE.Matrix4();
     pts.forEach(([x, z, h], i) => { M.makeScale(h * 0.9, h, h * 0.9); M.setPosition(x, 0, z); im.setMatrixAt(i, M); }); im.frustumCulled = false; return im; }, []);
@@ -292,3 +309,20 @@ export function busTownSolids(): SBox[] {
   o.push([STOP.x - 1.9, STOP.x + 1.9, 0, 2.6, STOP.z - 0.8, STOP.z + 0.8, 'bus stop']);
   void KH; return o;
 }
+
+/** the Maple St front doors (hinged, open inward by open(L) radians) */
+export const TownDoors: React.FC<{open: (L: Lot) => number}> = ({open}) => {
+  const o = useMemo(() => { const L = lots().filter((q) => q.row === 'mn' || q.row === 'ms'), geo = new THREE.BoxGeometry(1.08, 2.23, 0.06); geo.translate(0.54, 1.115, 0);
+    const im = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({roughness: 0.6}), L.length); L.forEach((q, i) => im.setColorAt(i, new THREE.Color(q.door))); im.castShadow = true; im.receiveShadow = true; im.frustumCulled = false; return {im, L}; }, []);
+  const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), S = new THREE.Vector3(1, 1, 1), Y = new THREE.Vector3(0, 1, 0);
+  o.L.forEach((L, i) => { const p = lotW(L, -0.54, 0.5, -L.d / 2 + 0.06); Q.setFromAxisAngle(Y, L.ry - open(L)); M.compose(new THREE.Vector3(...p), Q, S); o.im.setMatrixAt(i, M); });
+  o.im.instanceMatrix.needsUpdate = true; return <primitive object={o.im} />;
+};
+/** one named MISSING poster (a label you place yourself) */
+export const Poster: React.FC<{p: V3; ry?: number; name: string; age: number; seed?: number; s?: number}> = ({p, ry = 0, name, age, seed = 3, s = 1}) => {
+  const m = useMemo(() => new THREE.MeshStandardMaterial({map: posterTex(seed, name, age), roughness: 0.9, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4}), [name, age, seed]);
+  return <mesh position={p} rotation-y={ry} material={m}><planeGeometry args={[0.3 * s, 0.4 * s]} /></mesh>;
+};
+/** the path out of a Maple St front door to the street: door -> step -> gate -> the road (world points) */
+export function doorToStreet(L: Lot): V3[] { const dir = L.ry === 0 ? -1 : 1, g = L.side * ST.verge, kerb = L.side * (ST.road - 0.8);
+  return [lotW(L, 0, 0.5, -L.d / 2 + 0.3), lotW(L, 0, 0.4, -L.d / 2 - 0.9), [L.x, 0.05, g + dir * 0.3], [L.x + 0.3, 0.02, kerb]]; }

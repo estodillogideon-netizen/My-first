@@ -23,3 +23,12 @@ export const WIN_KID = L('winkid_bus', {body: 'boy', skin: '#f2c8a8', face: {fre
   top: {kind: 'pajamas', col: '#8a9ab0', col2: '#f4efe2', col3: '#6a7a90', print: 'stripes'}, shoes: {col: '#4a4a52', slippers: true}});
 export const WIN_MOM = L('winmom_bus', {body: 'woman', skin: '#f0c8a8', face: {lashes: true, brow: '#5a3a20', lip: '#b8806a'}, hair: {color: '#5a3a20', style: 'long'},
   top: {kind: 'nightie', col: '#a8b0b8', col2: '#e8e0d8', col3: '#8890a0'}, shoes: {col: '#d8d0c8', slippers: true}});
+/** townspeople (they never blink): night clothes, muted */
+export const TOWN = [
+  L('town1_bus', {body: 'man', skin: '#d9a47c', face: {brow: '#3a2a1a'}, hair: {color: '#3a2a1a', style: 'short'}, top: {kind: 'robe', col: '#5a6a7a', col2: '#e8e0d0', col3: '#4a5a6a'}, pants: {col: '#3a3a44'}, shoes: {col: '#2a2420', slippers: true}}),
+  L('town2_bus', {body: 'woman', skin: '#f0c8a8', face: {lashes: true, brow: '#5a3a20', lip: '#a8786a'}, hair: {color: '#5a3a20', style: 'bun'}, top: {kind: 'cardigan', col: '#8a7a6a', col2: '#e8e0d0', col3: '#6a5a4a'}, pants: {col: '#4a4048', weave: 'cotton'}, shoes: {col: '#3a3030', slippers: true}}),
+  L('town3_bus', {body: 'old', skin: '#e8c0a0', face: {brow: '#d8d8d8', mustache: '#d8d8d8', wrinkles: true}, hair: {color: '#d8d8d8', style: 'bald'}, top: {kind: 'pajamas', col: '#7a8a9a', col2: '#e8e0d0', col3: '#5a6a7a', print: 'stripes'}, shoes: {col: '#3a2a1a', slippers: true}}),
+  L('town4_bus', {body: 'woman', skin: '#8a5a3a', face: {lashes: true, brow: '#1a1008', lip: '#6a4a3a'}, hair: {color: '#1a1008', style: 'long'}, top: {kind: 'nightie', col: '#9a8a9a', col2: '#e8e0d8', col3: '#7a6a7a'}, shoes: {col: '#d8c8c8', slippers: true}}),
+  L('town5_bus', {body: 'man', skin: '#b07a58', face: {brow: '#1a1008', beard: '#1a1008'}, hair: {color: '#1a1008', style: 'buzz'}, top: {kind: 'tee', col: '#6a6a64', col2: '#e8e0d0', col3: '#5a5a54'}, pants: {col: '#3a4050', weave: 'cotton'}, shoes: {col: '#2a2420', slippers: true}}),
+  L('town6_bus', {body: 'oldw', skin: '#f0d0b0', face: {lashes: true, brow: '#c8c8c8', lip: '#b08878', wrinkles: true}, hair: {color: '#e8e4e0', style: 'bun'}, glasses: '#6a5a4a', top: {kind: 'robe', col: '#7a6a7a', col2: '#f4efe2', col3: '#5a4a5a'}, shoes: {col: '#8a7a9a', slippers: true}}),
+];

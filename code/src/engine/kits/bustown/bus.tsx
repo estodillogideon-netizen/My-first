@@ -46,9 +46,16 @@ export const BUS_HANDS: BusHand[] = (() => { const r = R(777), o: BusHand[] = []
   for (const side of [1, -1] as const) WIN_X.forEach((x) => { if (side < 0 && x > BUS.door[0] - 0.4) return; const n = 3 + Math.floor(r() * 3);
     for (let k = 0; k < n; k++) o.push({x: x + (r() - 0.5) * (WIN.w - 0.18), y: WIN.y0 + 0.12 + r() * (WIN.y1 - WIN.y0 - 0.3), side, rz: (r() - 0.5) * 0.7, s: 0.85 + r() * 0.3, t0: r()}); });
   return o; })();
+/** the 200 kids in the impossible long bus (world): on every seat + standing in the aisle from xFrom back, all facing the front (local +x) */
+export function aisleKids(p: V3, ry: number, aisle: number, xFrom = 0.4): CrowdP[] {
+  const o: CrowdP[] = [], face = Math.atan2(Math.cos(ry), -Math.sin(ry)), r = R(31); let i = 0;
+  for (const s of seatRows(aisle)) { if (s.x > xFrom) continue; for (const z of [s.z * 0.72, s.z * 1.3]) o.push(pjPerson(7000 + i++, busW(p, ry, [s.x + 0.05, BUS.floor + 0.47, z]), face + (r() - 0.5) * 0.5, {gait: 'stand', s: 0.58 + r() * 0.1, eyes: 1}));
+    if (r() < 0.75) o.push(pjPerson(7000 + i++, busW(p, ry, [s.x - 0.3, BUS.floor + 0.02, (r() - 0.5) * 0.3]), face + (r() - 0.5) * 0.4, {gait: 'stand', s: 0.66 + r() * 0.12, eyes: 1})); }
+  return o;
+}
 /** the kids as instanced crowd people (world), facing out of their window */
-export function busKids(p: V3, ry: number, eyes = 1): CrowdP[] {
-  return BUS_KIDS.map((k, i) => pjPerson(9000 + k.seed % 977, busW(p, ry, [k.x, k.y, k.side * 0.95]), ry + (k.side > 0 ? 0 : PI), {gait: 'stand', s: k.s, eyes, id: 9000 + i}));
+export function busKids(p: V3, ry: number, eyes = 1, skip: (k: BusKid) => boolean = () => false): CrowdP[] {
+  return BUS_KIDS.filter((k) => !skip(k)).map((k, i) => pjPerson(9000 + k.seed % 977, busW(p, ry, [k.x, k.y, k.side * 0.95]), ry + (k.side > 0 ? 0 : PI), {gait: 'stand', s: k.s, eyes, id: 9000 + i}));
 }
 
 // ------------------------------------------------------------------ textures
@@ -130,7 +137,7 @@ export const SchoolBus: React.FC<BusP> = ({p, ry, door = 0, roll = 0, tail = 0, 
       add(B(0.03, 0.32, 1.5), new THREE.MeshStandardMaterial({map: signTex('SCHOOL BUS'), roughness: 0.5}), x + sgnX * 0.04, roof - 0.12, 0, shellG).rotation.y = sgnX > 0 ? 0 : PI; }
     for (const z of [-0.55, 0.55]) add(new THREE.PlaneGeometry(1.0, winTop - belt + 0.15), glassClear, front + 0.035, (belt + winTop) / 2 + 0.05, z, shellG, false).rotation.y = PI / 2;
     add(B(0.06, winTop - belt + 0.2, 0.08), black, front + 0.02, (belt + winTop) / 2, 0, shellG);
-    add(new THREE.PlaneGeometry(1.3, winTop - belt + 0.05), glass(91), rear - 0.035, (belt + winTop) / 2 + 0.05, 0, shellG, false).rotation.y = -PI / 2;
+    add(new THREE.PlaneGeometry(1.3, winTop - belt + 0.05), glassClear, rear - 0.035, (belt + winTop) / 2 + 0.05, 0, shellG, false).rotation.y = -PI / 2;
     add(B(0.06, 0.05, 1.5), black, rear - 0.03, belt - 0.02, 0, shellG); add(B(0.06, 1.9, 0.05), black, rear - 0.03, floor + 0.7, 0.66, shellG); add(B(0.06, 1.9, 0.05), black, rear - 0.03, floor + 0.7, -0.66, shellG);
     const tails = [-0.95, 0.95].map((z) => add(new THREE.CylinderGeometry(0.1, 0.1, 0.06, 14), tailM, rear - 0.04, 1.3, z, shellG)); tails.forEach((q) => (q.rotation.z = PI / 2));
     add(B(0.18, 0.2, 2 * hw + 0.1), black, rear - 0.1, 0.7, 0, shellG);
@@ -160,8 +167,8 @@ export const SchoolBus: React.FC<BusP> = ({p, ry, door = 0, roll = 0, tail = 0, 
     add(B(aisle, 0.04, 2 * hw - 0.1), o.floorM, cx, floor, 0, o.inG); add(B(aisle, 0.05, 0.5), new THREE.MeshStandardMaterial({color: '#2a2a2a', roughness: 0.95}), cx, floor + 0.025, 0, o.inG);
     for (const sgn of [-1, 1]) { add(B(aisle, belt - floor, 0.04), o.wallIn, cx, (belt + floor) / 2, sgn * (hw - 0.06), o.inG); add(B(aisle, roof - winTop, 0.04), o.wallIn, cx, (winTop + roof) / 2, sgn * (hw - 0.06), o.inG); }
     add(B(aisle, 0.04, 2 * hw - 0.1), o.ceilM, cx, roof - 0.02, 0, o.inG);
-    if (aisle > 10.3) { // the impossible bus: more windows (inner glass only) all the way back + a far rear wall
-      for (let x = BUS.rear - 0.5; x > x0 + 0.5; x -= 0.95) for (const sgn of [-1, 1]) { add(new THREE.PlaneGeometry(WIN.w, WIN.y1 - WIN.y0), o.glass(Math.round(-x * 3) + (sgn > 0 ? 1 : 0)), x, (WIN.y0 + WIN.y1) / 2, sgn * (hw - 0.07), o.inG, false).rotation.y = sgn > 0 ? PI : 0;
+    if (aisle > 10.3) { // the impossible bus (draw with shell=false): inner windows + pillars along the whole length + a far rear wall
+      for (let x = WIN_X[WIN_X.length - 1]; x > x0 + 0.5; x -= 0.95) for (const sgn of [-1, 1]) { add(new THREE.PlaneGeometry(WIN.w, WIN.y1 - WIN.y0), o.glass(Math.round(-x * 3) + (sgn > 0 ? 1 : 0)), x, (WIN.y0 + WIN.y1) / 2, sgn * (hw - 0.07), o.inG, false).rotation.y = sgn > 0 ? PI : 0;
         add(B(0.15, winTop - belt, 0.04), o.wallIn, x - 0.475, (belt + winTop) / 2, sgn * (hw - 0.06), o.inG); }
       add(B(0.05, roof - floor, 2 * hw), o.wallIn, x0, (roof + floor) / 2, 0, o.inG); }
     for (const s of seatRows(aisle)) { add(B(0.42, 0.12, 0.95), o.seatM, s.x, floor + 0.42, s.z, o.inG); add(B(0.1, 0.62, 0.95), o.seatM, s.x - 0.22, floor + 0.72, s.z, o.inG);
