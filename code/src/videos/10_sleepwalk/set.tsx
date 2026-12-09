@@ -34,9 +34,10 @@ const Street: React.FC<{t: number; ts?: number; doors?: boolean; kai?: KaiHouseP
 const InBed: React.FC<{c: Partial<RobloxP> & {who: string}}> = ({c}) => <group position={Q.BED_FEET} rotation-y={-Math.PI / 2}>
   <group rotation={[0, 0, Math.PI / 2]}><group rotation={[0, Math.PI / 2, 0]}><Roblox c={{p: [0, 0, 0], ry: 0, ...c} as RobloxP} /></group></group></group>;
 /** the duvet over Kai (from his feet to his chest) */
-const Cover: React.FC = () => <group>
-  <mesh position={[Q.BED_FEET[0], Q.BED_FEET[1] - 0.02, Q.BED_FEET[2] - 0.3]} castShadow receiveShadow><boxGeometry args={[1.3, 0.34, 1.0]} /><meshStandardMaterial color="#5a7ab8" roughness={0.95} /></mesh>
-  <mesh position={[Q.BED_FEET[0], Q.BED_FEET[1] + 0.1, Q.BED_FEET[2] - 0.82]} castShadow receiveShadow><boxGeometry args={[1.32, 0.12, 0.14]} /><meshStandardMaterial color="#f2efe6" roughness={0.9} /></mesh></group>;
+const Cover: React.FC = () => { const [x, y, z] = Q.BED_FEET; return <group>
+  <mesh position={[x, y + 0.105, z - 0.05]} castShadow receiveShadow><boxGeometry args={[1.3, 0.47, 0.95]} /><meshStandardMaterial color="#5a7ab8" roughness={0.95} /></mesh>
+  <mesh position={[x, y + 0.045, z - 0.65]} castShadow receiveShadow><boxGeometry args={[1.3, 0.35, 0.45]} /><meshStandardMaterial color="#5a7ab8" roughness={0.95} /></mesh>
+  <mesh position={[x, y + 0.22, z - 0.83]} castShadow receiveShadow><boxGeometry args={[1.32, 0.1, 0.14]} /><meshStandardMaterial color="#f2efe6" roughness={0.9} /></mesh></group>; };
 /** night practicals in Kai's room: a dim warm night-light by the bed + cool moonlight from the window */
 const RoomLight: React.FC<{k?: number}> = ({k = 1}) => <>
   <pointLight position={Q.kw([-4.3, KH_U + 0.5, -0.4])} intensity={5 * k} distance={5} decay={1.6} color="#ffb070" />
@@ -104,12 +105,12 @@ export const SetBefore: React.FC<P> = ({f}) => {
     // ---------------------------------------------------------------- KAI'S HOUSE (night)
     case 'h_clock': return <><Street t={t} kai={{clock: t < R.h_clock + 0.5 ? '11:59' : '12:00'}} /><InBed c={{who: KAI, expr: 'worried', t, blink: true}} /><Cover /><RoomLight /></>;
     case 'k_me': case 'k_never': case 'z_asleep': { const shut = n === 'z_asleep' ? t > Q.wordsAt(/asleep/i, R.z_asleep)[0] - 0.2 : false;
-      return <><Street t={t} /><InBed c={{who: KAI, expr: shut ? 'sleep' : 'neutral', t, blink: !shut}} /><Cover /><River t={t} />
+      return <><Street t={t} /><InBed c={{who: KAI, expr: shut ? 'sleep' : 'worried', t, blink: !shut}} /><Cover /><River t={t} />
         <RoomLight /></>; }
     case 'k_window': { const kai: RobloxP = {who: KAI, p: Q.kw([-3.3, KH_U, -4.35]), ry: Q.kry(Math.PI), t, expr: 'worried', blink: true, hands: {l: [0.25, 1.05, 0.38], r: [-0.25, 1.05, 0.38], k: 0.8}};
       return <><Street t={t} /><Roblox c={kai} /><River t={t} n={140} /><Cover /><RoomLight k={0.8} /></>; }
     case 'k_mom': case 'k_eyes': case 'k_hear': { const mom = n !== 'k_hear', lamp = n === 'k_hear' ? 0 : 1;
-      const momC: RobloxP = {who: MOM, p: Q.kw([-4.25, KH_U + 0.55 - sitHeight(MOM), -1.6]), ry: Q.kry(0.6), t, sit: 1, sitFix: true, look: -0.35, expr: 'smile', blink: true, talk: Q.talkAt(t, 38.13, 42.2)};
+      const momC: RobloxP = {who: MOM, p: Q.kw([-4.25, KH_U + 0.55 - sitHeight(MOM), -1.0]), ry: Q.kry(-0.75), t, sit: 1, sitFix: true, look: -0.35, expr: 'smile', blink: true, talk: Q.talkAt(t, 38.13, 42.2)};
       const shut = n === 'k_eyes' && t > R.k_eyes + 0.4;
       return <><Street t={t} kai={{bed: lamp}} /><InBed c={{who: KAI, expr: shut ? 'sleep' : n === 'k_hear' ? 'worried' : 'neutral', t, blink: !shut, look: mom ? 0.5 : 0}} /><Cover />{mom && <Roblox c={momC} />}<RoomLight k={n === 'k_hear' ? 0.6 : 0.5} />
         {n === 'k_hear' && <River t={t} />}</>; }
