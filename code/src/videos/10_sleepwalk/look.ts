@@ -4,7 +4,7 @@ import type {Tod} from '../../engine/look/look';
 import {SHOT_START} from './timeline';
 const TODS: Record<string, Tod> = {h_morning: 'rbxday', k_school: 'rbxdayin', z_slippers: 'rbxhouse', h_clock: 'rbxlamp',
   k_me: 'rbxlamp', k_never: 'rbxlamp', k_window: 'rbxlamp', k_mom: 'rbxlamp', k_eyes: 'rbxlamp', k_hear: 'rbxlamp', n_steps: 'rbxlamp', n_slippers: 'rbxlamp', n_door: 'rbxlamp',
-  z_asleep: 'rbxlamp', e_baker: 'rbxwalk', e_bread: 'rbxwalk', e_twins: 'rbxwalk', e_step: 'rbxwalk', e_kim: 'rbxwalk', e_run: 'rbxwalk', e_mail: 'rbxwalk', e_nobody: 'rbxwalk',
+  z_asleep: 'rbxlamp', e_baker: 'rbxwalk', e_bread: 'rbxwalk', e_twins: 'rbxwalk', e_step: 'rbxwalk', e_kim: 'rbxwalk', e_run: 'rbxwalk', e_mail: 'rbxwalk',
   e_dogs: 'rbxwalk', r_never: 'rbxwalk'};
 const FACTORY = ['f_inside', 'f_houses', 'f_street', 'f_school', 'f_kitchen', 'f_line', 'f_machine', 'f_making', 'f_copies', 'f_last', 'f_home', 'f_stay',
   'c_wake', 'c_stop', 'c_turn', 'c_copy', 't_dreams', 't_zero', 't_boom', 't_wake'];

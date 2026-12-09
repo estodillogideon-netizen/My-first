@@ -44,7 +44,7 @@ const DONE: Take[] = [
   KF('e_kim', 'Mrs Kim leaves her cane by the door and shuffles out', 'kim', 2.9, -12, 8, 40, {push: 1.05}),
   KF('e_run', 'low: Mrs Kim RUNS down the street past everyone', 'kimRun', 2.9, 118, 3, 40, {push: 1.02}),
   KD('e_mail', 'the mailman walks up to a mailbox, eyes closed, and posts a letter', [13.6, 1.2, 4.8], 3.52, 29.7, 5.7, 40, {push: 1.05, arc: 4}),
-  KD('e_nobody', 'close: the envelope has no name on it', [14.21, 1.2, 4.5], 0.75, 15, 12, 34, {push: 1.06, arc: 3}),
+  KD('e_nobody', 'close: the envelope has no name on it', [14.2, 1.18, 4.6], 1.0, -100, 10, 34, {push: 1.05, arc: 3}),
   KF('e_dogs', 'low with the dogs, trotting along with the crowd', 'dogs', 3.2, 72, 5, 42, {push: 1.03}),
   KD('r_rule', 'the town sign: NEVER WAKE A SLEEPWALKER, the river passing in front of it', [-30, 1.65, 7.4], 3.35, -9.0, 3.7, 40, {push: 1.07, arc: 3}),
   KF('r_never', 'a sleepwalker walks into the lens', 'never', 1.45, 90, 2, 34, {push: 1.05}),
