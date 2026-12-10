@@ -139,7 +139,8 @@ export function house(bag: Bag, L: Lot) {
   put(L.trim, wbox(w + 0.2, 0.22, 0.1), 0, top - 0.1, -hd - 0.04); put(L.trim, wbox(w + 0.2, 0.16, 0.08), 0, U - 0.12, -hd - 0.04);
   if (L.gableFront) { put('roof:' + L.roof, gableRoof(d, w, 3.4, 0.45), 0, top, 0, PI / 2);
     const tri = new THREE.Shape([new THREE.Vector2(-hw, 0), new THREE.Vector2(hw, 0), new THREE.Vector2(0, 3.3)]), tg = new THREE.ExtrudeGeometry(tri, {depth: t, bevelEnabled: false}); tg.translate(0, 0, -t / 2);
-    put(SID, tg, 0, top, -hd + t / 2); put(SID, tg.clone(), 0, top, hd - t / 2); put('wglassD', wbox(0.7, 0.9, 0.04), 0, top + 1.2, -hd - 0.01); put(L.trim, wbox(0.9, 1.1, 0.05), 0, top + 1.2, -hd + 0.01); }
+    put(SID, tg, 0, top, -hd + t / 2 - 0.02); put(SID, tg.clone(), 0, top, hd - t / 2 + 0.02); put('wglassD', wbox(0.7, 0.9, 0.04), 0, top + 1.2, -hd - 0.03); put(L.trim, wbox(0.9, 1.1, 0.05), 0, top + 1.2, -hd - 0.01); }
+    // 2026-12-10: the siding gables sat exactly on gableRoof's own end triangles (z-fighting stripes in close-ups): pushed 2 cm out
   else put('roof:' + L.roof, gableRoof(w, d, 3.0, 0.5), 0, top, 0);
   put('brick:#6a3a30', wbox(0.9, 3.6, 0.9), hw * 0.55, top + 1.6, hd * 0.4); put('stone', wbox(1.05, 0.18, 1.05), hw * 0.55, top + 3.45, hd * 0.4);
   if (L.porch) porch(bag, {x: L.x, z: L.z, ry: L.ry, w, d}, Math.min(5.4, w * 0.5), 2.3, F, 'roof:' + L.roof);
