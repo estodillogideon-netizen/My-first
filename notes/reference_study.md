@@ -39,3 +39,12 @@ Measured with OpenCV (feature tracking) + ffmpeg; compared with our `bus_v3.mp4`
 - 60 fps output.
 - Brighter grade (target luma ~75), less fog on the subject, sharper textures.
 - One-word center captions.
+
+## APPROVED by the user (2026-12-10): `bus-town/renders/fly_example_v1.mp4` ("this is what im talking about!")
+Use this as the camera standard from now on:
+- One continuous drone flight per scene (`CAMPATH` in the story's takes.ts: world keys every 0.6-1.3 s, time-scaled Catmull-Rom).
+- Fast swoops 0.4-0.8 s between beats, roll 4-12 deg on turns, low ground-level leading track in front of moving subjects.
+- Render the `Hi` composition (120 fps), blend `tmix=frames=2,fps=60` = motion blur. 60 fps output.
+- One-word captions (Poppins 600, 76 px, y 0.64), drifting particles in the air, a soft fill light that travels with the camera.
+- Push-ins are fine in this style.
+- Still to do: brighter (luma 41 -> 70+), big snappy character poses.
