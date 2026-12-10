@@ -190,7 +190,7 @@ const Caption: React.FC<{f: number; width: number; height: number}> = ({f, width
 const fontsReady = typeof document !== 'undefined' ? Promise.all([document.fonts.load('400 80px "Archivo Black"'), document.fonts.load('600 80px "Poppins"')]).then(() => document.fonts.ready) : Promise.resolve();
 /** the composition every video renders (story = @story) */
 export const Video: React.FC = () => {
-  const f = useCurrentFrame(), {width, height} = useVideoConfig();
+  const {width, height, fps} = useVideoConfig(), f = useCurrentFrame() * 30 / fps;   // 2026-12-10: any fps (120 fps render -> frame-blended motion blur); f stays in 30 fps units
   const [ready, setReady] = useState(false);
   const [h] = useState(() => delayRender('fonts'));
   useEffect(() => { Promise.all([fontsReady, ...PRELOADS]).then(() => { setReady(true); continueRender(h); }); }, [h]);   // + kit preloads (house window views)

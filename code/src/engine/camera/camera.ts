@@ -271,7 +271,12 @@ function solvedAt(rt: number): Solved & {u: number; moving: boolean; move?: Move
   const p = mv === 'dolly' && s.via ? (() => { const c = V(...s.via!), q = 1 - ep; return A.p.clone().multiplyScalar(q * q).addScaledVector(c, 2 * q * ep).addScaledVector(B.p, ep * ep); })() : lerpV(A.p, B.p, ep), aim = lerpV(A.anchor, B.anchor, ea), fwd = aim.clone().sub(p).normalize();
   return {p, fwd, fov: A.fov + (B.fov - A.fov) * ep, anchor: aim, az: angLerp(A.az, B.az, ea), el: A.el + (B.el - A.el) * ea, u, moving, move: mv, j};
 }
+/** 2026-12-10 (12_fly): a story can fly the camera itself: export const CAMPATH = (t) => ({p, l, fov, roll(deg)}) | null from takes.ts */
+const CAMPATH: ((t: number) => {p: V3; l: V3; fov: number; roll?: number} | null) | undefined = (STORY_TAKES as any).CAMPATH;
 export function camAt(rt: number): Cam {
+  const cp = CAMPATH?.(rt);
+  if (cp) { const {tk, j} = takeState(rt), p = V(...cp.p), l = V(...cp.l);
+    return {p, l, fov: cp.fov, roll: (cp.roll ?? 0) * D2R, yaw: 0, pitch: 0, blur: 0, key: 'path', focus: p.distanceTo(l), cInf: 0, setup: tk.ks[j].s, shot: tk.name, anchor: l}; }
   const {tk, j, moving, u} = takeState(rt), s = tk.ks[j].s;
   const n = moving ? (s.smooth ?? 5) : Math.min(s.smooth ?? 5, (j + 1 < tk.ks.length && tk.ks[j + 1].s.move === 'whip') ? 2 : 5);
   let p = V(0, 0, 0), fwd = V(0, 0, 0), fovS = 0, anchor = V(0, 0, 0), ws = 0;

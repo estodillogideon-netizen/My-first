@@ -68,6 +68,8 @@ export const windowSpot = (L: Lot, slot: number): {p: V3; ry: number} => { const
 export const doorSpot = (L: Lot): {p: V3; ry: number} => ({p: lotW(L, 0, 0.5, -L.d / 2 - 0.3), ry: L.ry + PI});
 export const POLES_X = (() => { const o: number[] = []; for (let x = -176; x < 190; x += 32) o.push(x); return o; })();
 export const POLE_Z = -6.9;
+/** 2026-12-10 (12_fly): verge trees (by x) a story leaves out for a clear camera line; the other trees keep their exact places */
+export const SKIP_VERGE: number[] = [];
 /** street lights on the poles (arm toward the road). Only LIVE ones glow (the rest are dead) */
 export const LIGHT_LIVE = [-16, 16, 80];
 export const lightHead = (x: number): V3 => [x, 7.05, POLE_Z + 2.2];
@@ -233,7 +235,7 @@ function build() {
   for (const x of POLES_X) pole(bag, x);
   for (let i = 0; i + 1 < POLES_X.length; i++) for (const dz of [-1.05, 0, 1.05]) wire(bag, [POLES_X[i], 8.52, POLE_Z + dz], [POLES_X[i + 1], 8.52, POLE_Z + dz], 0.55);
   // dead trees: verges + yards
-  const r = R(5); for (let x = ST.x0 + 6; x < ST.x1; x += 11 + r() * 9) { const s = r() < 0.5 ? 1 : -1; if (Math.abs(x - STOP.x) < 4 || POLES_X.some((p) => Math.abs(p - x) < 3)) continue; deadTree(bag, x, s * (6.95 + r() * 0.3), 1.1 + r() * 0.5, Math.round(x)); }
+  const r = R(5); for (let x = ST.x0 + 6; x < ST.x1; x += 11 + r() * 9) { const s = r() < 0.5 ? 1 : -1; if (Math.abs(x - STOP.x) < 4 || POLES_X.some((p) => Math.abs(p - x) < 3)) continue; if (SKIP_VERGE.some((p) => Math.abs(p - x) < 1)) { r(); r(); continue; } deadTree(bag, x, s * (6.95 + r() * 0.3), 1.1 + r() * 0.5, Math.round(x)); }
   for (const H of L) if (H.yard > 3 && R(H.idx * 3 + 1)() < 0.55) deadTree(bag, H.x + (H.w / 2 + 1.2) * (H.idx % 2 ? 1 : -1), H.fz + (H.ry === 0 ? -2.2 : 2.2), 1.3 + R(H.idx)() * 0.5, H.idx + 400);
   busStop(bag, labels); playground(bag);
   // the street name on poles at the stop

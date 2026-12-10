@@ -7,7 +7,7 @@
 // arm swing with elbow bend), friendly wave (upper arm out, forearm up, forearm + hand waggle), head look shared with the chest.
 // Sizes in studs inside `body` (scaled by spec.stud to metres). Story usage: <Roblox c={{who: 'kid', p, ry, walk, wave, look}} />.
 import React, {useMemo} from 'react';
-import {useCurrentFrame} from 'remotion';
+import {useCurrentFrame, useVideoConfig} from 'remotion';
 import * as THREE from 'three';
 import {RoundedBoxGeometry} from 'three-stdlib';
 
@@ -1338,8 +1338,8 @@ function poseLegacy(rig: Rig, c: RobloxP) {
 /** one animated character */
 export const Roblox: React.FC<{c: RobloxP}> = ({c}) => {
   const rig = useMemo(() => buildRoblox(c.who, c.expr ?? 'smile'), [c.who, c.expr]);
-  let fr = 0; try { fr = useCurrentFrame(); } catch { fr = 0; }
-  poseRoblox(rig, c.t === undefined ? {...c, t: fr / 30} : c);
+  let fr = 0, fps = 30; try { fr = useCurrentFrame(); fps = useVideoConfig().fps; } catch { fr = 0; }
+  poseRoblox(rig, c.t === undefined ? {...c, t: fr / fps} : c);
   if ((rig as any)._ns !== !!c.noShadow) { (rig as any)._ns = !!c.noShadow; rig.root.traverse((o: any) => { if (o.isMesh) o.castShadow = !c.noShadow; }); }
   return <primitive object={rig.root} position={c.p} rotation={[0, c.ry, 0]} />;
 };

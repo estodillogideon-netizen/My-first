@@ -19,7 +19,7 @@ export const V5 = V4 || X('v5');
 
 /** time of day / light setup per story beat (todAt): day street, golden-hour street (later beats), practical-lit workshop interior */
 /** indoor (ENGINE v1.1): daylight interior (the grocery) - day rig, calmer colour so teal/blue tiles and shelves do not clip */
-export type Tod = 'day' | 'golden' | 'workshop' | 'indoor' | 'roblox' | 'rbxsoft' | 'rbxnight' | 'rbxkitchen' | 'rbxdayin' | 'rbxday' | 'rbxhouse' | 'rbxdark' | 'rbxdusk' | 'rbxdawn' | 'rbxvoid' | 'rbxautumn' | 'rbxsky' | 'rbxsunny' | 'rbxcloud' | 'rbxmoon' | 'rbxhome' | 'rbxeve' | 'rbxfog' | 'rbxwood' | 'rbxlamp' | 'rbxsleep' | 'rbxmill' | 'rbxwalk' | 'rbxbus' | 'rbxbusin';
+export type Tod = 'day' | 'golden' | 'workshop' | 'indoor' | 'roblox' | 'rbxsoft' | 'rbxnight' | 'rbxkitchen' | 'rbxdayin' | 'rbxday' | 'rbxhouse' | 'rbxdark' | 'rbxdusk' | 'rbxdawn' | 'rbxvoid' | 'rbxautumn' | 'rbxsky' | 'rbxsunny' | 'rbxcloud' | 'rbxmoon' | 'rbxhome' | 'rbxeve' | 'rbxfog' | 'rbxwood' | 'rbxlamp' | 'rbxsleep' | 'rbxmill' | 'rbxwalk' | 'rbxbus' | 'rbxbusin' | 'rbxfly';
 
 /** soft 5-step toon ramp (linear filtered): deep, slightly cool core shadow -> clean white. Replaces v3 `ramp` (0.47/0.75/1.0 nearest). */
 export const LOOK_RAMP = (() => {
@@ -527,3 +527,11 @@ if (LOOK_COLOUR) LOOK_COLOUR.rbxbus = {vib: [0.0, 0.04, 0.2, 0.4], hue: [0.0, 0.
 LOOK_SKY.rbxbusin = LOOK_SKY.day; LOOK_CHAR_TINT.rbxbusin = '#e0e6f0'; LOOK_HALO.rbxbusin = {color: '#ffd9a0', opacity: 0.0}; LOOK_BG.rbxbusin = '#080b10';
 LOOK_GRADE.rbxbusin = {...LOOK_GRADE.rbxbus}; if (LOOK_COLOUR) LOOK_COLOUR.rbxbusin = LOOK_COLOUR.rbxbus;
 (LOOK_POST as any).rbxbusin = {ink: false, noise: 0.016, bloomI: 0.6, bloomT: 0.78, dof: 0.9};
+
+// ---- 12_fly (2026-12-10). 'rbxfly': the 3 AM bus town, brighter and clearer like the reference shorts (moonlit blue, readable, fog only far away).
+(LOOK_LIGHT as any).rbxfly = {...(LOOK_LIGHT as any).rbxbus, sunI: XV('fsun', 2.3), hemiI: XV('fhemi', 1.25), ambI: 0.4, skyFill: '#4a6088', rimI: 1.0, bounceI: 0.14};
+(LOOK_FOG as any).rbxfly = {color: '#26324a', near: 22, far: 190};
+LOOK_SKY.rbxfly = LOOK_SKY.day; LOOK_CHAR_TINT.rbxfly = '#e4ebf4'; LOOK_HALO.rbxfly = {color: '#ffd9a0', opacity: 0.0}; LOOK_BG.rbxfly = '#1a2436';
+LOOK_GRADE.rbxfly = {ky: [0.0, 0.075, 0.22, 0.48, 0.74, 0.91, 0.99], sat: [0.95, 1.0, 1.0], tintS: [0.004, 0.018], tintM: [0.0, 0.006], tintH: [-0.004, 0.004], vig: [0.24, 0.5]};
+if (LOOK_COLOUR) LOOK_COLOUR.rbxfly = LOOK_COLOUR.rbxbus;
+(LOOK_POST as any).rbxfly = {ink: false, noise: 0.01, bloomI: 0.9, bloomT: 0.68, dof: 0};
