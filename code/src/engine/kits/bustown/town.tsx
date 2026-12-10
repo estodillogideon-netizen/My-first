@@ -106,7 +106,7 @@ function holeWall(put: (k: string, g: THREE.BufferGeometry, lx: number, ly: numb
     let x = x0; for (const [c0, c1] of [...cut, [x1, x1] as [number, number]]) { if (c0 - x > 0.01) put(key, wbox(c0 - x, b - a, t), (x + c0) / 2, (a + b) / 2, z); x = Math.max(x, c1); } }
 }
 /** one street house: shell with real window openings + a shallow room box behind each window */
-function house(bag: Bag, L: Lot) {
+export function house(bag: Bag, L: Lot) {
   const {w, d} = L, hw = w / 2, hd = d / 2, F = 0.5, C1 = 3.3, U = 3.5, top = 6.5, t = 0.14;
   const cs = Math.cos(L.ry), sn = Math.sin(L.ry);
   const put = (k: string, g: THREE.BufferGeometry, lx: number, ly: number, lz: number, ry = 0) => bag.add(k, g, L.x + lx * cs + lz * sn, ly, L.z - lx * sn + lz * cs, L.ry + ry);

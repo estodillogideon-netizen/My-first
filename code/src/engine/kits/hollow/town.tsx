@@ -118,7 +118,7 @@ export function pines(): Pine[] {
 }
 
 // ------------------------------------------------------------------ textures
-function nightDomeTex() {
+export function nightDomeTex() {
   const [c, g] = cv(4096, 2048), r = R(77);
   const grd = g.createLinearGradient(0, 0, 0, 2048); for (const [k, col] of [[0, '#02040c'], [0.25, '#060c22'], [0.42, '#0e1a3e'], [0.5, '#1d2c58'], [0.54, '#22305a'], [1, '#0a0e1c']] as [number, string][]) grd.addColorStop(k, col);
   g.fillStyle = grd; g.fillRect(0, 0, 4096, 2048);
@@ -129,7 +129,7 @@ function nightDomeTex() {
   for (let i = 0; i < 70; i++) { const x = r() * 4096, y = 700 + r() * 300, w = 200 + r() * 500; for (let q = 0; q < 8; q++) { g.fillStyle = `rgba(70,85,130,${0.05 + r() * 0.05})`; g.beginPath(); g.ellipse(x + q * w / 8, y + (r() - 0.5) * 20, w / 5, 10 + r() * 14, 0, 0, 7); g.fill(); } }
   const t = ctex(c); t.wrapS = THREE.RepeatWrapping; return t;
 }
-function moonTex() { const [c, g] = cv(512, 512), r = R(5);
+export function moonTex() { const [c, g] = cv(512, 512), r = R(5);
   const grd = g.createRadialGradient(230, 220, 20, 256, 256, 250); grd.addColorStop(0, '#fbfcff'); grd.addColorStop(0.75, '#e4e8f2'); grd.addColorStop(1, '#c4cad8');
   g.fillStyle = grd; g.beginPath(); g.arc(256, 256, 250, 0, 7); g.fill();
   for (let k = 0; k < 26; k++) { const a = r() * 2 * PI, d = r() * 200, x = 256 + Math.cos(a) * d, y = 256 + Math.sin(a) * d, rr = 8 + r() * 46; g.fillStyle = `rgba(150,158,180,${0.18 + r() * 0.25})`; g.beginPath(); g.arc(x, y, rr, 0, 7); g.fill(); }
@@ -137,7 +137,7 @@ function moonTex() { const [c, g] = cv(512, 512), r = R(5);
   return ctex(c); }
 export function glowTex() { const [c, g] = cv(128, 128); const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.25, 'rgba(255,255,255,0.5)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); return ctex(c); }
 let _glow: THREE.Texture | null = null; export const GLOW = () => (_glow ??= glowTex());
-function mistTex() { const [c, g] = cv(256, 256), r = R(17); for (let k = 0; k < 40; k++) { const x = 60 + r() * 136, y = 70 + r() * 116, rr = 30 + r() * 60, gr = g.createRadialGradient(x, y, 0, x, y, rr); gr.addColorStop(0, 'rgba(255,255,255,0.18)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 256, 256); } return ctex(c); }
+export function mistTex() { const [c, g] = cv(256, 256), r = R(17); for (let k = 0; k < 40; k++) { const x = 60 + r() * 136, y = 70 + r() * 116, rr = 30 + r() * 60, gr = g.createRadialGradient(x, y, 0, x, y, rr); gr.addColorStop(0, 'rgba(255,255,255,0.18)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 256, 256); } return ctex(c); }
 /** night facade: wall colour from the material, windows in rows; some lit (emissive map), most dark */
 const _nw: Record<string, [THREE.Texture, THREE.Texture]> = {};
 function nightWin(tower: boolean, seed: number): [THREE.Texture, THREE.Texture] {
