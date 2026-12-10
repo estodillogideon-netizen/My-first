@@ -5,8 +5,15 @@ shift (rubberband pitch 1.15 + formants) made the voice sound doubled / chorused
 import json, re, subprocess, wave, numpy as np
 ROOT = '/home/user/My-first'; PUB = f'{ROOT}/code/public/houses'
 TEMPO, PITCH, GAP, TAIL = 1.25, 1.15, 0.13, 2.4
-subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f'{PUB}/narrator_raw.mp3', '-af', f'aresample=48000,atempo={TEMPO}', '-ac', '1', '-ar', '48000', f'{PUB}/voice_full_v2.wav'], check=True)
-w = wave.open(f'{PUB}/voice_full_v2.wav'); sr = w.getframerate(); x = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32); w.close()
+# v3 (2026-12-10, user: "like the voice of the first video"): the Lights Out voice = voice_roblox.sh trick: asetrate pitch 1.36 (a clean
+# resample, no chorus - unlike the v1 rubberband shift), then atempo so the final speed stays exactly 1.25 -> every word time is the same as v2.
+# Pitch 1.12, not 1.36: measured median F0 Lights Out 173.9 Hz; this narrator 155.3 Hz -> x1.12 = 174 Hz (x1.36 gave 207.8 Hz, too high)
+PV = 1.12
+import sys
+V = sys.argv[1] if len(sys.argv) > 1 else 'v3'
+AF = f'aresample=48000,asetrate={48000 * PV:.0f},aresample=48000,atempo={TEMPO / PV:.6f}' if V == 'v3' else f'aresample=48000,atempo={TEMPO}'
+subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f'{PUB}/narrator_raw.mp3', '-af', AF, '-ac', '1', '-ar', '48000', f'{PUB}/voice_full_{V}.wav'], check=True)
+w = wave.open(f'{PUB}/voice_full_{V}.wav'); sr = w.getframerate(); x = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32); w.close()
 al = [(re.sub(r'\(\d\)', '', a), b / TEMPO, c / TEMPO) for a, b, c in json.load(open(f'{ROOT}/houses/voice_align_raw.json')) if not a.startswith('<') and a != '[NOISE]']
 lines = [l.strip() for l in open(f'{ROOT}/houses/SCRIPT_spoken.txt').read().splitlines() if l.strip()]
 toks = []
@@ -36,7 +43,7 @@ for j, (a, b) in enumerate(runs):
     for q in range(a, b): newW.append([words[q][0], round(words[q][1] + off, 3), round(words[q][2] + off, 3), words[q][3]])
     seg = piece(s0, s1); out.append(seg); cur += len(seg) / sr
 y = np.concatenate(out + [np.zeros(int(TAIL * sr), np.float32)])
-o = wave.open(f'{PUB}/voice_v2.wav', 'wb'); o.setnchannels(1); o.setsampwidth(2); o.setframerate(sr); o.writeframes(np.clip(y, -32768, 32767).astype(np.int16).tobytes()); o.close()
+o = wave.open(f'{PUB}/voice_{V}.wav', 'wb'); o.setnchannels(1); o.setsampwidth(2); o.setframerate(sr); o.writeframes(np.clip(y, -32768, 32767).astype(np.int16).tobytes()); o.close()
 END = round(len(y) / sr, 3)
 json.dump({'words': newW, 'end': END}, open(f'{ROOT}/houses/words.json', 'w'))
 gaps = [newW[k][1] - newW[k - 1][2] for k in range(1, len(newW))]

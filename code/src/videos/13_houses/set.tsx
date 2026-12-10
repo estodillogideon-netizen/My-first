@@ -17,7 +17,7 @@ import type {RExpr} from '../../engine/chars/roblox';
 import {SHOT_REAL as R} from './timeline';
 import * as Q from './places';
 
-export const AUDIO: {voice: string | null; bed: string | null} = {voice: 'houses/voice_v2.wav', bed: 'houses/bed_v1.wav'};
+export const AUDIO: {voice: string | null; bed: string | null} = {voice: 'houses/voice_v3.wav', bed: 'houses/bed_v1.wav'};
 export const useSetData = () => null;
 export const SSAA: Record<string, number> = {};
 type P = {d: unknown; f: number; st: Stage; cam: THREE.Vector3; vel: (THREE.Vector3 | null)[]; tod: Tod};
