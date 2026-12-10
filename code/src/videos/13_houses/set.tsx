@@ -13,7 +13,7 @@ import {OUTSIDE} from './cast';
 import {SHOT_REAL as R} from './timeline';
 import * as Q from './places';
 
-export const AUDIO: {voice: string | null; bed: string | null} = {voice: 'houses/voice_v1.wav', bed: null};
+export const AUDIO: {voice: string | null; bed: string | null} = {voice: 'houses/voice_v1.wav', bed: 'houses/bed_v1.wav'};
 export const useSetData = () => null;
 export const SSAA: Record<string, number> = {};
 type P = {d: unknown; f: number; st: Stage; cam: THREE.Vector3; vel: (THREE.Vector3 | null)[]; tod: Tod};
