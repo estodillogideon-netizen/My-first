@@ -52,14 +52,14 @@ export const TOWN_WALK: Walker[] = (() => { const o: Walker[] = []; let i = 0;
 
 // ------------------------------------------------------------------ a_eaten: last night, on the hill: they walk into the mouth
 /** the lanes up the last slope, converging inside the mouth (they fall in) */
-const LANE = (dx: number): V2[] => [[dx * 1.2, 120], [dx * 1.1, 160], [dx, 196], [dx * 0.6, 214], [dx * 0.1, 228], [0, 238]];
+const LANE = (dx: number): V2[] => [[dx * 1.2, 120], [dx * 1.1, 160], [dx, 190], [dx * 0.75, 204], [6.5, 216], [6.5, 240]];
 export const HILL_V = 4.6;
 export const HILL_LINE: Walker[] = (() => { const o: Walker[] = [], v = HILL_V, drop = HILL.mouth - 3;
-  const P: V2[] = [...HILL_PATH.slice(2), [0, 222], [0, 232], [0, 240]], dc = dAtR(new Path(P), drop);
+  const P: V2[] = [...HILL_PATH.slice(2, 6), [-1.5, 190], [-4.5, 204], [-6, 216], [-6, 240]], dc = dAtR(new Path(P), drop);
   // centre column on the path: the leader drops in at ~3.0 s, the next one at ~4.35 s, just before the jaws snap shut
-  for (let k = 0; k < 7; k++) { const T = k === 0 ? 2.75 : 3.85 + (k - 1) * 17 / v; o.push({spec: HOMES[20 + k], move: going(P, v, 'run', dc, T)}); }
+  for (let k = 0; k < 7; k++) { const T = 2.75 + k * 13 / v; o.push({spec: HOMES[20 + k], move: going(P, v, 'run', dc, T)}); }
   for (const [j, dx] of [[1, 14]] as [number, number][]) { const LP = LANE(dx), dl = dAtR(new Path(LP), drop);
-    for (let k = 0; k < 5; k++) { const T = (j ? 3.3 : 2.35) + k * 22 / v; o.push({spec: HOMES[27 + j * 5 + k], move: going(LP, v, 'run', dl, T)}); } }
+    for (let k = 0; k < 5; k++) { const T = (j ? 4.0 : 2.35) + k * 22 / v; o.push({spec: HOMES[27 + j * 5 + k], move: going(LP, v, 'run', dl, T)}); } }
   return o; })();
 /** the mouth on the a_eaten beat: wide open, then CRUNCH on "eaten" */
 export const EAT = {t: wordAt(/^eaten/, 4), snap: 0.13};
@@ -149,8 +149,8 @@ export const LIMP_COL = Array.from({length: 7}, (_, k) => ({spec: HOMES[k + 20],
 export const TINY_LIMP: Move = {...going(line([-200, -0.6], [300, -0.6]), 1.8, 'limp', 120, R.d_limps), broken: 0, slowK: 0.6};
 
 // ---- d_school (day): the kids in front of the school laugh at Toby
-export const SCHOOL_KIDS = Array.from({length: 6}, (_, k) => ({x: -78.5 + k * 1.5 + rnd(k + 4) * 0.3, z: -6.6 - (k % 2) * 0.9, ry: rnd(k + 7) * 0.5 - 0.25}));
-export const TOBY_SCHOOL: V3 = [-74.6, 0.02, -1.8];
+export const SCHOOL_KIDS = Array.from({length: 6}, (_, k) => ({x: -67.5 + k * 1.5 + rnd(k + 4) * 0.3, z: -6.6 - (k % 2) * 0.9, ry: rnd(k + 7) * 0.5 - 0.25}));
+export const TOBY_SCHOOL: V3 = [-63.6, 0.02, -1.8];
 
 // ---- e_* (night, before midnight): the whole town sitting, every light on; the hill hums
 export const TOWN_SIT = [
@@ -171,7 +171,7 @@ export const TINY_STOOD = standing(TINY_X, TINY_Z, 0, T_STOOD - 0.2, 0.9, 'limp'
 export const MAX_STOOD = standing(MAX_X, MAX_Z, PI, T_STOOD - 0.2, 0.75);
 /** f_ran: everyone runs up Hill Rd in three lanes */
 export const RUN_UP = (() => { const o: Walker[] = []; let i = 0;
-  for (const dx of [0, -13, 13]) for (let k = 0; k < 6; k++) o.push({spec: HOMES[(i++ * 7) % 40], move: going([[dx * 0.4, 30], [dx, 70], [dx * 0.8, 120], [0, 200]], 4.4, 'run', 26 + k * 16 + (dx ? 8 : 0) + rnd(i) * 3, R.f_ran)});
+  for (const dx of [0, -13, 13]) for (let k = 0; k < 6; k++) o.push({spec: HOMES[(i++ * 7) % 40], move: going([[dx * 0.4, 30], [dx, 70], [dx, 120], [dx, 200]], 4.4, 'run', 26 + k * 16 + (dx ? 8 : 0) + rnd(i) * 3, R.f_ran)});
   return o; })();
 /** f_max: Max's house runs past us along Main St (west), toward Hill Rd */
 export const T_PAST = wordAt(/^past/, 73.5);
@@ -183,26 +183,31 @@ export const LIMP_T = WORDS.filter((w) => /^limp[,.]/i.test(w[0])).map((w) => w[
 
 // ---- g_* (night): from the window, the whole town on the hill
 export const TINY_WATCH = standing(0.4, 30, 0, 60, 1, 'limp', {broken: 0});
-/** the climb: lanes up the hill, houses walking up toward the summit; named houses first */
-const CLIMB = (dx: number): V2[] => [[dx * 1.3, 60], [dx * 1.25, 100], [dx * 1.1, 140], [dx, 175], [dx * 0.7, 200], [dx * 0.3, 222], [0, 236]];
+/** the climb: parallel lanes 15 m apart up the hill (no squeezing together), houses 24+ m apart along a lane; they stop below the rim and wait */
+const CLIMB = (dx: number): V2[] => [[dx, 60], [dx, 100], [dx, 140], [dx, 170], [dx, 192]];
 export const T_LIST = {mansion: wordAt(/^mansion/, 91), bakery: wordAt(/^bakery/, 92), fire: wordAt(/^station/, 93), max: wordAt(/^Max\.$/, 94), hundreds: wordAt(/^Hundreds/, 95)};
-export const CLIMBERS: Walker[] = (() => { const o: Walker[] = [];
-  const named: [HouseSpec, number, number][] = [[MANSION, 0, 112], [BAKERY, 16, 128], [FIRE, -16, 122], [MAXH, 7, 148]];
-  for (const [spec, dx, d] of named) o.push({spec, move: going(CLIMB(dx), 1.6, 'walk', d, T_LIST.mansion)});
-  const lanes = [-34, -24, -12, 0, 12, 24, 34];
-  for (let k = 0; k < 42; k++) { const dx = lanes[k % 7] + (rnd(k) - 0.5) * 3, d = 20 + Math.floor(k / 7) * 26 + rnd(k + 3) * 12;
-    o.push({spec: {...HOMES[k % 40], id: 'climb' + k}, move: going(CLIMB(dx), 1.5 + rnd(k + 5) * 0.3, 'walk', d, T_LIST.mansion)}); }
+export const CLIMBERS: Walker[] = (() => { const o: Walker[] = [], T = T_LIST.mansion, taken: [number, number, number][] = [];
+  const named: [HouseSpec, number, number, number][] = [[MANSION, 0, 112, 22], [BAKERY, 15, 128, 6], [FIRE, -15, 122, 6], [MAXH, 15, 100, 6]];   // spec, lane, d, keep-clear radius
+  for (const [spec, dx, d, r] of named) { o.push({spec, move: {...going(CLIMB(dx), 1.6, 'walk', d, T), hold: 132}}); taken.push([dx, d, r]); }
+  const lanes = [-45, -30, -15, 0, 15, 30, 45]; let k = 0;
+  for (const dx of lanes) for (let d = 4; d < 128; d += 24) { const dd = d + (Math.abs(dx) % 2) * 6;
+    if (taken.some(([x, q, r]) => Math.abs(x - dx) < (r > 10 ? 31 : 1) && Math.abs(q - dd) < 12 + r)) continue;
+    o.push({spec: {...HOMES[k % 40], id: 'climb' + k}, move: {...going(CLIMB(dx), 1.5, 'walk', dd, T), hold: 132 - (Math.abs(dx) > 20 ? 6 : 0)}}); k++; }
   return o; })();
 /** g_open .. g_crunch: the mouth opens; they walk in one by one; Max's window goes dark; CRUNCH */
 export const T_OPEN = wordAt(/^opened/, 99), T_CRUNCH = wordAt(/^CRUNCH/, 109);
 export const mouthOpenG = (t: number) => t < T_OPEN - 0.9 ? 0 : t < T_CRUNCH - 0.05 ? sm((t - T_OPEN + 0.9) / 1.8) : 1 - sm((t - T_CRUNCH + 0.05) / 0.13);
-const INTO = (dx: number, dz = 0): V2[] => [[dx * 1.1, 150 + dz], [dx, 185 + dz], [dx * 0.7, 205], [dx * 0.3, 222], [0, 236]];
-export const INTO_LINE: Walker[] = (() => { const o: Walker[] = [], drop = HILL.mouth - 3;
-  for (let k = 0; k < 16; k++) { const dx = [-6, 6, 0, -14, 14, -3, 3][k % 7], P = INTO(dx), dc = dAtR(new Path(P), drop);
-    o.push({spec: {...HOMES[(k * 3) % 40], id: 'into' + k}, move: going(P, 2.2, 'walk', dc, R.g_in + 0.7 + k * 0.85)}); }
-  return o; })();
+/** one by one: two straight parallel lanes (x = -6 / +6, 12 m apart, clear of the open lids at x +-16.7), houses alternating sides */
+const INTO = (x: number): V2[] => [[x, 150], [x, 185], [x, 210], [x, 225], [x, 236]];
+const LANES_IN = [-6, 6];
 export const T_DARK = wordAt(/^dark/, 108);
-export const MAX_INTO: Move = (() => { const P = INTO(1.5), dc = dAtR(new Path(P), HILL.mouth - 3); return going(P, 2.0, 'walk', dc, T_DARK - 0.25); })();
+const SLOT = 1.6, V_IN = 3.6, MAX_SLOT = 2;
+export const INTO_LINE: Walker[] = (() => { const o: Walker[] = [], drop = HILL.mouth - 3;
+  for (let k = -4; k < 7; k++) { if (k === MAX_SLOT) continue; const P = INTO(LANES_IN[((k % 2) + 2) % 2]), dc = dAtR(new Path(P), drop);
+    o.push({spec: {...HOMES[((k + 4) * 3) % 40], id: 'into' + k}, move: going(P, V_IN, 'walk', dc, T_DARK - 0.25 + (k - MAX_SLOT) * SLOT)}); }
+  return o; })();
+/** Max's house is one of them; it drops in on "dark" */
+export const MAX_INTO: Move = (() => { const P = INTO(LANES_IN[MAX_SLOT % 2]), dc = dAtR(new Path(P), HILL.mouth - 3); return going(P, V_IN, 'walk', dc, T_DARK - 0.25); })();
 
 // ---- h_* (morning): the town is gone. Dirt patches, footprints up the hill, ours on three legs
 export const GONE_PATCHES = [...TOWN_SIT.map((h) => ({x: h.x, z: h.z, ry: h.ry, w: h.spec.w + 0.6, d: h.spec.d + 0.4})),

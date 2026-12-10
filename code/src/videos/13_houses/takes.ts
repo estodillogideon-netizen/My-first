@@ -55,8 +55,8 @@ export const FLIGHTS: Key[][] = [
    {t: R.c_bakery + 0.4, p: [-3, 26, -26], l: [-4, 0, 2], fov: 50, roll: 7}],
   // ---------------------------------------------------------------- c: the town and its houses
   // c_bakery "The bakery always walks next to the school, so we get free donuts." - day, across Main St: kids cheer, the bakery walks in and sits
-  [{t: R.c_bakery, p: [-40, 1.7, 3.5], l: [-57, 3.4, -12], fov: 46, roll: -2},
-   {t: R.c_millers + 0.3, p: [-47, 1.4, -0.5], l: [-57.5, 2.6, -10.5], fov: 44, roll: 1}],
+  [{t: R.c_bakery, p: [-54, 1.6, 3.0], l: [-59, 3.2, -11], fov: 48, roll: -2},
+   {t: R.c_millers + 0.3, p: [-56, 1.45, 1.2], l: [-59.5, 2.8, -10.5], fov: 46, roll: 1}],
   // c_millers "The Millers' house hates the river, it shakes like a wet dog." - night, on the bank: it climbs out of the creek, shakes
   [{t: R.c_millers, p: [-19, 1.3, -69], l: [-30, 4.2, -87], fov: 50, roll: 2},
    {t: 20.0, p: [-20.5, 1.2, -71.5], l: [-30, 4.6, -85.5], fov: 50, roll: 0},
@@ -67,9 +67,9 @@ export const FLIGHTS: Key[][] = [
    {t: 23.0, p: [11, 1.9, -18], l: [-3, 5.2, 0], fov: 50, roll: 2},
    {t: R.c_mansion + 0.3, p: [6, 1.7, -19], l: [-8, 5, 0], fov: 52, roll: -2}]} as any,
   // c_mansion "The mayor's mansion has eight legs and walks like a giant spider." - on the road: it walks over the camera
-  [{t: R.c_mansion, p: [14, 1.3, 4], l: [-14, 8, 0], fov: 58, roll: 0},
-   {t: 26.2, p: [11, 1.1, 3.6], l: [-10, 10, 0], fov: 60, roll: 3},
-   {t: R.c_mail + 0.3, p: [8.5, 1.0, 3.2], l: [-6, 12, 0.5], fov: 62, roll: 5}],
+  [{t: R.c_mansion, p: [26, 2.2, 9], l: [-14, 7, 0], fov: 56, roll: 0},
+   {t: 26.2, p: [22, 1.8, 8], l: [-11, 8, 0], fov: 58, roll: 3},
+   {t: R.c_mail + 0.3, p: [18, 1.5, 7], l: [-8, 9, 0], fov: 60, roll: 5}],
   // c_mail "The mailman cries a lot." - day: by the empty lot
   [{t: R.c_mail, p: [11.6, 1.55, -2.2], l: [9.5, 1.55, -6.0], fov: 40, roll: 0},
    {t: R.d_toby + 0.3, p: [11.1, 1.55, -3.0], l: [9.5, 1.5, -6.0], fov: 38, roll: -1}],
@@ -84,11 +84,11 @@ export const FLIGHTS: Key[][] = [
    {t: 35.6, p: [50.8, 0.85, -6.0], l: [49.4, 1.3, -9.6], fov: 42, roll: 1},
    {t: R.d_limps + 0.3, p: [50.4, 0.75, -6.5], l: [49.3, 1.2, -9.6], fov: 40, roll: 1}],
   // d_limps "Every night it limps behind everybody, and it always gets there last." - behind ours, the town pulls away
-  [{t: R.d_limps, p: [-94, 7, -7], l: [-64, 3, 0.5], fov: 46, roll: 3},
-   {t: R.d_school + 0.3, p: [-89, 4.2, -6], l: [-66, 3.2, 0.5], fov: 46, roll: 0}],
+  [{t: R.d_limps, p: [-97, 13, -12], l: [-60, 2, 0.5], fov: 50, roll: 3},
+   {t: R.d_school + 0.3, p: [-93, 11, -11], l: [-60, 2.5, 0.5], fov: 50, roll: 0}],
   // d_school "At school they call it "the Limper."" - over Toby's shoulder: the kids laugh and point
-  [{t: R.d_school, p: [-73.5, 1.7, 0.8], l: [-75, 1.3, -7], fov: 44, roll: 0},
-   {t: R.d_dad + 0.3, p: [-73.9, 1.62, -0.1], l: [-75.1, 1.3, -7], fov: 42, roll: 0}],
+  [{t: R.d_school, p: [-62.5, 1.7, 0.8], l: [-64, 1.3, -7], fov: 44, roll: 0},
+   {t: R.d_dad + 0.3, p: [-62.9, 1.62, -0.1], l: [-64.1, 1.3, -7], fov: 42, roll: 0}],
   // d_dad "Dad keeps saying he'll fix that leg." - Dad with his hammer by the house
   [{t: R.d_dad, p: [48.4, 1.75, -2.8], l: [49.4, 1.4, -8.2], fov: 46, roll: 0},
    {t: R.d_grandpa + 0.3, p: [48.7, 1.7, -3.5], l: [49.4, 1.4, -8.2], fov: 46, roll: 0}],
@@ -104,14 +104,14 @@ export const FLIGHTS: Key[][] = [
   [{t: R.e_hill, p: [12, 13, -42], l: [0, 30, 232], fov: 48, roll: 0},
    {t: R.e_hum + 0.3, p: [6, 21, -20], l: [0, 48, 232], fov: 46, roll: -1}],
   // e_hum "Low and slow. Like someone humming." - near the top: the grass trembles, a dark seam breathes
-  [{t: R.e_hum, p: [48, 75, 148], l: [0, 60, 232], fov: 40, roll: 2},
-   {t: R.e_other + 0.3, p: [41, 72, 160], l: [0, 60, 232], fov: 38, roll: 0}],
+  [{t: R.e_hum, p: [14, 63, 166], l: [-14, 72, 296], fov: 42, roll: 2},
+   {t: R.e_other + 0.3, p: [11, 64, 174], l: [-14, 72, 296], fov: 40, roll: 0}],
   // e_other "And the houses always walk the other way. Always." - beside Hill Rd: they walk down, away from the hill
   [{t: R.e_other, p: [-14, 5, -2], l: [0, 20, 150], fov: 50, roll: 2},
    {t: R.e_until + 0.3, p: [-15, 4.5, -8], l: [0, 20, 150], fov: 50, roll: 0}],
   // e_until "Until last night." - the hilltop under the moon
-  [{t: R.e_until, p: [-42, 73, 172], l: [0, 60, 232], fov: 42, roll: 0},
-   {t: R.f_loud + 0.3, p: [-33, 70, 185], l: [0, 60, 232], fov: 38, roll: -2}],
+  [{t: R.e_until, p: [-12, 60, 178], l: [-22, 70, 300], fov: 40, roll: 0},
+   {t: R.f_loud + 0.3, p: [-10, 61, 184], l: [-22, 70, 300], fov: 36, roll: -2}],
   // ---------------------------------------------------------------- f: last night
   // f_loud "Last night, the humming got so loud the windows cracked." - Toby at the window; the glass cracks
   [{t: R.f_loud, p: [55.6, 2.4, -1.0], l: [53.2, 2.0, -9.5], fov: 42, roll: 0},
@@ -151,10 +151,10 @@ export const FLIGHTS: Key[][] = [
    {t: 90.9, p: [-3.6, 10.5, 28], l: [0, 40, 150], fov: 46, roll: 0},
    {t: R.g_list + 0.3, p: [-3, 11.5, 24], l: [0, 45, 170], fov: 46, roll: 0}],
   // g_list "The mansion. The bakery. The fire station. Max." - long lenses on each one climbing
-  [{t: R.g_list, p: [-10, 64, 154], l: [0, 49, 173], fov: 32, roll: 0}, {t: 92.95, p: [-9.5, 64.5, 155.5], l: [0, 49.5, 174], fov: 32, roll: 0}],
-  [{t: 92.85, p: [26, 67, 172], l: [13.5, 53, 190], fov: 32, roll: 0}, {t: 94.05, p: [25.5, 67.5, 173.5], l: [13.3, 53.5, 191], fov: 32, roll: 0}],
-  [{t: 93.95, p: [-28, 66, 168], l: [-14.5, 52, 185.5], fov: 32, roll: 0}, {t: 94.75, p: [-27.5, 66.5, 169], l: [-14.4, 52.3, 186], fov: 32, roll: 0}],
-  [{t: 94.65, p: [14, 72, 196], l: [3.4, 62, 212.5], fov: 28, roll: 0}, {t: 95.45, p: [13.5, 72, 197], l: [3.3, 62.2, 213], fov: 28, roll: 0}],
+  [{t: R.g_list, p: [-22.5, 66, 150], l: [0, 48, 174], fov: 48, roll: 0}, {t: 92.95, p: [-22, 66.5, 151.5], l: [0, 48.5, 175], fov: 48, roll: 0}],
+  [{t: 92.85, p: [37.5, 70, 172], l: [15, 52, 190], fov: 46, roll: 0}, {t: 94.05, p: [37.5, 70.5, 173.5], l: [15, 52.5, 191], fov: 46, roll: 0}],
+  [{t: 93.95, p: [-37.5, 68, 166], l: [-15, 51, 184], fov: 46, roll: 0}, {t: 94.75, p: [-37.5, 68.5, 167], l: [-15, 51.3, 185], fov: 46, roll: 0}],
+  [{t: 94.65, p: [23, 66, 186], l: [15, 51, 165], fov: 40, roll: 0}, {t: 95.45, p: [23, 66, 186.5], l: [15, 51.2, 166], fov: 40, roll: 0}],
   // "Hundreds of houses, every light still on." - wide up the slope, lights everywhere
   [{t: 95.35, p: [30, 80, 210], l: [0, 40, 130], fov: 52, roll: 0},
    {t: R.g_open + 0.3, p: [26, 78, 206], l: [0, 38, 128], fov: 52, roll: -2}],
@@ -162,17 +162,17 @@ export const FLIGHTS: Key[][] = [
   [{t: R.g_open, p: [-62, 92, 160], l: [0, 55, 232], fov: 46, roll: 2},
    {t: R.g_mouth + 0.3, p: [-52, 88, 172], l: [0, 54, 232], fov: 44, roll: 0}],
   // g_mouth "It was a mouth." - over it
-  [{t: R.g_mouth, p: [-8, 100, 200], l: [0, 48, 232], fov: 50, roll: 0},
+  [{t: R.g_mouth, p: [-8, 108, 196], l: [0, 45, 232], fov: 50, roll: 0},
    {t: R.g_teeth + 0.3, p: [-6, 98, 206], l: [0, 48, 233], fov: 50, roll: -2}],
   // g_teeth "Wide, wet, full of teeth." - low at the lip, along the teeth
   [{t: R.g_teeth, p: [3, 65.5, 254], l: [0, 50, 230], fov: 52, roll: 2},
    {t: R.g_in + 0.3, p: [-3, 64.5, 252], l: [0, 49, 228], fov: 52, roll: -2}],
   // g_in "And one by one, the houses walked right in." - behind them as they walk in
-  [{t: R.g_in, p: [10, 84, 182], l: [0, 60, 228], fov: 46, roll: 0},
-   {t: R.g_max + 0.3, p: [7, 82, 188], l: [0, 59, 230], fov: 46, roll: -1}],
+  [{t: R.g_in, p: [34, 94, 184], l: [0, 57, 228], fov: 46, roll: 0},
+   {t: R.g_max + 0.3, p: [32, 92, 188], l: [0, 57, 229], fov: 46, roll: -1}],
   // g_max "The last thing I saw was Max's window going dark." - across the mouth: Max's house comes to the lip and drops
-  [{t: R.g_max, p: [6, 70, 240], l: [0.6, 63, 219], fov: 36, roll: 0},
-   {t: R.g_crunch + 0.3, p: [5, 69, 239], l: [0.5, 60, 221], fov: 36, roll: 0}],
+  [{t: R.g_max, p: [-1, 70, 241], l: [-6, 63, 219], fov: 36, roll: 0},
+   {t: R.g_crunch + 0.3, p: [-2, 69, 240], l: [-6, 60, 221], fov: 36, roll: 0}],
   // g_crunch "Then: CRUNCH." - from the town: the jaws slam shut (shake)
   [{t: R.g_crunch, p: [-40, 62, 150], l: [0, 60, 232], fov: 40, roll: 0},
    {t: R.h_morning + 0.3, p: [-39, 62.5, 152], l: [0, 60, 232], fov: 40, roll: 0}],
@@ -182,7 +182,7 @@ export const FLIGHTS: Key[][] = [
   // "Just footprints going up the hill," - low along the prints
   [{t: 112.55, p: [2.5, 1.4, 6], l: [0, 8, 80], fov: 46, roll: 0}, {t: 114.35, p: [1.5, 2.2, 22], l: [0, 12, 100], fov: 46, roll: 0}],
   // "and one tiny house standing on three legs." - ours
-  [{t: 114.25, p: [17, 2.2, 3.0], l: [8, 2.6, -1.2], fov: 46, roll: 0}, {t: R.h_ours + 0.3, p: [14.5, 1.9, 2.6], l: [7.8, 2.5, -1.2], fov: 46, roll: 0}],
+  [{t: 114.25, p: [22, 3.2, 9], l: [8, 2.4, -1.2], fov: 48, roll: 0}, {t: R.h_ours + 0.3, p: [20, 2.8, 8.4], l: [8, 2.4, -1.2], fov: 48, roll: 0}],
   // h_ours "Ours." - Toby at the window
   [{t: R.h_ours, p: [0.6, 4.1, 1.0], l: [5.2, 4.25, 0.15], fov: 40, roll: 0}, {t: R.h_called + 0.3, p: [1.1, 4.15, 0.9], l: [5.2, 4.25, 0.15], fov: 40, roll: 0}],
   // h_called "The houses weren't running to safety. They were being called." - up the prints toward the summit
@@ -195,7 +195,7 @@ export const FLIGHTS: Key[][] = [
   // i_fixed "He fixed the broken leg." - the new leg
   [{t: R.i_fixed, p: [46.8, 1.3, -5.5], l: [49.2, 1.3, -9.2], fov: 40, roll: 0}, {t: R.i_back + 0.3, p: [47.5, 1.2, -6.0], l: [49.2, 1.3, -9.2], fov: 40, roll: 0}],
   // i_back "And tonight, the humming is back." - night: our house, the hill beyond
-  [{t: R.i_back, p: [52.4, 9, -19], l: [5, 30, 200], fov: 50, roll: 0}, {t: R.i_end + 0.3, p: [52.2, 9.5, -17.5], l: [5, 30, 200], fov: 50, roll: -1}],
+  [{t: R.i_back, p: [52.4, 9, -19], l: [5, 18, 200], fov: 50, roll: 0}, {t: R.i_end + 0.3, p: [52.2, 9.5, -17.5], l: [5, 19, 200], fov: 50, roll: -1}],
   // i_end "So if your house ever limps, don't let anyone fix it." - Toby at the window as it stands up and walks to the hill
   [{t: R.i_end, p: [53.65, 2.0, -5.6], l: [53.35, 1.95, -9.0], fov: 40, roll: 0},
    {t: 130.3, p: [53.9, 4.3, -3.6], l: [53.3, 4.3, -9.0], fov: 42, roll: 0},

@@ -137,7 +137,7 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
     case 'd_grandpa': { setHouseLights(0.1); const up = Q.sm((t - Q.wordAt(/^.Don't/, 44) + 0.25) / 0.35);
       return <>{day}<Street t={t} cam={cam} /><H spec={Q.TINY} move={Q.TINY_HOME} t={t} />
         <Roblox c={{who: GRANDPA, p: Q.GPA_P, ry: 0.1, t, expr: up > 0.5 ? 'angry' : 'neutral', talk: t > 44.95 && t < 47.4 ? 0.2 + 0.25 * Math.abs(Math.sin(t * 7)) : 0, blink: true,
-          hands: {r: [-0.32, 1.05 + 0.75 * up, 0.3], k: up}}} /></>; }
+          hands: {r: [-0.55, 1.1 + 0.8 * up, 0.08], k: up}}} /></>; }
     case 'd_alive':
       return <>{world}<Mouth open={0} t={t} /><H spec={Q.TINY} move={Q.TINY_UP} t={t} cam={cam} /><LowMist cam={cam} t={t} c={[Q.TINY_X, 0, -6]} r={30} n={60} op={0.16} y={0.6} s={0.5} /></>;
     // ---------------------------------------------------------------- e: the humming
