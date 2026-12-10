@@ -18,7 +18,7 @@ import {SHOT_REAL as R} from './timeline';
 import * as Q from './places';
 import {todOf} from './look';
 
-export const AUDIO: {voice: string | null; bed: string | null} = {voice: 'bus/voice_v1.wav', bed: 'bus/bed_v1.wav'};
+export const AUDIO: {voice: string | null; bed: string | null} = {voice: 'bus/voice_v1.wav', bed: 'bus/bed_v2.wav'};
 export const useSetData = () => null;
 export const SSAA: Record<string, number> = {};
 type P = {d: unknown; f: number; st: Stage; cam: THREE.Vector3; vel: (THREE.Vector3 | null)[]; tod: Tod};

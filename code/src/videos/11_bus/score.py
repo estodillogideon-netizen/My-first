@@ -233,8 +233,63 @@ wpad([36, 42, 48], 120.8, 2.4, 0.4, 500, 0.4)
 broken_box(120.9, 0.38, 0.22, -0.8)
 sting(W(r'blinks', 123, 125, 123.6) + 0.15, 0.9)
 
+# ================================================================ v2 (2026-12-10): SCARIER. A horror layer on top of v1:
+# tremolo strings (a low dissonant cluster that never resolves), a high screeching violin cluster before the reveals, whispers,
+# the bus's engine rumbling whenever the bus is near, creaking house, a sub pulse. Music sits ~8 dB under the voice (v1: 12).
+def trem(ms, dur, level=1.0, cut=1400, rate=11.0, att=1.5):   # tremolo strings: detuned saws, fast bow tremolo, slow swell
+    n = int(dur * SR); t = np.arange(n) / SR; y = np.zeros(n)
+    for m in ms:
+        for det in (-0.12, 0.0, 0.1): y += saw(mf(m) * 2 ** (det / 12), n, rng.random())
+    y = lp(y, cut, 2) * (0.55 + 0.45 * np.abs(np.sin(np.pi * rate * t + rng.random())))
+    return level * y / (np.abs(y).max() + 1e-9) * env(n, att, 1e9, 1, 0.8)
+def screech(dur, level=1.0, m0=84):   # high violin cluster (semitones apart), vibrato widening, crescendo to the end
+    n = int(dur * SR); t = np.arange(n) / SR; y = np.zeros(n); grow = (t / dur) ** 1.6
+    for k, m in enumerate((m0, m0 + 1, m0 + 2, m0 + 6)):
+        y += np.sin(2 * np.pi * mf(m) * t + (0.4 + 2.5 * grow) * np.sin(2 * np.pi * (5.5 + k * 0.7) * t)) + 0.3 * saw(mf(m), n)
+    y = lp(hp(y, 900), 6000); return level * y / (np.abs(y).max() + 1e-9) * (0.05 + 0.95 * grow) * env(n, 0.05, 1e9, 1, 0.08)
+def whisper(dur, level=1.0):   # breathy syllables: band noise, a moving formant, 4-7 Hz syllable bursts
+    n = int(dur * SR); t = np.arange(n) / SR; x = rng.normal(0, 1, n)
+    syl = np.clip(np.sin(2 * np.pi * (4.5 + 2 * rng.random()) * t + 3 * np.sin(2 * np.pi * 0.7 * t)), 0, 1) ** 2
+    y = sosfilt(butter(2, [1400, 5200], 'band', fs=SR, output='sos'), x) + 0.6 * sosfilt(butter(2, [600, 1500], 'band', fs=SR, output='sos'), x) * syl
+    return level * hp(y * (0.25 + syl), 500) / (np.abs(y).max() + 1e-9) * env(n, 0.3, 1e9, 1, 0.4)
+def engine(t0, t1, level=0.5, f=31.0):   # the old bus idling / rolling: low saw hum + rattle
+    put(drone, level * hum(t1 - t0, f, 1.0), t0)
+    n = int((t1 - t0) * SR); put(air, 0.4 * level * lp(rng.normal(0, 1, n), 220) * (0.6 + 0.4 * np.sin(2 * np.pi * 9 * np.arange(n) / SR)) * env(n, 0.8, 1e9, 1, 0.8), t0)
+def whispers(t0, t1, lvl=0.35):
+    t = t0
+    while t < t1: d = 1.0 + 1.5 * rng.random(); put(pl[int(rng.random() * 2)], whisper(d, lvl * (0.6 + 0.4 * rng.random())), t); t += d + 0.4 + 1.2 * rng.random()
+def subpulse(t0, t1, period=1.9, lvl=0.6):
+    t = t0
+    while t < t1: put(bass, lvl * lp(kick(1.0, 55, 28, 0.9), 90), t); t += period
+# under everything: an unresolved low string cluster (C, Db, Gb) breathing in and out
+for t0 in np.arange(0.0, END - 2, 9.0): put(pad, 0.42 * trem([36, 37, 42], 9.6, 1.0, 700, 6.0, 3.0), t0)
+# HOOK: the engine rumbling in, whispers on "hands", the screech climbing to "never"
+engine(0.0, 11.7, 0.55); whispers(4.4, 7.4, 0.32); put(fx, screech(3.2, 0.5), 7.0); subpulse(0.5, 11.5, 2.2, 0.55)
+# 200 KIDS: a children's hum of the lullaby, far away and out of tune
+for k, (m, b) in enumerate(LULLc): put(pad, 0.22 * choir([m - 12 + (0.4 if k % 2 else -0.3)], 1.1 * b * 0.52 + 0.4, 1.0, 1300), 12.0 + sum(bb for _, bb in LULLc[:k]) * 0.52)
+whispers(14.0, 19.5, 0.28)
+# THE TOWN: whispers behind the shutters
+whispers(22.0, 27.6, 0.3)
+# NOAH: the screech on "never blinks"
+put(fx, screech(2.6, 0.45, 86), W(r'blinks', 40.5, 42.5, 41.4) - 2.5)
+# TONIGHT: the bus outside, sub pulse with the heartbeat, a long screech up to "behind you"
+engine(48.6, 61.3, 0.5); subpulse(49.0, 61.0, 1.9, 0.6); put(fx, screech(5.5, 0.55), W(r'behind', 59.5, 61.5, 60.1) - 5.2)
+# THE HOUSE: tremolo cluster swelling, creaks (Mom, the stairs), whispers at every window
+put(pad, 0.5 * trem([48, 49, 54, 55], 8.0, 1.0, 1600, 12.0, 1.0), 61.3)
+put(fx, creak(1.1, 0.5), 62.2); put(fx, creak(1.3, 0.55), 69.5); put(fx, creak(0.9, 0.45), 70.6)
+put(pad, 0.5 * trem([46, 47, 52, 53], 8.5, 1.0, 1800, 13.0, 0.5), 70.0)
+whispers(72.0, 80.0, 0.38); put(fx, screech(3.6, 0.5, 85), 72.3)
+subpulse(76.5, 84.0, 1.4, 0.6)
+# THE DRIVER: strings tighten before "Dad"
+put(pad, 0.45 * trem([41, 42, 47], 5.0, 1.0, 1500, 12.0, 1.0), 101.5); put(fx, screech(2.4, 0.4, 83), W(r'^Dad', 103.5, 105, 104.02) - 2.3)
+# OUT OF TOWN: the engine roaring, then the twist: screech + whispers to the end
+engine(107.5, 121.0, 0.65, 34.0); put(fx, screech(3.4, 0.6), W(r'^blink', 113.5, 115, 113.9) - 3.2)
+put(pad, 0.5 * trem([36, 37, 42, 43], 7.0, 1.0, 1700, 13.0, 0.3), 114.2); whispers(115.0, 120.5, 0.35)
+# END: whispers under the last line, the screech into the final hit
+whispers(120.8, 123.3, 0.4); put(fx, screech(2.8, 0.6, 86), W(r'blinks', 123, 125, 123.6) - 2.6)
+
 # ---------------------------------------------------------------- mix
-drone[:] += 0.35 * (np.sin(2 * np.pi * 32.7 * T) * 0.5 + 0.25 * np.sin(2 * np.pi * 46.2 * T) + lp(rng.normal(0, 1, N), 140) * 0.3)
+drone[:] += 0.35 * (np.sin(2 * np.pi * 32.7 * T) * 0.5 + 0.3 * np.sin(2 * np.pi * 34.65 * T) + 0.25 * np.sin(2 * np.pi * 46.2 * T) + lp(rng.normal(0, 1, N), 140) * 0.3)
 G = auto([(0, 0), (0.04, 1), (END - 0.3, 1), (END + 0.04, 0)])
 DR = auto([(0, 0.6), (92.0, 0.6), (92.5, 0.2), (107.5, 0.2), (108, 0.7), (END - 0.3, 0.7), (END + 0.04, 0)])
 AIR = auto([(0, 1), (END - 0.3, 1), (END + 0.04, 0)])
@@ -258,14 +313,14 @@ speech = (vr > 0.1 * np.percentile(vr[vr > 1e-4], 90)).astype(float)
 duck = np.empty(N); a, r, g = np.exp(-1 / (0.04 * SR)), np.exp(-1 / (0.45 * SR)), 0.0
 for i in range(0, N, 64):
     s = speech[i]; g = (a if s > g else r) ** 64 * (g - s) + s; duck[i:i + 64] = g
-duck_gain = 10 ** (-6 * duck / 20)
+duck_gain = 10 ** (-7 * duck / 20)
 v_rms = np.sqrt(np.mean(voice[speech > 0] ** 2)); m_rms = np.sqrt(np.mean((mus.mean(0) * duck_gain)[speech > 0] ** 2))
-music = mus * duck_gain * (v_rms / m_rms) * 10 ** (-12 / 20)
+music = mus * duck_gain * (v_rms / m_rms) * 10 ** (-8 / 20)
 music = np.tanh(music * 1.2) / 1.2
 def writewav(p, x):
     x = np.clip(x, -1, 1); st = x if x.ndim == 2 else np.stack([x, x])
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', '-', '-c:a', 'pcm_s16le', p], input=st.T.astype(np.float32).tobytes(), check=True)
-writewav(os.path.join(ROOT, 'public/bus/bed_v1.wav'), music)
+writewav(os.path.join(ROOT, 'public/bus/bed_v2.wav'), music)
 os.makedirs(os.path.join(ROOT, 'out'), exist_ok=True)
 mix = music + voice[None, :]
 writewav(os.path.join(ROOT, 'out/bus_mix_raw.wav'), mix / max(1.0, np.abs(mix).max()))
