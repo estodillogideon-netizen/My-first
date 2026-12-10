@@ -26,3 +26,19 @@ export const KIDS = [
   L('kid2_wh', {body: 'girl', skin: '#8a5a3a', face: {lashes: true, brow: '#1a1008'}, hair: {color: '#1a1008', style: 'long'}, top: {kind: 'jacket', col: '#7a4a9a', col2: '#f4efe2', col3: '#5a3a7a'}, pants: {col: '#2a2a32', weave: 'twill'}, shoes: {col: '#f0f0f0'}}),
   L('kid3_wh', {body: 'boy', skin: '#e2ae88', face: {brow: '#2a1a10'}, hair: {color: '#2a1a10', style: 'buzz'}, top: {kind: 'hoodie', col: '#3a7a8a', col2: '#f4efe2', col3: '#2a5a6a'}, pants: {col: '#4a4a4a', weave: 'cotton'}, shoes: {col: '#2a2a2a'}}),
 ];
+/** townspeople (2026-12-10, the user: "put people in town"): families in the walking houses' windows at night, people in the street by day */
+const SK = ['#f2c8a8', '#e2ae88', '#c98e68', '#8a5a3a', '#d9a47c', '#f0d0b0'], HC = ['#2a1a10', '#5a3418', '#a8742a', '#1a1008', '#3a2a1a', '#6a4a2a'];
+const BODIES = ['man', 'woman', 'boy', 'girl', 'old', 'oldw', 'man', 'woman', 'small', 'teen'] as const;
+const HAIR_M = ['short', 'buzz', 'side', 'curly', 'spiky'] as const, HAIR_F = ['long', 'bob', 'bun', 'ponytail', 'pigtails'] as const;
+const PJ = ['#7a8aa8', '#a87a8a', '#7aa88a', '#c8a868', '#8a7aa8', '#a8a8a0', '#c87a6a', '#6a8ab8'];
+const DAY = ['#c84a3a', '#3a6a9a', '#e8b040', '#4a8a5a', '#8a5aa8', '#e8e0d0', '#2a3a5a', '#d87a3a'];
+const mk = (i: number, night: boolean) => { const b = BODIES[i % BODIES.length], fem = ['woman', 'girl', 'oldw', 'small'].includes(b) && i % 3 !== 2, old = b === 'old' || b === 'oldw';
+  const col = night ? PJ[(i * 5) % PJ.length] : DAY[(i * 3) % DAY.length], hc = old ? '#d8d8d8' : HC[(i * 7) % HC.length];
+  return L(`folk${night ? 'n' : 'd'}${i}_wh`, {body: b, skin: SK[(i * 11) % SK.length], face: {lashes: fem, blush: b === 'small' || b === 'girl', brow: hc, wrinkles: old, beard: b === 'man' && i % 4 === 0 ? hc : undefined},
+    hair: {color: hc, style: old && !fem ? 'bald' : (fem ? HAIR_F : HAIR_M)[i % 5]}, glasses: i % 6 === 3 ? '#3a3a3a' : undefined,
+    top: night ? {kind: (['pajamas', 'robe', 'nightie', 'pajamas', 'tee'] as const)[i % 5], col, col2: '#f4efe2', col3: col, print: (['stripes', 'stars', 'dots', undefined, 'checks'] as const)[i % 5]}
+      : {kind: (['jacket', 'sweater', 'hoodie', 'tee', 'cardigan', 'raincoat'] as const)[i % 6], col, col2: '#f4efe2', col3: col},
+    pants: {col: night ? '#c8c0c8' : ['#34405a', '#3a3a40', '#5a4a3a', '#2a2a32'][i % 4], weave: night ? 'cotton' : 'denim'},
+    shoes: night ? {col: '#8a7a6a', slippers: true} : {col: ['#e8e8e0', '#2a2a2a', '#6a4a2a'][i % 3]}}); };
+export const FOLK_NIGHT = Array.from({length: 16}, (_, i) => mk(i, true));
+export const FOLK_DAY = Array.from({length: 16}, (_, i) => mk(i, false));

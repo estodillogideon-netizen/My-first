@@ -1,11 +1,12 @@
-"""Walking Houses: raw narration -> voice_full.wav (rubberband tempo 1.25, pitch 1.15: a 12-year-old, like the bus voice)
--> voice_v1.wav: NON-STOP (user): every pause between words longer than GAP is cut down to GAP. Writes houses/words.json
+"""Walking Houses: raw narration -> voice_full_v2.wav (v2, 2026-12-10: tempo 1.25 with ffmpeg atempo only, NO pitch shift: the v1 pitch
+shift (rubberband pitch 1.15 + formants) made the voice sound doubled / chorused - the user heard it)
+-> voice_v2.wav: NON-STOP (user): every pause between words longer than GAP is cut down to GAP. Writes houses/words.json
 ([[word, t0, t1, line]] in voice_v1 seconds) and prints the result."""
 import json, re, subprocess, wave, numpy as np
 ROOT = '/home/user/My-first'; PUB = f'{ROOT}/code/public/houses'
 TEMPO, PITCH, GAP, TAIL = 1.25, 1.15, 0.13, 2.4
-subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f'{PUB}/narrator_raw.mp3', '-af', f'rubberband=tempo={TEMPO}:pitch={PITCH}:formant=preserved', '-ac', '1', '-ar', '48000', f'{PUB}/voice_full.wav'], check=True)
-w = wave.open(f'{PUB}/voice_full.wav'); sr = w.getframerate(); x = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32); w.close()
+subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f'{PUB}/narrator_raw.mp3', '-af', f'aresample=48000,atempo={TEMPO}', '-ac', '1', '-ar', '48000', f'{PUB}/voice_full_v2.wav'], check=True)
+w = wave.open(f'{PUB}/voice_full_v2.wav'); sr = w.getframerate(); x = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32); w.close()
 al = [(re.sub(r'\(\d\)', '', a), b / TEMPO, c / TEMPO) for a, b, c in json.load(open(f'{ROOT}/houses/voice_align_raw.json')) if not a.startswith('<') and a != '[NOISE]']
 lines = [l.strip() for l in open(f'{ROOT}/houses/SCRIPT_spoken.txt').read().splitlines() if l.strip()]
 toks = []
@@ -35,7 +36,7 @@ for j, (a, b) in enumerate(runs):
     for q in range(a, b): newW.append([words[q][0], round(words[q][1] + off, 3), round(words[q][2] + off, 3), words[q][3]])
     seg = piece(s0, s1); out.append(seg); cur += len(seg) / sr
 y = np.concatenate(out + [np.zeros(int(TAIL * sr), np.float32)])
-o = wave.open(f'{PUB}/voice_v1.wav', 'wb'); o.setnchannels(1); o.setsampwidth(2); o.setframerate(sr); o.writeframes(np.clip(y, -32768, 32767).astype(np.int16).tobytes()); o.close()
+o = wave.open(f'{PUB}/voice_v2.wav', 'wb'); o.setnchannels(1); o.setsampwidth(2); o.setframerate(sr); o.writeframes(np.clip(y, -32768, 32767).astype(np.int16).tobytes()); o.close()
 END = round(len(y) / sr, 3)
 json.dump({'words': newW, 'end': END}, open(f'{ROOT}/houses/words.json', 'w'))
 gaps = [newW[k][1] - newW[k - 1][2] for k in range(1, len(newW))]

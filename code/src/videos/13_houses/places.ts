@@ -19,7 +19,8 @@ const WALLS = ['#7a9ab8', '#c8a868', '#a85a4a', '#e8dcc0', '#6a8a6a', '#b8b0c8',
 const ROOFS = ['#2e3034', '#3a3330', '#2c3438', '#4a3430', '#26292e', '#3a4038'];
 const DOORS = ['#8a2a24', '#2a4a3a', '#1e2a4a', '#6a4a2a', '#4a2a4a', '#c8a040'];
 export const homeSpec = (i: number, over: Partial<HouseSpec> = {}): HouseSpec => ({id: 'home' + i, kind: 'home', seed: i + 1, w: 9.2 + rnd(i * 3) * 2, d: 8.8 + rnd(i * 5) * 1.2,
-  wall: WALLS[i % WALLS.length], roof: ROOFS[Math.floor(rnd(i * 7) * ROOFS.length)], door: DOORS[Math.floor(rnd(i * 11) * DOORS.length)], ...over});
+  wall: WALLS[i % WALLS.length], roof: ROOFS[Math.floor(rnd(i * 7) * ROOFS.length)], door: DOORS[Math.floor(rnd(i * 11) * DOORS.length)],
+  lit: [rnd(i * 13) < 0.75, rnd(i * 17) < 0.65, rnd(i * 19) < 0.75, rnd(i * 23) < 0.65], curtain: [rnd(i * 29) < 0.6, rnd(i * 31) < 0.6, rnd(i * 37) < 0.5, rnd(i * 41) < 0.5], ...over});
 export const HOMES: HouseSpec[] = Array.from({length: 40}, (_, i) => homeSpec(i));
 export const TINY: HouseSpec = {id: 'tiny', kind: 'tiny', seed: 77, w: 6.2, d: 5.6, wall: '#a89a78', roof: '#4a3a32', door: '#6a3a2a', broken: true};
 export const MAXH: HouseSpec = homeSpec(90, {id: 'max', wall: '#5a86b0', roof: '#2e3034', door: '#e8d8a0', gableFront: true, porch: true, lit: [true, true, true, true]});

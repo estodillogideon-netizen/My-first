@@ -272,7 +272,7 @@ mus = np.stack([hp(dry[c] + 0.55 * wet[c], 30) for c in range(2)])
 def readwav(p):
     raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', p, '-f', 'f32le', '-ac', '1', '-ar', str(SR), '-'], capture_output=True, check=True).stdout
     return np.frombuffer(raw, np.float32).astype(float)
-voice = readwav(os.path.join(ROOT, 'public/houses/voice_v1.wav'))[:N]; voice = np.pad(voice, (0, N - len(voice)))
+voice = readwav(os.path.join(ROOT, 'public/houses/voice_v2.wav'))[:N]; voice = np.pad(voice, (0, N - len(voice)))
 w = int(0.03 * SR); vr = np.sqrt(np.convolve(voice ** 2, np.ones(w) / w, 'same'))
 speech = (vr > 0.1 * np.percentile(vr[vr > 1e-4], 90)).astype(float)
 duck = np.empty(N); a, r, g = np.exp(-1 / (0.04 * SR)), np.exp(-1 / (0.45 * SR)), 0.0
