@@ -36,8 +36,8 @@ export const FLIGHTS: Key[][] = [
   // to the north row of Main St rising on its legs, then low in the street as they step out and turn
   [{t: R.b_stand, p: [-16, 14.4, 5], l: [-16, 13.8, -10.7], fov: 38, roll: 0},
    {t: 6.75, p: [-15.5, 13.6, 2.5], l: [-16, 13.6, -10.7], fov: 38, roll: -2},
-   {t: 7.45, p: [-6, 2.4, -6.5], l: [-14, 5, 13], fov: 50, roll: 6},
-   {t: 8.5, p: [-2, 1.3, -5.5], l: [-12, 6.0, 12], fov: 50, roll: 2},
+   {t: 7.45, p: [-4, 2.4, -3.2], l: [-14, 5, 13], fov: 50, roll: 6},
+   {t: 8.5, p: [-1.5, 1.3, -4.4], l: [-12, 6.0, 12], fov: 50, roll: 2},
    {t: R.b_rule + 0.3, p: [3, 1.2, -6.5], l: [-8, 5, 6], fov: 50, roll: -3}],
   // b_rule "There's only one rule: never be outside when the houses walk," - the man on the sidewalk, the legs stomping past him
   [{t: R.b_rule, p: [-12, 1.1, -21], l: [-1, 4.2, 0], fov: 58, roll: 3},
