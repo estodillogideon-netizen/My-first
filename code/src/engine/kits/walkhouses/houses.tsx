@@ -62,6 +62,8 @@ export function walkMats() {
     garage: () => std({color: '#e8e4dc', roughness: 0.6}), redtrim: () => std({color: '#b8241c', roughness: 0.5}),
     gold: () => std({color: '#c8a040', roughness: 0.35, metalness: 0.8}),
     flag: () => std({color: '#2a4a8a', roughness: 0.8, side: THREE.DoubleSide}),
+    // 2026-12-10: clear glass (the tiny house's front window: you can see who is inside)
+    glassT: () => new THREE.MeshPhysicalMaterial({color: '#cfe0f0', roughness: 0.05, metalness: 0, transparent: true, opacity: 0.18, depthWrite: false}),
   };
   return (key: string) => {
     if (MX[key]) return MX[key];
@@ -86,9 +88,10 @@ function clockTex() { if (_clk) return _clk; const [c, g] = cv(256, 256); g.fill
 // ------------------------------------------------------------------ body builders (local: front = +z, bottom y 0)
 type Put = (k: string, g: THREE.BufferGeometry, x: number, y: number, z: number, ry?: number, rx?: number, rz?: number) => void;
 /** a simple framed window on a wall facing +z (or -z / ±x by ry): pane with a lit texture or dark glass, trim, sill */
-function win(put: Put, x: number, y: number, z: number, ww: number, wh: number, ry: number, lit: boolean, i: number, trim = 'trim') {
+function win(put: Put, x: number, y: number, z: number, ww: number, wh: number, ry: number, lit: boolean, i: number, trim = 'trim', glass?: string) {
   const o = (dz: number): [number, number] => [x + Math.sin(ry) * dz, z + Math.cos(ry) * dz];
-  let q = o(0.02); put(lit ? 'win' + (i % 8) : 'wglassD', wbox(ww, wh, 0.04), q[0], y, q[1], ry);
+  let q = o(0.02); put(glass ?? (lit ? 'win' + (i % 8) : 'wglassD'), wbox(ww, wh, glass ? 0.01 : 0.04), q[0], y, q[1], ry);
+  if (glass) { put(trim, wbox(0.06, wh, 0.05), q[0], y, q[1], ry); put(trim, wbox(ww, 0.06, 0.05), q[0], y, q[1], ry); }
   q = o(0.07); for (const sx of [-1, 1]) put(trim, wbox(0.12, wh + 0.2, 0.1), q[0] + Math.cos(ry) * sx * (ww / 2 + 0.05), y, q[1] - Math.sin(ry) * sx * (ww / 2 + 0.05), ry);
   put(trim, wbox(ww + 0.3, 0.12, 0.1), q[0], y + wh / 2 + 0.06, q[1], ry); q = o(0.12); put(trim, wbox(ww + 0.36, 0.09, 0.22), q[0], y - wh / 2 - 0.05, q[1], ry);
 }
@@ -127,7 +130,7 @@ function tiny(bag: Bag, labels: Label[], S: HouseSpec) {
   // door + frame, the window, side windows, the round attic window
   put('door:' + S.door, wbox(0.98, 2.15, 0.06), dx, F + 1.08, hd - 0.05);
   for (const sx of [-1, 1]) put('trim', wbox(0.12, 2.3, 0.1), dx + sx * 0.56, F + 1.13, hd + 0.02); put('trim', wbox(1.3, 0.14, 0.12), dx, F + 2.3, hd + 0.02);
-  win(put, wx, 1.85, hd - 0.06, 1.3, 1.15, 0, true, 1);
+  win(put, wx, 1.85, hd - 0.06, 1.3, 1.15, 0, true, 1, 'trim', 'glassT');
   put('shutter:#3a4a3e', wbox(0.4, 1.2, 0.05), wx - 0.92, 1.85, hd + 0.05); put('shutter:#3a4a3e', wbox(0.4, 1.2, 0.05), wx + 0.95, 1.6, hd + 0.08, 0, 0, -0.5);   // one hangs off
   win(put, -hw + 0.06, 1.85, -0.6, 1.1, 1.0, -PI / 2, true, 2); win(put, hw - 0.06, 1.85, 0.6, 1.1, 1.0, PI / 2, false, 3);
   put('win5', new THREE.CircleGeometry(0.42, 20), 0, top + 0.9, hd + 0.01); put('trim', new THREE.TorusGeometry(0.45, 0.06, 6, 20), 0, top + 0.9, hd + 0.03);
