@@ -83,7 +83,7 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
     return <Tilt r={tilt} at={at}><SnowTown skip={o.skip} cut={o.cut} lights={o.lights ?? 1} /><Bakery slide={sl} spin={0.1 * sk} tilt={0.03 * Math.sin(t * 5) * sk * (1 - Q.sm((t - R.f_gnomes) / 0.5))} />
       <GlassSky t={t} hum={hum} k={o.sky ?? 1} tint={o.tint} open={o.open ?? 0} /><Glass win={o.glass ?? 0.25} k={0.8} />{kids}</Tilt>; };
   const here: [number, number, number] = [cam.x, cam.y, cam.z], tn = Q.tiltNow(t);
-  const night = (kids: React.ReactNode) => inside(<>{kids}<pointLight position={[Q.PORCH.x, 2.7, Q.PORCH.z + 0.4]} intensity={7} distance={11} decay={1.5} color="#ffcf8a" /></>, [0, 0], undefined, 0, {tint: NIGHT_SKY, lights: 1.5});
+  const night = (kids: React.ReactNode) => inside(<>{kids}<pointLight position={[Q.PORCH.x, 2.7, Q.PORCH.z + 0.4]} intensity={7} distance={11} decay={1.5} color="#ffcf8a" /></>, [0, 0], undefined, 0, {tint: NIGHT_SKY, lights: 1.5, glass: 0});
   switch (n) {
     // ---------------------------------------------------------------- THE HOOK
     case 'a_globe':
