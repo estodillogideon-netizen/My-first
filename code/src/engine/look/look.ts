@@ -19,7 +19,7 @@ export const V5 = V4 || X('v5');
 
 /** time of day / light setup per story beat (todAt): day street, golden-hour street (later beats), practical-lit workshop interior */
 /** indoor (ENGINE v1.1): daylight interior (the grocery) - day rig, calmer colour so teal/blue tiles and shelves do not clip */
-export type Tod = 'day' | 'golden' | 'workshop' | 'indoor' | 'roblox' | 'rbxsoft' | 'rbxnight' | 'rbxkitchen' | 'rbxdayin' | 'rbxday' | 'rbxhouse' | 'rbxdark' | 'rbxdusk' | 'rbxdawn' | 'rbxvoid' | 'rbxautumn' | 'rbxsky' | 'rbxsunny' | 'rbxcloud' | 'rbxmoon' | 'rbxhome' | 'rbxeve' | 'rbxfog' | 'rbxwood' | 'rbxlamp' | 'rbxsleep' | 'rbxmill' | 'rbxwalk' | 'rbxbus' | 'rbxbusin' | 'rbxfly' | 'rbxhill' | 'rbxmorn';
+export type Tod = 'day' | 'golden' | 'workshop' | 'indoor' | 'roblox' | 'rbxsoft' | 'rbxnight' | 'rbxkitchen' | 'rbxdayin' | 'rbxday' | 'rbxhouse' | 'rbxdark' | 'rbxdusk' | 'rbxdawn' | 'rbxvoid' | 'rbxautumn' | 'rbxsky' | 'rbxsunny' | 'rbxcloud' | 'rbxmoon' | 'rbxhome' | 'rbxeve' | 'rbxfog' | 'rbxwood' | 'rbxlamp' | 'rbxsleep' | 'rbxmill' | 'rbxwalk' | 'rbxbus' | 'rbxbusin' | 'rbxfly' | 'rbxhill' | 'rbxmorn' | 'rbxsnow' | 'rbxroom';
 
 /** soft 5-step toon ramp (linear filtered): deep, slightly cool core shadow -> clean white. Replaces v3 `ramp` (0.47/0.75/1.0 nearest). */
 export const LOOK_RAMP = (() => {
@@ -553,3 +553,21 @@ LOOK_SKY.rbxmorn = LOOK_SKY.day; LOOK_CHAR_TINT.rbxmorn = '#fff6ee'; LOOK_HALO.r
 LOOK_GRADE.rbxmorn = {ky: [0.0, 0.08, 0.235, 0.5, 0.76, 0.92, 0.99], sat: [0.95, 1.0, 0.96], tintS: [0.008, 0.004], tintM: [0.0, 0.004], tintH: [-0.006, 0.006], vig: [0.16, 0.42]};
 if (LOOK_COLOUR) LOOK_COLOUR.rbxmorn = {vib: [0.0, 0.06, 0.26, 0.45], hue: [0.0, 0.0, 0.0, 0.0], hue2: [0.0, 0.95]};
 (LOOK_POST as any).rbxmorn = {ink: false, noise: 0.008, bloomI: 0.4, bloomT: 0.86, dof: 0};
+
+// ---- 14_snowglobe (2026-12-11). 'rbxsnow': inside the snow globe, a bright overcast winter morning: soft high key, big sky fill,
+// snow bounce from below, a pale haze that turns the glass sky white. 'rbxroom': outside the glass, the giant kid's bedroom:
+// warm lamp key from the left, cool window fill, dark warm haze far away.
+(LOOK_LIGHT as any).rbxsnow = {sun: '#fff2e2', sunI: XV('ssun', 2.4), sunOff: [-6, 10, -5] as [number, number, number],
+  skyFill: '#dbe6f4', groundFill: '#b8c2d0', hemiI: XV('shemi', 1.55), amb: '#c8d4e4', ambI: 0.42, rim: '#e8f0ff', rimI: 0.7, bounce: '#dfe6f0', bounceI: 0.35, shadowRadius: 9};
+(LOOK_FOG as any).rbxsnow = {color: '#d6dee8', near: 45, far: 300};
+LOOK_SKY.rbxsnow = LOOK_SKY.day; LOOK_CHAR_TINT.rbxsnow = '#f4f6fa'; LOOK_HALO.rbxsnow = {color: '#ffffff', opacity: 0.0}; LOOK_BG.rbxsnow = '#d2dae6';
+LOOK_GRADE.rbxsnow = {ky: [0.0, 0.07, 0.22, 0.48, 0.74, 0.9, 0.975], sat: [1.0, 1.06, 0.98], tintS: [0.0, 0.012], tintM: [0.0, 0.004], tintH: [-0.002, 0.004], vig: [0.14, 0.42]};
+if (LOOK_COLOUR) LOOK_COLOUR.rbxsnow = {vib: [0.04, 0.08, 0.3, 0.5], hue: [0.0, 0.0, 0.0, 0.0], hue2: [0.0, 0.95]};
+(LOOK_POST as any).rbxsnow = {ink: false, noise: 0.008, bloomI: 0.7, bloomT: 0.82, dof: 0};
+(LOOK_LIGHT as any).rbxroom = {sun: '#ffd8a8', sunI: XV('rsun', 2.8), sunOff: [-8, 7, 5] as [number, number, number],
+  skyFill: '#a8b8d0', groundFill: '#4a3020', hemiI: XV('rhemi', 1.0), amb: '#8a7a70', ambI: 0.35, rim: '#c8dcff', rimI: 1.3, bounce: '#8a5a3a', bounceI: 0.3, shadowRadius: 6};
+(LOOK_FOG as any).rbxroom = {color: '#3a2c26', near: 1400, far: 9000};
+LOOK_SKY.rbxroom = LOOK_SKY.day; LOOK_CHAR_TINT.rbxroom = '#fff4ea'; LOOK_HALO.rbxroom = {color: '#ffe0c0', opacity: 0.0}; LOOK_BG.rbxroom = '#2a201c';
+LOOK_GRADE.rbxroom = {ky: [0.0, 0.06, 0.2, 0.46, 0.73, 0.9, 0.985], sat: [1.0, 1.05, 1.0], tintS: [0.006, 0.0], tintM: [0.004, 0.0], tintH: [-0.002, 0.004], vig: [0.24, 0.5]};
+if (LOOK_COLOUR) LOOK_COLOUR.rbxroom = {vib: [0.04, 0.08, 0.28, 0.48], hue: [0.0, 0.0, 0.0, 0.0], hue2: [0.0, 0.95]};
+(LOOK_POST as any).rbxroom = {ink: false, noise: 0.01, bloomI: 0.8, bloomT: 0.75, dof: 0};
