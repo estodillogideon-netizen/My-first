@@ -469,18 +469,19 @@ export const GiantHand: React.FC<{p: V3; yaw: number; pitch: number; side: 1 | -
 };
 /** the glass sky seen from INSIDE: a soft pale dome just inside the glass - haze, the giant's room as warm out-of-focus blobs, a window
  *  highlight and faint curved reflections. k = visibility; hum = the rumble shimmer */
-function skyTex() {
+function skyTex(win = true) {
   const W = 2048, H = 1024, [c, g] = cv(W, H), r = R(23);
   const grd = g.createLinearGradient(0, 0, 0, H); for (const [k, col] of [[0, '#b9c6d8'], [0.3, '#cdd7e4'], [0.5, '#e2e8f0'], [1, '#e2e8f0']] as [number, string][]) grd.addColorStop(k, col);
   g.fillStyle = grd; g.fillRect(0, 0, W, H); g.filter = 'blur(28px)';
   for (let i = 0; i < 26; i++) { const x = r() * W, y = H * (0.04 + r() * 0.36), rr = 30 + r() * 90; g.fillStyle = r() < 0.6 ? `rgba(255,196,130,${0.18 + r() * 0.16})` : `rgba(120,92,84,${0.14 + r() * 0.12})`; g.beginPath(); g.arc(x, y, rr, 0, 7); g.fill(); }
-  g.fillStyle = 'rgba(255,255,255,0.75)'; g.fillRect(W * 0.62, H * 0.1, W * 0.08, H * 0.18); g.fillStyle = 'rgba(90,70,60,0.35)'; g.fillRect(W * 0.655, H * 0.1, W * 0.008, H * 0.18); g.fillRect(W * 0.62, H * 0.185, W * 0.08, H * 0.01);
+  if (win) { g.fillStyle = 'rgba(255,255,255,0.75)'; g.fillRect(W * 0.62, H * 0.1, W * 0.08, H * 0.18); g.fillStyle = 'rgba(90,70,60,0.35)'; g.fillRect(W * 0.655, H * 0.1, W * 0.008, H * 0.18); g.fillRect(W * 0.62, H * 0.185, W * 0.08, H * 0.01); }
   g.filter = 'blur(6px)'; g.strokeStyle = 'rgba(255,255,255,0.35)'; g.lineWidth = 10;
   for (let i = 0; i < 5; i++) { g.beginPath(); const y0 = H * (0.08 + i * 0.07); g.moveTo(0, y0); for (let x = 0; x <= W; x += 32) g.lineTo(x, y0 + Math.sin(x / W * PI * 2 + i) * H * 0.05); g.stroke(); }
   g.filter = 'none'; const t = ctex(c); t.wrapS = THREE.RepeatWrapping; return t;
 }
 export const GlassSky: React.FC<{k?: number; hum?: number; t?: number; tint?: string; open?: number}> = ({k = 1, hum = 0, t = 0, tint = '#ffffff', open = 0}) => {
-  const m = useMemo(() => new THREE.MeshBasicMaterial({map: skyTex(), side: THREE.BackSide, fog: false, transparent: true, depthWrite: false}), []);
+  const night = tint !== '#ffffff';
+  const m = useMemo(() => new THREE.MeshBasicMaterial({map: skyTex(!night), side: THREE.BackSide, fog: false, transparent: true, depthWrite: false}), [night]);
   const fl = 1 + hum * 0.08 * Math.sin(t * 2 * PI * 9) * Math.sin(t * 2 * PI * 1.3); m.color.set(tint).multiplyScalar(fl); m.opacity = k; if (m.map) m.map.offset.x = hum * 0.004 * Math.sin(t * 2 * PI * 7);
   // the ending: the glass sky opens at the top - a widening disc of warm light (the giant's room lamp pouring in)
   const cap = useMemo(() => new THREE.MeshBasicMaterial({color: '#fff4dc', side: THREE.BackSide, fog: false, transparent: true, depthWrite: false, toneMapped: false}), []);

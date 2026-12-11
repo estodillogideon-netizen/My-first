@@ -175,7 +175,7 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
         <Hat x={h.x} z={h.z} spin={h.spin} /></>, tn, here, 1); }
     case 'f_ran': { const a = Q.lilyRun(t), d = Q.sm((t - R.f_ran) / 0.3) * 1, dist = Math.hypot(a[0] - Q.RUN0[0], a[2] - Q.RUN0[2]);
       return inside(<><Roblox c={{who: LILY, p: a, ry: Math.atan2(Q.RUN1[0] - Q.RUN0[0], Q.RUN1[2] - Q.RUN0[2]), t, walk: dist / 0.75, stepLen: 0.75, stride: 1.5 * d, run: d, expr: 'scared', blink: true}} />
-        <Roblox c={{who: MAX_NOHAT, p: [Q.MAXG.x - 3, 0.06, Q.MAXG.z - 2.5], ry: -2.4, t, expr: 'scared', wave: 0.6, waveT: t * 1.3, blink: true}} /></>, tn, here, 1); }
+        <Roblox c={{who: MAX_NOHAT, p: [Q.MAXG.x - 3, 0.06, Q.MAXG.z - 2.5], ry: -2.4, t, expr: 'scared', wave: 0.6, waveT: t * 1.3, blink: true}} /></>, tn, here, 1, {cut: [24, 38, 16, 36]}); }
     case 'f_side': return inside(<><SquareFolk t={t} up={1} /><Walkers t={t} n={6} along="z" a0={20} a1={70} lanes={[5.5, -5.5]} seed={71} mood="scared" /></>, tn, here, 1);
     case 'f_up': case 'g_name': { const up = n === 'g_name' ? 1 : Q.sm((t - Q.wordAt(/^looked/, R.f_up) + 0.2) / 0.5);
       return inside(<Roblox c={{who: LILY, p: [Q.LILYP.x, 0.06, Q.LILYP.z], ry: 0.95, t, expr: n === 'g_name' ? 'sad' : (up > 0.5 ? 'wow' : 'scared'), nod: -0.75 * up, lean: 0.35 * (1 - up), blink: n !== 'g_name',

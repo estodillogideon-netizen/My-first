@@ -87,9 +87,9 @@ export const FLIGHTS: Key[][] = [
   // f_max: low on the ice, side-tracking Max as he chases his hat
   [R.f_max, R.f_max + 1.4, R.f_max + 2.8, R.f_ran + 0.3].map((t, i) => { const m = Q.max2At(t), d = Q.MAX2.dir, s = Math.sin(d), c = Math.cos(d), side = 6.2 - 0.4 * i;
     return {t, p: [m.x + c * side + s * 0.2, 1.2, m.z - s * side + c * 0.2] as V3, l: [m.x + s * 1.0, 0.6, m.z + c * 1.0] as V3, fov: 50, roll: 0}; }),
-  // f_ran: behind Lily running for the pond
+  // f_ran: ahead of Lily, tracking back, as she runs for the pond
   [R.f_ran, R.f_ran + 1.0, R.f_side + 0.3].map((t) => { const a = Q.lilyRun(t), d = [Q.RUN1[0] - Q.RUN0[0], Q.RUN1[2] - Q.RUN0[2]], n = Math.hypot(d[0], d[1]), dx = d[0] / n, dz = d[1] / n;
-    return {t, p: [a[0] - dx * 3.0 + dz * 0.8, 1.15, a[2] - dz * 3.0 - dx * 0.8] as V3, l: [a[0] + dx * 4, 0.95, a[2] + dz * 4] as V3, fov: 52, roll: 0}; }),
+    return {t, p: [a[0] + dx * 3.4 + dz * 0.9, 1.05, a[2] + dz * 3.4 - dx * 0.9] as V3, l: [a[0] - dx * 0.5, 0.95, a[2] - dz * 0.5] as V3, fov: 50, roll: 0}; }),
   fl('f_side', [[0, [-36, 22, 36], [6, 0, -2], 50, 0], [1, [-32, 20, 32], [6, 1, -2], 50, 0]]),
   fl('f_up', [[0, [Q.LILYP.x + 1.45, 0.8, Q.LILYP.z + 0.95], [Q.LILYP.x, 0.9, Q.LILYP.z], 44, 0], [0.7, [Q.LILYP.x + 1.4, 0.75, Q.LILYP.z + 0.85], [Q.LILYP.x, 0.95, Q.LILYP.z], 42, 0],
     [1, [Q.LILYP.x + 1.35, 0.72, Q.LILYP.z + 0.8], [Q.LILYP.x - 0.6, 3.0, Q.LILYP.z - 1.2], 42, 0]]),
@@ -102,7 +102,7 @@ export const FLIGHTS: Key[][] = [
   // g_tip / g_sam / h_gone / h_play: up on the finger with the tiny people (keys from the finger itself)
   onFinger('g_tip', [[0, [-7.5, 3.6, -4.2], [2.5, 0.8, 0], 44], [0.5, [-8.0, 3.2, -2.0], [2.5, 0.8, 0], 44], [1, [-8.2, 2.9, 0.6], [2.5, 0.8, 0], 44]]),
   onFinger('g_sam', [[0, [-3.3, 1.3, -0.9], [0, 1.3, 0], 42], [1, [-2.8, 1.32, -0.7], [0, 1.35, 0], 40]]),
-  fl('g_name', [[0, [Q.LILYP.x + 1.1, 0.95, Q.LILYP.z + 0.8], [Q.LILYP.x, 1.2, Q.LILYP.z], 40, 0], [1, [Q.LILYP.x + 1.0, 0.95, Q.LILYP.z + 0.72], [Q.LILYP.x, 1.22, Q.LILYP.z], 38, 0]]),
+  fl('g_name', [[0, [Q.LILYP.x + 1.5, 1.6, Q.LILYP.z + 1.1], [Q.LILYP.x, 1.15, Q.LILYP.z], 40, 0], [1, [Q.LILYP.x + 1.4, 1.58, Q.LILYP.z + 1.0], [Q.LILYP.x, 1.17, Q.LILYP.z], 38, 0]]),
   // ---------------------------------------------------------------- h: the truth
   onFinger('h_gone', [[0, [-4.8, 2.3, 4.2], [2.5, 0.9, 0], 46], [1, [-4.2, 2.1, 4.6], [2.5, 0.9, 0], 46]]),
   onFinger('h_play', [[0, [-7.5, 4.8, -5.5], [3, 0.8, 0], 48], [1, [-7.0, 4.2, -6.2], [3, 0.8, 0], 48]]),

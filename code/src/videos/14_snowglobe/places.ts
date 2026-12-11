@@ -54,7 +54,7 @@ export const hat2At = (t: number) => { const u = Math.max(0, t - MAX2.t0), d = 1
 export const MAXG = {x: POND.x + 1.5, z: POND.z + 2};
 export const LILYP = {x: POND.x - 12.5, z: POND.z - 7.5};
 /** f_ran: Lily runs across the field for the pond */
-export const RUN0: V3 = [22, 0.06, 20], RUN1: V3 = [LILYP.x, 0.06, LILYP.z];
+export const RUN0: V3 = [30, 0.06, 23.5], RUN1: V3 = [LILYP.x, 0.06, LILYP.z];
 export const lilyRun = (t: number) => { const u = Math.min(1, Math.max(0, (t - R.f_ran) / (R.f_side - R.f_ran + 1.6))); return L3(RUN0, RUN1, u); };
 /** i_run: Lily runs into the middle of the square */
 export const SQ0: V3 = [21, 0.1, 1.5], SQL: V3 = [1.5, 0.1, 6.6];
