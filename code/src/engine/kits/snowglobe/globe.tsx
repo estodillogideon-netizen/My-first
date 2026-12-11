@@ -487,16 +487,18 @@ const flakeTex = () => { if (_flake) return _flake; const [c, g] = cv(64, 64), g
   g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return (_flake = ctex(c)); };
 const rnd = (i: number) => { const x = Math.sin(i * 91.7 + 17.3) * 43758.5453; return x - Math.floor(x); };
 /** snow round the camera (inside the town). swirl 0..1 = the Shake: flakes whirl and rise; up = 0..1 the snow falls UP (the ending) */
-export const SnowFall: React.FC<{t: number; cam: THREE.Vector3; swirl?: number; up?: number; n?: number; box?: number; size?: number; op?: number; seed?: number}> =
-  ({t, cam, swirl = 0, up = 0, n = 2600, box = 22, size = 0.05, op = 0.95, seed = 0}) => {
+export const SnowFall: React.FC<{t: number; cam: THREE.Vector3; swirl?: number; up?: number; n?: number; box?: number; size?: number; op?: number; seed?: number; minD?: number}> =
+  ({t, cam, swirl = 0, up = 0, n = 2600, box = 22, size = 0.05, op = 0.95, seed = 0, minD = size * 30}) => {
   const pts = useMemo(() => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
     const m = new THREE.PointsMaterial({size, map: flakeTex(), transparent: true, depthWrite: false, color: '#ffffff', opacity: op, sizeAttenuation: true, alphaTest: 0.02}); const o = new THREE.Points(g, m); o.frustumCulled = false; return o; }, [n, size, op]);
   const a = pts.geometry.attributes.position as THREE.BufferAttribute, wrap = (v: number, c: number) => c + ((((v - c) % box) + box * 1.5) % box) - box / 2;
   for (let i = 0; i < n; i++) { const k = i + seed * 7919, fall = (0.7 + 0.6 * rnd(k + 3)) * (1 - 2 * up) - swirl * (1.5 + 3 * rnd(k + 8)), drift = 0.3 + 0.5 * rnd(k + 5);
     const ang = t * (0.6 + swirl * 2.5) * (0.5 + rnd(k + 9)) + k, sw = 0.35 + swirl * (2.5 + 3 * rnd(k + 4));
     const x = wrap(rnd(k) * 500 + drift * t + Math.sin(ang) * sw + swirl * 6 * t, cam.x), z = wrap(rnd(k + 2) * 500 + Math.cos(ang * 0.8) * sw, cam.z);
-    const y = cam.y - box / 2 + ((((rnd(k + 1) * 500 - fall * t) % box) + box) % box);
-    a.setXYZ(i, x, Math.max(groundY(x, z) + 0.02, y), z); }
+    let X = x, Y = cam.y - box / 2 + ((((rnd(k + 1) * 500 - fall * t) % box) + box) % box), Z = z;
+    // never right at the lens (2026-12-11 glitch scan: a flake passing the lens was a one-frame white blob): keep them >= minD away
+    const dx = X - cam.x, dy = Y - cam.y, dz = Z - cam.z, dd = Math.hypot(dx, dy, dz); if (dd < minD) { const q = minD / Math.max(0.01, dd); X = cam.x + dx * q; Y = cam.y + dy * q; Z = cam.z + dz * q; }
+    a.setXYZ(i, X, Math.max(groundY(X, Z) + 0.02, Y), Z); }
   a.needsUpdate = true; return <primitive object={pts} />;
 };
 /** snow inside the globe seen from outside (big flakes, confined to the sphere); swirl = shaken */
