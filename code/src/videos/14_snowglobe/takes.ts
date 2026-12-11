@@ -17,8 +17,8 @@ type Key = {t: number; p: V3; l: V3; fov: number; roll: number};
 const PX = POND.x, PZ = POND.z;
 export const FLIGHTS: Key[][] = [
   // a_globe "In this town, it snows every single day." - fly in low down Main St at rooftop height, Christmas lights both sides, to the big tree
-  [{t: 0.0, p: [-78, 15, 5], l: [-30, 7, 0], fov: 50, roll: 4},
-   {t: 1.2, p: [-50, 9.5, 2], l: [0, 8, 0], fov: 50, roll: 2},
+  [{t: 0.0, p: [-72, 34, 40], l: [-18, 3, 2], fov: 52, roll: 6},
+   {t: 1.2, p: [-50, 14, 8], l: [0, 7, 0], fov: 50, roll: 3},
    {t: R.a_inside + 0.3, p: [-25, 7.2, 0.6], l: [0, 9, -1], fov: 52, roll: -1}],
   // a_inside "Because our whole town is inside a snow globe." - outside: right at the glass, pull all the way back: the globe on a kid's desk
   [{t: R.a_inside, p: [6, 34, 126], l: [0, 16, 0], fov: 46, roll: -2},

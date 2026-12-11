@@ -32,7 +32,10 @@ export function groundY(x: number, z: number) {
   const r = Math.hypot(x, z); if (r < 72 || Math.hypot(x - POND.x, z - POND.z) < POND.r + 3) return 0.06;
   // the glass bottom at this radius (below 0 inside the rim): the snow banks up the inside of the glass near the rim
   const glass = r < GLOBE.R ? GLOBE.c[1] - Math.sqrt(GLOBE.R ** 2 - r * r) : 40, roll = 0.5 * Math.sin(x * 0.21 + z * 0.13) * Math.sin(z * 0.17 - x * 0.07);
-  const drift = 0.06 + sm((r - 72) / 16) * (1.6 + roll);
+  // houses near the rim stand on flattened snow (the drift fades out within 4 m of a house + its yard)
+  let near = 1e9; for (const L of snowLots()) { const ax = Math.abs(Math.sin(L.ry)) > 0.5, hw = (ax ? L.d : L.w) / 2 + 2, hd = (ax ? L.w : L.d) / 2 + 2;
+    near = Math.min(near, Math.hypot(Math.max(Math.abs(x - L.x) - hw, 0), Math.max(Math.abs(z - L.z) - hd, 0))); }
+  const drift = 0.06 + sm((r - 72) / 16) * (1.6 + roll) * sm(near / 4);
   return Math.max(drift, glass + 0.3);
 }
 /** one street lot: arm = direction of the street from the square (+x, -x, +z, -z), side = which side of it, u = distance along it */
@@ -61,6 +64,25 @@ export function snowLots(): SLot[] {
         wall: WALLS[Math.floor(r() * WALLS.length)], roof: '#2e3034', door: DOORS[Math.floor(r() * DOORS.length)], trim: 'paint:#f4f0e6', gableFront: r() < 0.5, porch: r() < 0.7,
         lit: [r() < 0.75, r() < 0.7, r() < 0.55, r() < 0.55], curtain: [r() < 0.7, r() < 0.7, r() < 0.6, r() < 0.6]}); }
   }
+  // 2026-12-11 (the user: "put many houses"): more rows behind each street, stepped back like a hillside village and offset half a lot
+  // so they show between the front houses. A lot is kept only if its footprint (+ porch, + yard, + 1.5 m) is free and inside r 80.
+  const box = (L: {x: number; z: number; ry: number; w: number; d: number}, pad: number, front: number) => { const ax = Math.abs(Math.sin(L.ry)) > 0.5;
+    const hw = (ax ? L.d : L.w) / 2 + pad, hd = (ax ? L.w : L.d) / 2 + pad, fx = ax ? -Math.sin(L.ry) : 0, fz = ax ? 0 : -Math.cos(L.ry);   // front direction (local -z)
+    return [L.x - hw + Math.min(0, fx) * front, L.x + hw + Math.max(0, fx) * front, L.z - hd + Math.min(0, fz) * front, L.z + hd + Math.max(0, fz) * front]; };
+  const hit = (a: number[], b: number[]) => a[0] < b[1] && b[0] < a[1] && a[2] < b[3] && b[2] < a[3];
+  const taken = o.map((L) => box(L, 0.6, L.kind === 'house' ? 3.2 : 2.5));
+  for (const [front, us, rows] of [[25.5, [27, 39, 51, 63, 75], 2], [39.5, [24, 36, 48, 60, 72], 3], [53.5, [27, 39, 51, 63], 4], [67, [24, 36], 5]] as [number, number[], number][])
+    for (const arm of ['px', 'nx'] as const) for (const s of [1, -1] as const) for (const u of us) {   // rows parallel to Main St fill the quadrants
+      const r = R(idx * 131 + 7 + rows * 1000); for (let q = 0; q < 4; q++) r();
+      const w = 9.0 + r() * 1.4, d = 8.6 + r() * 0.8, P = place(arm, s, u, d), off = s * (front + d / 2), sx = arm === 'px' ? 1 : arm === 'nx' ? -1 : 0, sz = 0;
+      const x = sx ? sx * u : off, z = sx ? off : sz * u, L = {x, z, ry: P.ry, w, d}, bx = box(L, 1.0, 3.0);
+      if (Math.max(...[[bx[0], bx[2]], [bx[1], bx[2]], [bx[0], bx[3]], [bx[1], bx[3]]].map(([a, b]) => Math.hypot(a, b))) > 85.5) continue;
+      if (Math.hypot(Math.max(Math.abs(x - POND.x) - w / 2 - 3, 0), Math.max(Math.abs(z - POND.z) - w / 2 - 3, 0)) < POND.r + 2) continue;
+      if (taken.some((t) => hit(t, bx))) continue;
+      taken.push(box(L, 0.6, 3.2));
+      o.push({idx: idx++, id: `r${rows}_${idx}`, arm, u, s, kind: 'house', row: 'bn', x, z, ry: P.ry, side: s, fz: 0, yard: 3.6, w, d,
+        wall: WALLS[Math.floor(r() * WALLS.length)], roof: '#2e3034', door: DOORS[Math.floor(r() * DOORS.length)], trim: 'paint:#f4f0e6', gableFront: r() < 0.5, porch: r() < 0.5,
+        lit: [r() < 0.7, r() < 0.65, r() < 0.5, r() < 0.5], curtain: [r() < 0.7, r() < 0.7, r() < 0.6, r() < 0.6]}); }
   return (_lots = o);
 }
 export const lotById = (id: string) => snowLots().find((L) => L.id === id)!;
@@ -211,9 +233,10 @@ export function snowPines(): Pine[] {
     for (const L of snowLots()) { const dx = x - L.x, dz = z - L.z, c = Math.cos(L.ry), s = Math.sin(L.ry), lx = dx * c - dz * s, lz = dx * s + dz * c;
       if (Math.abs(lx) < L.w / 2 + pad && lz > -L.d / 2 - (ST.front - ST.walk) - 0.5 && lz < L.d / 2 + pad) return false; }
     return true; };
-  for (let i = 0; i < 2600 && o.length < 320; i++) { const a = r() * 2 * PI, d = Math.sqrt(r()) * 86, x = Math.cos(a) * d, z = Math.sin(a) * d, edge = d > 62;
-    if (!edge && r() < 0.55) continue; if (!free(x, z, 1.5)) continue; if (o.some((q) => Math.hypot(q.x - x, q.z - z) < (edge ? 2.6 : 3.6))) continue;
-    o.push({x, z, h: (edge ? 9 : 6.5) + r() * (edge ? 9 : 5), s: 0.85 + r() * 0.3, ry: r() * 6}); }
+  // 2026-12-11 (more houses): fewer, shorter pines, so the rooftops read from the drone and from outside the glass
+  for (let i = 0; i < 2600 && o.length < 190; i++) { const a = r() * 2 * PI, d = Math.sqrt(r()) * 86, x = Math.cos(a) * d, z = Math.sin(a) * d, edge = d > 76;
+    if (!edge && r() < 0.7) continue; if (!free(x, z, 1.5)) continue; if (o.some((q) => Math.hypot(q.x - x, q.z - z) < (edge ? 3.4 : 4.2))) continue;
+    o.push({x, z, h: (edge ? 6.5 : 5.5) + r() * (edge ? 5.5 : 4.5), s: 0.85 + r() * 0.3, ry: r() * 6}); }
   return (_pines = o);
 }
 /** a civic building: brick/stone box, rows of lit windows, flat roof with snow + parapet, a sign over the door */
