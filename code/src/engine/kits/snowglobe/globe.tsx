@@ -316,6 +316,10 @@ export function bakeryGeo(): {bag: Bag; labels: Label[]} {
   bag.add('brick:#7a3a2a', wbox(1, 1.8, 1), hw - 1.5, h + 1.4, 2); bag.add('snow', wbox(1.1, 0.2, 1.1, 0.05), hw - 1.5, h + 2.35, 2);
   return {bag, labels};
 }
+/** Mrs. Pike's 24 (minus the path) garden gnomes: where they stand (skip 'gnomes' in SnowTown to draw them yourself) */
+export function pikeGnomes(): {x: number; z: number; ry: number; i: number}[] { const L = lotById('pike'), o: {x: number; z: number; ry: number; i: number}[] = [];
+  for (let i = 0; i < 24; i++) { const lx = -L.w / 2 + 0.6 + (i % 8) * (L.w - 1.2) / 7, lz = -L.d / 2 - 1.0 - Math.floor(i / 8) * 0.9 - (i % 2) * 0.3; if (Math.abs(lx) < 0.9) continue;
+    const p = lotW(L, lx, 0, lz); o.push({x: p[0], z: p[2], ry: L.ry + PI + Math.sin(i) * 0.4, i}); } return o; }
 function build(skip: string[]) {
   const bag = new Bag(), labels: Label[] = [], bulbs: Bulb[] = [], E = ST.end;
   // roads (two arms each side of the square), sidewalks, curbs; the ring road round the square
@@ -346,8 +350,7 @@ function build(skip: string[]) {
     if (L.kind === 'house') fence(bag, f0[0], f0[2], f1[0], f1[2], [L.w / 2 + 1.2]);
     const r = R(L.idx * 13 + 1); if (L.kind === 'house' && r() < 0.4 && L.id !== 'pike') { const p = lotW(L, (r() < 0.5 ? -1 : 1) * L.w * 0.3, 0, -L.d / 2 - 1.9); snowmanGeo(bag, p[0], p[2], L.ry + PI + (r() - 0.5), 0.75 + r() * 0.2); } }
   // Mrs. Pike's garden gnomes (glued to the lawn)
-  { const L = lotById('pike'); for (let i = 0; i < 24; i++) { const lx = -L.w / 2 + 0.6 + (i % 8) * (L.w - 1.2) / 7, lz = -L.d / 2 - 1.0 - Math.floor(i / 8) * 0.9 - (i % 2) * 0.3; if (Math.abs(lx) < 0.9) continue;
-    const p = lotW(L, lx, 0, lz); gnomeGeo(bag, p[0], p[2], L.ry + PI + Math.sin(i) * 0.4, 1.4); } }
+  if (!skip.includes('gnomes')) for (const g of pikeGnomes()) gnomeGeo(bag, g.x, g.z, g.ry, 1.4);
   // the frozen pond: ice, snow rim, a little dock
   { const ice = new THREE.CircleGeometry(POND.r, 64); ice.rotateX(-PI / 2); bag.add('ice', ice, POND.x, 0.05, POND.z);
     for (let k = 0; k < 26; k++) { const a = k / 26 * 2 * PI; bag.add('snow', mound(1.6, 0.4 + 0.2 * Math.sin(k * 3), 2.4, 90 + k), POND.x + Math.cos(a) * (POND.r + 0.4), 0.02, POND.z + Math.sin(a) * (POND.r + 0.4), -a); }
@@ -366,9 +369,9 @@ const Bulbs: React.FC<{list: Bulb[]; k?: number}> = ({list, k = 1}) => { const i
   list.forEach((b, i) => { M.makeTranslation(...b.p); o.setMatrixAt(i, M); o.setColorAt(i, C.set(b.c).multiplyScalar(2.6)); }); o.frustumCulled = false; return o; }, [list]);
   (im.material as THREE.MeshBasicMaterial).color.setScalar(k); return <primitive object={im} />; };
 /** the whole static town inside the globe (skip = lot ids drawn elsewhere; the bakery is always separate) */
-export const SnowTown: React.FC<{skip?: string[]; lights?: number}> = ({skip = [], lights = 1}) => {
+export const SnowTown: React.FC<{skip?: string[]; lights?: number; cut?: [number, number, number, number]}> = ({skip = [], lights = 1, cut}) => {
   const key = skip.join(','); const o = useMemo(() => { const {bag, labels, bulbs} = build(skip); return {meshes: meshesOf(bag, labels, snowMats()), bulbs}; }, [key]);   // eslint-disable-line
-  return <>{o.meshes.map((m, i) => <primitive key={i} object={m} />)}<Bulbs list={o.bulbs} k={lights} /><SnowGround /><Pines /><XmasTree /></>;
+  return <>{o.meshes.map((m, i) => <primitive key={i} object={m} />)}<Bulbs list={o.bulbs} k={lights} /><SnowGround /><Pines cut={cut} /><XmasTree /></>;
 };
 export const SnowGround: React.FC = () => { const m = useMemo(() => {
   const n = 200, g = new THREE.CircleGeometry(GLOBE.R - 1.2, n, 0, 2 * PI), p = g.attributes.position as THREE.BufferAttribute;
@@ -378,11 +381,12 @@ export const SnowGround: React.FC = () => { const m = useMemo(() => {
     for (let j = 0; j < q.count; j++) q.setY(j, groundY(q.getX(j), q.getZ(j)) - 0.04); rg.computeVertexNormals(); parts.push(rg); }
   const geo = mergeGeometries(parts, false)!; const mesh = new THREE.Mesh(geo, snowMats()('snow')); mesh.receiveShadow = true; return mesh; }, []);
   return <primitive object={m} />; };
-export const Pines: React.FC = () => { const g = useMemo(() => { const P = snowPines(), mat = new THREE.MeshStandardMaterial({vertexColors: true, roughness: 0.9, flatShading: true}), grp = new THREE.Group(), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), V = new THREE.Vector3();
+/** cut = [x0, x1, z0, z1]: leave out the pines in that box (the giant finger comes in there) */
+export const Pines: React.FC<{cut?: [number, number, number, number]}> = ({cut}) => { const g = useMemo(() => { const P = snowPines().filter((q) => !cut || q.x < cut[0] || q.x > cut[1] || q.z < cut[2] || q.z > cut[3]), mat = new THREE.MeshStandardMaterial({vertexColors: true, roughness: 0.9, flatShading: true}), grp = new THREE.Group(), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), V = new THREE.Vector3();
   for (let v = 0; v < 3; v++) { const list = P.filter((_, i) => i % 3 === v), im = new THREE.InstancedMesh(pineGeo(31 + v * 7), mat, list.length);
     list.forEach((q, i) => { Q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), q.ry); S.set(q.h * q.s * 0.6, q.h, q.h * q.s * 0.6); V.set(q.x, groundY(q.x, q.z) - 0.2, q.z); M.compose(V, Q, S); im.setMatrixAt(i, M); });
     im.castShadow = true; im.receiveShadow = true; im.frustumCulled = false; grp.add(im); }
-  return grp; }, []); return <primitive object={g} />; };
+  return grp; }, [cut?.join(',')]); return <primitive object={g} />; };
 /** the big Christmas tree in the square: snowy pine, coloured lights, ornaments, a gold star */
 export const XmasTree: React.FC<{h?: number}> = ({h = 14}) => { const g = useMemo(() => {
   const grp = new THREE.Group(), tree = new THREE.Mesh(pineGeo(5), new THREE.MeshStandardMaterial({vertexColors: true, roughness: 0.9, flatShading: true})); tree.scale.set(h * 0.62, h, h * 0.62); tree.castShadow = tree.receiveShadow = true; grp.add(tree);
@@ -444,8 +448,8 @@ export const Room: React.FC = () => { const g = useMemo(() => {
   return grp; }, []); return <primitive object={g} />; };
 /** one giant hand + sweater sleeve (the kid). p = wrist (world); yaw/pitch = where the fingers point; side = +1 the hand on +x, -1 on -x
  *  (palm turned toward the globe). grip 0..1 curls the fingers; point = index finger straight out (others curled). Sizes in metres. */
-export const GiantHand: React.FC<{p: V3; yaw: number; pitch: number; side: 1 | -1; grip?: number; point?: number; sleeve?: string; skin?: string; s?: number}> =
-  ({p, yaw, pitch, side, grip = 0.5, point = 0, sleeve = '#2a4a8a', skin = '#ecc4a4', s = 1}) => {
+export const GiantHand: React.FC<{p: V3; yaw: number; pitch: number; side: 1 | -1; grip?: number; point?: number; sleeve?: string; skin?: string; s?: number; roll?: number}> =
+  ({p, yaw, pitch, side, grip = 0.5, point = 0, sleeve = '#2a4a8a', skin = '#ecc4a4', s = 1, roll}) => {
   const M = useMemo(() => { const sk = new THREE.MeshStandardMaterial({color: skin, roughness: 0.55}), nail = new THREE.MeshStandardMaterial({color: '#f4d8cc', roughness: 0.35});
     const sl = new THREE.MeshStandardMaterial({color: sleeve, roughness: 0.95, bumpMap: noiseTex(256, 3, 120, 255, 900), bumpScale: 3});
     const cuff = new THREE.MeshStandardMaterial({color: new THREE.Color(sleeve).multiplyScalar(0.8), roughness: 1, bumpMap: noiseTex(256, 4, 100, 255, 1400), bumpScale: 5});
@@ -457,7 +461,7 @@ export const GiantHand: React.FC<{p: V3; yaw: number; pitch: number; side: 1 | -
   const fingers = [-33, -11, 11, 33].map((x, i) => { const pt = point > 0.5 && i === (side > 0 ? 1 : 2), c = pt ? 0.05 : 0.35 + 0.9 * grip, L = [40, 44, 41, 33][i] / 40;
     return <group key={i} position={[x * -side, 0, 40]} rotation={[c, 0, 0]}><group scale={[1, 1, L]}>{mesh(M.geo.seg, M.sk, [0, 0, 20])}</group>
       <group position={[0, 0, 40 * L]} rotation={[c * 0.9, 0, 0]}>{mesh(M.geo.tip, M.sk, [0, 0, 16])}{mesh(M.geo.nail, M.nail, [0, 11, 26])}</group></group>; });
-  return <group position={p} rotation={[pitch, yaw, -side * PI / 2, 'YXZ']} scale={s}>
+  return <group position={p} rotation={[pitch, yaw, roll ?? -side * PI / 2, 'YXZ']} scale={s}>
     {mesh(M.geo.palm, M.sk, [0, 0, 0])}{fingers}
     <group position={[side * -44, -6, -14]} rotation={[0.5 + 0.4 * grip, side * -0.55, 0]}>{mesh(M.geo.thumb, M.sk, [0, 0, 22])}</group>
     {mesh(M.geo.cuff, M.cuff, [0, 0, -58], [PI / 2, 0, 0])}{mesh(M.geo.sleeve, M.sl, [0, 0, -820], [PI / 2, 0, 0])}
@@ -475,10 +479,17 @@ function skyTex() {
   for (let i = 0; i < 5; i++) { g.beginPath(); const y0 = H * (0.08 + i * 0.07); g.moveTo(0, y0); for (let x = 0; x <= W; x += 32) g.lineTo(x, y0 + Math.sin(x / W * PI * 2 + i) * H * 0.05); g.stroke(); }
   g.filter = 'none'; const t = ctex(c); t.wrapS = THREE.RepeatWrapping; return t;
 }
-export const GlassSky: React.FC<{k?: number; hum?: number; t?: number}> = ({k = 1, hum = 0, t = 0}) => {
+export const GlassSky: React.FC<{k?: number; hum?: number; t?: number; tint?: string; open?: number}> = ({k = 1, hum = 0, t = 0, tint = '#ffffff', open = 0}) => {
   const m = useMemo(() => new THREE.MeshBasicMaterial({map: skyTex(), side: THREE.BackSide, fog: false, transparent: true, depthWrite: false}), []);
-  const fl = 1 + hum * 0.08 * Math.sin(t * 2 * PI * 9) * Math.sin(t * 2 * PI * 1.3); m.color.setScalar(fl); m.opacity = k; if (m.map) m.map.offset.x = hum * 0.004 * Math.sin(t * 2 * PI * 7);
-  return <mesh position={GLOBE.c} material={m} renderOrder={-1}><sphereGeometry args={[GLOBE.R - 0.6, 96, 64]} /></mesh>;
+  const fl = 1 + hum * 0.08 * Math.sin(t * 2 * PI * 9) * Math.sin(t * 2 * PI * 1.3); m.color.set(tint).multiplyScalar(fl); m.opacity = k; if (m.map) m.map.offset.x = hum * 0.004 * Math.sin(t * 2 * PI * 7);
+  // the ending: the glass sky opens at the top - a widening disc of warm light (the giant's room lamp pouring in)
+  const cap = useMemo(() => new THREE.MeshBasicMaterial({color: '#fff4dc', side: THREE.BackSide, fog: false, transparent: true, depthWrite: false, toneMapped: false}), []);
+  const glow = useMemo(() => { const [c, g] = cv(256, 256), gr = g.createRadialGradient(128, 128, 0, 128, 128, 128); gr.addColorStop(0, 'rgba(255,246,220,1)'); gr.addColorStop(0.55, 'rgba(255,236,200,0.75)'); gr.addColorStop(1, 'rgba(255,230,190,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 256, 256); return new THREE.MeshBasicMaterial({map: ctex(c), fog: false, transparent: true, depthWrite: false, toneMapped: false, blending: THREE.AdditiveBlending}); }, []);
+  cap.opacity = sm(open * 3) * 0.95; cap.color.setRGB(1.6, 1.5, 1.3); glow.opacity = sm(open * 2) * 0.9; const th = 0.04 + 0.5 * sm(open);
+  return <><mesh position={GLOBE.c} material={m} renderOrder={-1}><sphereGeometry args={[GLOBE.R - 0.6, 96, 64]} /></mesh>
+    {open > 0 && <><mesh position={GLOBE.c} material={cap} renderOrder={-1}><sphereGeometry args={[GLOBE.R - 0.8, 64, 16, 0, 2 * PI, 0, th]} /></mesh>
+      <mesh position={[GLOBE.c[0], GLOBE.c[1] + (GLOBE.R - 3) * Math.cos(th * 0.6), GLOBE.c[2]]} rotation={[PI / 2, 0, 0]} material={glow} renderOrder={0}><planeGeometry args={[GLOBE.R * 2.6 * Math.sin(th) + 30, GLOBE.R * 2.6 * Math.sin(th) + 30]} /></mesh></>}</>;
 };
 
 // ------------------------------------------------------------------ snowfall

@@ -19,7 +19,7 @@ export const V5 = V4 || X('v5');
 
 /** time of day / light setup per story beat (todAt): day street, golden-hour street (later beats), practical-lit workshop interior */
 /** indoor (ENGINE v1.1): daylight interior (the grocery) - day rig, calmer colour so teal/blue tiles and shelves do not clip */
-export type Tod = 'day' | 'golden' | 'workshop' | 'indoor' | 'roblox' | 'rbxsoft' | 'rbxnight' | 'rbxkitchen' | 'rbxdayin' | 'rbxday' | 'rbxhouse' | 'rbxdark' | 'rbxdusk' | 'rbxdawn' | 'rbxvoid' | 'rbxautumn' | 'rbxsky' | 'rbxsunny' | 'rbxcloud' | 'rbxmoon' | 'rbxhome' | 'rbxeve' | 'rbxfog' | 'rbxwood' | 'rbxlamp' | 'rbxsleep' | 'rbxmill' | 'rbxwalk' | 'rbxbus' | 'rbxbusin' | 'rbxfly' | 'rbxhill' | 'rbxmorn' | 'rbxsnow' | 'rbxroom';
+export type Tod = 'day' | 'golden' | 'workshop' | 'indoor' | 'roblox' | 'rbxsoft' | 'rbxnight' | 'rbxkitchen' | 'rbxdayin' | 'rbxday' | 'rbxhouse' | 'rbxdark' | 'rbxdusk' | 'rbxdawn' | 'rbxvoid' | 'rbxautumn' | 'rbxsky' | 'rbxsunny' | 'rbxcloud' | 'rbxmoon' | 'rbxhome' | 'rbxeve' | 'rbxfog' | 'rbxwood' | 'rbxlamp' | 'rbxsleep' | 'rbxmill' | 'rbxwalk' | 'rbxbus' | 'rbxbusin' | 'rbxfly' | 'rbxhill' | 'rbxmorn' | 'rbxsnow' | 'rbxroom' | 'rbxsnownight' | 'rbxsnowfar' | 'rbxoffice';
 
 /** soft 5-step toon ramp (linear filtered): deep, slightly cool core shadow -> clean white. Replaces v3 `ramp` (0.47/0.75/1.0 nearest). */
 export const LOOK_RAMP = (() => {
@@ -571,3 +571,23 @@ LOOK_SKY.rbxroom = LOOK_SKY.day; LOOK_CHAR_TINT.rbxroom = '#fff4ea'; LOOK_HALO.r
 LOOK_GRADE.rbxroom = {ky: [0.0, 0.06, 0.2, 0.46, 0.73, 0.9, 0.985], sat: [1.0, 1.05, 1.0], tintS: [0.006, 0.0], tintM: [0.004, 0.0], tintH: [-0.002, 0.004], vig: [0.24, 0.5]};
 if (LOOK_COLOUR) LOOK_COLOUR.rbxroom = {vib: [0.04, 0.08, 0.28, 0.48], hue: [0.0, 0.0, 0.0, 0.0], hue2: [0.0, 0.95]};
 (LOOK_POST as any).rbxroom = {ink: false, noise: 0.01, bloomI: 0.8, bloomT: 0.75, dof: 0};
+
+// ---- 14_snowglobe (2026-12-11) more: 'rbxsnowfar' = rbxsnow with the haze pushed far out (the giant's face / finger behind the glass
+// must read); 'rbxsnownight' = the globe town at night: cool moon key on the snow, deep blue fill, warm windows + Christmas lights carry it;
+// 'rbxoffice' = the mayor's office (a small warm room: soft warm fill, the room's own lamps do the rest).
+(LOOK_LIGHT as any).rbxsnowfar = {...(LOOK_LIGHT as any).rbxsnow};
+(LOOK_FOG as any).rbxsnowfar = {color: '#d6dee8', near: 260, far: 2600};
+LOOK_SKY.rbxsnowfar = LOOK_SKY.rbxsnow; LOOK_CHAR_TINT.rbxsnowfar = LOOK_CHAR_TINT.rbxsnow; LOOK_HALO.rbxsnowfar = LOOK_HALO.rbxsnow; LOOK_BG.rbxsnowfar = LOOK_BG.rbxsnow;
+LOOK_GRADE.rbxsnowfar = LOOK_GRADE.rbxsnow; if (LOOK_COLOUR) LOOK_COLOUR.rbxsnowfar = LOOK_COLOUR.rbxsnow; (LOOK_POST as any).rbxsnowfar = {...(LOOK_POST as any).rbxsnow};
+(LOOK_LIGHT as any).rbxsnownight = {sun: '#a8c0ff', sunI: XV('snsun', 1.35), sunOff: [-6, 10, -5] as [number, number, number],
+  skyFill: '#4a62a8', groundFill: '#2a3458', hemiI: XV('snhemi', 0.95), amb: '#5a6caa', ambI: 0.26, rim: '#9ab8ff', rimI: 0.8, bounce: '#3a4670', bounceI: 0.18, shadowRadius: 8};
+(LOOK_FOG as any).rbxsnownight = {color: '#1e2a4c', near: 40, far: 240};
+LOOK_SKY.rbxsnownight = LOOK_SKY.day; LOOK_CHAR_TINT.rbxsnownight = '#e4ebff'; LOOK_HALO.rbxsnownight = {color: '#ffd9a0', opacity: 0.0}; LOOK_BG.rbxsnownight = '#131c38';
+LOOK_GRADE.rbxsnownight = {ky: [0.0, 0.05, 0.17, 0.42, 0.7, 0.89, 0.99], sat: [1.05, 1.08, 1.0], tintS: [0.02, -0.004], tintM: [0.006, 0.0], tintH: [-0.006, 0.006], vig: [0.22, 0.5]};
+if (LOOK_COLOUR) LOOK_COLOUR.rbxsnownight = {vib: [0.0, 0.08, 0.3, 0.5], hue: [0.0, 0.0, 0.0, 0.0], hue2: [0.0, 0.95]};
+(LOOK_POST as any).rbxsnownight = {ink: false, noise: 0.012, bloomI: 0.85, bloomT: 0.7, dof: 0};
+(LOOK_LIGHT as any).rbxoffice = {sun: '#ffe6c8', sunI: XV('osun', 0.5), sunOff: [-3, 10, 6] as [number, number, number],
+  skyFill: '#f0dcc0', groundFill: '#6a4a30', hemiI: XV('ohemi', 1.1), amb: '#c8a888', ambI: 0.4, rim: '#dfe8f6', rimI: 0.5, bounce: '#8a5a3a', bounceI: 0.3, shadowRadius: 5};
+(LOOK_FOG as any).rbxoffice = {color: '#3a2c22', near: 60, far: 200};
+LOOK_SKY.rbxoffice = LOOK_SKY.day; LOOK_CHAR_TINT.rbxoffice = '#fff4ea'; LOOK_HALO.rbxoffice = {color: '#ffe0c0', opacity: 0.0}; LOOK_BG.rbxoffice = '#2a201c';
+LOOK_GRADE.rbxoffice = LOOK_GRADE.rbxroom; if (LOOK_COLOUR) LOOK_COLOUR.rbxoffice = LOOK_COLOUR.rbxroom; (LOOK_POST as any).rbxoffice = {...(LOOK_POST as any).rbxroom};

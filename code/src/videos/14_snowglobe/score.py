@@ -68,10 +68,89 @@ put(fx, rumble(R['b_rumble'] - SH0 + 0.4, 0.55), SH0)
 put(pad, padtone([45, 52], R['b_rule'] - R['b_rumble'] + 1.0, 1.0, 1.0, 400), R['b_rumble'])
 rw = [w[1] for w in WORDS if re.match(r'rumble', w[0], re.I) and w[1] > R['b_rumble']][0]
 put(fx, rumble(2.4, 0.7), rw - 0.9); put(fx, thud(0.5, 3.0), rw)
-# the rest of the story: the lullaby softly over a steady pad (placeholder until the full staging)
-lullaby(R['b_rule'], END - 0.5, 0.45, start=19)
-for k, t0 in enumerate(np.arange(R['b_rule'], END, 12.0)):
-    put(pad, padtone([[57, 64, 69], [53, 60, 65], [50, 57, 62], [52, 59, 64]][k % 4], 13.0, 2.5, 2.5, 700), t0)
+# ================================================================ the rest of the story (b_rule .. j_back)
+def W(rx, t0=0.0):   # first word matching rx at or after t0 (start time)
+    for w in WORDS:
+        if w[1] >= t0 - 0.05 and re.match(rx, w[0], re.I): return w[1]
+    return t0
+def chord(ms, t0, t1, att=1.5, rel=2.0, cut=800, level=1.0): put(pad, level * padtone(ms, t1 - t0 + rel, att, rel, cut), t0)
+def waves3(t0, hi=False, level=0.8):   # THE SIGN: three music-box notes on the three waves (E G A), the answer an octave up
+    bs = []; s0 = t0
+    for k in range(3): b0 = W(r'wave[,.\u2026]', s0); bs.append(b0); s0 = b0 + 0.2
+    for k, b0 in enumerate(bs):
+        m = [76, 79, 81][k] + (12 if hi else 0); put(mbox, tine(m, level, 2.6), b0); put(mbox, tine(m - 12, level * 0.45, 2.6), b0)
+    return bs
+# b: the rule - the rumble dies away under a low dark drone; the man floats up on one high held chord; the board: a slow lone phrase
+chord([45, 52], R['b_rule'], R['b_picked'] + 0.5, 0.5, 1.5, 350, 1.0)
+put(fx, rumble(2.2, 0.45), R['b_rule'])
+chord([69, 76, 81], W(r'snow', R['b_picked']) - 0.2, R['b_nobody'] + 0.3, 1.2, 1.6, 2200, 0.7); chord([45, 57], R['b_picked'], R['b_nobody'] + 0.3, 1.0, 1.5, 400, 0.8)
+for k, m in enumerate([76, 74, 72, 71]): put(mbox, tine(m, 0.5, 2.4), R['b_nobody'] + 0.15 + k * 0.5)
+chord([45, 52, 60], R['b_nobody'], R['c_shake'] + 0.2, 0.8, 1.2, 600, 0.8)
+# c: everybody's Shake rule - the lullaby, light and quick; it stops on "the sky looks back": a low thud and one deep held note
+lullaby(R['c_shake'], R['c_looks'] - 0.15, 0.6, start=0)
+for k, t0 in enumerate(np.arange(R['c_shake'], R['c_looks'], BEAT * 6)):
+    put(pad, 0.6 * padtone([[57, 64, 69], [53, 60, 65], [50, 57, 62], [52, 59, 64]][k % 4], BEAT * 6 + 1.5, 0.4, 1.5, 900), t0)
+put(fx, thud(0.6, 2.6), W(r'looks', R['c_looks'])); chord([33, 45], R['c_looks'], R['d_lily'] + 0.4, 0.2, 1.4, 300, 1.2)
+# d: Lily and Sam - tender: slow lullaby over a warm pad; the sign (three notes) on the three waves
+for k, (ms, t0, t1) in enumerate([([57, 60, 64], R['d_lily'], R['d_snowman']), ([53, 60, 65], R['d_snowman'], R['d_sign']), ([48, 55, 64], R['d_sign'], R['d_wave']), ([50, 57, 65], R['d_wave'], R['d_okay']), ([48, 55, 64, 72], R['d_okay'], R['e_night'])]):
+    chord(ms, t0 - 0.3, t1 + 0.4, 1.0, 1.4, 800, 0.9)
+BEAT2 = 60 / 66
+def slow(t0, t1, level, start=0):
+    t = t0; i = start
+    while t < t1:
+        m, d = TUNE[i % len(TUNE)]; put(mbox, tine(m, level, 2.4), t); t += d * BEAT2; i += 1
+slow(R['d_lily'] + 0.1, R['d_wave'] - 0.6, 0.5, start=0)
+waves3(R['d_wave'] - 0.3, False, 0.85)
+put(mbox, tine(84, 0.4, 3.0), W(r'okay', R['d_okay'])); put(mbox, tine(72, 0.4, 3.0), W(r'okay', R['d_okay']))
+# e: waving every night - sad and sparse; one lone note on "Nobody waves back"
+chord([45, 52, 57, 60], R['e_night'], R['e_kids'], 1.2, 1.2, 700, 0.9); chord([41, 48, 57, 60], R['e_kids'] - 0.2, R['f_early'] + 0.2, 0.8, 1.2, 600, 0.9)
+for k, m in enumerate([72, 71, 69, 64]): put(mbox, tine(m, 0.42, 2.6), R['e_night'] + 0.3 + k * BEAT2 * 1.5)
+put(mbox, tine(76, 0.45, 3.0), W(r'wave', R['e_night']) + 0.05)
+put(mbox, tine(69, 0.5, 3.5), W(r'Nobody', R['e_nobody']))
+# f: this morning's Shake - the rumble, a steady low pulse (no pitch moves), thuds + glass on every hit; dead silence on "I looked up"
+S2 = W(r'rumble', R['f_early']); UP = W(r'looked', R['f_up'])
+put(fx, rumble(UP - S2 + 0.2, 0.75), S2 - 0.2)
+for t0 in np.arange(S2 + 0.3, UP - 0.3, 60 / 110):
+    put(fx, thud(0.32, 0.6), t0)
+chord([33, 40, 45], S2, UP - 0.1, 0.6, 0.15, 250, 1.3)
+for w0, lv in [(W(r'slid', R['f_bakery']), 0.8), (W(r'flying', R['f_gnomes']), 0.5), (W(r'screamed', R['f_doors']), 0.5), (W(r'tilted', R['f_ran']), 0.9), (W(r'sideways', R['f_side']), 1.0)]:
+    put(fx, thud(lv, 2.0), w0)
+    for k in range(8): put(fx, clink(0.22 * rng.uniform(0.4, 1)), w0 + rng.uniform(0, 0.9))
+# g: the face and the finger - awe: one deep wide chord on "a face", the town's tune comes back slow and gentle with the finger
+F0 = W(r'face', R['g_face'])
+chord([33, 45, 52, 57, 64], F0 - 0.4, R['g_smile'], 0.8, 1.2, 1200, 1.2)
+chord([36, 48, 55, 64, 67], W(r'smiling', R['g_smile']) - 0.3, R['g_finger'] + 0.4, 0.8, 1.5, 1400, 1.1)
+for k, (ms, t0, t1) in enumerate([([41, 53, 60, 65, 69], R['g_finger'], R['g_tip']), ([36, 48, 55, 64], R['g_tip'], R['g_sam']), ([43, 50, 59, 62], R['g_sam'], R['g_name']), ([45, 57, 64, 69, 72], R['g_name'] - 0.1, R['h_gone'] + 0.2)]):
+    chord(ms, t0 - 0.3, t1 + 0.3, 1.0, 1.5, 1100, 1.0)
+slow(R['g_finger'] + 0.4, R['g_sam'] + 1.0, 0.5, start=19)
+waves3(R['g_sam'] + 1.5, False, 0.85)
+put(mbox, tine(81, 0.7, 4.0), W(r'Sam\.', R['g_name'])); put(mbox, tine(69, 0.45, 4.0), W(r'Sam\.', R['g_name']))
+# h: the truth - warm: F C G Am under the lullaby; darker for the grown-ups hiding
+for k, (ms, t0, t1) in enumerate([([41, 53, 60, 65], R['h_gone'], R['h_play']), ([48, 55, 64, 67], R['h_play'], R['h_adults']), ([45, 52, 57, 60], R['h_adults'], R['i_run'])]):
+    chord(ms, t0 - 0.2, t1 + 0.3, 0.9, 1.2, 1000, 1.0)
+lullaby(R['h_gone'] + 0.2, R['h_adults'] - 0.2, 0.42, start=0)
+# i: Lily takes Max's place - a heartbeat while she runs, the sign on her waves, held tension as the finger turns, then light: the sky opens
+for t0 in np.arange(R['i_run'] + 0.1, R['i_wave'], 60 / 96):
+    put(fx, thud(0.42, 0.5), t0); put(fx, thud(0.22, 0.4), t0 + 0.22)
+chord([45, 52, 57], R['i_run'], R['i_wave'] + 0.2, 0.6, 1.0, 500, 1.0)
+chord([48, 55, 64, 67], R['i_wave'] - 0.2, R['i_stop'] + 0.3, 0.8, 1.0, 900, 0.9)
+waves3(R['i_wave'], False, 0.9)
+chord([40, 47, 52, 59], R['i_stop'], R['i_last'] + 0.3, 1.0, 1.2, 700, 1.0)
+chord([45, 52, 57, 60, 64], R['i_last'], R['i_up'] + 0.3, 1.0, 1.4, 800, 1.0)
+for k, m in enumerate([76, 74, 72, 71, 69]): put(mbox, tine(m, 0.42, 2.6), R['i_last'] + 0.6 + k * 0.62)
+OP = W(r'opened', R['i_up'])
+chord([45, 57, 61, 64, 69, 73], OP - 0.6, R['j_say'] + 0.6, 1.6, 2.0, 2600, 1.2)   # A major: the light pouring in
+for k in range(14): put(mbox, tine([81, 85, 88, 93][k % 4], 0.3 * (0.6 + 0.4 * rng.uniform()), 2.0), OP + 0.4 + k * 0.17)
+# j: the ending - the town's tune once more; the sign on Max's waves; the sky answers an octave up; ring out on A major
+chord([45, 52, 57, 60], R['j_say'], R['j_max'], 1.2, 1.4, 700, 0.9)
+slow(R['j_say'] + 0.3, R['j_max'] + 4.2, 0.45, start=0)
+for k, (ms, t0, t1) in enumerate([([41, 53, 60, 65], R['j_max'], R['j_max'] + 2.4), ([48, 55, 64, 67], R['j_max'] + 2.4, R['j_max'] + 4.8), ([43, 50, 59, 62], R['j_max'] + 4.8, R['j_back'])]):
+    chord(ms, t0 - 0.2, t1 + 0.3, 1.0, 1.2, 1000, 1.0)
+waves3(R['j_max'] + 4.0, False, 0.85)
+JB = W(r'waves', R['j_back'])
+for k, m in enumerate([88, 91, 93]): put(mbox, tine(m, 0.7, 3.2), JB + k * 0.55); put(mbox, tine(m - 12, 0.35, 3.2), JB + k * 0.55)
+chord([33, 45, 52, 57, 61, 64, 69], R['j_back'] - 0.2, END + 0.05, 1.2, 2.5, 1800, 1.2)
+put(mbox, tine(57, 0.5, 5.0), END - 2.6); put(mbox, tine(69, 0.5, 5.0), END - 2.6); put(mbox, tine(73, 0.45, 5.0), END - 2.6); put(mbox, tine(76, 0.45, 5.0), END - 2.6)
 
 mix = 0.55 * mbox + 0.35 * pad + 0.9 * fx
 # room: a short dark reverb (exponential noise tail convolution, no modulation)
