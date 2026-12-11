@@ -60,15 +60,17 @@ export const lilyRun = (t: number) => { const u = Math.min(1, Math.max(0, (t - R
 export const SQ0: V3 = [21, 0.1, 1.5], SQL: V3 = [1.5, 0.1, 6.6];
 export const lilySq = (t: number) => { const u = Math.min(1, Math.max(0, (t - R.i_run - 0.2) / 3.9)), e = u < 0.85 ? u / 0.85 * 0.93 : 0.93 + 0.07 * sm((u - 0.85) / 0.15); return L3(SQ0, SQL, e); };
 /** the giant finger (inside the globe): tip (centre of the tip end), yaw (0 = pointing +z), pitch (+ = down). The hand is outside the glass. */
-const TIP0: V3 = [64, 74, MAXG.z], TIP1: V3 = [MAXG.x + 6.5, 12.5, MAXG.z], TIP2: V3 = [SQL[0] + 4.2, 13.4, SQL[2] + 2.4];
-const UP2: V3 = [SQL[0] + 5, 96, SQL[2] + 3];
+const TIP0: V3 = [64, 74, MAXG.z], TIP1: V3 = [MAXG.x + 6.5, 12.5, MAXG.z];
+/** the turn toward Lily (tip, yaw, pitch) and the lift into the sky (tip) - tuned with the fist-clearance probe so the hand stays outside the glass */
+const OX = -Math.sin(-2.2), OZ = -Math.cos(-2.2);   // from Lily back toward the hand
+export const FP = {tip2: [SQL[0] + OX * 26, 24, SQL[2] + OZ * 26] as V3, yaw2: -2.2, p2: 0.3, up2: [SQL[0] + OX * 41, 69, SQL[2] + OZ * 41] as V3, pu: 0.15};   // clearance >= 8.9 m
 export function fingerAt(t: number): {tip: V3; yaw: number; pitch: number; k: number} {
   const down = sm((t - (R.g_finger + 0.15)) / (R.g_toward + 1.2 - R.g_finger - 0.15)), turn = sm((t - (wordAt(/^turned/, R.i_stop) - 0.15)) / (wordAt(/^me\./, R.i_stop) + 0.4 - wordAt(/^turned/, R.i_stop)));
   const up = sm((t - (wordAt(/^opened/, R.i_up) - 0.5)) / 2.6), breathe = 0.35 * Math.sin(t * 1.1);
   let tip = L3(TIP0, TIP1, down), yaw = -Math.PI / 2 - 0.08 * (1 - down), pitch = 1.0 + (0.25 - 1.0) * down;
-  if (turn > 0) { tip = L3(tip, TIP2, turn); yaw = yaw + (-2.0 - yaw) * turn; pitch = pitch + (0.3 - pitch) * turn; tip = [tip[0], tip[1] + 4 * Math.sin(turn * Math.PI), tip[2]]; }
+  if (turn > 0) { tip = L3(tip, FP.tip2, turn); yaw = yaw + (FP.yaw2 - yaw) * turn; pitch = pitch + (FP.p2 - pitch) * turn; tip = [tip[0], tip[1] + 4 * Math.sin(turn * Math.PI), tip[2]]; }
   const lift = sm((t - R.i_last - 0.6) / 3.6) * 7; tip = [tip[0], tip[1] + lift * (1 - up), tip[2]];
-  if (up > 0) { tip = L3(tip, UP2, up * up); pitch = pitch * (1 - up); }
+  if (up > 0) { tip = L3(tip, FP.up2, up * up); pitch = pitch + (FP.pu - pitch) * up; }
   tip = [tip[0], tip[1] + breathe * down, tip[2]];
   return {tip, yaw, pitch, k: down};
 }

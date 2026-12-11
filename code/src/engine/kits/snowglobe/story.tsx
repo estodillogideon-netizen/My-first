@@ -23,10 +23,10 @@ export const KID = registerLook('giant_kid_sg', {body: 'boy', skin: '#f0c4a4', f
   top: {kind: 'sweater', col: '#3a5a9a', col2: '#e8e0d0', col3: '#2a4a8a'}, pants: {col: '#34405a', weave: 'denim'}, shoes: {col: '#3a3a3a'}});
 /** S = scale; at = where he is (x, z); head = head centre height (world). He faces +z (the globe is in front of him). */
 export const GIANT = {S: 700, at: [0, 0, -430] as V3, head: 140};
-export const GiantKid: React.FC<{t: number; expr?: RExpr; look?: number; nod?: number; tilt?: number; talk?: number; x?: number; z?: number; head?: number}> =
-  ({t, expr = 'smile', look = 0, nod = 0, tilt = 0, talk = 0, x = GIANT.at[0], z = GIANT.at[2], head = GIANT.head}) =>
+export const GiantKid: React.FC<{t: number; expr?: RExpr; look?: number; nod?: number; tilt?: number; talk?: number; x?: number; z?: number; head?: number; blink?: boolean}> =
+  ({t, expr = 'smile', look = 0, nod = 0, tilt = 0, talk = 0, x = GIANT.at[0], z = GIANT.at[2], head = GIANT.head, blink = true}) =>
   <group position={[x, head - 1.304 * GIANT.S, z]} scale={GIANT.S}>
-    <Roblox c={{who: KID, p: [0, 0, 0], ry: 0, t, expr, look, nod, tilt, talk, blink: true, idle: 0.35}} /></group>;
+    <Roblox c={{who: KID, p: [0, 0, 0], ry: 0, t, expr, look, nod, tilt, talk, blink, idle: 0.35}} /></group>;
 
 // ------------------------------------------------------------------ the giant's pointing finger
 const C1 = 0.05, C2 = 0.045, L1 = 44, TIPZ = 33;   // GiantHand (point = 1): index knuckle curl, tip curl, first segment length, tip length

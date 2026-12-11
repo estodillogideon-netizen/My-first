@@ -131,7 +131,7 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
       return inside(<>{Array.from({length: n}, (_, i) => { const a = i / n * 2 * PI + 0.4, x = Q.SCHOOLYARD.x + Math.sin(a) * 1.15, z = Q.SCHOOLYARD.z + Math.cos(a) * 1.15, ry = a + PI;
         const teller = i === 0; return <Roblox key={i} c={{who: KIDS[(i * 3) % KIDS.length], p: [x, 0.06, z], ry, t: t + i, blink: true, expr: teller ? 'wow' : (sky > 0.5 ? 'scared' : 'worried'),
           nod: -0.6 * (teller ? up : sky), look: 0.2 * Math.sin(t + i), hands: teller ? {r: [x + Math.sin(ry) * 0.25 - Math.cos(ry) * 0.2, 1.6 + 0.4 * up, z + Math.cos(ry) * 0.25 + Math.sin(ry) * 0.2], k: up, space: 'world'} : undefined}} />; })}</>); }
-    case 'c_looks': return <><GiantKid t={t} expr="neutral" nod={0.25} look={0.15 * (1 - Q.sm((t - R.c_looks - 0.2) / 0.8))} />{inside(null, [0, 0], undefined, 0, {sky: 0.84})}</>;
+    case 'c_looks': return <><GiantKid t={t} z={-330} head={300} expr="neutral" nod={0.55} look={0.15 * (1 - Q.sm((t - R.c_looks - 0.2) / 0.8))} />{inside(null, [0, 0], undefined, 0, {sky: 0.84})}</>;
     // ---------------------------------------------------------------- d: Lily and Sam
     case 'd_lily': return inside(<><Roblox c={{who: LILY, p: [Q.YARD.x, 0.06, Q.YARD.z], ry: 0.05, t, expr: 'smile', blink: true, look: 0.05 * Math.sin(t)}} />
       <Walkers t={t} n={5} along="x" a0={-70} a1={-20} lanes={[5.5]} seed={51} /></>);
@@ -182,14 +182,14 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
         talk: n === 'g_name' ? 0.35 * Q.sm((t - Q.wordAt(/^Sam\./, R.g_name)) / 0.12) * (1 - Q.sm((t - Q.wordAt(/^Sam\./, R.g_name) - 0.4) / 0.15)) : 0}} />,
         n === 'g_name' ? [0, 0] : tn, here, n === 'g_name' ? 0 : 1, n === 'g_name' ? {cut: CUT, sky: 0.55} : {}); }
     // ---------------------------------------------------------------- g: the face and the finger
-    case 'g_face': return <><GiantKid t={t} expr="neutral" nod={0.3} look={0.1} />
+    case 'g_face': return <><GiantKid t={t} z={-330} head={300} expr="neutral" nod={0.6} look={0.1} blink={false} />
       {([-1, 1] as const).map((sd) => <GiantHand key={sd} side={sd} p={[sd * 118, 24, -30]} yaw={-sd * 0.3} pitch={-0.15} grip={1} sleeve="#3a5a9a" />)}
-      {inside(<Roblox c={{who: LILY, p: [Q.LILYP.x, 0.06, Q.LILYP.z], ry: 0.95, t, expr: 'wow', nod: -0.75, blink: true}} />, tn, here, 0.4, {sky: 0.62})}</>;
+      {inside(<Roblox c={{who: LILY, p: [Q.LILYP.x, 0.06, Q.LILYP.z], ry: Math.atan2(-Q.LILYP.x, -330 - Q.LILYP.z), t, expr: 'wow', nod: -0.75, blink: true}} />, tn, here, 0.4, {sky: 0.62})}</>;
     case 'g_kid': { const rz = Q.tiltNow(t)[1], c = Math.cos(rz), sn = Math.sin(rz), hp = (sd: number): V3 => { const x = sd * 118, y = 24 - 25; return [x * c - y * sn, 25 + x * sn + y * c, -30]; };
       return <><Room /><WholeGlobe t={t} swirl={0.4} o={{dx: 0, dy: 0, rz, rx: 0}} /><GiantKid t={t} expr="neutral" nod={0.32} look={0.05 * Math.sin(t)} />
         {([-1, 1] as const).map((sd) => <GiantHand key={sd} side={sd} p={hp(sd)} yaw={-sd * 0.3} pitch={-0.15 + 0} roll={-sd * PI / 2 + rz} grip={1} sleeve="#3a5a9a" />)}</>; }
     case 'g_smile': { const k = Q.sm((t - Q.wordAt(/^smiling/, R.g_smile) + 0.25) / 0.3);
-      return <><GiantKid t={t} expr={k > 0.5 ? 'grin' : 'neutral'} nod={0.32} />{inside(null, tn, here, 0, {sky: 0.4})}</>; }
+      return <><GiantKid t={t} z={-330} head={300} expr={k > 0.5 ? 'grin' : 'neutral'} nod={0.6} />{inside(null, tn, here, 0, {sky: 0.4})}</>; }
     case 'g_finger': case 'g_toward': return inside(<><FingerHand t={t} />
       <Roblox c={{who: MAX_NOHAT, p: [Q.MAXG.x, 0.06, Q.MAXG.z], ry: PI / 2 - 0.15, t, expr: n === 'g_toward' ? 'scared' : 'wow', nod: -0.7, blink: true}} /></>, [0, 0], undefined, 0, {cut: CUT, sky: 0.55});
     case 'g_tip': return inside(<><FingerHand t={t} /><Riders t={t} mode="wave" /></>, [0, 0], undefined, 0, {cut: CUT, sky: 0.55});
