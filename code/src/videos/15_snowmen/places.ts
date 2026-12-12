@@ -26,7 +26,7 @@ export const T_TURN = wordAt(/^turned/, R.a_turn) - 0.1, T_WALK = wordAt(/^walke
 const HOP_V = 2.3;
 /** the hop path to the front door: spot -> in front of the path -> up the porch -> through the door, 1.2 m inside */
 export const doorPath = (g: Guard): V3[] => { const L = g.L, out = -L.d / 2, steps = L.porch ? 2.4 : 0.6;
-  return [g.spot, [...lotW(L, 0, 0.16, out - steps - 0.9)] as V3, [...lotW(L, 0, 0.5, out - 0.35)] as V3, [...lotW(L, 0, 0.5, out + 1.3)] as V3]; };
+  return [g.spot, [...lotW(L, 0, 0.07, out - steps - 0.9)] as V3, [...lotW(L, 0, 0.5, out - 0.35)] as V3, [...lotW(L, 0, 0.5, out + 1.3)] as V3]; };
 const plen = (P: V3[]) => P.slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - P[i][0], p[2] - P[i][2]), 0);
 const along = (P: V3[], d: number): {p: V3; dir: number} => { for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i], l = Math.hypot(b[0] - a[0], b[2] - a[2]);
   if (d <= l || i === P.length - 1) { const u = Math.min(1, d / Math.max(1e-6, l)); return {p: L3(a, b, u), dir: Math.atan2(b[0] - a[0], b[2] - a[2])}; } d -= l; } return {p: P[0], dir: 0}; };

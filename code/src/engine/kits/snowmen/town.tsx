@@ -25,8 +25,9 @@ const rnd = (i: number) => { const x = Math.sin(i * 91.7 + 17.3) * 43758.5453; r
 
 // ------------------------------------------------------------------ layout
 export const HL = {road: 4.5, walk: 6.5, front: 13, x0: -150, x1: 150, step: 13, back: 44, backRoad: 4};
-/** snow surface heights: road 0.04, sidewalk 0.12, yards 0.16 */
-export const groundY = (x: number, z: number) => { const a = Math.abs(z); return a < HL.road ? 0.04 : a < HL.walk ? 0.12 : 0.16; void x; };
+/** snow surface heights: road 0.04, sidewalk 0.12, yards 0.055 (snow slab; shoveled paths 0.07 sit just above it) */
+export const YARD_Y = 0.055;
+export const groundY = (x: number, z: number) => { const a = Math.abs(z); return a < HL.road ? 0.04 : a < HL.walk ? 0.12 : YARD_Y; void x; };
 export type HLot = Lot & {id: string; kind: 'house' | 'bakery' | 'hall' | 'school'; fence: boolean; drive: 1 | -1; car: string | null; smoke: boolean};
 const WALLS = ['#7a2e2a', '#2f4560', '#d9cfb8', '#5f7464', '#8a8f94', '#c4a45a', '#efe9dc', '#4a5560', '#9a6a4a', '#6e4a5e', '#a8b4b8', '#b0563e', '#3e5a52'];
 const DOORS = ['#8a1f1c', '#1f3a2a', '#1c2a44', '#5a3a24', '#2a2a2e', '#6a2a3a'];
@@ -62,7 +63,7 @@ export { lotW, winSlots };
 /** a front door: world point on the door line (local z = -d/2), and the step in front of it */
 export const doorAt = (L: HLot, out = 0): V3 => lotW(L, 0, L.porch ? 0.5 : 0.5, -L.d / 2 - out);
 /** the front-yard spot where the family's snowman stands (local: left or right of the path, `yard` metres out) */
-export const snowmanSpot = (L: HLot, k = 0.55, side = 1): V3 => { const p = lotW(L, side * Math.min(3.2, L.w * 0.3), 0.16, -L.d / 2 - L.yard * k); return [p[0], 0.16, p[2]]; };
+export const snowmanSpot = (L: HLot, k = 0.55, side = 1): V3 => { const p = lotW(L, side * Math.min(3.2, L.w * 0.3), YARD_Y, -L.d / 2 - L.yard * k); return [p[0], YARD_Y, p[2]]; };
 /** where a person stands in an upstairs window slot (2 = left, 3 = right, from outside), looking out */
 export const windowStand = (L: HLot, slot: number, inset = 0.5): {p: V3; ry: number} => { const s = winSlots(L.w)[slot], floor = slot < 2 ? 0.5 : 3.5;
   return {p: lotW(L, s.lx, floor, -L.d / 2 + 0.14 + inset), ry: L.ry + PI}; };
@@ -179,7 +180,10 @@ function build() {
   bag.add('slushX', wbox(HL.x1 - HL.x0 + 60, 0.04, HL.road * 2), 0, 0.02, 0);
   for (const s of [-1, 1]) { bag.add('curb', wbox(HL.x1 - HL.x0 + 60, 0.16, 0.2), 0, 0.07, s * (HL.road + 0.1)); bag.add('walk', wbox(HL.x1 - HL.x0 + 60, 0.1, HL.walk - HL.road - 0.2), 0, 0.07, s * (HL.road + 0.2 + (HL.walk - HL.road - 0.2) / 2));
     bag.add('slushX', wbox(HL.x1 - HL.x0 + 60, 0.04, HL.backRoad * 2), 0, 0.02, s * HL.back);
-    for (const e of [-1, 1]) bag.add('walk', wbox(HL.x1 - HL.x0 + 60, 0.1, 1.2), 0, 0.07, s * HL.back + e * (HL.backRoad + 0.6)); }
+    for (const e of [-1, 1]) bag.add('walk', wbox(HL.x1 - HL.x0 + 60, 0.1, 1.2), 0, 0.07, s * HL.back + e * (HL.backRoad + 0.6));
+    // the yard snow (a slab: top at YARD_Y) between the sidewalk and the back street, and beyond the back street
+    const a0 = HL.walk, a1 = HL.back - HL.backRoad - 1.2, b0 = HL.back + HL.backRoad + 1.2; bag.add('snow', wbox(HL.x1 - HL.x0 + 60, YARD_Y, a1 - a0), 0, YARD_Y / 2, s * (a0 + a1) / 2);
+    bag.add('snow', wbox(HL.x1 - HL.x0 + 60, YARD_Y, 140), 0, YARD_Y / 2, s * (b0 + 70)); }
   // houses + the per-house dressing
   for (const H of L) { house(bag, H); const hw = H.w / 2, hd = H.d / 2, top = 6.5, r = R(H.idx * 17 + 3), cs = Math.cos(H.ry), sn = Math.sin(H.ry);
     const W = (lx: number, y: number, lz: number) => lotW(H, lx, y, lz), put = (k: string, g: THREE.BufferGeometry, lx: number, y: number, lz: number, ry = 0) => { const p = W(lx, y, lz); bag.add(k, g, p[0], p[1], p[2], H.ry + ry); };
@@ -194,7 +198,7 @@ function build() {
     if (H.row !== 'mn' && H.row !== 'ms') continue;
     // yard: shoveled path is drawn by house(); driveway, fence, mailbox, a tree, a parked car
     const dx = H.drive * (hw + 1.6), roadZ = H.side * HL.walk, fzz = H.fz;
-    { const len = Math.abs(fzz - roadZ) + 1.2, mz = (fzz + roadZ) / 2; bag.add('drive', wbox(3.0, 0.05, len), H.x + dx, 0.15, mz); bag.add('drive', wbox(3.0, 0.05, HL.walk - HL.road), H.x + dx, 0.125, H.side * (HL.road + (HL.walk - HL.road) / 2)); }
+    { const len = Math.abs(fzz - roadZ) + 1.2, mz = (fzz + roadZ) / 2; bag.add('drive', wbox(3.0, 0.05, len), H.x + dx, 0.05, mz); bag.add('drive', wbox(3.0, 0.05, HL.walk - HL.road), H.x + dx, 0.125, H.side * (HL.road + (HL.walk - HL.road) / 2)); }
     if (H.fence && (!NO_TREE.has(H.id) || H.id === 'mia')) picket(bag, H.x - HL.step / 2 + 0.25, H.x + HL.step / 2 - 0.25, H.side * (HL.walk + 0.25), [H.x, H.x + dx, H.x + dx + 0.9, H.x + dx - 0.9]);
     mailbox(bag, H.x + dx + H.drive * -1.9, H.side * (HL.walk - 0.35), H.ry + PI / 2);
     if (r() < 0.55 && !NO_TREE.has(H.id)) bareTree(bag, H.x - H.drive * (hw + 1.3), H.side * (HL.walk + 1.6 + r() * 1.5), 1.1 + r() * 0.5, H.idx + 200);
@@ -237,7 +241,7 @@ export const SnowCars: React.FC = () => { const o = useMemo(() => { const g = ne
     add(wbox(1.9, 0.85, 4.3, 0.22), body, 0, 0.72, 0); add(wbox(1.75, 0.7, 2.3, 0.2), body, 0, 1.45, 0.15); add(wbox(1.78, 0.5, 2.0), glass, 0, 1.45, 0.15);
     add(wbox(1.7, 0.16, 2.2, 0.08), m('snow'), 0, 1.86, 0.15); add(wbox(1.8, 0.12, 1.2, 0.06), m('snow'), 0, 1.2, -1.5); add(wbox(1.8, 0.1, 0.9, 0.05), m('snow'), 0, 1.2, 1.7);
     for (const sx of [-0.85, 0.85]) for (const sz of [-1.35, 1.35]) { const w = new THREE.CylinderGeometry(0.38, 0.38, 0.28, 16); w.rotateZ(PI / 2); add(w, new THREE.MeshStandardMaterial({color: '#151517', roughness: 0.8}), sx, 0.4, sz); }
-    car.position.set(x, 0.15, z); car.rotation.y = L.side > 0 ? 0 : PI; g.add(car); }
+    car.position.set(x, 0.075, z); car.rotation.y = L.side > 0 ? 0 : PI; g.add(car); }
   return g; }, []); return <primitive object={o} />; };
 /** snowy pines: a forest band behind the back streets + a few in the yards; far mountains */
 function pineGeo(seed: number) {

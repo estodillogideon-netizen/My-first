@@ -12,6 +12,7 @@ import {FOLK} from './cast';
 import {SHOT_REAL as R} from './timeline';
 import {ENV, SHP} from './lips';
 import * as Q from './places';
+import {YARD_Y as Y0} from '../../engine/kits/snowmen/town';
 
 export const AUDIO: {voice: string | null; bed: string | null} = {voice: 'snowmen/voice_v1.wav', bed: null};
 export const useSetData = () => null;
@@ -43,24 +44,24 @@ const BUILD: [string, number][] = [['S-52', 0], ['S-65', 1], ['S-78', 2]];
 const Builders: React.FC<{t: number}> = ({t}) => { const u = t - R.b_build, o: React.ReactNode[] = [];
   BUILD.forEach(([id, mode], k) => { const g = Q.guardOf(id), L = g.L, sp = g.spot, sd = g.side;
     if (mode === 0) {   // a kid rolls the bottom ball toward the spot
-      const d = Math.min(3.6, 0.85 * u + 0.4), dir = PI / 2, bp: V3 = [sp[0] - (3.6 - d), 0.16, sp[2] - L.side * 0.9], r = 0.3 + d * 0.055;
+      const d = Math.min(3.6, 0.85 * u + 0.4), dir = PI / 2, bp: V3 = [sp[0] - (3.6 - d), Y0, sp[2] - L.side * 0.9], r = 0.3 + d * 0.055;
       o.push(<SnowBall key={'b' + k} p={bp} r={r} dir={dir} roll={d} seed={L.idx} />);
-      const kp: V3 = [bp[0] - Math.sin(dir) * (r + 0.55), 0.16, bp[2]];
+      const kp: V3 = [bp[0] - Math.sin(dir) * (r + 0.55), Y0, bp[2]];
       o.push(<Roblox key={'k' + k} c={{who: FOLK[(k * 5 + 2) % FOLK.length], p: kp, ry: dir, t, walk: d / 0.45, stepLen: 0.45, stride: 1, lean: 0.35, expr: 'grin', blink: true,
-        hands: {l: [bp[0] - Math.sin(dir) * r * 0.75 + Math.cos(dir) * 0.22, 0.16 + r * 1.1, bp[2] - Math.sin(dir) * 0.22], r: [bp[0] - Math.sin(dir) * r * 0.75 - Math.cos(dir) * 0.22, 0.16 + r * 1.1, bp[2] + Math.sin(dir) * 0.22], k: 1, space: 'world'}}} />);
+        hands: {l: [bp[0] - Math.sin(dir) * r * 0.75 + Math.cos(dir) * 0.22, Y0 + r * 1.1, bp[2] - Math.sin(dir) * 0.22], r: [bp[0] - Math.sin(dir) * r * 0.75 - Math.cos(dir) * 0.22, Y0 + r * 1.1, bp[2] + Math.sin(dir) * 0.22], k: 1, space: 'world'}}} />);
     } else if (mode === 1) {   // dad lifts the middle ball onto the bottom one
-      const lift = Q.sm((u - 0.6) / 1.4), mp: V3 = [sp[0] + 0.9 * (1 - lift), 0.16 + 0.5 * (1 - lift) + lift * 0.92 * g.s, sp[2]];
+      const lift = Q.sm((u - 0.6) / 1.4), mp: V3 = [sp[0] + 0.9 * (1 - lift), Y0 + 0.5 * (1 - lift) + lift * 0.92 * g.s, sp[2]];
       o.push(<Snowman key={'s' + k} c={{p: sp, ry: L.ry + PI, s: g.s, kind: 'classic', seed: g.seed, parts: 1, t}} />);
-      o.push(<SnowBall key={'m' + k} p={[mp[0], mp[1] - 0.16 * (1 - lift), mp[2]]} r={0.32 * g.s} seed={L.idx + 3} />);
-      const hp: V3 = [mp[0] + 0.55, 0.16, mp[2] + 0.35 * sd];
+      o.push(<SnowBall key={'m' + k} p={[mp[0], mp[1] - Y0 * (1 - lift), mp[2]]} r={0.32 * g.s} seed={L.idx + 3} />);
+      const hp: V3 = [mp[0] + 0.55, Y0, mp[2] + 0.35 * sd];
       o.push(<Roblox key={'d' + k} c={{who: FOLK[(k * 7) % FOLK.length], p: hp, ry: -PI / 2, t, expr: 'smile', lean: 0.25 * (1 - lift), blink: true,
         hands: {l: [mp[0] + 0.12, mp[1] + 0.3, mp[2] - 0.25], r: [mp[0] + 0.12, mp[1] + 0.3, mp[2] + 0.25], k: 1, space: 'world'}}} />);
     } else {   // finished: a girl presses on the carrot nose, her mom watches
       o.push(<Snowman key={'s' + k} c={{p: sp, ry: L.ry + PI, s: g.s, kind: 'classic', seed: g.seed, scarf: g.scarf, hat: g.hat, hatCol: g.hatCol, t, nose: u > 1.6}} />);
-      const gp: V3 = [sp[0] + 0.15, 0.16, sp[2] - sd * 0.85 * -1];
-      o.push(<Roblox key={'g' + k} c={{who: FOLK[3], p: [sp[0] + 0.1, 0.16, sp[2] + sd * 0.95], ry: sd > 0 ? PI : 0, t, expr: 'grin', blink: true, nod: -0.2,
-        hands: u < 1.6 ? {r: [sp[0], 0.16 + 1.55 * g.s, sp[2] + sd * 0.35], k: 1, space: 'world'} : undefined, wave: u > 2.0 ? 0.6 : 0, waveT: t}} />);
-      void gp; o.push(<Roblox key={'w' + k} c={{who: FOLK[1], p: [sp[0] + 1.9, 0.16, sp[2] + sd * 1.4], ry: sd > 0 ? PI + 0.7 : -0.7, t, expr: 'smile', blink: true}} />);
+      const gp: V3 = [sp[0] + 0.15, Y0, sp[2] - sd * 0.85 * -1];
+      o.push(<Roblox key={'g' + k} c={{who: FOLK[3], p: [sp[0] + 0.1, Y0, sp[2] + sd * 0.95], ry: sd > 0 ? PI : 0, t, expr: 'grin', blink: true, nod: -0.2,
+        hands: u < 1.6 ? {r: [sp[0], Y0 + 1.55 * g.s, sp[2] + sd * 0.35], k: 1, space: 'world'} : undefined, wave: u > 2.0 ? 0.6 : 0, waveT: t}} />);
+      void gp; o.push(<Roblox key={'w' + k} c={{who: FOLK[1], p: [sp[0] + 1.9, Y0, sp[2] + sd * 1.4], ry: sd > 0 ? PI + 0.7 : -0.7, t, expr: 'smile', blink: true}} />);
     } });
   return <>{o}</>; };
 
