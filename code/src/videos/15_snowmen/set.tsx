@@ -196,7 +196,7 @@ export const SetBefore: React.FC<P> = ({f, cam, tod}) => {
         <SlushPile p={[PS[0] - 1.35, Y0, PS[2] + 0.35]} ry={0.7} scarf="#a83a2a" />
         {n === 'i_new' && <><Roblox c={{who: MOM, p: mp, ry: face(mp, PS) + 0.5, t, expr: 'grin', blink: true, hands: {r: [PS[0] + 0.65, 1.6, PS[2] - 0.2], k: 1, space: 'world'}}} />
           <Roblox c={{who: LEO, p: lp, ry: face(lp, PS), t, expr: 'scared', nod: -0.45, blink: true}} /></>}
-        {night && <><LeoRoom lamp={1} /><Roblox c={{who: LEO_PJ, p: LEOWIN.p, ry: LEOWIN.ry, t, expr: n === 'j_ugly' ? 'worried' : 'scared', blink: true, nod: 0.35, ...(n === 'j_ugly' ? talkOf(t) : {})}} /></>}</>; }
+        {night && <><LeoRoom lamp={1} />{n === 'j_ugly' && <pointLight position={[LEOWIN.p[0] - 0.3, 4.6, LEOWIN.p[2] - 0.4]} intensity={0.8} distance={2.6} decay={2} color="#d8e0ff" />}<Roblox c={{who: LEO_PJ, p: n === 'j_ugly' ? [LEOWIN.p[0] - 0.3, LEOWIN.p[1], LEOWIN.p[2]] : LEOWIN.p, ry: LEOWIN.ry, t, expr: n === 'j_ugly' ? 'worried' : 'scared', blink: true, nod: 0.35, ...(n === 'j_ugly' ? talkOf(t) : {})}} /></>}</>; }
     default: return <>{town()}<DayGuards t={0} cam={cam} /></>;
   }
 };

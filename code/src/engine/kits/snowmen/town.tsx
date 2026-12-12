@@ -305,7 +305,7 @@ export const Snowfall: React.FC<{t: number; cam: THREE.Vector3; n?: number; box?
  *  The room box: local x = slot.lx +- 1.5, z from the front wall (-d/2) to -d/2 + 3.4, floor y 3.5 .. ceiling 6.3. */
 export const KidRoom: React.FC<{L: HLot; slot: number; paper?: [string, string]; lamp?: number; bedSide?: 1 | -1; children?: React.ReactNode}> = ({L, slot, paper = ['#8aa0c8', '#9ab0d6'], lamp = 1, bedSide = 1, children}) => {
   const o = useMemo(() => { const g = new THREE.Group(), s = winSlots(L.w)[slot], wp = new THREE.MeshStandardMaterial({map: wallpaperTex(paper[0], paper[1]), roughness: 0.9}), fl = new THREE.MeshStandardMaterial({map: floorTex(), roughness: 0.7});
-    const zf = -L.d / 2 + 0.16, D = 3.3, Wd = s.ww + 1.5, y0 = 3.52, y1 = 6.28, cx = s.lx;
+    const zf = -L.d / 2 + 0.16, D = 3.3, Wd = s.ww + 1.5, y0 = 3.52, y1 = 6.24, cx = s.lx;
     const add = (geo: THREE.BufferGeometry, m: THREE.Material, x: number, y: number, z: number, ry = 0) => { const q = new THREE.Mesh(geo, m); q.position.set(x, y, z); q.rotation.y = ry; q.castShadow = true; q.receiveShadow = true; g.add(q); return q; };
     add(new THREE.PlaneGeometry(Wd, y1 - y0), wp, cx, (y0 + y1) / 2, zf + D, PI); for (const sx of [-1, 1]) add(new THREE.PlaneGeometry(D, y1 - y0), wp, cx + sx * Wd / 2, (y0 + y1) / 2, zf + D / 2, -sx * PI / 2);
     const fg = new THREE.PlaneGeometry(Wd, D); fg.rotateX(-PI / 2); add(fg, fl, cx, y0, zf + D / 2); const cg = new THREE.PlaneGeometry(Wd, D); cg.rotateX(PI / 2); add(cg, new THREE.MeshStandardMaterial({color: '#e8e4dc', roughness: 1}), cx, y1, zf + D / 2);
