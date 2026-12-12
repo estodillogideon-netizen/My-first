@@ -152,7 +152,7 @@ export const Snowman: React.FC<{c: SnowP}> = ({c}) => {
   const hop = Math.abs(Math.sin(ph)), land = Math.pow(1 - hop, 6);
   B.root.position.set(c.p[0], c.p[1] + hop * 0.13 * mv * s, c.p[2]); B.root.rotation.set(0, ry, 0); B.root.scale.setScalar(s);
   // squash on landing, stretch in the air; side sway; lean (+ = forward)
-  const sqz = 1 - 0.09 * land * mv + 0.04 * hop * mv; B.body.scale.set(1 / Math.sqrt(sqz), sqz, 1 / Math.sqrt(sqz));
+  const ml = c.melt ?? 0, sqz = (1 - 0.09 * land * mv + 0.04 * hop * mv) * (1 - 0.3 * ml); B.body.scale.set((1 + 0.18 * ml) / Math.sqrt(sqz / (1 - 0.3 * ml)), sqz, (1 + 0.18 * ml) / Math.sqrt(sqz / (1 - 0.3 * ml)));
   B.body.rotation.set((c.lean ?? 0) + 0.06 * mv, 0, Math.sin(ph) * 0.07 * mv);
   B.b1.rotation.z = (K.melt ? -0.12 : 0) - Math.sin(ph) * 0.05 * mv;
   // heads: turn (lead), nod, look; blink; talk
@@ -197,3 +197,29 @@ export const SnowBall: React.FC<{p: V3; r: number; dir?: number; roll?: number; 
   m.g.position.set(p[0], p[1] + r * 0.9, p[2]); m.g.rotation.set(0, dir, 0); m.q.rotation.set(roll / Math.max(0.05, r), 0, 0); m.q.scale.setScalar(r);
   return <><primitive object={m.g} /><Blob p={[p[0], p[1], p[2]]} r={r * 1.25} op={0.4} /></>;
 };
+/** what is left of a knocked-down snowman: a heap of broken snow, the carrot and the coal in it, the scarf on top */
+export const SlushPile: React.FC<{p: V3; ry?: number; s?: number; scarf?: string; seed?: number}> = ({p, ry = 0, s = 1, scarf = '#a83a2a', seed = 4}) => {
+  const g = useMemo(() => { const M = snowmanMats(), root = new THREE.Group(), r = R(seed);
+    const add = (geo: THREE.BufferGeometry, m: THREE.Material, x: number, y: number, z: number, sx = 1, sy = 1, sz = 1, rx = 0, ry2 = 0, rz = 0) => { const q = new THREE.Mesh(geo, m); q.position.set(x, y, z); q.scale.set(sx, sy, sz); q.rotation.set(rx, ry2, rz); q.castShadow = q.receiveShadow = true; root.add(q); return q; };
+    for (let k = 0; k < 7; k++) { const a = r() * 6.28, d = r() * 0.45, rr = 0.14 + r() * 0.2; add(ball(seed + k, 0.12, 0.3, 0.3, 20), M.old, Math.cos(a) * d, rr * 0.4, Math.sin(a) * d, rr * 1.3, rr * 0.75, rr); }
+    add(carrotGeo(0.2), M.carrot, 0.32, 0.12, 0.25, 1, 1, 1, 0.3, 1.9, 0.4);
+    for (let k = 0; k < 5; k++) add(new THREE.SphereGeometry(0.03, 8, 6), M.coal, -0.3 + r() * 0.6, 0.15 + r() * 0.08, -0.2 + r() * 0.5);
+    const sc = new THREE.TorusGeometry(0.22, 0.05, 8, 20, 4.2); add(sc, knit(scarf, '#f2ece0'), -0.12, 0.3, 0.05, 1, 1, 1, PI / 2 - 0.3, 0, 0.5);
+    add(armGeo(seed + 23, 0.5), M.stick, 0.15, 0.04, -0.45, 1, 1, 1, 0, 0.6, 0);
+    return root; }, [seed, scarf]);
+  g.position.set(p[0], p[1], p[2]); g.rotation.y = ry; g.scale.setScalar(s);
+  return <><primitive object={g} /><Blob p={p} r={0.75 * s} op={0.35} /></>;
+};
+/** a snow shovel held in a character's hands (grip = top of the handle, blade = the blade's centre, both world) */
+export const Shovel: React.FC<{grip: V3; blade: V3}> = ({grip, blade}) => {
+  const o = useMemo(() => { const g = new THREE.Group(), h = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 1, 8), new THREE.MeshStandardMaterial({color: '#6a4a2a', roughness: 0.7}));
+    const b = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.34, 0.02), new THREE.MeshStandardMaterial({color: '#2a5aa8', roughness: 0.4, metalness: 0.3})); h.castShadow = b.castShadow = true; g.add(h, b); return {g, h, b}; }, []);
+  const A = new THREE.Vector3(...grip), Bv = new THREE.Vector3(...blade), d = Bv.clone().sub(A), len = d.length();
+  o.h.position.copy(A).addScaledVector(d, 0.5); o.h.scale.set(1, len, 1); o.h.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize());
+  o.b.position.copy(Bv); o.b.quaternion.copy(o.h.quaternion);
+  return <primitive object={o.g} />;
+};
+/** a meltwater drip off a carrot nose (falls every per seconds) */
+export const Drip: React.FC<{p: V3; t: number; per?: number; ground: number}> = ({p, t, per = 1.3, ground}) => { const u = (t % per) / per, grow = Math.min(1, u / 0.7), fall = Math.max(0, (u - 0.7) / 0.3);
+  const y = p[1] - 0.5 * 9.8 * (fall * per * 0.3) ** 2; if (y < ground) return null;
+  return <mesh position={[p[0], y - 0.012 * grow, p[2]]} scale={[1, 1.4, 1]}><sphereGeometry args={[0.012 * (0.4 + 0.6 * grow), 10, 8]} /><meshPhysicalMaterial color="#e8f2ff" roughness={0.02} transmission={0.7} thickness={0.02} clearcoat={1} /></mesh>; };

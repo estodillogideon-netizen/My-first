@@ -46,3 +46,68 @@ export function guardAt(g: Guard, t: number): SnowP & {gone: boolean; inT: numbe
 /** the front doors open by themselves (from T_DOORS), shut a beat after their snowman is in */
 export const doorOpen = (L: HLot, t: number) => { const g = GUARDS.find((q) => q.L === L); if (!g || g.kind === 'puddle' || g.kind === 'mayor') return 0;
   const j = rnd(L.idx + 5) * 0.18, s = guardAt(g, t); return 1.35 * sm((t - T_DOORS - j) / 0.7) * (1 - sm((t - s.inT - 0.4) / 0.6)); };
+
+// ------------------------------------------------------------------ the mornings (e_*): every morning the guards were a little closer
+import {winSlots, YARD_Y} from '../../engine/kits/snowmen/town';
+/** the creep line of a guard: from its spot to under its nearest lower front window (0.55 m off the wall) */
+export const creepEnd = (g: Guard): V3 => { const s = winSlots(g.L.w)[g.side > 0 ? 1 : 0]; return lotW(g.L, s.lx, YARD_Y, -g.L.d / 2 - (g.kind === 'mayor' ? 3 : 0.55)); };
+export const creepPos = (g: Guard, k: number): V3 => L3(g.spot, creepEnd(g), k);
+/** how far along its creep line every guard is at time t (0 = its spot, 1 = nose on the window) */
+export function creepK(t: number): number {
+  if (t < R.e_closer) return 0;
+  if (t < R.e_steps) return 0.3 * sm((t - R.e_closer - 0.4) / 2.6);
+  if (t < R.e_prints) { const a = wordAt(/^step/, R.e_steps), b = wordAt(/^two/, R.e_steps); return 0.3 + 0.12 * sm((t - a + 0.1) / 0.25) + 0.12 * sm((t - b + 0.1) / 0.25); }
+  if (t < R.e_noses) return 0.82;
+  if (t < R.e_ours) return 1;
+  return 0.82;
+}
+/** e_*: are they facing the house yet? (from e_prints on) */
+export const creepFacesHouse = (t: number) => t >= R.e_prints;
+/** the day guard (a..e): at its creep point; the puddle never moves */
+export function dayGuard(g: Guard, t: number): SnowP {
+  const k = g.kind === 'puddle' || g.kind === 'mayor' ? 0 : creepK(t), p = creepPos(g, k), house = creepFacesHouse(t) && k > 0;
+  const step = t >= R.e_steps && t < R.e_prints ? (() => { const a = wordAt(/^step/, R.e_steps), b = wordAt(/^two/, R.e_steps), u = Math.max(sm((t - a + 0.1) / 0.25) * (1 - sm((t - a - 0.2) / 0.2)), sm((t - b + 0.1) / 0.25) * (1 - sm((t - b - 0.2) / 0.2))); return u; })() : 0;
+  return {p, ry: house ? Math.atan2(creepEnd(g)[0] - g.spot[0], creepEnd(g)[2] - g.spot[2]) : g.L.ry + PI, s: g.s, kind: g.kind, t, seed: g.seed, scarf: g.scarf, hat: g.hat, hatCol: g.hatCol,
+    walk: step * 0.21, moving: step, lean: house && k > 0.95 ? 0.12 : 0};
+}
+// ------------------------------------------------------------------ the longest night (f_*): turn at "turned", hop to the doors at "walked", doors open at "opened"
+export const F_TURN = wordAt(/^turned/, R.f_midnight) - 0.1, F_WALK = wordAt(/^walked/, R.f_walk) - 0.2, F_DOORS = wordAt(/^opened/, R.f_doors) - 0.35;
+const NIGHT_K = 0.5;
+export function nightGuard(g: Guard, t: number): SnowP & {gone: boolean; inT: number} {
+  const L = g.L, faceSt = L.ry + PI, stay = g.kind === 'mayor', j = rnd(L.idx + 9) * 0.12, start = g.kind === 'puddle' ? g.spot : creepPos(g, NIGHT_K);
+  const base: SnowP = {p: start, ry: faceSt, s: g.s, kind: g.kind, t, seed: g.seed, scarf: g.scarf, hat: g.hat, hatCol: g.hatCol};
+  const P = [start, ...doorPath(g).slice(1)], len = plen(P), v = g.kind === 'puddle' ? 0.35 : HOP_V * 0.9;
+  // they wait at the porch until the doors open, then go in
+  const porch = len - 1.3 - 0.9, tPorch = F_WALK + j + porch / v, inT = Math.max(tPorch, F_DOORS + 0.25 + j) + 2.2 / v;
+  if (stay || t < F_TURN + j) return {...base, gone: false, inT};
+  const tu = t - F_TURN - j, first = along(P, 0).dir, target = first - faceSt, tt = Math.atan2(Math.sin(target), Math.cos(target));
+  const body = sm((tu - 0.15) / 0.45) * tt, head = sm(tu / 0.25) * tt - body;
+  if (t < F_WALK + j) return {...base, turn: body, headTurn: head, gone: false, inT};
+  let d = (t - F_WALK - j) * v; if (g.kind === 'puddle') d = Math.min(d, 1.1);   // the Puddle: too melted - it barely gets off its spot
+  else if (d > porch) d = t < F_DOORS + 0.25 + j ? porch : porch + (t - Math.max(tPorch, F_DOORS + 0.25 + j)) * v;
+  const a = along(P, d), mv = g.kind === 'puddle' ? 0.25 * (1 - sm((d - 0.9) / 0.2)) : (d < len ? 1 : 0) * (t < F_DOORS + 0.25 + j && d >= porch - 1e-6 ? 0 : 1);
+  return {...base, p: a.p, ry: a.dir, turn: 0, headTurn: 0, walk: d, moving: mv * sm((t - F_WALK - j) / 0.2), gone: d > len, inT};
+}
+export const nightDoor = (L: HLot, t: number) => { const g = GUARDS.find((q) => q.L === L); if (!g || g.kind === 'mayor' || g.kind === 'puddle') return 0;
+  const j = rnd(L.idx + 9) * 0.12, s = nightGuard(g, t); return 1.35 * sm((t - F_DOORS - j) / 0.8) * (1 - sm((t - s.inT - 0.5) / 0.6)); };
+// ------------------------------------------------------------------ this morning (g_*): a new snowman in every yard, in the neighbours' hats and scarves
+const KNIT = ['#f2ece0', '#c83a32', '#2a5a8a', '#e8b040', '#3a7a4a', '#d86a9a', '#6a4a8a', '#2a2a2a', '#d87a3a', '#4a8aa8'];
+export function newGuard(g: Guard, t: number): SnowP {
+  const i = g.L.idx, mia = g.L.id === 'mia';
+  return {p: g.kind === 'puddle' ? puddleAfter() : g.spot, ry: g.L.ry + PI, s: g.kind === 'mayor' ? g.s : 0.95 + rnd(i + 2) * 0.12, kind: g.kind === 'puddle' ? 'puddle' : g.kind === 'mayor' ? 'mayor' : 'classic',
+    t, seed: g.seed + 50, scarf: mia ? '#f07aa8' : g.kind === 'puddle' ? '#a83a2a' : KNIT[(i * 3 + 1) % KNIT.length], scarf2: mia ? '#ffffff' : KNIT[(i * 7 + 4) % KNIT.length],
+    hat: g.kind === 'puddle' || g.kind === 'mayor' ? undefined : mia ? 'none' : (['beanie', 'beanie', 'none', 'beanie', 'top'] as SnowHat[])[i % 5], hatCol: KNIT[(i * 5 + 2) % KNIT.length], arms: 'down'};
+}
+/** where the Puddle stopped on the longest night (1.1 m off its spot, toward the door) */
+export const puddleAfter = (): V3 => { const g = guardOf('leo'), P = doorPath(g); return along(P, 1.1).p; };
+export { along, plen };
+// ------------------------------------------------------------------ people walking home into their front doors (b_night, i_mom ...)
+export type Walk = {L: HLot; from: V3; t0: number; v: number};
+export const walkPath = (w: Walk): V3[] => { const L = w.L, out = -L.d / 2, steps = L.porch ? 2.4 : 0.6;
+  return [w.from, [...lotW(L, 0, 0.07, out - steps - 0.9)] as V3, [...lotW(L, 0, 0.5, out - 0.35)] as V3, [...lotW(L, 0, 0.5, out + 1.3)] as V3]; };
+export function walkAt(w: Walk, t: number) { const P = walkPath(w), len = plen(P), d = Math.max(0, Math.min(len, (t - w.t0) * w.v)), a = along(P, d), arrive = w.t0 + (len - 1.3) / w.v;
+  return {p: a.p, ry: a.dir, d, moving: t > w.t0 && d < len ? 1 : 0, gone: d >= len, arrive}; }
+export const walkDoor = (w: Walk, t: number) => { const a = walkAt(w, 0).arrive; return 1.3 * sm((t - a + 1.0) / 0.45) * (1 - sm((t - a - 0.55) / 0.5)); };
+/** Leo's and Mia's upstairs windows (they face each other across Holly Lane) */
+export const LEO_WIN = 3, MIA_WIN = 2;
+export const winCentre = (L: HLot, slot: number): V3 => { const s = winSlots(L.w)[slot]; return lotW(L, s.lx, (s.y0 + s.y1) / 2, -L.d / 2); };

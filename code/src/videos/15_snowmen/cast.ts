@@ -47,3 +47,8 @@ const mk = (i: number) => { const b = BODIES[i % BODIES.length], fem = ['woman',
     top: {kind: (['puffer', 'peacoat', 'puffer', 'longcoat', 'puffer', 'peacoat'] as const)[i % 6], col, col2: '#f4efe2', col3: col},
     pants: {col: ['#34405a', '#3a3a40', '#5a4a3a', '#2a2a32'][i % 4], weave: i % 2 ? 'denim' : 'twill'}, shoes: {col: ['#6a4a2a', '#2a2a2a', '#4a3a2a', '#8a6a4a'][i % 4], boots: true}}); };
 export const FOLK = Array.from({length: 24}, (_, i) => mk(i));
+/** the things in the windows this morning: neighbours with frost-white skin, pale hair, pyjamas */
+const FROST_TOPS = ['#8a9ab8', '#b8a8c8', '#9ab8b0', '#c8b8a0', '#a8b0c8', '#c0a8b0'];
+export const FROST = Array.from({length: 6}, (_, i) => L(`frost${i}_sm`, {body: (['man', 'woman', 'boy', 'oldw', 'girl', 'old'] as const)[i], skin: '#e4eef6',
+  face: {lashes: i % 2 === 1, brow: '#a8bcd0', wrinkles: i >= 3 && i !== 4}, hair: {color: '#c0cedc', style: (['short', 'bun', 'curly', 'bun', 'long', 'bald'] as const)[i]},
+  top: {kind: 'pajamas', col: FROST_TOPS[i], col2: '#f2ece0', col3: FROST_TOPS[i]}, pants: {col: FROST_TOPS[i], weave: 'cotton'}, shoes: {col: '#d8dce4'}}));
