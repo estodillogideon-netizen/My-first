@@ -19,6 +19,7 @@ export const RWHO: RWho[] = ['leo', 'kid', 'maya', 'sam', 'nina', 'dad', 'ollie'
 export const REXPR_BASE: RExpr[] = ['neutral', 'smile', 'scared', 'angry', 'sad'];
 export type RobloxP = {ikWalk?: boolean; who: RWho | (string & {}); p: [number, number, number]; ry: number;
   talk?: number;   // v7 (2026-11-30) lip sync: mouth opening 0..1 this frame (0 closed .. 1 wide); eyes + brows keep the expression
+  mouthShape?: 'o' | 'e' | 'm';   // v8 (2026-12-12, 15_snowmen) lip sync shape with talk: o = round (o u w), e = wide (e i y), m = lips shut (m b p)
   walk?: number;   // walk phase in steps (0 = standing). Grows with distance walked: walk = distance / stepLen.
   stride?: number; // 0..1 how much of the gait is on (0 = standing pose, blends feet in); >= 1.3 also means "run" when `run` is not given
   wave?: number;   // 0..1 how much the right arm is up waving
@@ -165,7 +166,7 @@ function faceTex(expr: RExpr, o: FaceO) {
     g.fillStyle = 'rgba(80,30,10,0.10)'; g.beginPath(); g.ellipse(256, 290, 12, 7, 0, 0, 7); g.fill();
     // ---- mouth
     if (o.mouth) {   // v7 talking mouth: 1 = half open, 2 = open (top teeth + tongue)
-      const w = o.mouth === 1 ? 20 : 25, hh = o.mouth === 1 ? 11 : 21, cy = my + 6;
+      const w = o.mouth === 1 ? 20 : o.mouth === 3 ? 13 : o.mouth === 4 ? 30 : 25, hh = o.mouth === 1 ? 11 : o.mouth === 3 ? 17 : o.mouth === 4 ? 9 : 21, cy = my + 6;   // v8: 3 = round O, 4 = wide E
       g.save(); g.beginPath(); g.ellipse(256, cy, w, hh, 0, 0, 7); g.fillStyle = '#4a1414'; g.fill(); g.clip();
       g.fillStyle = '#fbfbf6'; g.fillRect(256 - w, cy - hh, w * 2, hh * 0.45); g.fillStyle = '#d8606a'; g.beginPath(); g.ellipse(256, cy + hh, w * 0.7, hh * 0.55, 0, 0, 7); g.fill(); g.restore();
       g.beginPath(); g.ellipse(256, cy, w, hh, 0, 0, 7); g.strokeStyle = ink; g.lineWidth = 3; g.stroke(); }
@@ -1168,7 +1169,8 @@ export function poseRoblox(rig: Rig, c: RobloxP) {
   // ---- talk (v7): swap in a face with an open mouth; a blink still wins
   if (c.talk !== undefined && ex !== 'blank' && f.material !== rig.blinkM) {
     if (!rig.openM) rig.openM = f.material as THREE.Material;
-    const lv = c.talk < 0.3 ? 0 : c.talk < 0.68 ? 1 : 2;
+    let lv = c.talk < 0.3 ? 0 : c.talk < 0.68 ? 1 : 2;
+    if (c.mouthShape === 'm') lv = 0; else if (lv && c.mouthShape === 'o') lv = 3; else if (lv && c.mouthShape === 'e') lv = 4;   // v8 shapes
     if (lv && !rig.talkM[lv]) rig.talkM[lv] = new THREE.MeshStandardMaterial({map: faceTex(ex, {...s.face, mouth: lv}), transparent: true, roughness: 0.5, polygonOffset: true, polygonOffsetFactor: -2, depthWrite: false});
     f.material = lv ? rig.talkM[lv] : rig.openM;
   }

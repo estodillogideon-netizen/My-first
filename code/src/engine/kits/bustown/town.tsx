@@ -31,7 +31,8 @@ export const STOP = {x: -46, z: -5.5};
 export const PLAY = {x: 60, z: -20};
 /** row: 'mn' / 'ms' = Maple St north / south; 'bn' 'fn' = the back street north (Birch St, z +45): near + far side; 'bs' 'fs' = south (Oak St, z -45).
  *  fz = front wall z, yard = metres from the front wall to the fence / sidewalk */
-export type Lot = {idx: number; row: 'mn' | 'ms' | 'bn' | 'fn' | 'bs' | 'fs'; x: number; z: number; ry: number; side: 1 | -1; fz: number; yard: number; w: number; d: number; wall: string; roof: string; door: string; trim: string; gableFront: boolean; porch: boolean; lit: boolean[]; curtain: boolean[]};
+export type Lot = {idx: number; row: 'mn' | 'ms' | 'bn' | 'fn' | 'bs' | 'fs'; x: number; z: number; ry: number; side: 1 | -1; fz: number; yard: number; w: number; d: number; wall: string; roof: string; door: string; trim: string; gableFront: boolean; porch: boolean; lit: boolean[]; curtain: boolean[];
+  /** 2026-12-12 (15_snowmen): planks = false: no nailed-shut windows; deep[i] = depth of the room behind window i (default 1.5) */ planks?: boolean; deep?: number[]};
 const WALLS = ['#6b7a86', '#8a8a70', '#7a5a52', '#a89f8a', '#5d6b5a', '#8f949a', '#c8bfa8', '#4f5a66', '#9a8670', '#6e6a78'];
 const ROOFS = ['#2e3034', '#3a3330', '#2c3438', '#34302c', '#26292e'];
 const DOORS = ['#5a2a24', '#2a3a34', '#1e2a3a', '#4a3a2a', '#3a2a3a', '#6a5a3a'];
@@ -118,7 +119,7 @@ export function house(bag: Bag, L: Lot) {
   // inside: a dark interior behind the door, floors
   put('room0', wbox(w - 0.4, 0.04, d - 0.4), 0, F + 0.02, 0); put('room0', wbox(w - 0.4, 0.2, d - 0.4), 0, C1 + 0.1, 0); put('room0', wbox(1.4, 2.4, 0.06), 0, F + 1.2, -hd + 1.6);
   // a room box behind every window (back + sides + floor + ceiling), lit or dark; curtains; frames, sills, mullions
-  slots.forEach((s, i) => { const fl = i < 2 ? F : U, ce = i < 2 ? C1 : top - 0.2, key = L.lit[i] ? 'roomLit' : 'roomDark', bw = s.ww + 1.6, dz = 1.5, zb = -hd + t + dz;
+  slots.forEach((s, i) => { const fl = i < 2 ? F : U, ce = i < 2 ? C1 : top - 0.2, key = L.lit[i] ? 'roomLit' : 'roomDark', bw = s.ww + 1.6, dz = L.deep?.[i] ?? 1.5, zb = -hd + t + dz;
     put(key, wbox(bw, ce - fl, 0.05), s.lx, (fl + ce) / 2, zb); for (const sx of [-1, 1]) put(key, wbox(0.05, ce - fl, dz), s.lx + sx * bw / 2, (fl + ce) / 2, -hd + t + dz / 2);
     put('floorIn', wbox(bw, 0.04, dz), s.lx, fl + 0.02, -hd + t + dz / 2); put(key, wbox(bw, 0.04, dz), s.lx, ce, -hd + t + dz / 2);
     if (L.curtain[i]) for (const sx of [-1, 1]) put(L.lit[i] ? 'curtLit' : 'curtDark', wbox(0.45, s.y1 - s.y0 + 0.4, 0.04), s.lx + sx * (s.ww / 2 - 0.12), (s.y0 + s.y1) / 2, -hd + t + 0.12);
@@ -129,7 +130,7 @@ export function house(bag: Bag, L: Lot) {
     put('shutter:' + (L.wall === '#4f5a66' ? '#2a2a2e' : '#2e3a36'), wbox(0.42, s.y1 - s.y0 + 0.1, 0.05), s.lx - s.ww / 2 - 0.36, (s.y0 + s.y1) / 2, -hd - 0.05);
     put('shutter:' + (L.wall === '#4f5a66' ? '#2a2a2e' : '#2e3a36'), wbox(0.42, s.y1 - s.y0 + 0.1, 0.05), s.lx + s.ww / 2 + 0.36, (s.y0 + s.y1) / 2, -hd - 0.05); });
   // parents nailed their kids' windows shut: rough planks across some upstairs windows (Maple St)
-  if ((L.row === 'mn' || L.row === 'ms') && !(L.row === 'mn' && Math.abs(L.x + 15) < 1)) { const rb = R(L.idx * 5 + 2); for (const i of [2, 3]) if (rb() < 0.5) { const sl = slots[i];
+  if (L.planks !== false && (L.row === 'mn' || L.row === 'ms') && !(L.row === 'mn' && Math.abs(L.x + 15) < 1)) { const rb = R(L.idx * 5 + 2); for (const i of [2, 3]) if (rb() < 0.5) { const sl = slots[i];
     for (let k = 0; k < 3; k++) put('plank', wbox(sl.ww + 0.35, 0.16, 0.035), sl.lx, sl.y0 + 0.25 + k * (sl.y1 - sl.y0 - 0.4) / 2 + (rb() - 0.5) * 0.08, -hd - 0.09, 0); } }
   // the door + frame (Maple St doors are drawn by <TownDoors> so they can open)
   if (L.row !== 'mn' && L.row !== 'ms') put('door:' + L.door, wbox(1.08, 2.23, 0.06), 0, F + 1.12, -hd + 0.06); 

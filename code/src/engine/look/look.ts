@@ -19,7 +19,7 @@ export const V5 = V4 || X('v5');
 
 /** time of day / light setup per story beat (todAt): day street, golden-hour street (later beats), practical-lit workshop interior */
 /** indoor (ENGINE v1.1): daylight interior (the grocery) - day rig, calmer colour so teal/blue tiles and shelves do not clip */
-export type Tod = 'day' | 'golden' | 'workshop' | 'indoor' | 'roblox' | 'rbxsoft' | 'rbxnight' | 'rbxkitchen' | 'rbxdayin' | 'rbxday' | 'rbxhouse' | 'rbxdark' | 'rbxdusk' | 'rbxdawn' | 'rbxvoid' | 'rbxautumn' | 'rbxsky' | 'rbxsunny' | 'rbxcloud' | 'rbxmoon' | 'rbxhome' | 'rbxeve' | 'rbxfog' | 'rbxwood' | 'rbxlamp' | 'rbxsleep' | 'rbxmill' | 'rbxwalk' | 'rbxbus' | 'rbxbusin' | 'rbxfly' | 'rbxhill' | 'rbxmorn' | 'rbxsnow' | 'rbxroom' | 'rbxsnownight' | 'rbxsnowfar' | 'rbxoffice';
+export type Tod = 'day' | 'golden' | 'workshop' | 'indoor' | 'roblox' | 'rbxsoft' | 'rbxnight' | 'rbxkitchen' | 'rbxdayin' | 'rbxday' | 'rbxhouse' | 'rbxdark' | 'rbxdusk' | 'rbxdawn' | 'rbxvoid' | 'rbxautumn' | 'rbxsky' | 'rbxsunny' | 'rbxcloud' | 'rbxmoon' | 'rbxhome' | 'rbxeve' | 'rbxfog' | 'rbxwood' | 'rbxlamp' | 'rbxsleep' | 'rbxmill' | 'rbxwalk' | 'rbxbus' | 'rbxbusin' | 'rbxfly' | 'rbxhill' | 'rbxmorn' | 'rbxsnow' | 'rbxroom' | 'rbxsnownight' | 'rbxsnowfar' | 'rbxoffice' | 'hrday' | 'hrdawn' | 'hrdusk' | 'hrnight' | 'hrroom';
 
 /** soft 5-step toon ramp (linear filtered): deep, slightly cool core shadow -> clean white. Replaces v3 `ramp` (0.47/0.75/1.0 nearest). */
 export const LOOK_RAMP = (() => {
@@ -591,3 +591,41 @@ if (LOOK_COLOUR) LOOK_COLOUR.rbxsnownight = {vib: [0.0, 0.08, 0.3, 0.5], hue: [0
 (LOOK_FOG as any).rbxoffice = {color: '#3a2c22', near: 60, far: 200};
 LOOK_SKY.rbxoffice = LOOK_SKY.day; LOOK_CHAR_TINT.rbxoffice = '#fff4ea'; LOOK_HALO.rbxoffice = {color: '#ffe0c0', opacity: 0.0}; LOOK_BG.rbxoffice = '#2a201c';
 LOOK_GRADE.rbxoffice = LOOK_GRADE.rbxroom; if (LOOK_COLOUR) LOOK_COLOUR.rbxoffice = LOOK_COLOUR.rbxroom; (LOOK_POST as any).rbxoffice = {...(LOOK_POST as any).rbxroom};
+
+// ---- 15_snowmen (2026-12-12) HOLLYRIDGE. 'hrday': a real winter day on Holly Lane - low pale sun through thin cloud (soft, long shadows),
+// big cold sky fill, snow bounce; haze opens to ~420 m so the street reads end to end. 'hrdawn': first light, cold pink-gold low sun.
+// 'hrdusk': blue hour, the last orange in the west, windows + Christmas lights start to glow. 'hrnight': moonlit snow, deep navy fill,
+// warm windows / lamps / bulbs carry it. 'hrroom': inside a kid's bedroom at night (lamp + window moonlight).
+(LOOK_LIGHT as any).hrday = {sun: '#fff0dc', sunI: XV('hdsun', 2.9), sunOff: [-8, 6.5, -6] as [number, number, number],
+  skyFill: '#d4e2f2', groundFill: '#b4bfcd', hemiI: XV('hdhemi', 1.45), amb: '#c4d0e2', ambI: 0.38, rim: '#eef4ff', rimI: 0.8, bounce: '#dfe6f0', bounceI: 0.35, shadowRadius: 7};
+(LOOK_FOG as any).hrday = {color: '#cfd9e6', near: 70, far: 420};
+LOOK_SKY.hrday = LOOK_SKY.day; LOOK_CHAR_TINT.hrday = '#f6f8fc'; LOOK_HALO.hrday = {color: '#ffffff', opacity: 0.0}; LOOK_BG.hrday = '#cdd8e6';
+LOOK_GRADE.hrday = {ky: [0.0, 0.065, 0.21, 0.47, 0.73, 0.9, 0.975], sat: [1.0, 1.06, 0.98], tintS: [0.0, 0.014], tintM: [0.0, 0.004], tintH: [-0.002, 0.004], vig: [0.16, 0.44]};
+if (LOOK_COLOUR) LOOK_COLOUR.hrday = {vib: [0.04, 0.08, 0.3, 0.5], hue: [0.0, 0.0, 0.0, 0.0], hue2: [0.0, 0.95]};
+(LOOK_POST as any).hrday = {ink: false, noise: 0.008, bloomI: 0.6, bloomT: 0.84, dof: 0};
+(LOOK_LIGHT as any).hrdawn = {sun: '#ffc89a', sunI: XV('hwsun', 3.0), sunOff: [9, 3.0, -7] as [number, number, number],
+  skyFill: '#b8c4e0', groundFill: '#9aa2b8', hemiI: XV('hwhemi', 1.2), amb: '#b0b4cc', ambI: 0.34, rim: '#ffd8c0', rimI: 1.0, bounce: '#d8d0d8', bounceI: 0.3, shadowRadius: 7};
+(LOOK_FOG as any).hrdawn = {color: '#d8c4c8', near: 60, far: 380};
+LOOK_SKY.hrdawn = LOOK_SKY.day; LOOK_CHAR_TINT.hrdawn = '#fff4ee'; LOOK_HALO.hrdawn = {color: '#ffe0c0', opacity: 0.0}; LOOK_BG.hrdawn = '#e0ccc8';
+LOOK_GRADE.hrdawn = {ky: [0.0, 0.07, 0.22, 0.48, 0.74, 0.91, 0.985], sat: [1.0, 1.06, 0.96], tintS: [0.008, 0.008], tintM: [0.002, 0.002], tintH: [-0.006, 0.006], vig: [0.18, 0.44]};
+if (LOOK_COLOUR) LOOK_COLOUR.hrdawn = {vib: [0.02, 0.08, 0.3, 0.5], hue: [0.0, 0.0, 0.0, 0.0], hue2: [0.0, 0.95]};
+(LOOK_POST as any).hrdawn = {ink: false, noise: 0.008, bloomI: 0.6, bloomT: 0.82, dof: 0};
+(LOOK_LIGHT as any).hrdusk = {sun: '#ff9c6a', sunI: XV('husun', 1.6), sunOff: [-9, 2.2, -6] as [number, number, number],
+  skyFill: '#5a6aa8', groundFill: '#3a4266', hemiI: XV('huhemi', 1.0), amb: '#6a72a8', ambI: 0.3, rim: '#ffb890', rimI: 0.9, bounce: '#4a5278', bounceI: 0.22, shadowRadius: 8};
+(LOOK_FOG as any).hrdusk = {color: '#4a5482', near: 50, far: 320};
+LOOK_SKY.hrdusk = LOOK_SKY.day; LOOK_CHAR_TINT.hrdusk = '#f0ecff'; LOOK_HALO.hrdusk = {color: '#ffd0a0', opacity: 0.0}; LOOK_BG.hrdusk = '#3a4472';
+LOOK_GRADE.hrdusk = {ky: [0.0, 0.055, 0.18, 0.44, 0.71, 0.89, 0.99], sat: [1.04, 1.08, 1.0], tintS: [0.016, -0.002], tintM: [0.004, 0.0], tintH: [-0.006, 0.006], vig: [0.2, 0.48]};
+if (LOOK_COLOUR) LOOK_COLOUR.hrdusk = {vib: [0.0, 0.08, 0.3, 0.5], hue: [0.0, 0.0, 0.0, 0.0], hue2: [0.0, 0.95]};
+(LOOK_POST as any).hrdusk = {ink: false, noise: 0.01, bloomI: 0.85, bloomT: 0.72, dof: 0};
+(LOOK_LIGHT as any).hrnight = {sun: '#a8c0ff', sunI: XV('hnsun', 1.3), sunOff: [-6, 9, -7] as [number, number, number],
+  skyFill: '#4a5ea0', groundFill: '#283256', hemiI: XV('hnhemi', 0.9), amb: '#5466a4', ambI: 0.25, rim: '#9ab8ff', rimI: 0.85, bounce: '#3a4670', bounceI: 0.18, shadowRadius: 8};
+(LOOK_FOG as any).hrnight = {color: '#18223f', near: 45, far: 260};
+LOOK_SKY.hrnight = LOOK_SKY.day; LOOK_CHAR_TINT.hrnight = '#e4ebff'; LOOK_HALO.hrnight = {color: '#ffd9a0', opacity: 0.0}; LOOK_BG.hrnight = '#0e1530';
+LOOK_GRADE.hrnight = {ky: [0.0, 0.05, 0.17, 0.42, 0.7, 0.89, 0.99], sat: [1.05, 1.08, 1.0], tintS: [0.02, -0.004], tintM: [0.006, 0.0], tintH: [-0.006, 0.006], vig: [0.22, 0.5]};
+if (LOOK_COLOUR) LOOK_COLOUR.hrnight = {vib: [0.0, 0.08, 0.3, 0.5], hue: [0.0, 0.0, 0.0, 0.0], hue2: [0.0, 0.95]};
+(LOOK_POST as any).hrnight = {ink: false, noise: 0.012, bloomI: 0.9, bloomT: 0.68, dof: 0};
+(LOOK_LIGHT as any).hrroom = {sun: '#9ab0ff', sunI: XV('hrsun', 0.7), sunOff: [0, 6, -8] as [number, number, number],
+  skyFill: '#c8a888', groundFill: '#4a3424', hemiI: XV('hrhemi', 0.75), amb: '#8a7464', ambI: 0.3, rim: '#a8c0ff', rimI: 0.9, bounce: '#6a4a30', bounceI: 0.25, shadowRadius: 5};
+(LOOK_FOG as any).hrroom = {color: '#1a1820', near: 60, far: 240};
+LOOK_SKY.hrroom = LOOK_SKY.day; LOOK_CHAR_TINT.hrroom = '#fff2e4'; LOOK_HALO.hrroom = {color: '#ffd9a0', opacity: 0.0}; LOOK_BG.hrroom = '#1a1820';
+LOOK_GRADE.hrroom = LOOK_GRADE.rbxroom; if (LOOK_COLOUR) LOOK_COLOUR.hrroom = LOOK_COLOUR.rbxroom; (LOOK_POST as any).hrroom = {...(LOOK_POST as any).rbxroom, dof: 0};

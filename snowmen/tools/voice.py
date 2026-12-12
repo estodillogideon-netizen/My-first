@@ -1,0 +1,56 @@
+"""Snowmen (2026-12-11): copy of houses/tools/voice.py: Lights Out voice trick (asetrate pitch, tempo 1.25), non-stop pauses (GAP)."""
+"""Walking Houses: raw narration -> voice_full_v2.wav (v2, 2026-12-10: tempo 1.25 with ffmpeg atempo only, NO pitch shift: the v1 pitch
+shift (rubberband pitch 1.15 + formants) made the voice sound doubled / chorused - the user heard it)
+-> voice_v2.wav: NON-STOP (user): every pause between words longer than GAP is cut down to GAP. Writes houses/words.json
+([[word, t0, t1, line]] in voice_v1 seconds) and prints the result."""
+import json, re, subprocess, wave, numpy as np
+ROOT = '/home/user/My-first'; PUB = f'{ROOT}/code/public/snowmen'
+TEMPO, PITCH, GAP, TAIL = 1.25, 1.15, 0.13, 2.4
+# v3 (2026-12-10, user: "like the voice of the first video"): the Lights Out voice = voice_roblox.sh trick: asetrate pitch 1.36 (a clean
+# resample, no chorus - unlike the v1 rubberband shift), then atempo so the final speed stays exactly 1.25 -> every word time is the same as v2.
+# Pitch 1.12, not 1.36: measured median F0 Lights Out 173.9 Hz; this narrator 155.3 Hz -> x1.12 = 174 Hz (x1.36 gave 207.8 Hz, too high)
+PV = 1.10   # Snowmen narrator (ElevenLabs Alex): measured median F0 158.4 Hz -> x1.10 = 174 Hz (Lights Out 173.9 Hz)
+import sys
+V = sys.argv[1] if len(sys.argv) > 1 else 'v1'
+AF = f'aresample=48000,asetrate={48000 * PV:.0f},aresample=48000,atempo={TEMPO / PV:.6f}' if V != 'plain' else f'aresample=48000,atempo={TEMPO}'
+subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f'{PUB}/narrator_raw.mp3', '-af', AF, '-ac', '1', '-ar', '48000', f'{PUB}/voice_full_{V}.wav'], check=True)
+w = wave.open(f'{PUB}/voice_full_{V}.wav'); sr = w.getframerate(); x = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32); w.close()
+al = [(re.sub(r'\(\d\)', '', a), b / TEMPO, c / TEMPO) for a, b, c in json.load(open(f'{ROOT}/snowmen/voice_align_raw.json')) if not a.startswith('<') and a != '[NOISE]']
+lines = [l.strip() for l in open(f'{ROOT}/snowmen/SCRIPT_spoken.txt').read().splitlines() if l.strip()]
+toks = []
+for n, l in enumerate(lines, 1):
+    for t in l.split():
+        m = len(re.findall(r"[A-Za-z']+", t))
+        if m: toks.append((t, m, n))
+assert sum(m for _, m, _ in toks) == len(al), (sum(m for _, m, _ in toks), len(al))
+# keep [start of speech .. end of speech] of every word; squeeze the silence between words to GAP (10 ms fades at each cut)
+segs, i, words = [], 0, []
+for t, m, n in toks: words.append([t, al[i][1], al[i + m - 1][2], n]); i += m
+out, cur, prevEnd = [], 0.0, None
+F = int(0.01 * sr); fade = np.linspace(0, 1, F, dtype=np.float32)
+def piece(a, b):
+    s = x[int(a * sr):int(b * sr)].copy()
+    if len(s) > 2 * F: s[:F] *= fade; s[-F:] *= fade[::-1]
+    return s
+# group words into runs whose inner gaps are <= GAP (kept as is); between runs the gap becomes GAP
+runs, r0 = [], 0
+for k in range(1, len(words) + 1):
+    if k == len(words) or words[k][1] - words[k - 1][2] > GAP: runs.append((r0, k)); r0 = k
+newW = []
+for j, (a, b) in enumerate(runs):
+    s0 = max(0.0, words[a][1] - 0.04); s1 = words[b - 1][2] + 0.05
+    if j: out.append(np.zeros(int(GAP * sr), np.float32)); cur += GAP
+    off = cur - s0
+    for q in range(a, b): newW.append([words[q][0], round(words[q][1] + off, 3), round(words[q][2] + off, 3), words[q][3]])
+    seg = piece(s0, s1); out.append(seg); cur += len(seg) / sr
+y = np.concatenate(out + [np.zeros(int(TAIL * sr), np.float32)])
+o = wave.open(f'{PUB}/voice_{V}.wav', 'wb'); o.setnchannels(1); o.setsampwidth(2); o.setframerate(sr); o.writeframes(np.clip(y, -32768, 32767).astype(np.int16).tobytes()); o.close()
+END = round(len(y) / sr, 3)
+json.dump({'words': newW, 'end': END}, open(f'{ROOT}/snowmen/words.json', 'w'))
+gaps = [newW[k][1] - newW[k - 1][2] for k in range(1, len(newW))]
+print('runs', len(runs), 'END', END, 'speech end', newW[-1][2], 'words/s', round(len(newW) / newW[-1][2], 2), 'max gap', round(max(gaps), 3))
+last = 0
+for w_ in newW:
+    if w_[3] != last: print(); print('%2d %6.2f' % (w_[3], w_[1]), end=' '); last = w_[3]
+    print('%s@%.2f' % (w_[0], w_[1]), end=' ')
+print()
