@@ -121,7 +121,8 @@ export const FLIGHTS: Key[][] = [
   fl('i_looking', [[0, add(PS, [0.75, 4.2, -3.5]), [2.98, 3.3, 11.6], 46, 0], [1, add(PS, [0.45, 3.95, -2.8]), [2.98, 3.35, 11.6], 44, 0]]),
   // j_ugly "So if you build a snowman this winter... make it ugly." - Leo in his window (lip sync), pull down to the snowman: it turns round
   [{t: R.j_ugly, p: [2.5, 4.8, 11.4], l: [2.66, 4.78, 13.59], fov: 36, roll: 0}, {t: R.j_ugly + 1.2, p: [2.45, 4.7, 10.9], l: [2.66, 4.75, 13.59], fov: 36, roll: 0},
-   {t: 104.05, p: add(PS, [0.6, 2.4, -4.8]), l: add(PS, [0, 2.7, 0]), fov: 42, roll: 0}, {t: 107.5, p: add(PS, [0.3, 2.1, -3.4]), l: add(PS, [0, 2.75, 0]), fov: 40, roll: 0}],
+   {t: 103.35, p: [1.7, 4.2, 9.9], l: add(PS, [0, 2.75, 0]), fov: 40, roll: 0}, {t: 103.75, p: [1.8, 3.1, 6.6], l: add(PS, [0, 2.7, 0]), fov: 41, roll: 0},
+   {t: 104.05, p: add(PS, [-0.6, 2.5, -3.2]), l: add(PS, [0, 2.7, 0]), fov: 42, roll: 0}, {t: 107.5, p: add(PS, [0.3, 2.1, -3.4]), l: add(PS, [0, 2.75, 0]), fov: 40, roll: 0}],
 ];
 void lotW;
 export const DEMO_END = 1e9;
