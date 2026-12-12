@@ -54,7 +54,7 @@ export const FLIGHTS: Key[][] = [
   // c_twins - two heads arguing, the twins arguing beside it
   fl('c_twins', [[0, add(GT, [0.3, 1.4, -3.2]), add(GT, [0, 1.45, 0]), 50, 0], [1, add(GT, [-0.3, 1.4, -2.7]), add(GT, [0, 1.5, 0]), 48, 0]]),
   // c_pike - a kid steps on her lawn; the guard's head follows him
-  fl('c_pike', [[0, [-25.5, 1.3, -4.2], [-30, 1.1, -7.5], 46, 0], [1, [-26.0, 1.35, -4.0], [-30.2, 1.2, -7.8], 46, 0]]),
+  fl('c_pike', [[0, [-33.4, 2.3, -2.5], [-30.0, 0.85, -8.2], 46, 0], [1, [-32.9, 2.2, -2.9], [-29.9, 0.9, -8.3], 44, 0]]),
   // d_leo "Me? I'm Leo. Ten." - Leo to camera (lip sync)
   fl('d_leo', [[0, [1.45, 1.3, 5.6], [1.5, 1.2, 7.3], 40, 0], [1, [1.45, 1.28, 5.95], [1.5, 1.2, 7.3], 40, 0]]),
   // d_ugly "And our snowman is the ugliest one in town." - pull back: the Puddle beside him
@@ -62,11 +62,11 @@ export const FLIGHTS: Key[][] = [
   // d_tiny "tiny, lumpy, always half melted" - a slow low orbit round the Puddle
   fl('d_tiny', [[0, add(PS, [1.4, 0.55, -1.0]), add(PS, [0, 0.4, 0]), 42, 0], [0.5, add(PS, [0.1, 0.5, -1.6]), add(PS, [0, 0.4, 0]), 42, 0], [1, add(PS, [-1.3, 0.6, -1.0]), add(PS, [0, 0.4, 0]), 42, 0]]),
   // d_grandpa "Grandpa built it the winter before he died." - warm flashback: he sets the head on
-  fl('d_grandpa', [[0, add(PS, [0.3, 1.2, -3.2]), add(PS, [-0.3, 0.9, 0]), 46, 0], [1, add(PS, [-0.2, 1.15, -2.8]), add(PS, [-0.3, 0.9, 0]), 46, 0]]),
+  fl('d_grandpa', [[0, add(PS, [0.5, 1.3, -3.3]), add(PS, [-0.05, 1.05, 0.2]), 46, 0], [1, add(PS, [-0.1, 1.25, -2.9]), add(PS, [-0.05, 1.05, 0.2]), 46, 0]]),
   // d_school "At school they call it the Puddle." - kids laughing at Leo
   fl('d_school', [[0, [-75.5, 1.5, 1.5], [-77.5, 1.1, 5.6], 46, 0], [1, [-76.5, 1.4, 2.2], [-77.5, 1.1, 5.6], 46, 0]]),
   // d_mom "Mom wants to knock it down." - Mom raises the shovel, Leo in the way
-  fl('d_mom', [[0, [2.6, 1.4, 4.2], [3.1, 1.0, 7.8], 48, 0], [1, [2.9, 1.35, 4.7], [3.1, 1.0, 7.8], 48, 0]]),
+  fl('d_mom', [[0, add(PS, [-2.9, 1.35, -2.3]), add(PS, [0.7, 1.05, -0.45]), 50, 0], [1, add(PS, [-2.6, 1.3, -2.0]), add(PS, [0.7, 1.05, -0.45]), 48, 0]]),
   // d_said "But Grandpa always said:" - flashback, side on: Grandpa and little Leo by the Puddle
   fl('d_said', [[0, [5.6, 1.0, 6.2], [2.9, 0.9, 8.0], 44, 0], [1, [5.2, 1.0, 6.4], [2.9, 0.9, 8.0], 44, 0]]),
   // d_never "Never build them pretty. The pretty ones walk." - Grandpa close (lip sync) over little Leo
@@ -90,7 +90,7 @@ export const FLIGHTS: Key[][] = [
   // f_midnight "every snowman in town turned around, all at once." - the row again (as the hook), at night
   fl('f_midnight', [[0, [-72.2, 1.6, -6.0], [-58, 1.0, -10], 46, 0], [1, [-70.5, 1.55, -6.0], [-56, 1.0, -10.2], 46, 0]]),
   // f_walk "They walked up to the doors." - above three yards: they hop up the paths
-  fl('f_walk', [[0, [-40, 6, 1], [-48, 0.5, -11], 50, 0], [1, [-42, 6.5, 0.5], [-49, 0.5, -11], 50, 0]]),
+  fl('f_walk', [[0, [-15.5, 6.2, -1.8], [-39.3, 0.4, -10.6], 50, 0], [1, [-16.3, 5.9, -2.1], [-38.6, 0.4, -10.8], 50, 0]]),
   // f_doors "And the doors opened by themselves." - on the porch: the door swings in, warm, it hops in
   fl('f_doors', [[0, DOOR_CAM(1.9, 2.0, -4.6), DOOR_CAM(0, 1.3, 0), 46, 0], [1, DOOR_CAM(1.4, 1.85, -3.8), DOOR_CAM(0, 1.3, 0), 46, 0]]),
   // f_mia "Mia waved at me from her window." - over Leo's shoulder, long lens across the street
@@ -106,7 +106,7 @@ export const FLIGHTS: Key[][] = [
   // g_mia "Then 'Mia' waved from her window. Slowly. With frost on her face." - from Leo's window, long lens push to her face
   fl('g_mia', [[0, [3.4, 5.3, 15.3], WIN_M, 20, 0], [1, [3.3, 5.25, 14.8], [2.96, 4.75, -13.55], 8, 0]]),
   // h_wait "The snowmen didn't guard the houses. They were waiting to move in." - along the upstairs windows: frost faces
-  fl('h_wait', [[0, [-45, 4.9, -5], [-40, 4.8, -13], 46, 0], [1, [-30, 5.0, -5.3], [-25, 4.8, -13], 46, 0]]),
+  fl('h_wait', [[0, [-19.5, 4.05, -8.6], [-17.6, 4.75, -13], 44, 0], [1, [-9.2, 4.1, -8.9], [-7.6, 4.75, -13], 44, 0]]),
   // h_ours "And ours was just too melted to make it to the door." - high: its short trail, it stopped
   fl('h_ours', [[0, add(PS, [1.8, 3.4, -2.4]), PA, 46, 0], [1, add(PS, [1.2, 3.0, -1.8]), PA, 46, 0]]),
   // i_worst "But that's not the worst part." - Leo close (lip sync)
@@ -114,11 +114,11 @@ export const FLIGHTS: Key[][] = [
   // i_mom "The worst part is what Mom did today." - Mom out of the front door with a shovel
   fl('i_mom', [[0, [0.9, 0.9, 6.6], [0, 1.4, 11.5], 48, 0], [1, [0.7, 0.95, 6.9], [0, 1.3, 11.0], 48, 0]]),
   // i_said "She said the Puddle was embarrassing." - Mom (lip sync) over Leo's shoulder
-  fl('i_said', [[0, [1.3, 1.35, 6.4], [4.36, 1.6, 7.88], 38, 0], [1, [1.5, 1.35, 6.6], [4.36, 1.62, 7.88], 34, 0]]),
+  fl('i_said', [[0, [0.1, 1.55, 7.5], [4.36, 1.45, 7.55], 40, 0], [1, [0.4, 1.52, 7.5], [4.36, 1.48, 7.55], 37, 0]]),
   // i_new "a new one. A big one. A perfect one." - low and wide, crane up its height
   fl('i_new', [[0, [2.0, 0.9, 4.0], [3.0, 1.3, 8.5], 52, 0], [0.55, [2.4, 1.2, 4.6], add(PS, [0, 2.4, 0]), 48, 0], [1, [2.7, 1.8, 5.4], add(PS, [0, 3.15, 0]), 44, 0]]),
   // i_looking "And it's already looking at my window." - dusk, behind its head: up at Leo's lit window
-  fl('i_looking', [[0, add(PS, [0.6, 1.4, -2.4]), WIN_L, 46, 0], [1, add(PS, [0.4, 1.6, -1.9]), WIN_L, 44, 0]]),
+  fl('i_looking', [[0, add(PS, [0.75, 4.2, -3.5]), [2.98, 3.3, 11.6], 46, 0], [1, add(PS, [0.45, 3.95, -2.8]), [2.98, 3.35, 11.6], 44, 0]]),
   // j_ugly "So if you build a snowman this winter... make it ugly." - Leo in his window (lip sync), pull down to the snowman: it turns round
   [{t: R.j_ugly, p: [2.75, 4.8, 11.4], l: [2.96, 4.78, 13.59], fov: 36, roll: 0}, {t: R.j_ugly + 1.2, p: [2.7, 4.7, 10.9], l: [2.96, 4.75, 13.59], fov: 36, roll: 0},
    {t: 104.05, p: add(PS, [0.6, 2.4, -4.8]), l: add(PS, [0, 2.7, 0]), fov: 42, roll: 0}, {t: 107.5, p: add(PS, [0.3, 2.1, -3.4]), l: add(PS, [0, 2.75, 0]), fov: 40, roll: 0}],

@@ -119,8 +119,8 @@ export const SetBefore: React.FC<P> = ({f, cam, tod}) => {
       const ph = Math.floor((t - T) / 0.55) % 2, wob = Math.abs(Math.sin((t - T) * 11));
       return <>{town()}<DayGuards t={0} cam={cam} over={(q) => q === g ? {talk: ph ? 0 : 0.8 * wob, talk2: ph ? 0.8 * wob : 0} : null} />
         <Roblox c={{who: TWIN_A, p: a, ry: face(a, b), t, expr: 'angry', blink: true, talk: ph ? 0 : 0.5 * wob}} /><Roblox c={{who: TWIN_B, p: b, ry: face(b, a), t, expr: 'angry', blink: true, talk: ph ? 0.5 * wob : 0}} /></>; }
-    case 'c_pike': { const g = Q.guardOf('pike'), ts = wordT(/^step/, T), x = Math.min(g.spot[0] - 1.6, -35.5 + (t - T) * 1.15), onLawn = Q.sm((t - ts + 0.3) / 0.35), back = Q.sm((t - ts - 0.55) / 0.4);
-      const kid: V3 = [x, onLawn > 0 ? Y0 : 0.12, -5.7 - 1.1 * onLawn + 1.1 * back], pk = at(g.L, 1.6, -g.L.d / 2 - 2.6, 0.5);
+    case 'c_pike': { const g = Q.guardOf('pike'), ts = wordT(/^step/, T), x = Math.min(g.spot[0] - 1.6, -33.2 + (t - T) * 1.15), onLawn = Q.sm((t - ts + 0.3) / 0.35), back = Q.sm((t - ts - 0.55) / 0.4);
+      const kid: V3 = [x, onLawn > 0 ? Y0 : 0.12, -5.7 - 1.1 * onLawn + 1.1 * back], pk = at(g.L, 1.1, -g.L.d / 2 - 2.6, 0.5);
       return <>{town()}<DayGuards t={0} cam={cam} over={(q) => q === g ? {lookAt: kid, nod: 0.1} : null} />
         <Roblox c={{who: FOLK[2], p: kid, ry: onLawn > 0.5 && back < 0.5 ? PI + 0.4 : PI / 2, t, walk: (t - T) * 1.15 / 0.5, stepLen: 0.5, stride: back > 0.1 && back < 0.95 ? 1 : (onLawn > 0.5 ? 0 : 1), expr: onLawn > 0.6 ? 'scared' : 'smile', blink: true}} />
         <Roblox c={{who: PIKE, p: pk, ry: g.L.ry + PI - 0.35, t, expr: 'angry', blink: true, hands: {l: [-0.28, 1.0, 0.05], r: [0.28, 1.0, 0.05], k: 1}}} /></>; }
@@ -129,13 +129,13 @@ export const SetBefore: React.FC<P> = ({f, cam, tod}) => {
       return <>{town()}<DayGuards t={0} cam={cam} />
         <Roblox c={{who: LEO, p, ry: PI - 0.5 * ug + (n === 'i_worst' ? 0.15 : 0), t, expr: n === 'i_worst' ? 'worried' : n === 'd_ugly' ? 'smile' : 'grin', blink: true, look: 0.25 * ug, ...talkOf(t)}} /></>; }
     case 'd_tiny': return <>{town()}<DayGuards t={0} cam={cam} /><Drip p={[PS[0] + 0.05, 0.62, PS[2] - 0.32]} t={t} ground={Y0} /></>;
-    case 'd_grandpa': case 'd_said': case 'd_never': { const gp: V3 = [PS[0] - 0.95, Y0, PS[2] - 0.55], kid: V3 = [PS[0] + 0.75, Y0, PS[2] - 0.7];
-      const lift = n === 'd_grandpa' ? Q.sm((t - T - 0.3) / 1.1) : 1, head: V3 = [PS[0] - 0.25 + 0.25 * lift, Y0 + 0.95 - 0.08 * lift, PS[2] - 0.1];
+    case 'd_grandpa': case 'd_said': case 'd_never': { const fb = n === 'd_grandpa', gp: V3 = fb ? [PS[0] - 0.5, Y0, PS[2] + 0.72] : [PS[0] - 0.95, Y0, PS[2] - 0.55], kid: V3 = fb ? [PS[0] + 0.55, Y0, PS[2] + 0.2] : [PS[0] + 0.75, Y0, PS[2] - 0.7];
+      const lift = n === 'd_grandpa' ? Q.sm((t - T - 0.3) / 1.1) : 1, head: V3 = n === 'd_grandpa' ? [PS[0] - 0.25 + 0.25 * lift, Y0 + 1.1 - 0.23 * lift, PS[2] + 0.35 - 0.45 * lift] : [PS[0], Y0 + 0.87, PS[2] - 0.1];
       return <>{town()}<DayGuards t={0} cam={cam} skip={['leo']} />
         <Snowman c={{p: PS, ry: PI, kind: 'puddle', t, seed: Q.guardOf('leo').seed, scarf: n === 'd_grandpa' ? null : '#a83a2a', parts: n === 'd_grandpa' && lift < 0.98 ? 2 : 3}} />
         {n === 'd_grandpa' && lift < 0.98 && <SnowBall p={[head[0], head[1] - 0.2, head[2]]} r={0.2} seed={77} />}
         <Roblox c={{who: GRANDPA, p: gp, ry: n === 'd_never' ? face(gp, kid) : face(gp, PS), t, expr: 'smile', blink: true, nod: n === 'd_never' ? 0.3 : -0.2,
-          hands: n === 'd_grandpa' ? {l: [head[0] - 0.12, head[1] - 0.1, head[2] - 0.2], r: [head[0] + 0.12, head[1] - 0.1, head[2] - 0.2], k: 1 - Q.sm((t - T - 1.4) / 0.3), space: 'world'} : undefined,
+          hands: n === 'd_grandpa' ? {l: [head[0] - 0.2, head[1] - 0.22, head[2] + 0.08], r: [head[0] + 0.2, head[1] - 0.22, head[2] + 0.08], k: 1 - Q.sm((t - T - 1.4) / 0.3), space: 'world'} : undefined,
           ...(n === 'd_never' ? talkOf(t) : {})}} />
         <Roblox c={{who: LEO_SMALL, p: kid, ry: n === 'd_grandpa' ? face(kid, PS) : face(kid, gp), t, expr: n === 'd_never' ? 'wow' : 'grin', blink: true, nod: -0.25}} /></>; }
     case 'd_school': { const L = lotById('school'), lp: V3 = [L.x + 0.5, 0.12, 5.4];
@@ -143,8 +143,8 @@ export const SetBefore: React.FC<P> = ({f, cam, tod}) => {
         {[[-1.4, 0.7], [-1.9, -0.4], [1.5, 0.9], [2.1, -0.2], [0.4, 1.7]].map(([dx, dz], i) => { const p: V3 = [lp[0] + dx, 0.12, lp[2] + dz - 0.4];
           return <Roblox key={i} c={{who: FOLK[[2, 3, 8, 9, 12][i]], p, ry: face(p, lp), t: t + i, expr: 'laugh', blink: true, look: 0.1 * Math.sin(t * 3 + i),
             hands: i % 2 === 0 ? {r: [lp[0], 1.0, lp[2]], k: 1, space: 'world'} : undefined}} />; })}</>; }
-    case 'd_mom': { const mp: V3 = [PS[0] + 1.25, Y0, PS[2] - 0.9], lp: V3 = [PS[0] - 1.0, Y0, PS[2] - 1.2], up = Q.sm((t - wordT(/^knock/, T) + 0.3) / 0.4);
-      const grip: V3 = [mp[0] - 0.15, 1.0 + 0.45 * up, mp[2] - 0.1], blade: V3 = [mp[0] - 0.75, 0.25 + 1.3 * up, mp[2] + 0.1];
+    case 'd_mom': { const mp: V3 = [PS[0] + 1.3, Y0, PS[2] - 0.9], lp: V3 = [PS[0] + 0.62, Y0, PS[2] - 0.42], up = Q.sm((t - wordT(/^knock/, T) + 0.3) / 0.4);
+      const grip: V3 = [mp[0] - 0.12, 1.0 + 0.12 * up, mp[2] - 0.12], blade: V3 = [mp[0] - 0.55 - 0.25 * up, 0.25 + 1.15 * up, mp[2] + 0.05 - 0.35 * up];
       return <>{town()}<DayGuards t={0} cam={cam} /><Shovel grip={grip} blade={blade} />
         <Roblox c={{who: MOM, p: mp, ry: face(mp, PS), t, expr: 'angry', blink: true, hands: {l: grip, r: [grip[0] + (blade[0] - grip[0]) * 0.35, grip[1] + (blade[1] - grip[1]) * 0.35, grip[2]], k: 1, space: 'world'}}} />
         <Roblox c={{who: LEO, p: lp, ry: face(lp, mp), t, expr: 'scared', blink: true, nod: -0.3, hands: {l: [-0.45, 1.1, 0.2], r: [0.45, 1.1, 0.2], k: up}}} /></>; }
@@ -176,8 +176,8 @@ export const SetBefore: React.FC<P> = ({f, cam, tod}) => {
         <Roblox c={{who: MIA_FROST, p: MIAWIN.p, ry: MIAWIN.ry, t: T + (t - T) * 0.35, expr: 'blank', blink: false, wave: w, waveT: T + (t - T) * 0.45, look: 0}} /></>; }
     // ---------------------------------------------------------------- h: they were waiting to move in
     case 'h_wait': return <>{town()}<NewGuards t={t} cam={cam} />
-      {Q.MAIN.filter((L) => L.row === 'ms' && Math.abs(L.x - cam.x) < 40 && L.id !== 'hall').map((L, i) => { const w = windowStand(L, 2 + (i % 2), 0.4);
-        return <Roblox key={i} c={{who: FROST[i % FROST.length], p: w.p, ry: w.ry, t: 0, expr: 'blank', blink: false}} />; })}</>;
+      {Q.MAIN.filter((L) => L.row === 'ms' && Math.abs(L.x - cam.x) < 40 && L.id !== 'hall').flatMap((L, i) => [2, 3].map((slot) => { const w = windowStand(L, slot, 0.32), k = i * 2 + slot;
+        return <Roblox key={k} c={{who: FROST[k % FROST.length], p: w.p, ry: w.ry, t: 0, expr: 'blank', blink: false, look: 0.15 * Math.sin(k * 1.7)}} />; }))}</>;
     case 'h_ours': { const g = Q.guardOf('leo'); return <>{town()}<NewGuards t={t} cam={cam} over={(q) => q === g ? {melt: 0.45, arms: 'down'} : null} /><SnowTrail a={g.spot} b={Q.puddleAfter()} k={0.8} r={0.22} /></>; }
     // ---------------------------------------------------------------- i: what Mom did
     case 'i_mom': { const w: Q.Walk = {...MOM_ROUTE}; const d = Math.max(0, (t - T) * 1.35), P = [...Q.walkPath(w)].reverse().slice(1), a = Q.along(P, d + 1.6), p = a.p;

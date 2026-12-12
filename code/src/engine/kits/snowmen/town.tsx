@@ -113,7 +113,7 @@ export function hollyMats() {
 
 // ------------------------------------------------------------------ builders
 /** yards kept clear of trees (story yards: the camera works there) */
-export const NO_TREE = new Set(['leo', 'mia', 'S-39', 'S-52', 'S-65', 'S-78', 'N-13', 'twins', 'pike']);
+export const NO_TREE = new Set(['leo', 'mia', 'S-13', 'S-39', 'S-52', 'S-65', 'S-78', 'N-13', 'twins', 'pike']);
 const mound = (w: number, h: number, d: number, seed: number) => { const g = new THREE.SphereGeometry(0.5, 14, 8, 0, 2 * PI, 0, PI / 2), p = g.attributes.position as THREE.BufferAttribute, r = R(seed);
   const ph = r() * 6; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), y = p.getY(i), k = 1 + 0.14 * Math.sin(x * 9 + ph) * Math.sin(z * 7 + ph); p.setXYZ(i, x * w, y * h * k, z * d); }
   g.computeVertexNormals(); return g; };
@@ -164,7 +164,7 @@ function bareTree(bag: Bag, x: number, z: number, s: number, seed: number) {
   branch(new THREE.Vector3(x, 0.1, z), new THREE.Vector3((r() - 0.5) * 0.15, 1, (r() - 0.5) * 0.15), 3.4 * s, 0.2 * s, 0);
 }
 /** Victorian lamp post: iron post, arm, a glass lantern (glows) */
-export const LAMPS: V3[] = (() => { const o: V3[] = []; for (let x = -136; x <= 140; x += 22) o.push([x + 6.5, 0, (Math.round(x / 22) % 2 ? 1 : -1) * (HL.walk - 0.45)]); return o; })();
+export const LAMPS: V3[] = (() => { const o: V3[] = []; for (let x = -136; x <= 140; x += 22) o.push([x + 11, 0, (Math.round(x / 22) % 2 ? 1 : -1) * (HL.walk - 0.45)]); return o; })();
 function lamp(bag: Bag, [x, , z]: V3) {
   bag.add('iron', new THREE.CylinderGeometry(0.07, 0.1, 3.6, 10), x, 1.9, z); bag.add('iron', new THREE.CylinderGeometry(0.16, 0.2, 0.3, 10), x, 0.25, z);
   bag.add('iron', new THREE.CylinderGeometry(0.2, 0.06, 0.18, 8), x, 3.75, z); bag.add('lampGlass', new THREE.CylinderGeometry(0.16, 0.12, 0.42, 8), x, 4.05, z);
@@ -201,7 +201,7 @@ function build() {
     { const len = Math.abs(fzz - roadZ) + 1.2, mz = (fzz + roadZ) / 2; bag.add('drive', wbox(3.0, 0.05, len), H.x + dx, 0.05, mz); bag.add('drive', wbox(3.0, 0.05, HL.walk - HL.road), H.x + dx, 0.125, H.side * (HL.road + (HL.walk - HL.road) / 2)); }
     if (H.fence && (!NO_TREE.has(H.id) || H.id === 'mia')) picket(bag, H.x - HL.step / 2 + 0.25, H.x + HL.step / 2 - 0.25, H.side * (HL.walk + 0.25), [H.x, H.x + dx, H.x + dx + 0.9, H.x + dx - 0.9]);
     mailbox(bag, H.x + dx + H.drive * -1.9, H.side * (HL.walk - 0.35), H.ry + PI / 2);
-    if (r() < 0.55 && !NO_TREE.has(H.id)) bareTree(bag, H.x - H.drive * (hw + 1.3), H.side * (HL.walk + 1.6 + r() * 1.5), 1.1 + r() * 0.5, H.idx + 200);
+    if (r() < 0.55 && !NO_TREE.has(H.id) && Math.abs(H.x - H.drive * (hw + 1.3)) > 9) bareTree(bag, H.x - H.drive * (hw + 1.3), H.side * (HL.walk + 1.6 + r() * 1.5), 1.1 + r() * 0.5, H.idx + 200);
     if (H.kind === 'bakery') { frontSign(labels, H, 'BAKERY', '#7a2a1c', '#f4e4c4', 3.15, 3.6); }
     if (H.kind === 'hall') { frontSign(labels, H, 'TOWN HALL', '#1e2a3a', '#e8d8a8', 3.15, 4.4); }
     if (H.kind === 'school') { frontSign(labels, H, 'HOLLYRIDGE SCHOOL', '#2a3a2a', '#f0f0e0', 3.15, 6.0); }
@@ -258,7 +258,7 @@ function pineGeo(seed: number) {
 }
 export const PINES: {x: number; z: number; h: number}[] = (() => { const o: {x: number; z: number; h: number}[] = [], r = R(77);
   for (const s of [-1, 1]) for (let x = -230; x < 230; x += 2.4 + r() * 2.6) for (let k = 0; k < 3; k++) o.push({x: x + r() * 2, z: s * (HL.back + HL.backRoad + 18 + k * 7 + r() * 6), h: 11 + r() * 9});
-  for (const L of hollyLots()) if ((L.row === 'mn' || L.row === 'ms') && !NO_TREE.has(L.id) && R(L.idx * 3 + 1)() < 0.35) o.push({x: L.x + (L.drive > 0 ? -1 : 1) * (L.w / 2 + 2.0), z: L.side * (L.fz - L.side * 1.5), h: 7 + R(L.idx)() * 4});
+  for (const L of hollyLots()) if ((L.row === 'mn' || L.row === 'ms') && !NO_TREE.has(L.id) && R(L.idx * 3 + 1)() < 0.35) { const px = L.x + (L.drive > 0 ? -1 : 1) * (L.w / 2 + 2.0); if (Math.abs(px) > 8.5) o.push({x: px, z: L.side * (L.fz - L.side * 1.5), h: 7 + R(L.idx)() * 4}); }
   return o; })();
 export const Pines: React.FC = () => { const o = useMemo(() => { const g = pineGeo(3), im = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({vertexColors: true, roughness: 0.9, flatShading: true}), PINES.length), M = new THREE.Matrix4(), Q = new THREE.Quaternion();
   PINES.forEach((p, i) => { Q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), rnd(i) * 6); M.compose(new THREE.Vector3(p.x, 0.1, p.z), Q, new THREE.Vector3(p.h * 0.75, p.h, p.h * 0.75)); im.setMatrixAt(i, M); });
