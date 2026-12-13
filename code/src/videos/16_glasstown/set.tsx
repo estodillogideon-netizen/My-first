@@ -54,7 +54,7 @@ const SKATE_JELLY: Jelly[] = [{p: [-33, -2.6, -2.4], s: 1.9, col: '#ff8ad8', see
 
 export const SetBefore: React.FC<P> = ({f, cam}) => {
   const t = f / 30, n = shotAt(f).name, T = R[n] ?? 0, dark = darkAt(t), g = Q.grayAt(n, t);
-  const gray = g && <OldGray p={g.p} ry={g.ry} t={t} swim={g.swim} eye={g.eye} beat={g.beat} />;
+  const gray = g && <OldGray p={g.p} ry={g.ry} t={t} swim={g.swim} eye={g.eye} beat={g.beat} glow={dark * 1.6} />;
   switch (n) {
     case 'a_town': return <><World t={t} cam={cam} /><Folk t={t} cam={cam} near={140} /></>;
     case 'a_huge': return <><World t={t} cam={cam} schools={FAR} jellies={NOJ} />{gray}<Folk t={t} cam={cam} /></>;
@@ -77,5 +77,5 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
 void kAt; void Blob;
 const CamFill: React.FC<{cam: THREE.Vector3; k?: number}> = ({cam, k = 1}) => <pointLight position={[cam.x, cam.y + 2.5, cam.z]} intensity={2.4 * k} distance={14} decay={1.2} color="#f2f6fa" />;
 export const SetAfter: React.FC<P> = ({f, cam, tod}) => { const t = f / 30, room = tod === 'gtroom', dark = darkAt(t);
-  return <>{cam.y > 0 && <Motes t={t} cam={cam} n={room ? 160 : 420} box={room ? 6 : 22} size={room ? 0.012 : 0.045} op={0.55 * (1 - dark * 0.6)} y1={room ? 2.8 : 1e9} minD={room ? 0.5 : 1.4} />}
+  return <>{cam.y > 0 && !room && <Motes t={t} cam={cam} n={room ? 160 : 420} box={room ? 6 : 22} size={room ? 0.012 : 0.045} op={0.55 * (1 - dark * 0.6)} y1={room ? 2.8 : 1e9} minD={room ? 0.5 : 1.4} />}
     <CamFill cam={cam} k={room ? 0.6 : 0.8} /></>; };

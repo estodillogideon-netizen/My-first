@@ -24,15 +24,15 @@ export const FLIGHTS: Key[][] = [
   // a_town "In this town, the ground is made of glass." - high over Main Street, gliding in and down: the sea shows through the street
   fl('a_town', [[0, [-74, 46, -12], [8, -14, 1], 50, 0], [1, [-46, 28, -8], [22, -16, 0.5], 48, 0]]),
   // a_huge "And something huge swims under it." - low over the glass road, looking down: Old Gray's back slides in under the street
-  fl('a_huge', [[0, [-34, 15, -3], [6, -12, 1], 50, 0], [1, [-28, 12.5, -2.5], [12, -13, 1], 50, 0]]),
+  fl('a_huge', [[0, [-36, 15, -3], [4, -12, 1], 50, 0], [1, [-29, 12.5, -2.5], [11, -13, 1], 50, 0]]),
   // a_stop "Yesterday... it stopped swimming." - the dark town, high over the school: the huge shape lies still under it
   fl('a_stop', [[0, [-92, 34, -38], [-56, -10, 8], 44, 0], [1, [-80, 24, -30], [-54, -12, 8], 42, 0]]),
   // b_see "Everything here is see-through." - along the south sidewalk, tilting down through the glass
   fl('b_see', [[0, [18, 3.4, -9.5], [32, -2, -3], 46, 0], [1, [30, 2.4, -8.6], [44, -6, -2.6], 48, 0]]),
   // b_cereal "You can watch fish swim under your cereal." - Pip at the kitchen table, tilt down past the bowl to the glass floor
-  fl('b_cereal', [[0, kAt(0.7, 1.5, 1.6), kAt(0.0, 0.85, -0.2), 46, 0], [1, kAt(0.9, 1.95, 1.8), kAt(1.1, -1.6, 0.8), 50, 0]]),
+  fl('b_cereal', [[0, kAt(0.75, 1.45, 1.75), kAt(-0.05, 0.95, -0.45), 44, 0], [0.35, kAt(0.8, 1.6, 1.8), kAt(0.0, 0.7, -0.35), 44, 0], [1, kAt(1.0, 2.0, 1.85), kAt(1.15, -1.5, 0.8), 50, 0]]),
   // b_skate "Kids skate to school over jellyfish the size of cars." - trucking with the skaters, low over the road
-  fl('b_skate', [[0, [SKATE.x0 - 3.5, 2.5, -8.2], [SKATE.x0 + 1.2, -1.8, -1.6], 50, 0], [1, [SKATE.x0 + SKATE.v * (endOf('b_skate') - R.b_skate) - 3.5, 2.7, -8.2], [SKATE.x0 + SKATE.v * (endOf('b_skate') - R.b_skate) + 1.2, -2.0, -1.6], 50, 0]]),
+  fl('b_skate', [[0, [SKATE.x0 - 4.0, 2.4, -5.7], [SKATE.x0 - 0.6, -1.4, -1.6], 54, 0], [1, [SKATE.x0 + SKATE.v * (endOf('b_skate') - R.b_skate) - 4.0, 2.6, -5.7], [SKATE.x0 + SKATE.v * (endOf('b_skate') - R.b_skate) - 0.6, -1.6, -1.6], 54, 0]]),
 ];
 export const DEMO_END = 1e9;
 const herm = (a: number[], b: number[], ma: number[], mb: number[], u: number, h: number) => {

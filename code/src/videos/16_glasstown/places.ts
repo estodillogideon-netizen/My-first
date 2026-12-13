@@ -22,11 +22,11 @@ export const walkerAt = (w: Walker, t: number, stop = 0): {p: V3; ry: number; wa
 export type GrayPose = {p: V3; ry: number; swim: number; eye: number; beat: number} | null;
 /** Old Gray swims along the town (+x), centre y -23: its back 6 m under the glass, its belly clears the reefs */
 export const grayAt = (n: string, t: number): GrayPose => {
-  if (n === 'a_huge') { const x = -150 + 22 * (t - R.a_huge - 0.3); return {p: [x, -23, 2], ry: PI / 2, swim: 1, eye: 0, beat: 0}; }
+  if (n === 'a_huge') { const x = -150 + 22 * (t - R.a_huge + 0.1); return {p: [x, -23, 2], ry: PI / 2, swim: 1, eye: 0, beat: 0}; }
   if (n === 'a_stop') return {p: [-160 + 0.3 * (t - R.a_stop), -23, 8], ry: PI / 2, swim: 0.06, eye: 0, beat: 0};
   return null;
 };
 
 // ------------------------------------------------------------------ the skaters (b_skate): three kids skate east on the south lane
-export const SKATE = {x0: -38, v: 4.4, z: [-1.6, -2.5, -0.8] as number[], lag: [0, 1.4, 2.6] as number[]};
+export const SKATE = {x0: -38, v: 4.4, z: [-1.8, -2.9, -0.7] as number[], lag: [0, 0.9, 1.7] as number[]};
 export const skaterAt = (k: number, t: number): V3 => [SKATE.x0 + SKATE.v * Math.max(0, t - R.b_skate) - SKATE.lag[k] * 1.6, 0, SKATE.z[k]];
