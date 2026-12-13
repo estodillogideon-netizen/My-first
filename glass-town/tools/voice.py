@@ -3,9 +3,9 @@
 shift (rubberband pitch 1.15 + formants) made the voice sound doubled / chorused - the user heard it)
 -> voice_v2.wav: NON-STOP (user): every pause between words longer than GAP is cut down to GAP. Writes houses/words.json
 ([[word, t0, t1, line]] in voice_v1 seconds) and prints the result."""
-import json, re, subprocess, wave, numpy as np
+import json, os, re, subprocess, wave, numpy as np
 ROOT = '/home/user/My-first'; PUB = f'{ROOT}/code/public/glass'
-TEMPO, PITCH, GAP, TAIL = 1.25, 1.15, 0.13, 2.4
+TEMPO, PITCH, GAP, TAIL = 1.25, 1.15, 0.13, float(os.environ.get('TAIL', 5.4))   # v2 ending: 5.4 s after the last word (the sky breaks)
 # v3 (2026-12-10, user: "like the voice of the first video"): the Lights Out voice = voice_roblox.sh trick: asetrate pitch 1.36 (a clean
 # resample, no chorus - unlike the v1 rubberband shift), then atempo so the final speed stays exactly 1.25 -> every word time is the same as v2.
 # Pitch 1.12, not 1.36: measured median F0 Lights Out 173.9 Hz; this narrator 155.3 Hz -> x1.12 = 174 Hz (x1.36 gave 207.8 Hz, too high)
