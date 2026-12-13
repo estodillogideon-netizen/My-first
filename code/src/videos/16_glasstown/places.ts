@@ -51,7 +51,7 @@ export const flashAt = (t: number) => KNOCKS.reduce((a, k) => Math.max(a, t > k 
 
 // ------------------------------------------------------------------ people in the story beats
 /** Pip chases his ball off the north sidewalk onto the crack (h_pip .. h_crack) */
-export const PIP_FROM: V3 = [-56.6, 0, 5.4], PIP_TO: V3 = [CRACK[0] + 0.25, 0, CRACK[2] - 0.1];
+export const PIP_FROM: V3 = [-60.0, 0, 5.6], PIP_TO: V3 = [CRACK[0] + 0.25, 0, CRACK[2] - 0.1];
 export const pipRun = (t: number) => { const u = sm((t - R.h_pip - 0.15) / (R.h_crack - R.h_pip + 0.05)), d = Math.hypot(PIP_TO[0] - PIP_FROM[0], PIP_TO[2] - PIP_FROM[2]);
   return {p: L3(PIP_FROM, PIP_TO, u), ry: Math.atan2(PIP_TO[0] - PIP_FROM[0], PIP_TO[2] - PIP_FROM[2]), walk: u * d / 0.42, run: u > 0.02 && u < 0.97 ? 1 : 0}; };
 export const ballAt = (t: number) => { const a: V3 = [PIP_FROM[0] - 0.8, 0, PIP_FROM[2] - 1.0], b: V3 = [CRACK[0] - 0.6, 0, CRACK[2] - 0.9], u = sm((t - R.h_pip + 0.6) / (R.h_crack - R.h_pip + 0.2));
