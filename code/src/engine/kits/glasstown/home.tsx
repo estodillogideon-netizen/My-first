@@ -1,10 +1,10 @@
 // ENGINE kit glasstown/home (2026-12-13, 16_glasstown): the family kitchen with a GLASS FLOOR (the reef shows under it), and small props:
 // skateboards, a cereal bowl. The kitchen stands on its own over the reef mound at KITCHEN (the sea floor there rises to ~-5 m).
 // Room: 6 m (x) by 5 m (z), walls 2.9 m; the window wall is -z, the counter wall +z; the table in the middle.
-import React, {useMemo} from 'react';
+import React, {useMemo, useLayoutEffect} from 'react';
 import * as THREE from 'three';
 import {wbox} from '../suburb/suburb';
-import {glassMat, type V3} from './town';
+import {glassMat, GLASS_U, type V3} from './town';
 
 const PI = Math.PI;
 export const KITCHEN: V3 = [8, 0, -150];
@@ -17,6 +17,7 @@ export const Kitchen: React.FC<{light?: number}> = ({light = 1}) => {
     const g = new THREE.Group(), add = (geo: THREE.BufferGeometry, m: THREE.Material, p: V3, ry = 0) => { const q = new THREE.Mesh(geo, m); q.position.set(...p); q.rotation.y = ry; q.castShadow = true; q.receiveShadow = true; g.add(q); return q; };
     const wall = std('#f4ecd8', {roughness: 0.9}), trim = std('#ffffff', {roughness: 0.5}), wood = std('#a8784a', {roughness: 0.6}), cab = std('#6a9ab0', {roughness: 0.55}), top = std('#e8e4dc', {roughness: 0.25}), steel = std('#c8ccd0', {roughness: 0.3, metalness: 0.8});
     const Wd = 6, D = 5, H = 2.9, x0 = -Wd / 2, z0 = -D / 2;
+    GLASS_U.gHole.value.set(KITCHEN[0] - Wd / 2 + 0.02, KITCHEN[2] - D / 2 + 0.02, KITCHEN[0] + Wd / 2 - 0.02, KITCHEN[2] + D / 2 - 0.02);   // the town glass steps aside for the kitchen's own floor
     // glass floor + a steel frame round it
     const fl = new THREE.Mesh(new THREE.PlaneGeometry(Wd, D).rotateX(-PI / 2), glassMat({room: true})); fl.position.set(...kAt(0, 0.0, 0)); fl.renderOrder = -1; g.add(fl);
     for (const s of [-1, 1]) { add(wbox(Wd, 0.1, 0.14), steel, kAt(0, 0.05, s * D / 2)); add(wbox(0.14, 0.1, D), steel, kAt(s * Wd / 2, 0.05, 0)); }
@@ -47,6 +48,7 @@ export const Kitchen: React.FC<{light?: number}> = ({light = 1}) => {
     add(new THREE.CylinderGeometry(0.09, 0.11, 0.2, 16), steel, kAt(0.6, 1.03, D / 2 - 0.3));
     void x0;
     return g; }, []);
+  useLayoutEffect(() => { const h = GLASS_U.gHole.value, k = h.clone(); return () => { if (h.equals(k)) h.set(1e6, 1e6, 1e6, 1e6); }; }, []);   // the hole closes when the kitchen leaves
   return <><primitive object={o} /><pointLight position={kAt(0, 2.6, 0)} intensity={6 * light} distance={8} decay={1.4} color="#fff2dc" /></>;
 };
 /** the spoon a kid holds (world hand point + down direction) */

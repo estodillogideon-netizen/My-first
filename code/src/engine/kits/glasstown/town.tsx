@@ -182,7 +182,7 @@ const GVB = `{ vec4 gp = vec4(transformed, 1.0);
 #endif
   vGW = (modelMatrix * gp).xyz; vMir = mirTex * vec4(vGW, 1.0); }\n`;
 const GF = `varying vec3 vGW; varying vec4 vMir;
-uniform float gClear; uniform float gTown; uniform sampler2D mirMap; uniform float mirOn; uniform float mirK;
+uniform float gClear; uniform float gTown; uniform vec4 gHole; uniform sampler2D mirMap; uniform float mirOn; uniform float mirK;
 float gLine(float x, float per, float w) { float d = abs(fract(x / per + 0.5) - 0.5) * per, fw = fwidth(x);
   return (1.0 - smoothstep(w, w + fw, d)) * clamp(w * 3.0 / max(fw, 1e-4), 0.0, 1.0); }
 float gGrid(vec2 p, vec2 per, float w) { return max(gLine(p.x, per.x, w), gLine(p.y, per.y, w)); }
@@ -206,6 +206,8 @@ vec3 gZone(vec2 p) {
 }
 `;
 const GO = `
+  // a room with its own glass floor (the kitchen) cuts a hole in the town glass: no doubled layer, no stray highlight
+  if (gTown < 1.5 && all(greaterThan(vGW.xz, gHole.xy)) && all(lessThan(vGW.xz, gHole.zw))) discard;
   vec3 gz = gZone(vGW.xz);
   float gCos = abs(dot(normalize(normal), normalize(vViewPosition)));
   float gDist = length(vGW - cameraPosition), gNear = 1.0 - smoothstep(25.0, 90.0, gDist);
@@ -232,7 +234,7 @@ const GO = `
   vec4 gJoint = vec4(gLit * vec3(0.12, 0.13, 0.14) + gSpec * 0.5 + gMir * 0.08 * mirOn, 1.0);
   gl_FragColor = mix(gOut, gJoint, gz.z * gClear);
 `;
-export const GLASS_U = {gClear: {value: 1}, gTown: {value: 1}, mirMap: {value: null as THREE.Texture | null}, mirTex: {value: new THREE.Matrix4()}, mirOn: {value: 0}, mirK: {value: XV('mirk', 1)}};
+export const GLASS_U = {gClear: {value: 1}, gTown: {value: 1}, mirMap: {value: null as THREE.Texture | null}, mirTex: {value: new THREE.Matrix4()}, mirOn: {value: 0}, mirK: {value: XV('mirk', 1)}, gHole: {value: new THREE.Vector4(1e6, 1e6, 1e6, 1e6)}};
 const GLASS_MATS: THREE.Material[] = [];
 export function glassMat(opts: {town?: boolean; room?: boolean; color?: string} = {}) {
   const m = new THREE.MeshStandardMaterial({color: opts.color ?? '#e8f4f6', roughness: opts.room ? 0.22 : 0.05, metalness: 0, envMap: SKY_ENV(), envMapIntensity: XV('genv', 0.1), transparent: true, depthWrite: false, side: THREE.DoubleSide});
@@ -241,7 +243,7 @@ export function glassMat(opts: {town?: boolean; room?: boolean; color?: string} 
   const mode = opts.room ? 2 : opts.town !== false ? 1 : 0;
   m.onBeforeCompile = (sh) => {
     sh.uniforms.gClear = GLASS_U.gClear; sh.uniforms.gTown = {value: mode};
-    sh.uniforms.mirMap = GLASS_U.mirMap; sh.uniforms.mirTex = GLASS_U.mirTex; sh.uniforms.mirOn = GLASS_U.mirOn; sh.uniforms.mirK = GLASS_U.mirK;
+    sh.uniforms.mirMap = GLASS_U.mirMap; sh.uniforms.mirTex = GLASS_U.mirTex; sh.uniforms.mirOn = GLASS_U.mirOn; sh.uniforms.mirK = GLASS_U.mirK; sh.uniforms.gHole = GLASS_U.gHole;
     sh.vertexShader = GV + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n' + GVB);
     sh.fragmentShader = GF + sh.fragmentShader.replace('#include <opaque_fragment>', GO);
   };
