@@ -182,13 +182,23 @@ const GVB = `{ vec4 gp = vec4(transformed, 1.0);
 #endif
   vGW = (modelMatrix * gp).xyz; vMir = mirTex * vec4(vGW, 1.0); }\n`;
 const GF = `varying vec3 vGW; varying vec4 vMir;
-uniform float gClear; uniform float gTown; uniform vec4 gHole; uniform sampler2D mirMap; uniform float mirOn; uniform float mirK;
+uniform float gClear; uniform float gTown; uniform vec4 gHole; uniform sampler2D crTex; uniform vec4 crA; uniform vec4 crB; uniform float crHeal; uniform float crHot; uniform sampler2D mirMap; uniform float mirOn; uniform float mirK;
 float gLine(float x, float per, float w) { float d = abs(fract(x / per + 0.5) - 0.5) * per, fw = fwidth(x);
   return (1.0 - smoothstep(w, w + fw, d)) * clamp(w * 3.0 / max(fw, 1e-4), 0.0, 1.0); }
 float gGrid(vec2 p, vec2 per, float w) { return max(gLine(p.x, per.x, w), gLine(p.y, per.y, w)); }
 float gHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float gNoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(gHash(i), gHash(i + vec2(1, 0)), f.x), mix(gHash(i + vec2(0, 1)), gHash(i + vec2(1, 1)), f.x), f.y); }
+// cracks: crTex a = line, g = when the crack gets there (0..1 of its growth). Zone A (Main Street) grows to crA.w; zone B (Okafor's
+// repair) shows only what the torch has not reached yet (g > crHeal) with a hot orange point at the torch.
+float gCr; float gHot;
+void gCracks(vec2 p) { gCr = 0.0; gHot = 0.0;
+  vec2 u = (p - crA.xy) / crA.z + 0.5;
+  if (crA.w > 0.0 && u.x > 0.0 && u.y > 0.0 && u.x < 1.0 && u.y < 1.0) { vec4 c = texture2D(crTex, u); gCr = c.a * smoothstep(crA.w, crA.w - 0.01, c.g); }
+  u = (p - crB.xy) / crB.z + 0.5;
+  if (crB.w > 0.0 && u.x > 0.0 && u.y > 0.0 && u.x < 1.0 && u.y < 1.0) { vec4 c = texture2D(crTex, u); float on = c.a * smoothstep(crB.w, crB.w - 0.01, c.g);
+    gCr = max(gCr, on * smoothstep(crHeal - 0.004, crHeal + 0.004, c.g)); gHot = on * exp(-abs(c.g - crHeal) * 90.0) * crHot; }
+}
 // the panel this point is on: id, position inside it, size
 vec2 gId; vec2 gLoc; float gPer;
 void gSet(vec2 q, float per) { gId = floor(q / per); gLoc = q - gId * per; gPer = per; }
@@ -233,8 +243,27 @@ const GO = `
                    1.0 - (1.0 - gF) * (1.0 - gB) * (1.0 - gEdge * 0.3));
   vec4 gJoint = vec4(gLit * vec3(0.12, 0.13, 0.14) + gSpec * 0.5 + gMir * 0.08 * mirOn, 1.0);
   gl_FragColor = mix(gOut, gJoint, gz.z * gClear);
+  // fractured glass: white hairlines that catch the light (and a little of their own, so they read in the dark), a hot torch point
+  gCracks(vGW.xz);
+  gl_FragColor = mix(gl_FragColor, vec4(gLit * 0.75 + vec3(0.05, 0.06, 0.07) + gMir * 0.3 * mirOn, 1.0), gCr * 0.85);
+  gl_FragColor += vec4(vec3(5.0, 2.0, 0.5) * gHot, gHot);
 `;
-export const GLASS_U = {gClear: {value: 1}, gTown: {value: 1}, mirMap: {value: null as THREE.Texture | null}, mirTex: {value: new THREE.Matrix4()}, mirOn: {value: 0}, mirK: {value: XV('mirk', 1)}, gHole: {value: new THREE.Vector4(1e6, 1e6, 1e6, 1e6)}};
+/** the crack pattern: hairline cracks wandering out from the centre, branching (a = line, g = arrival 0..1 along the growth) */
+function crackTex() {
+  const N = 2048, [c, g] = cv(N, N), r = R(77); g.clearRect(0, 0, N, N); g.lineCap = 'round'; g.lineJoin = 'round';
+  type Tip = {x: number; y: number; a: number; d: number; w: number; life: number};
+  const tips: Tip[] = []; for (let k = 0; k < 9; k++) tips.push({x: N / 2, y: N / 2, a: k / 9 * 2 * PI + r() * 0.4, d: 0, w: 2.6, life: 520 + r() * 420});
+  const MAXD = 1150, segs: [number, number, number, number, number, number][] = [];
+  while (tips.length) { const q = tips.pop()!; let n = 0;
+    while (n++ < q.life) { const st = 5 + r() * 4, a = q.a + (r() - 0.5) * 0.5, nx = q.x + Math.cos(a) * st, ny = q.y + Math.sin(a) * st;
+      if (nx < 8 || ny < 8 || nx > N - 8 || ny > N - 8) break;
+      segs.push([q.x, q.y, nx, ny, q.d + st, q.w]); q.x = nx; q.y = ny; q.d += st; q.a = a * 0.85 + q.a * 0.15;
+      if (r() < 0.018 && q.w > 0.9) tips.push({x: q.x, y: q.y, a: q.a + (r() < 0.5 ? 1 : -1) * (0.5 + r() * 0.7), d: q.d, w: q.w * 0.62, life: 60 + r() * 220}); } }
+  for (const [x0, y0, x1, y1, d, w] of segs) { const v = Math.min(255, Math.round(d / MAXD * 255)); g.strokeStyle = `rgb(0,${v},0)`; g.lineWidth = w; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.NoColorSpace; t.anisotropy = 8; return t; }
+let _crack: THREE.Texture | null = null; export const CRACK_TEX = () => (_crack ??= crackTex());
+export const GLASS_U = {gClear: {value: 1}, gTown: {value: 1}, mirMap: {value: null as THREE.Texture | null}, mirTex: {value: new THREE.Matrix4()}, mirOn: {value: 0}, mirK: {value: XV('mirk', 1)}, gHole: {value: new THREE.Vector4(1e6, 1e6, 1e6, 1e6)},
+  crTex: {value: null as THREE.Texture | null}, crA: {value: new THREE.Vector4(0, 0, 1, 0)}, crB: {value: new THREE.Vector4(0, 0, 1, 0)}, crHeal: {value: 0}, crHot: {value: 0}};
 const GLASS_MATS: THREE.Material[] = [];
 export function glassMat(opts: {town?: boolean; room?: boolean; color?: string} = {}) {
   const m = new THREE.MeshStandardMaterial({color: opts.color ?? '#e8f4f6', roughness: opts.room ? 0.22 : 0.05, metalness: 0, envMap: SKY_ENV(), envMapIntensity: XV('genv', 0.1), transparent: true, depthWrite: false, side: THREE.DoubleSide});
@@ -243,11 +272,11 @@ export function glassMat(opts: {town?: boolean; room?: boolean; color?: string} 
   const mode = opts.room ? 2 : opts.town !== false ? 1 : 0;
   m.onBeforeCompile = (sh) => {
     sh.uniforms.gClear = GLASS_U.gClear; sh.uniforms.gTown = {value: mode};
-    sh.uniforms.mirMap = GLASS_U.mirMap; sh.uniforms.mirTex = GLASS_U.mirTex; sh.uniforms.mirOn = GLASS_U.mirOn; sh.uniforms.mirK = GLASS_U.mirK; sh.uniforms.gHole = GLASS_U.gHole;
+    sh.uniforms.mirMap = GLASS_U.mirMap; sh.uniforms.mirTex = GLASS_U.mirTex; sh.uniforms.mirOn = GLASS_U.mirOn; sh.uniforms.mirK = GLASS_U.mirK; sh.uniforms.gHole = GLASS_U.gHole; GLASS_U.crTex.value ??= CRACK_TEX(); sh.uniforms.crTex = GLASS_U.crTex; sh.uniforms.crA = GLASS_U.crA; sh.uniforms.crB = GLASS_U.crB; sh.uniforms.crHeal = GLASS_U.crHeal; sh.uniforms.crHot = GLASS_U.crHot;
     sh.vertexShader = GV + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n' + GVB);
     sh.fragmentShader = GF + sh.fragmentShader.replace('#include <opaque_fragment>', GO);
   };
-  m.customProgramCacheKey = () => 'glass2' + mode;
+  m.customProgramCacheKey = () => 'glass3' + mode;
   GLASS_MATS.push(m);
   return patchUW(m);
 }

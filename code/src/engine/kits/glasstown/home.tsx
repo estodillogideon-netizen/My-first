@@ -12,7 +12,7 @@ export const kAt = (x: number, y: number, z: number): V3 => [KITCHEN[0] + x, y, 
 export const TABLE: V3 = kAt(0.2, 0, 0.3), TABLE_H = 0.76;
 const std = (c: string, o: THREE.MeshStandardMaterialParameters = {}) => new THREE.MeshStandardMaterial({color: c, roughness: 0.75, ...o});
 
-export const Kitchen: React.FC<{light?: number}> = ({light = 1}) => {
+export const Kitchen: React.FC<{light?: number; night?: number}> = ({light = 1, night = 0}) => {
   const o = useMemo(() => {
     const g = new THREE.Group(), add = (geo: THREE.BufferGeometry, m: THREE.Material, p: V3, ry = 0) => { const q = new THREE.Mesh(geo, m); q.position.set(...p); q.rotation.y = ry; q.castShadow = true; q.receiveShadow = true; g.add(q); return q; };
     const wall = std('#f4ecd8', {roughness: 0.9}), trim = std('#ffffff', {roughness: 0.5}), wood = std('#a8784a', {roughness: 0.6}), cab = std('#6a9ab0', {roughness: 0.55}), top = std('#e8e4dc', {roughness: 0.25}), steel = std('#c8ccd0', {roughness: 0.3, metalness: 0.8});
@@ -26,7 +26,7 @@ export const Kitchen: React.FC<{light?: number}> = ({light = 1}) => {
     add(wbox(Wd, 0.9, 0.12), wall, kAt(0, 0.45, z0 - 0.06)); add(wbox(Wd, 0.5, 0.12), wall, kAt(0, H - 0.25, z0 - 0.06));
     for (const x of [-Wd / 2 + 0.4, Wd / 2 - 0.4]) add(wbox(0.8, 1.5, 0.12), wall, kAt(x, 0.9 + 0.75, z0 - 0.06));
     add(wbox(Wd - 1.6, 0.06, 0.2), trim, kAt(0, 0.93, z0 - 0.02)); for (const x of [-1.15, 0, 1.15]) add(wbox(0.06, 1.5, 0.08), trim, kAt(x, 1.65, z0 - 0.04));
-    const pane = new THREE.Mesh(new THREE.PlaneGeometry(Wd - 0.8, 1.5), new THREE.MeshBasicMaterial({color: '#cfe8f8', toneMapped: false, fog: false})); pane.position.set(...kAt(0, 1.65, z0 - 0.1)); g.add(pane);
+    const pane = new THREE.Mesh(new THREE.PlaneGeometry(Wd - 0.8, 1.5), new THREE.MeshBasicMaterial({color: '#cfe8f8', toneMapped: false, fog: false})); pane.position.set(...kAt(0, 1.65, z0 - 0.1)); g.add(pane); g.userData.pane = pane.material;
     // counter + cabinets along +z, a fridge, upper cabinets, a sink
     add(wbox(4.4, 0.88, 0.62), cab, kAt(-0.6, 0.44, D / 2 - 0.31)); add(wbox(4.5, 0.05, 0.66), top, kAt(-0.6, 0.905, D / 2 - 0.33));
     add(wbox(4.4, 0.7, 0.36), cab, kAt(-0.6, 1.95, D / 2 - 0.18)); add(wbox(0.9, 1.95, 0.7), steel, kAt(2.2, 0.975, D / 2 - 0.36));
@@ -48,6 +48,7 @@ export const Kitchen: React.FC<{light?: number}> = ({light = 1}) => {
     add(new THREE.CylinderGeometry(0.09, 0.11, 0.2, 16), steel, kAt(0.6, 1.03, D / 2 - 0.3));
     void x0;
     return g; }, []);
+  (o.userData.pane as THREE.MeshBasicMaterial).color.set('#cfe8f8').lerp(new THREE.Color('#0c1830'), night);   // night: the window goes dark blue
   useLayoutEffect(() => { const h = GLASS_U.gHole.value, k = h.clone(); return () => { if (h.equals(k)) h.set(1e6, 1e6, 1e6, 1e6); }; }, []);   // the hole closes when the kitchen leaves
   return <><primitive object={o} /><pointLight position={kAt(0, 2.6, 0)} intensity={6 * light} distance={8} decay={1.4} color="#fff2dc" /></>;
 };

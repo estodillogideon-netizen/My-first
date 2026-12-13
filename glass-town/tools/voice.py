@@ -9,7 +9,9 @@ TEMPO, PITCH, GAP, TAIL = 1.25, 1.15, 0.13, 2.4
 # v3 (2026-12-10, user: "like the voice of the first video"): the Lights Out voice = voice_roblox.sh trick: asetrate pitch 1.36 (a clean
 # resample, no chorus - unlike the v1 rubberband shift), then atempo so the final speed stays exactly 1.25 -> every word time is the same as v2.
 # Pitch 1.12, not 1.36: measured median F0 Lights Out 173.9 Hz; this narrator 155.3 Hz -> x1.12 = 174 Hz (x1.36 gave 207.8 Hz, too high)
-PV = 1.19   # Glass Town narrator (ElevenLabs Jarnathan, eleven v4): whole-file median F0 146 Hz -> x1.19 = 174 Hz (Snowmen voice_v1 173 Hz, Lights Out 173.9)
+PV = 1.19   # v1 Glass Town narrator (ElevenLabs Jarnathan, eleven v4): whole-file median F0 146 Hz -> x1.19 = 174 Hz (Snowmen voice_v1 173 Hz, Lights Out 173.9)
+# v2 (2026-12-13, user: "change the voice use this alex"): ElevenLabs Alex (eleven v4), median F0 155.3 Hz -> x1.12 = 173.9 Hz (= Snowmen 173.9 Hz)
+PV = 1.12 if (len(__import__('sys').argv) > 1 and __import__('sys').argv[1] == 'v2') else PV
 import sys
 V = sys.argv[1] if len(sys.argv) > 1 else 'v1'
 AF = f'aresample=48000,asetrate={48000 * PV:.0f},aresample=48000,atempo={TEMPO / PV:.6f}' if V != 'plain' else f'aresample=48000,atempo={TEMPO}'
