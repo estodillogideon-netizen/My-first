@@ -71,8 +71,9 @@ export function skyTex(glass = 0) {
   { const [m, mg] = cv(W / 4, H / 4);
     for (let i = 0; i < 46; i++) { const cx = r() * W / 4, cy = H / 4 * (0.2 + r() * 0.26), s = (40 + r() * 90 * (cy / (H / 4 * 0.4))) / 4;
       for (let k = 0; k < 9; k++) { const px = cx + (r() - 0.5) * s * 3, py = cy - r() * s * 0.6, rr = s * (0.4 + r() * 0.6);
-        mg.fillStyle = 'rgba(176,192,212,0.55)'; mg.beginPath(); mg.ellipse(px, py + rr * 0.25, rr * 1.2, rr * 0.55, 0, 0, 7); mg.fill();
-        mg.fillStyle = 'rgba(255,255,255,0.8)'; mg.beginPath(); mg.ellipse(px, py, rr, rr * 0.62, 0, 0, 7); mg.fill(); } }
+        for (const wx of [px, px - W / 4, px + W / 4]) {   // v2: drawn wrapped round, so the sky has no seam where its two ends meet (it showed looking west)
+          mg.fillStyle = 'rgba(176,192,212,0.55)'; mg.beginPath(); mg.ellipse(wx, py + rr * 0.25, rr * 1.2, rr * 0.55, 0, 0, 7); mg.fill();
+          mg.fillStyle = 'rgba(255,255,255,0.8)'; mg.beginPath(); mg.ellipse(wx, py, rr, rr * 0.62, 0, 0, 7); mg.fill(); } } }
     g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(m, 0, 0, W, H); }
   if (glass > 0) { g.strokeStyle = `rgba(220,240,255,${0.16 * glass})`; g.lineWidth = 2; for (let x = 0; x < W; x += 64) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H / 2); g.stroke(); }
     for (let y = 16; y < H / 2; y += 40) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); } }

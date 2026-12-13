@@ -2,7 +2,7 @@
 # no risers - every note holds one fixed pitch; swells are volume only. Clearwater's sound is struck glass: a glass-bell tune in E
 # (my own melody), soft warm pads; Old Gray is a deep sea drone; the hum is one steady low chord; cracks are dry ticks; the heart is a
 # slow lub-dub; the sky knocks four times and everything stops. Writes code/public/glass/bed_v1.wav (ducked under the voice),
-# bed_v1_free.wav and mix_v1.wav (voice + bed, for the final join).
+# bed_v1_free.wav and code/out/glass_audio/mix_v1.wav (voice + bed, for the final join; then loudnorm I=-14 -> mix_v1_ln.wav).
 import os, json, re
 import numpy as np
 from scipy.signal import butter, sosfilt, fftconvolve
@@ -167,5 +167,5 @@ free = mix / (np.abs(mix).max() + 1e-9) * 0.5
 wavfile.write(f'{PUB}/bed_v1_free.wav', SR, (np.stack([free, free], 1) * 32767).astype(np.int16))
 bed = free * duck; wavfile.write(f'{PUB}/bed_v1.wav', SR, (np.stack([bed, bed], 1) * 32767).astype(np.int16))
 vo = v / (np.abs(v).max() + 1e-9) * 0.89; m2 = vo + 0.42 * bed; m2 /= max(1.0, np.abs(m2).max() / 0.97)
-wavfile.write(f'{PUB}/mix_v1.wav', SR, (np.stack([m2, m2], 1) * 32767).astype(np.int16))
+os.makedirs(f'{ROOT}/code/out/glass_audio', exist_ok=True); wavfile.write(f'{ROOT}/code/out/glass_audio/mix_v1.wav', SR, (np.stack([m2, m2], 1) * 32767).astype(np.int16))
 print('bed', round(DUR, 2), 'peak bed', round(float(np.abs(bed).max()), 3), 'mix peak', round(float(np.abs(m2).max()), 3))

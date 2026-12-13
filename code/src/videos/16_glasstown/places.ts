@@ -32,7 +32,7 @@ export const grayAt = (n: string, t: number): GrayPose => {
   if (n === 'a_stop') return {p: STOP, ry: PI / 2, swim: 0.05, eye: 0, beat: 0};
   if (n === 'd_noon' || n === 'd_dark' || n === 'd_stops' || n === 'd_lu' || n === 'd_hush') return {p: [-260 + 22 * (t - R.d_noon), -23, 2], ry: PI / 2, swim: 1, eye: 0, beat: 0};
   if (g === 'e') return {p: [-40 + 3 * (t - R.e_pip), -28, -175], ry: PI / 2, swim: 0.5, eye: 0, beat: 0};
-  if (n === 'f_noon' || n === 'f_stayed') { const u = sm((t - 39.0) / 4.2); return {p: [STOP[0] - 70 * (1 - u), -23 - 3 * u, STOP[2]], ry: PI / 2, swim: 1 - u * 0.95, eye: 0, beat: 0}; }
+  if (n === 'f_noon' || n === 'f_stayed') { const u = sm((t - R.f_noon + 1.0) / 4.2); return {p: [STOP[0] - 70 * (1 - u), -23 - 3 * u, STOP[2]], ry: PI / 2, swim: 1 - u * 0.95, eye: 0, beat: 0}; }
   if (g === 'f' || g === 'g' || n === 'h_pip' || n === 'h_crack' || n === 'h_split') return {p: STOP, ry: PI / 2, swim: 0.05 + (n === 'h_split' ? 0.1 : 0), eye: 0, beat: 0};
   if (g === 'h' || g === 'i' || g === 'j') { const u = sm((t - R.h_rose - 0.15) / 2.2), eye = sm((t - R.i_eye - 0.25) / 1.1);
     return {p: [STOP[0], STOP[1] + (PRESS_Y - STOP[1]) * u, STOP[2]], ry: PI / 2, swim: 0.15 * (1 - u), eye, beat: beatAt(t), look: [EYE[0] + 2, 400, EYE[2] + 3]}; }

@@ -46,8 +46,11 @@ export const Kitchen: React.FC<{light?: number; night?: number}> = ({light = 1, 
     add(new THREE.CylinderGeometry(0.035, 0.03, 0.12, 16), std('#f0a030', {roughness: 0.2, transparent: true, opacity: 0.85}), [TABLE[0] + 0.15, TABLE_H + 0.06, TABLE[2] - 0.3]);
     add(new THREE.CylinderGeometry(0.1, 0.08, 0.18, 16), std('#c8724a'), kAt(-2.4, 1.02, D / 2 - 0.3)); add(new THREE.IcosahedronGeometry(0.16, 1), std('#4a8a3a'), kAt(-2.4, 1.22, D / 2 - 0.3));
     add(new THREE.CylinderGeometry(0.09, 0.11, 0.2, 16), steel, kAt(0.6, 1.03, D / 2 - 0.3));
+    // a ceiling (night shots only: the camera looks up at the room from under the floor)
+    const ceil = add(wbox(Wd + 0.24, 0.1, D + 0.24), wall, kAt(0, H + 0.05, 0)); ceil.castShadow = false; g.userData.ceil = ceil;
     void x0;
     return g; }, []);
+  (o.userData.ceil as THREE.Mesh).visible = night > 0.5;
   (o.userData.pane as THREE.MeshBasicMaterial).color.set('#cfe8f8').lerp(new THREE.Color('#0c1830'), night);   // night: the window goes dark blue
   useLayoutEffect(() => { const h = GLASS_U.gHole.value, k = h.clone(); return () => { if (h.equals(k)) h.set(1e6, 1e6, 1e6, 1e6); }; }, []);   // the hole closes when the kitchen leaves
   return <><primitive object={o} /><pointLight position={kAt(0, 2.6, 0)} intensity={6 * light} distance={8} decay={1.4} color="#fff2dc" /></>;

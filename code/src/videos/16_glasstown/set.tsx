@@ -18,7 +18,7 @@ import {ENV, SHP} from './lips';
 import {darkAt} from './look';
 import * as Q from './places';
 
-export const AUDIO: {voice: string | null; bed: string | null} = {voice: 'glass/voice_v1.wav', bed: null};
+export const AUDIO: {voice: string | null; bed: string | null} = {voice: 'glass/voice_v2.wav', bed: null};
 export const useSetData = () => null;
 export const SSAA: Record<string, number> = {};
 type P = {d: unknown; f: number; st: Stage; cam: THREE.Vector3; vel: (THREE.Vector3 | null)[]; tod: Tod};
@@ -77,6 +77,10 @@ const skyHit = (o: V3, l: V3): V3 => { const d = new THREE.Vector3(l[0] - o[0], 
   const b = oc.dot(d), c = oc.lengthSq() - SKY_R * SKY_R, k = -b + Math.sqrt(b * b - c); return [o[0] + d.x * k - SKY_C[0], o[1] + d.y * k - SKY_C[1], o[2] + d.z * k - SKY_C[2]]; };
 const KNOCK_DIR = skyHit([-63, 1.2, 2.2], [-52, 600, -130]), KNOCK_PANEL = skyPanel(KNOCK_DIR);
 /** Okafor's crack repair (c_okafor): lying on the sidewalk, head to -x, the torch on the crack in front of his face */
+/** Pip on the north sidewalk beside me (f_, g_) */
+const PIP_SW: V3 = [-63.6, 0, 5.0];
+/** the birthday kids, without their own hats (the party hats go on) */
+const PARTY_KIDS = [0, 1, 2, 3, 4].map((i) => Object.assign({}, KIDS[(i + 2) % KIDS.length], {hat: undefined}) as typeof KIDS[number]);
 const OKA_P: V3 = [Q.OKA_CRACK[0] + 1.95, 0, Q.OKA_CRACK[2] + 0.05], OKA_RY = -PI / 2;
 
 export const SetBefore: React.FC<P> = ({f, cam}) => {
@@ -117,7 +121,7 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
       return <><World t={t} cam={cam} /><Folk t={t} cam={cam} near={40} /><Roblox c={girl} /><Roblox c={mom} /><Blob p={[gp[0], 0, gp[2]]} s={0.7} op={0.3} /></>; }
     case 'c_birthday': { const tp: V3 = [13, 0, -9.4], kids: [V3, number][] = [[[12.05, 0, -10.3], 0], [[13.0, 0, -10.35], 0], [[13.95, 0, -10.3], 0], [[14.55, 0, -9.2], -PI / 2], [[11.45, 0, -9.3], PI / 2]];
       return <><World t={t} cam={cam} /><Folk t={t} cam={cam} near={40} /><Party p={tp} t={t} />
-        {kids.map(([p, ry], i) => { const c: RobloxP = {who: KIDS[(i + 2) % KIDS.length], p, ry, t: t + i, blink: true, expr: i % 2 ? 'smile' : 'neutral', arms: {flex: 0.25, abd: 0.12, elbow: 1.2, k: 0.8}, look: 0.15 * Math.sin(t * 0.7 + i)}, h = robloxPoint(c, 'head');
+        {kids.map(([p, ry], i) => { const c: RobloxP = {who: PARTY_KIDS[i], p, ry, t: t + i, blink: true, expr: i % 2 ? 'smile' : 'neutral', arms: {flex: 0.25, abd: 0.12, elbow: 1.2, k: 0.8}, look: 0.15 * Math.sin(t * 0.7 + i)}, h = robloxPoint(c, 'head');
           return <group key={i}><Roblox c={c} /><PartyHat p={[h[0], h[1] + 0.17, h[2]]} col={['#e84a8a', '#4ab0f0', '#f0c840', '#70d080', '#c070f0'][i]} /><Blob p={p} s={0.7} op={0.3} /></group>; })}</>; }
     // ---------------------------------------------------------------- d: every day at noon
     case 'd_noon': return <><World t={t} cam={cam} schools={FAR} jellies={NOJ} />{gray}<Folk t={t} cam={cam} near={160} /></>;
@@ -125,20 +129,20 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
     case 'd_stops': return <><World t={t} cam={cam} dark={dark} schools={FAR} jellies={NOJ} />{gray}<Folk t={t} cam={cam} near={60} stop={R.d_stops - 0.1} look={1} /><Crowd t={t} S={R.d_stops - 0.1} down={1} /></>;
     case 'd_lu': case 'd_hush': { const lp: V3 = [-13.75, 0, -9.0], hy = headY(LU), wh = n === 'd_hush';
       const c: Omit<RobloxP, 'p' | 'ry'> = {who: LU, t, blink: true, expr: wh ? 'worried' : 'neutral', look: -1.3, nod: 0.05, talk: wh ? lip(t).talk * 0.7 : 0, mouthShape: wh ? lip(t).mouthShape : undefined,
-        hands: {l: [0.3, hy - 0.05, LIFT - 0.02], r: [-0.3, hy - 0.05, LIFT - 0.02], k: 1}};
+        hands: {l: [0.3, hy - 0.05, LIFT - 0.02], r: [-0.4, hy - 0.55, LIFT - 0.03], k: 1}};   // the near hand (camera side) down by her chest: her face stays clear
       return <><World t={t} cam={cam} dark={dark} schools={FAR} jellies={NOJ} />{gray}<Folk t={t} cam={cam} near={40} stop={R.d_stops - 0.1} look={1} /><Prone p={lp} ry={PI / 2} c={c} /></>; }
     // ---------------------------------------------------------------- e: Pip waves at it every night
     case 'e_pip': case 'e_wave': case 'e_friend': case 'e_scary': { const pp = kAt(-1.75, 0, -1.25), hy = headY(PIP), wv = n === 'e_wave' || n === 'e_friend' ? Q.sm((t - R.e_wave - 0.1) / 0.3) : 0;
       const c: Omit<RobloxP, 'p' | 'ry'> = {who: PIP, t, blink: true, expr: n === 'e_pip' ? 'neutral' : 'smile', nod: 0.15, look: 0.1 * Math.sin(t * 0.5),
         hands: {l: [0.3, hy - 0.08, LIFT - 0.02], r: wv > 0 ? [-0.34 + 0.1 * Math.sin(t * 8), hy + 0.12, LIFT - 0.02] : [-0.3, hy - 0.08, LIFT - 0.02], k: 1}};
-      const me = meStand(t, kAt(1.35, 0, 1.25), face(kAt(1.35, 0, 1.25), pp), {nod: 0.55, expr: 'worried'});
+      const me = meStand(t, kAt(-2.3, 0, 1.5), face(kAt(-2.3, 0, 1.5), pp), {nod: 0.55, expr: 'worried'});
       return <><World t={t} cam={cam} dark={dark} schools={NOFISH} jellies={NOJ} town={false} />{gray}<Kitchen light={0.55} night={1} /><Prone p={pp} ry={PI / 2} c={c} />{n === 'e_scary' && <Roblox c={me} />}</>; }
     // ---------------------------------------------------------------- f: yesterday at noon
     case 'f_noon': return <><World t={t} cam={cam} dark={dark} schools={FAR} jellies={NOJ} />{gray}<Folk t={t} cam={cam} near={160} stop={R.f_noon + 1.6} look={1} /></>;
     case 'f_stayed': return <><World t={t} cam={cam} dark={dark} schools={FAR} jellies={NOJ} />{gray}<Folk t={t} cam={cam} near={60} stop={R.f_noon + 1.6} look={1} /><Crowd t={t} S={R.f_noon + 1.6} down={0.6} /></>;
     case 'f_stopped': case 'f_school': return <><World t={t} cam={cam} dark={dark} schools={FAR} jellies={NOJ} />{gray}<Folk t={t} cam={cam} near={90} stop={R.f_noon + 1.6} look={1} /><Crowd t={t} S={R.f_noon + 1.6} down={0.6} /></>;
     case 'f_hum': case 'f_cracks': case 'f_parents': case 'f_said': case 'f_hungry': { const hum = n === 'f_hum' ? Q.sm((t - T - 0.2) / 0.5) : n === 'f_cracks' ? 1 - Q.sm((t - T - 0.8) / 0.8) : 0;
-      const me = meStand(t, Q.ME_WALK, face(Q.ME_WALK, Q.CRACK), {hands: hum > 0 ? {l: 'ear', r: 'ear', k: hum} : undefined, nod: 0.35}), pip: RobloxP = {who: PIP, p: [-63.4, 0, 5.75], ry: face([-63.4, 0, 5.75], Q.CRACK), t, blink: true, expr: 'worried', nod: 0.3, hands: hum > 0 ? {l: 'ear', r: 'ear', k: hum} : undefined};
+      const me = meStand(t, Q.ME_WALK, face(Q.ME_WALK, Q.CRACK), {hands: hum > 0 ? {l: 'ear', r: 'ear', k: hum} : undefined, nod: 0.35}), pip: RobloxP = {who: PIP, p: PIP_SW, ry: face(PIP_SW, Q.CRACK), t, blink: true, expr: 'worried', nod: 0.3, hands: hum > 0 ? {l: 'ear', r: 'ear', k: hum} : undefined};
       const pairs = n === 'f_parents' ? Q.PAIRS.map((q, i) => { const u = Q.sm((t - T - 0.05 - i * 0.15) / 1.1), ap = Q.L3(q.a, q.b, u), ry = face(q.a, q.b), side: V3 = [Math.cos(ry) * 0.55, 0, -Math.sin(ry) * 0.55], kp: V3 = [ap[0] + side[0] - Math.sin(ry) * 0.25, 0, ap[2] + side[2] - Math.cos(ry) * 0.25];
         const kid: RobloxP = {who: KIDS[q.kid % KIDS.length], p: kp, ry, t, walk: u * 6 / 0.4, stride: u > 0.02 && u < 0.98 ? 1.2 : 0, blink: true, expr: 'scared', look: -0.5};
         const kh = robloxPoint(kid, 'handR'), ad: RobloxP = {who: FOLK[q.adult], p: ap, ry, t, walk: u * 6 / 0.62, stepLen: 0.62, stride: u > 0.02 && u < 0.98 ? 1.3 : 0, blink: true, expr: 'scared', hands: {l: [kh[0], kh[1] + 0.02, kh[2]], kl: 1, space: 'world'}};
@@ -150,7 +154,7 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
       const ok: RobloxP = {who: OKAFOR, p: Q.OKA_AT, ry, t, blink: true, expr: 'neutral', lean: n === 'g_okafor' ? 0.3 : 0.12, nod: n === 'g_strange' ? 0.2 : 0.55, talk: talk.talk, mouthShape: talk.mouthShape,
         hands: n === 'g_below' ? {r: [Q.OKA_AT[0] - 1.0, 0.75, Q.OKA_AT[2] - 0.9], k: Q.sm((t - T - 0.2) / 0.5), space: 'world'} : undefined};
       return <><World t={t} cam={cam} dark={dark} schools={FAR} jellies={NOJ} />{gray}<Folk t={t} cam={cam} near={45} stop={R.f_noon + 1.6} look={1} /><Crowd t={t} S={R.f_noon + 1.6} down={0.5} face={Q.CRACK} />
-        <Roblox c={ok} /><Roblox c={meStand(t, Q.ME_WALK, face(Q.ME_WALK, Q.CRACK), {nod: 0.35})} /><Roblox c={{who: PIP, p: [-63.4, 0, 5.75], ry: face([-63.4, 0, 5.75], Q.OKA_AT), t, blink: true, expr: 'worried'}} /></>; }
+        <Roblox c={ok} /><Roblox c={meStand(t, Q.ME_WALK, face(Q.ME_WALK, Q.CRACK), {nod: 0.35})} /><Roblox c={{who: PIP, p: PIP_SW, ry: face(PIP_SW, Q.OKA_AT), t, blink: true, expr: 'worried'}} /></>; }
     // ---------------------------------------------------------------- h: Pip, the split, Old Gray rises
     case 'h_pip': case 'h_crack': case 'h_split': case 'h_rose': case 'h_up': case 'h_scream': case 'h_mouth': case 'h_pressed': case 'h_held': case 'h_stopped': {
       const r = Q.pipRun(t), b = Q.ballAt(t), scared = t > R.h_split + 0.1, after = t > R.h_stopped + 0.3;
@@ -163,7 +167,7 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
     // ---------------------------------------------------------------- i: the heartbeat, the eye
     case 'i_ear': case 'i_heart': case 'i_slow': case 'i_eye': case 'i_bigger': case 'i_notme': case 'i_up': { const hy = headY(ME), mp: V3 = [Q.ME_EAR[0] + 1.25, 0, Q.ME_EAR[2] - 0.15];
       const c: Omit<RobloxP, 'p' | 'ry'> = {who: ME, t, blink: n !== 'i_heart', expr: n === 'i_eye' || n === 'i_bigger' || n === 'i_notme' ? 'scared' : n === 'i_heart' || n === 'i_slow' ? 'sleep' : 'worried', look: 1.3, nod: 0.05,
-        hands: {l: [0.3, hy - 0.05, LIFT - 0.02], r: [-0.3, hy - 0.05, LIFT - 0.02], k: 1}};
+        hands: {l: [0.4, hy - 0.55, LIFT - 0.03], r: [-0.3, hy - 0.05, LIFT - 0.02], k: 1}};   // the near hand (camera side) down: the face stays clear
       const pip: RobloxP = {who: PIP, p: Q.PIP_TO, ry: face(Q.PIP_TO, mp), t, blink: true, expr: 'worried', nod: 0.5};
       return <><World t={t} cam={cam} dark={dark} schools={FAR} jellies={NOJ} />{gray}<Folk t={t} cam={cam} near={45} stop={R.f_noon + 1.6} look={1} /><Crowd t={t} S={R.f_noon + 1.6} down={0.5} face={Q.CRACK} />
         <Prone p={mp} ry={-PI / 2} c={c} /><Roblox c={pip} /><Roblox c={{who: OKAFOR, p: Q.OKA_AT, ry: face(Q.OKA_AT, mp), t, blink: true, expr: 'worried', nod: 0.4}} /></>; }
