@@ -68,7 +68,7 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
 </>; }
     case 'b_skate': { const cols = ['#e84a3a', '#3a8ac8', '#f2c440'];
       return <><World t={t} cam={cam} jellies={SKATE_JELLY} /><Folk t={t} cam={cam} />
-        {[0, 1, 2].map((k) => { const p = Q.skaterAt(k, t), bob = 0.02 * Math.sin(t * 5 + k), c: RobloxP = {who: KIDS[k % KIDS.length], p: [p[0], 0.115 + bob, p[2]], ry: 0, t, look: 0.9, expr: k === 1 ? 'laugh' : 'grin', blink: true,
+        {[0, 1, 2].map((k) => { const p = Q.skaterAt(k, t), bob = 0.02 * Math.sin(t * 5 + k), c: RobloxP = {who: KIDS[k % KIDS.length], p: [p[0], 0.115 + bob, p[2]], ry: PI, t, look: 0.55, expr: k === 1 ? 'laugh' : 'grin', blink: true,
           arms: {flex: 0.15, abd: 0.9 + 0.1 * Math.sin(t * 2 + k), elbow: 0.35, k: 1}, lean: 0.08};
           return <group key={k}><Skateboard p={[p[0], 0, p[2]]} ry={0} col={cols[k]} tilt={0.03 * Math.sin(t * 3 + k)} /><Roblox c={c} /><Blob p={p} s={1.0} op={0.4} /></group>; })}</>; }
     default: return <><World t={t} cam={cam} dark={dark} /><Folk t={t} cam={cam} /></>;

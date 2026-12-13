@@ -22,7 +22,7 @@ export const walkerAt = (w: Walker, t: number, stop = 0): {p: V3; ry: number; wa
 export type GrayPose = {p: V3; ry: number; swim: number; eye: number; beat: number} | null;
 /** Old Gray swims along the town (+x), centre y -23: its back 6 m under the glass, its belly clears the reefs */
 export const grayAt = (n: string, t: number): GrayPose => {
-  if (n === 'a_huge') { const x = -134 + 32 * (t - R.a_huge); return {p: [x, -23, 2], ry: PI / 2, swim: 1, eye: 0, beat: 0}; }
+  if (n === 'a_huge') { const x = -150 + 22 * (t - R.a_huge - 0.3); return {p: [x, -23, 2], ry: PI / 2, swim: 1, eye: 0, beat: 0}; }
   if (n === 'a_stop') return {p: [-160 + 0.3 * (t - R.a_stop), -23, 8], ry: PI / 2, swim: 0.06, eye: 0, beat: 0};
   return null;
 };

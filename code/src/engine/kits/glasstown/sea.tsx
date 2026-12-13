@@ -14,7 +14,7 @@ const sm = (a: number, b: number, x: number) => { const u = Math.min(1, Math.max
 const MOUNDS: [number, number, number, number][] = (() => { const r = R(321), o: [number, number, number, number][] = [];   // x, z, radius, top
   for (let i = 0; i < 40; i++) { const s = r() < 0.5 ? -1 : 1; o.push([-300 + r() * 600, s * (150 + r() * 110), 10 + r() * 16, -10 - r() * 8]); }
   for (let i = 0; i < 26; i++) o.push([-260 + r() * 520, -120 + r() * 240, 6 + r() * 9, -29 - r() * 3]);   // low reefs under the town (Old Gray's belly clears -30)
-  o.push([8, -150, 18, -5]); return o; })();
+  return o; })();
 /** the sea floor: a sunlit sand plain at ~-34 m (dunes, rock ridges), low reefs under the town, tall reefs further out */
 export const seaY = (x: number, z: number) => {
   const shelf = -34 + 1.8 * Math.sin(x * 0.05 + z * 0.03) + 1.2 * Math.sin(x * 0.13 - z * 0.09) + 0.5 * Math.sin(x * 0.4 + z * 0.33) + 2.2 * Math.max(0, Math.sin(x * 0.021 - z * 0.017) - 0.6) * 3;

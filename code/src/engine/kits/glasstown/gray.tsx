@@ -28,8 +28,8 @@ export const eyeLocal = (s: number): V3 => { const z = zOf(OG.eyeQ * QMAX), x = 
 function skinTex() {
   const N = 2048, [c, g] = cv(N, N), r = R(1313);
   // soft mottling: painted small, scaled up (bilinear = a free blur; canvas blur filters are far too slow here)
-  { const [m, mg] = cv(128, 128); mg.fillStyle = '#4c545c'; mg.fillRect(0, 0, 128, 128);
-    for (let i = 0; i < 160; i++) { mg.fillStyle = r() < 0.5 ? 'rgba(30,34,40,0.35)' : 'rgba(110,118,126,0.25)'; mg.beginPath(); mg.ellipse(r() * 128, r() * 128, 4 + r() * 14, 3 + r() * 10, r() * 3, 0, 7); mg.fill(); }
+  { const [m, mg] = cv(128, 128); mg.fillStyle = '#30363c'; mg.fillRect(0, 0, 128, 128);
+    for (let i = 0; i < 160; i++) { mg.fillStyle = r() < 0.5 ? 'rgba(16,18,22,0.4)' : 'rgba(84,92,100,0.25)'; mg.beginPath(); mg.ellipse(r() * 128, r() * 128, 4 + r() * 14, 3 + r() * 10, r() * 3, 0, 7); mg.fill(); }
     g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(m, 0, 0, N, N); }
   // pale spots in loose rows across the back (whale shark), smaller toward the wing edges
   for (let row = 0; row < 90; row++) { const y = row / 90 * N; for (let x = 0; x < N; x += 26 + r() * 40) { const cx = Math.abs(x / N - 0.5) * 2, s = (1.6 + r() * 3) * (1.2 - cx * 0.7);
@@ -58,7 +58,7 @@ function eyeTex() {
 // ------------------------------------------------------------------ geometry
 function bodyGeo() {
   const NQ = 220, NS = 140, pos: number[] = [], uv: number[] = [], col: number[] = [], idx: number[] = [];
-  const top = new THREE.Color('#ffffff'), belly = new THREE.Color('#e4e8ea').multiplyScalar(1.5);
+  const top = new THREE.Color('#ffffff'), belly = new THREE.Color('#e4e8ea').multiplyScalar(2.6);
   const add = (x: number, y: number, z: number, b: number) => { pos.push(x, y, z); uv.push((x + 135) / 270, (z - OG.z0 + 5) / 250); const c = top.clone().lerp(belly, b); col.push(c.r, c.g, c.b); return pos.length / 3 - 1; };
   const grid = (sgn: 1 | -1) => { const base = pos.length / 3;
     for (let i = 0; i <= NQ; i++) { const q = i / NQ * QMAX, z = zOf(q), w = Math.max(W(q), 0.01), t = T(q);
@@ -82,7 +82,7 @@ function tailGeo() { const g = new THREE.CylinderGeometry(0.3, 3.6, 110, 16, 40)
 
 /** skin material: wing beat (uniform gSwim, phase from uwTime) + a heartbeat swell */
 function skinMat(map: THREE.Texture, U: {gSwim: {value: number}; gBeat: {value: number}; gTime: {value: number}}) {
-  const m = new THREE.MeshStandardMaterial({map, bumpMap: map, bumpScale: 0.6, vertexColors: true, roughness: 0.5, metalness: 0, side: THREE.DoubleSide});
+  const m = new THREE.MeshStandardMaterial({map, bumpMap: map, bumpScale: 0.6, vertexColors: true, roughness: 0.42, metalness: 0, side: THREE.DoubleSide});
   m.onBeforeCompile = (sh) => { sh.uniforms.gSwim = U.gSwim; sh.uniforms.gBeat = U.gBeat; sh.uniforms.gTime = U.gTime;
     sh.vertexShader = 'uniform float gSwim; uniform float gBeat; uniform float gTime;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
 { float ax = clamp(abs(position.x) / 130.0, 0.0, 1.0);
