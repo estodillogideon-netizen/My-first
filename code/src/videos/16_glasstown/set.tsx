@@ -9,7 +9,7 @@ import {SeaFloor, SeaLife, Fish, Jellies, Shafts, Plankton, SCHOOLS, type School
 import {OldGray} from '../../engine/kits/glasstown/gray';
 import {Kitchen, Skateboard, Spoon, TABLE, TABLE_H, kAt, KITCHEN} from '../../engine/kits/glasstown/home';
 import {UW, UnderwaterPatch} from '../../engine/kits/glasstown/water';
-import {Roblox, robloxPoint, sitHeight, type RobloxP} from '../../engine/chars/roblox';
+import {Roblox, robloxPoint, sitHeight, registerLook, lookOf, type RobloxP} from '../../engine/chars/roblox';
 import {shotAt} from '../../engine/core/clock';
 import type {Stage} from './stage';
 import {FOLK, KIDS, PIP, ME, OKAFOR, LU, MOM, DAD} from './cast';
@@ -80,7 +80,7 @@ const KNOCK_DIR = skyHit([-63, 1.2, 2.2], [-52, 600, -130]), KNOCK_PANEL = skyPa
 /** Pip on the north sidewalk beside me (f_, g_) */
 const PIP_SW: V3 = [-63.6, 0, 5.0];
 /** the birthday kids, without their own hats (the party hats go on) */
-const PARTY_KIDS = [0, 1, 2, 3, 4].map((i) => Object.assign({}, KIDS[(i + 2) % KIDS.length], {hat: undefined}) as typeof KIDS[number]);
+const PARTY_KIDS = [0, 1, 2, 3, 4].map((i) => { const k = KIDS[(i + 2) % KIDS.length]; return registerLook(k + '_party', {...lookOf(k), hat: undefined}) as typeof k; });
 const OKA_P: V3 = [Q.OKA_CRACK[0] + 1.95, 0, Q.OKA_CRACK[2] + 0.05], OKA_RY = -PI / 2;
 
 export const SetBefore: React.FC<P> = ({f, cam}) => {
