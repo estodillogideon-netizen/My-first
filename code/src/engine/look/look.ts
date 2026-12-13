@@ -19,7 +19,7 @@ export const V5 = V4 || X('v5');
 
 /** time of day / light setup per story beat (todAt): day street, golden-hour street (later beats), practical-lit workshop interior */
 /** indoor (ENGINE v1.1): daylight interior (the grocery) - day rig, calmer colour so teal/blue tiles and shelves do not clip */
-export type Tod = 'day' | 'golden' | 'workshop' | 'indoor' | 'roblox' | 'rbxsoft' | 'rbxnight' | 'rbxkitchen' | 'rbxdayin' | 'rbxday' | 'rbxhouse' | 'rbxdark' | 'rbxdusk' | 'rbxdawn' | 'rbxvoid' | 'rbxautumn' | 'rbxsky' | 'rbxsunny' | 'rbxcloud' | 'rbxmoon' | 'rbxhome' | 'rbxeve' | 'rbxfog' | 'rbxwood' | 'rbxlamp' | 'rbxsleep' | 'rbxmill' | 'rbxwalk' | 'rbxbus' | 'rbxbusin' | 'rbxfly' | 'rbxhill' | 'rbxmorn' | 'rbxsnow' | 'rbxroom' | 'rbxsnownight' | 'rbxsnowfar' | 'rbxoffice' | 'hrday' | 'hrdawn' | 'hrdusk' | 'hrnight' | 'hrroom';
+export type Tod = 'day' | 'golden' | 'workshop' | 'indoor' | 'roblox' | 'rbxsoft' | 'rbxnight' | 'rbxkitchen' | 'rbxdayin' | 'rbxday' | 'rbxhouse' | 'rbxdark' | 'rbxdusk' | 'rbxdawn' | 'rbxvoid' | 'rbxautumn' | 'rbxsky' | 'rbxsunny' | 'rbxcloud' | 'rbxmoon' | 'rbxhome' | 'rbxeve' | 'rbxfog' | 'rbxwood' | 'rbxlamp' | 'rbxsleep' | 'rbxmill' | 'rbxwalk' | 'rbxbus' | 'rbxbusin' | 'rbxfly' | 'rbxhill' | 'rbxmorn' | 'rbxsnow' | 'rbxroom' | 'rbxsnownight' | 'rbxsnowfar' | 'rbxoffice' | 'hrday' | 'hrdawn' | 'hrdusk' | 'hrnight' | 'hrroom' | 'gtday' | 'gtroom';
 
 /** soft 5-step toon ramp (linear filtered): deep, slightly cool core shadow -> clean white. Replaces v3 `ramp` (0.47/0.75/1.0 nearest). */
 export const LOOK_RAMP = (() => {
@@ -629,3 +629,19 @@ if (LOOK_COLOUR) LOOK_COLOUR.hrnight = {vib: [0.0, 0.08, 0.3, 0.5], hue: [0.0, 0
 (LOOK_FOG as any).hrroom = {color: '#1a1820', near: 60, far: 240};
 LOOK_SKY.hrroom = LOOK_SKY.day; LOOK_CHAR_TINT.hrroom = '#fff2e4'; LOOK_HALO.hrroom = {color: '#ffd9a0', opacity: 0.0}; LOOK_BG.hrroom = '#1a1820';
 LOOK_GRADE.hrroom = LOOK_GRADE.rbxroom; if (LOOK_COLOUR) LOOK_COLOUR.hrroom = LOOK_COLOUR.rbxroom; (LOOK_POST as any).hrroom = {...(LOOK_POST as any).rbxroom, dof: 0};
+
+// ---- 16_glasstown (2026-12-13) CLEARWATER. 'gtday': a clear summer noon on a glass town over the sea - high white sun, deep blue sky fill,
+// and the SEA under the glass lights everything from below (aqua ground fill + an aqua bounce from under the street). Haze only far out.
+// 'gtroom': the glass-floor kitchen (window daylight, warm room, the same aqua light coming up through the floor).
+(LOOK_LIGHT as any).gtday = {sun: '#fff6e8', sunI: XV('gsun', 3.9), sunOff: [-5, 12, 4.5] as [number, number, number],
+  skyFill: '#a8ccf2', groundFill: '#86d6dc', hemiI: XV('ghemi', 1.3), amb: '#e4eef4', ambI: 0.3, rim: '#fff4e8', rimI: 0.75, bounce: '#8adce6', bounceI: 0.5, shadowRadius: 6};
+(LOOK_FOG as any).gtday = {color: '#cfe4f0', near: 260, far: 1800};
+LOOK_SKY.gtday = LOOK_SKY.day; LOOK_CHAR_TINT.gtday = '#fffaf4'; LOOK_HALO.gtday = {color: '#ffffff', opacity: 0.0}; LOOK_BG.gtday = '#cfe4f0';
+LOOK_GRADE.gtday = {ky: [0.0, 0.065, 0.215, 0.48, 0.75, 0.915, 0.99], sat: [1.06, 1.14, 1.0], tintS: [-0.004, 0.006], tintM: [0.002, 0.0], tintH: [-0.006, 0.004], vig: [0.14, 0.42]};
+if (LOOK_COLOUR) LOOK_COLOUR.gtday = {vib: [0.16, 0.1, 0.3, 0.5], hue: [0.0, 0.0, 0.0, 0.0], hue2: [0.0, 0.95]};
+(LOOK_POST as any).gtday = {ink: false, noise: 0.004, bloomI: 0.35, bloomT: 0.86, dof: 0};
+(LOOK_LIGHT as any).gtroom = {sun: '#fff2e0', sunI: XV('grsun', 3.2), sunOff: [-3, 12, -6] as [number, number, number],
+  skyFill: '#c8dcf0', groundFill: '#7ccdd6', hemiI: XV('grhemi', 1.2), amb: '#f0e8dc', ambI: 0.36, rim: '#fff0dc', rimI: 0.6, bounce: '#86d6e0', bounceI: 0.55, shadowRadius: 5};
+(LOOK_FOG as any).gtroom = {color: '#cfe4f0', near: 260, far: 1800};
+LOOK_SKY.gtroom = LOOK_SKY.day; LOOK_CHAR_TINT.gtroom = '#fff8f0'; LOOK_HALO.gtroom = {color: '#ffffff', opacity: 0.0}; LOOK_BG.gtroom = '#cfe4f0';
+LOOK_GRADE.gtroom = LOOK_GRADE.gtday; if (LOOK_COLOUR) LOOK_COLOUR.gtroom = LOOK_COLOUR.gtday; (LOOK_POST as any).gtroom = (LOOK_POST as any).gtday;
