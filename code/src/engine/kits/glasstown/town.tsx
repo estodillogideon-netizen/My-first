@@ -11,7 +11,9 @@ import {meshesOf, GLOW} from '../hollow/town';
 import {house, winSlots, lotW, busTownMats, type Lot} from '../bustown/town';
 import {cv} from '../suburb/matlib';
 import type {Label} from '../sky/sky';
-import {patchUW} from './water';
+import {patchUW, UW} from './water';
+import {useThree} from '@react-three/fiber';
+import {Reflector} from 'three/examples/jsm/objects/Reflector.js';
 import {X, XV} from '../../look/look';
 
 export type V3 = [number, number, number];
@@ -169,61 +171,104 @@ export const GlassTown: React.FC<{lamps?: number; rooms?: number}> = ({lamps = 0
 };
 
 // ------------------------------------------------------------------ the glass floor
-const GV = `varying vec3 vGW;\n`;
+// Real glass: a true planar mirror (the town, the people and the sky drawn again from under the glass, Fresnel weighted: faint
+// looking down, strong at a low angle), every panel laid a touch out of level (the reflection jumps at each joint) and gently
+// wavy (float glass), dust packed along the joints, wipe smudges and scuffs, a green cut edge beside each steel joint, and
+// everything seen through it a little green (water.ts uwGlass).
+const GV = `varying vec3 vGW; varying vec4 vMir; uniform mat4 mirTex;\n`;
 const GVB = `{ vec4 gp = vec4(transformed, 1.0);
 #ifdef USE_INSTANCING
   gp = instanceMatrix * gp;
 #endif
-  vGW = (modelMatrix * gp).xyz; }\n`;
-const GF = `varying vec3 vGW;
-uniform float gClear; uniform float gTown;
+  vGW = (modelMatrix * gp).xyz; vMir = mirTex * vec4(vGW, 1.0); }\n`;
+const GF = `varying vec3 vGW; varying vec4 vMir;
+uniform float gClear; uniform float gTown; uniform sampler2D mirMap; uniform float mirOn; uniform float mirK;
 float gLine(float x, float per, float w) { float d = abs(fract(x / per + 0.5) - 0.5) * per, fw = fwidth(x);
   return (1.0 - smoothstep(w, w + fw, d)) * clamp(w * 3.0 / max(fw, 1e-4), 0.0, 1.0); }
 float gGrid(vec2 p, vec2 per, float w) { return max(gLine(p.x, per.x, w), gLine(p.y, per.y, w)); }
 float gHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float gNoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(gHash(i), gHash(i + vec2(1, 0)), f.x), mix(gHash(i + vec2(0, 1)), gHash(i + vec2(1, 1)), f.x), f.y); }
+// the panel this point is on: id, position inside it, size
+vec2 gId; vec2 gLoc; float gPer;
+void gSet(vec2 q, float per) { gId = floor(q / per); gLoc = q - gId * per; gPer = per; }
 // zone: x = clear haze, y = frost, z = steel joint
 vec3 gZone(vec2 p) {
-  if (gTown > 1.5) return vec3(0.07, 0.0, gGrid(p + vec2(0.6), vec2(1.2, 1.2), 0.012));
+  if (gTown > 1.5) { gSet(p + vec2(0.6), 1.2); return vec3(0.05, 0.0, gGrid(p + vec2(0.6), vec2(1.2, 1.2), 0.012)); }
   float az = abs(p.y), town = gTown * (1.0 - smoothstep(175.0, 205.0, abs(p.x)));
   float bz = abs(az - 44.0);
-  if (town > 0.5 && az < 4.0) return vec3(0.03, 0.0, gGrid(p + vec2(0.0, 4.0), vec2(4.0, 4.0), 0.022));
+  if (town > 0.5 && az < 4.0) { gSet(p + vec2(0.0, 4.0), 4.0); return vec3(0.025, 0.0, gGrid(p + vec2(0.0, 4.0), vec2(4.0, 4.0), 0.022)); }
   if (town > 0.5 && (az < 6.5 || (bz > 4.0 && bz < 5.3))) { float n = gNoise(p * 1.7) * 0.5 + gNoise(p * 6.0) * 0.25;
-    return vec3(0.05, 0.3 + 0.12 * n, gGrid(p + vec2(0.0, 6.5), vec2(1.25, 1.25), 0.018)); }
-  if (town > 0.5 && bz < 4.0) return vec3(0.03, 0.0, gGrid(p, vec2(4.0, 4.0), 0.022));
-  if (town > 0.5 && az < 100.0) return vec3(0.05, 0.0, gGrid(p + vec2(0.5, 0.0), vec2(3.0, 3.0), 0.02));
-  return vec3(0.04, 0.0, gGrid(p, vec2(8.0, 8.0), 0.03) * (1.0 - smoothstep(300.0, 600.0, length(p))));
+    gSet(p + vec2(0.0, 6.5), 1.25); return vec3(0.05, 0.3 + 0.12 * n, gGrid(p + vec2(0.0, 6.5), vec2(1.25, 1.25), 0.018)); }
+  if (town > 0.5 && bz < 4.0) { gSet(p, 4.0); return vec3(0.025, 0.0, gGrid(p, vec2(4.0, 4.0), 0.022)); }
+  if (town > 0.5 && az < 100.0) { gSet(p + vec2(0.5, 0.0), 3.0); return vec3(0.035, 0.0, gGrid(p + vec2(0.5, 0.0), vec2(3.0, 3.0), 0.02)); }
+  gSet(p, 8.0); return vec3(0.03, 0.0, gGrid(p, vec2(8.0, 8.0), 0.03) * (1.0 - smoothstep(300.0, 600.0, length(p))));
 }
 `;
 const GO = `
   vec3 gz = gZone(vGW.xz);
   float gCos = abs(dot(normalize(normal), normalize(vViewPosition)));
-  float gF = 0.04 + 0.96 * pow(1.0 - gCos, 5.0);
-  float gB = clamp((gz.x + gz.y) * gClear, 0.0, 1.0);
+  float gDist = length(vGW - cameraPosition), gNear = 1.0 - smoothstep(25.0, 90.0, gDist);
+  // dust packed along the joints + wiped smudges + fine scuffs (walked glass), fading out with distance (no shimmer)
+  float gEd = min(min(gLoc.x, gLoc.y), min(gPer - gLoc.x, gPer - gLoc.y));
+  float gSm = smoothstep(0.5, 0.9, gNoise(vGW.xz * 0.8 + gId * 5.3)) * (0.5 + 0.5 * gNoise(vGW.xz * vec2(7.0, 1.6) + gId));
+  float gSc = smoothstep(0.78, 0.95, gNoise(vGW.xz * vec2(24.0, 2.5) + gId * 9.1)) * gNear;
+  float gDust = (exp(-gEd / 0.06) * 0.09 + gSm * 0.035 + gSc * 0.03) * (gTown > 1.5 ? 0.5 : 1.0);
+  float gB = clamp((gz.x + gz.y + gDust) * gClear, 0.0, 1.0);
+  // the mirror: each panel a touch out of level + slow float-glass waves; frost blurs it away
+  vec2 gTilt = vec2(gHash(gId + 1.7), gHash(gId + 8.3)) - 0.5;
+  vec2 gWav = vec2(gNoise(vGW.xz * 0.45), gNoise(vGW.zx * 0.45 + 3.1)) - 0.5;
+  vec4 gMq = vMir; gMq.xy += (gTilt * 0.007 + gWav * 0.006) * gMq.w;
+  vec3 gMir = texture2DProj(mirMap, gMq).rgb;
+  float gFr = 0.06 + 0.94 * pow(1.0 - gCos, 5.0);
+  float gRw = gFr * mirOn * mirK * (1.0 - 0.8 * clamp(gz.y * 2.5, 0.0, 1.0));
+  float gF = mirOn > 0.5 ? gFr : 0.04 + 0.96 * pow(1.0 - gCos, 5.0);
   vec3 gLit = totalDiffuse / max(diffuseColor.rgb, vec3(1e-3));
-  vec4 gOut = vec4(totalDiffuse * gB + totalSpecular + totalEmissiveRadiance, 1.0 - (1.0 - gF) * (1.0 - gB));
-  vec4 gJoint = vec4(gLit * vec3(0.12, 0.13, 0.14) + totalSpecular * 0.5, 1.0);
+  float gEdge = (1.0 - smoothstep(0.02, 0.05, gEd)) * gNear * gClear;
+  vec4 gOut = vec4(totalDiffuse * gB + totalSpecular + totalEmissiveRadiance + gMir * gRw * (1.0 - gB) + gEdge * gLit * vec3(0.02, 0.06, 0.045),
+                   1.0 - (1.0 - gF) * (1.0 - gB) * (1.0 - gEdge * 0.3));
+  vec4 gJoint = vec4(gLit * vec3(0.12, 0.13, 0.14) + totalSpecular * 0.5 + gMir * 0.08 * mirOn, 1.0);
   gl_FragColor = mix(gOut, gJoint, gz.z * gClear);
 `;
-export const GLASS_U = {gClear: {value: 1}, gTown: {value: 1}};
+export const GLASS_U = {gClear: {value: 1}, gTown: {value: 1}, mirMap: {value: null as THREE.Texture | null}, mirTex: {value: new THREE.Matrix4()}, mirOn: {value: 0}, mirK: {value: XV('mirk', 1)}};
+const GLASS_MATS: THREE.Material[] = [];
 export function glassMat(opts: {town?: boolean; room?: boolean; color?: string} = {}) {
-  const m = new THREE.MeshStandardMaterial({color: opts.color ?? '#e8f4f6', roughness: opts.room ? 0.22 : 0.05, metalness: 0, envMap: SKY_ENV(), envMapIntensity: XV('genv', 0.55), transparent: true, depthWrite: false, side: THREE.DoubleSide});
+  const m = new THREE.MeshStandardMaterial({color: opts.color ?? '#e8f4f6', roughness: opts.room ? 0.22 : 0.05, metalness: 0, envMap: SKY_ENV(), envMapIntensity: XV('genv', 0.1), transparent: true, depthWrite: false, side: THREE.DoubleSide});
   m.blending = THREE.CustomBlending; m.blendEquation = THREE.AddEquation; m.blendSrc = THREE.OneFactor; m.blendDst = THREE.OneMinusSrcAlphaFactor;
   m.blendSrcAlpha = THREE.OneFactor; m.blendDstAlpha = THREE.OneMinusSrcAlphaFactor;
   const mode = opts.room ? 2 : opts.town !== false ? 1 : 0;
   m.onBeforeCompile = (sh) => {
     sh.uniforms.gClear = GLASS_U.gClear; sh.uniforms.gTown = {value: mode};
+    sh.uniforms.mirMap = GLASS_U.mirMap; sh.uniforms.mirTex = GLASS_U.mirTex; sh.uniforms.mirOn = GLASS_U.mirOn; sh.uniforms.mirK = GLASS_U.mirK;
     sh.vertexShader = GV + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n' + GVB);
     sh.fragmentShader = GF + sh.fragmentShader.replace('#include <opaque_fragment>', GO);
   };
-  m.customProgramCacheKey = () => 'glass' + mode;
+  m.customProgramCacheKey = () => 'glass2' + mode;
+  GLASS_MATS.push(m);
   return patchUW(m);
 }
-/** the glass floor of the whole town (and the sea around it) */
+/** the glass floor of the whole town (and the sea around it): it is also the mirror (drawn first among the see-through things,
+ *  so the mirror picture is fresh before the kitchen glass reads it) */
 export const GlassFloor: React.FC = () => { if (X('noglass')) return null; return <GlassFloorIn />; };
-const GlassFloorIn: React.FC = () => { const o = useMemo(() => { const g = new THREE.PlaneGeometry(2400, 2400, 1, 1); g.rotateX(-PI / 2);
-  const m = new THREE.Mesh(g, glassMat()); m.renderOrder = -1; m.receiveShadow = true; m.frustumCulled = false; return m; }, []); return <primitive object={o} />; };
+const GlassFloorIn: React.FC = () => {
+  const size = useThree((s) => s.size);
+  const o = useMemo(() => {
+    const k = XV('mres', 0.5), r = new Reflector(new THREE.PlaneGeometry(2400, 2400, 1, 1), {textureWidth: Math.round(size.width * k), textureHeight: Math.round(size.height * k), clipBias: 0.003, multisample: 0});
+    r.rotation.x = -PI / 2; r.updateMatrixWorld();
+    const tm = (r.material as THREE.ShaderMaterial).uniforms.textureMatrix.value as THREE.Matrix4, inv = new THREE.Matrix4(), cw = new THREE.Vector3();
+    (r.material as THREE.Material).dispose(); r.material = glassMat();
+    const rt = r.getRenderTarget(); GLASS_U.mirMap.value = rt.texture;
+    const draw = r.onBeforeRender;
+    r.onBeforeRender = function (renderer, scene, camera, ...rest) {
+      camera.getWorldPosition(cw); GLASS_U.mirOn.value = cw.y > 0.02 && !X('nomir') ? 1 : 0;
+      if (GLASS_U.mirOn.value < 0.5) return;
+      UW.uwOff.value = 1; GLASS_MATS.forEach((m) => (m.visible = false));
+      try { draw.call(this, renderer, scene, camera, ...rest); } finally { UW.uwOff.value = 0; GLASS_MATS.forEach((m) => (m.visible = true)); }
+      GLASS_U.mirTex.value.multiplyMatrices(tm, inv.copy(r.matrixWorld).invert());
+    };
+    r.renderOrder = -2; r.receiveShadow = true; r.frustumCulled = false; return r; }, [size.width, size.height]);
+  return <primitive object={o} />;
+};
 
 // ------------------------------------------------------------------ the world around
 /** rocky islands far out on the glass sea (they go down into the water too) */

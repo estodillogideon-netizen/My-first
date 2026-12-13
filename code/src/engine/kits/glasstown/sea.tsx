@@ -34,9 +34,14 @@ function causticTex() {
   g.putImageData(img, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.NoColorSpace; return t; }
 let _ct: THREE.Texture | null = null; const CAUS = () => (_ct ??= causticTex());
 export const CAUS_U = {cK: {value: 1.6}};
-/** add moving caustic light (sun through the rippled glass) to a material that sits under water */
-function withCaustics(m: THREE.MeshStandardMaterial, k = 1) {
-  m.onBeforeCompile = (sh) => {
+/** add moving caustic light (sun through the rippled glass) to a material that sits under water. The pattern is cast along the
+ *  sun ray (it slides across slopes and bodies like real light), split into red / green / blue (a rainbow rim on every line),
+ *  and two layers cross so the bright net keeps re-forming. ripple = sand ripples (bump + shade in the troughs). Chains any
+ *  onBeforeCompile the material already has (Old Gray's skin, the fish). */
+export function withCaustics<T extends THREE.MeshStandardMaterial>(m: T, k = 1, ripple = false): T {
+  const prev = m.onBeforeCompile, prevKey = m.customProgramCacheKey.call(m);
+  m.onBeforeCompile = (sh, r) => {
+    prev.call(m, sh, r);
     sh.uniforms.uwTime = UW.uwTime; sh.uniforms.cTex = {value: CAUS()}; sh.uniforms.cK = CAUS_U.cK; sh.uniforms.uwDark2 = UW.uwDark;
     sh.vertexShader = 'varying vec3 vCW;\n' + sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
 { vec4 cp = vec4(transformed, 1.0);
@@ -44,13 +49,24 @@ function withCaustics(m: THREE.MeshStandardMaterial, k = 1) {
   cp = instanceMatrix * cp;
 #endif
   vCW = (modelMatrix * cp).xyz; }`);
-    sh.fragmentShader = 'varying vec3 vCW; uniform sampler2D cTex; uniform float uwTime; uniform float cK; uniform float uwDark2;\n' + sh.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
-{ vec2 q = vCW.xz * 0.11; float a = texture2D(cTex, q + vec2(uwTime * 0.021, uwTime * 0.013)).r, b = texture2D(cTex, q * 1.31 + vec2(-uwTime * 0.017, uwTime * 0.019) + 0.37).r;
-  float up = clamp(normalize(cross(dFdx(vCW), dFdy(vCW))).y, 0.0, 1.0);
-  float cz = min(a, b) * 2.2 + 0.25 * (a + b);
-  reflectedLight.directDiffuse += diffuseColor.rgb * cz * cK * ${k.toFixed(2)} * (0.3 + 0.7 * up) * exp(-max(0.0, -vCW.y) * 0.03) * (1.0 - uwDark2); }`);
+    let f = 'varying vec3 vCW; uniform sampler2D cTex; uniform float uwTime; uniform float cK; uniform float uwDark2;\n' + `
+float cLay(vec2 q) { float a = texture2D(cTex, q + vec2(uwTime * 0.021, uwTime * 0.013)).r, b = texture2D(cTex, q * 1.31 + vec2(-uwTime * 0.017, uwTime * 0.019) + 0.37).r;
+  return min(a, b) * 2.6 + 0.18 * (a + b); }
+` + sh.fragmentShader;
+    if (ripple) f = f.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+{ float rf = 1.0 - smoothstep(0.08, 0.5, length(fwidth(vCW.xz)));
+  vec2 rd = normalize(vec2(1.0, 0.35)); float ph = dot(vCW.xz, rd) * 5.2 + 2.2 * sin(vCW.x * 0.37 + vCW.z * 0.21) + 1.4 * sin(vCW.z * 0.61 - vCW.x * 0.13);
+  float sl = cos(ph) * 0.22 * rf; vec3 gw = vec3(rd.x, 0.0, rd.y) * sl;
+  normal = normalize(normal - (viewMatrix * vec4(gw, 0.0)).xyz); diffuseColor.rgb *= 1.0 - 0.07 * rf * (0.5 - 0.5 * sin(ph)); }`);
+    f = f.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+{ vec2 q = (vCW.xz - vCW.y * vec2(-0.417, 0.375)) * 0.11, dq = vec2(0.0035, 0.0021) * (1.0 + max(0.0, -vCW.y) * 0.04);
+  vec3 cz = vec3(cLay(q - dq), cLay(q), cLay(q + dq));
+  float cv = smoothstep(0.25, 0.75, texture2D(cTex, q * 0.13 + vec2(uwTime * 0.004, 0.0)).r * 0.7 + 0.3);
+  float up = clamp(dot(normalize(cross(dFdx(vCW), dFdy(vCW))), normalize(vec3(-0.38, 0.91, 0.17))), 0.0, 1.0);
+  reflectedLight.directDiffuse += diffuseColor.rgb * cz * (0.55 + 0.45 * cv) * cK * ${k.toFixed(2)} * (0.25 + 0.75 * up) * exp(-max(0.0, -vCW.y) * 0.028) * (1.0 - uwDark2); }`);
+    sh.fragmentShader = f;
   };
-  m.customProgramCacheKey = () => 'caus' + k;
+  m.customProgramCacheKey = () => prevKey + '|caus' + k + (ripple ? 'r' : '');
   return patchUW(m);
 }
 
@@ -63,7 +79,7 @@ export const SeaFloor: React.FC = () => { const o = useMemo(() => {
   for (let i = 0; i < p.count; i++) { const up = n.getY(i), y = p.getY(i), c = SAND.clone().lerp(SAND2, rnd(i) * 0.5 + 0.25 * Math.sin(p.getX(i) * 0.3));
     c.lerp(ROCK, 1 - sm(0.55, 0.85, up)); c.lerp(DEEP, sm(-40, -80, y)); col.set([c.r, c.g, c.b], i * 3); }
   g.setAttribute('color', new THREE.BufferAttribute(col, 3));
-  const m = new THREE.Mesh(g, withCaustics(new THREE.MeshStandardMaterial({vertexColors: true, roughness: 1}))); m.receiveShadow = false; m.frustumCulled = false; return m; }, []);
+  const m = new THREE.Mesh(g, withCaustics(new THREE.MeshStandardMaterial({vertexColors: true, roughness: 1}), 1, true)); m.receiveShadow = false; m.frustumCulled = false; return m; }, []);
   return <primitive object={o} />; };
 
 /** rocks, kelp and corals (instanced, placed on the floor) */
@@ -133,7 +149,7 @@ function fishMat(k: School['kind']) { const F = FISH[k], m = new THREE.MeshStand
     sh.vertexShader = 'attribute float back; varying float vBack; uniform float uwTime;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
 vBack = back; { float ph = instanceMatrix[3].x * 3.1 + instanceMatrix[3].z * 1.7; transformed.z += sin(uwTime * 9.0 + ph - position.x * 4.0) * 0.07 * max(0.0, 0.3 - position.x); }`);
     sh.fragmentShader = 'varying float vBack; uniform vec3 fBack;\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb = mix(diffuseColor.rgb, fBack, vBack * 0.75);'); };
-  m.customProgramCacheKey = () => 'fish' + k; return patchUW(m); }
+  m.customProgramCacheKey = () => 'fish' + k; return withCaustics(patchUW(m), 0.6); }
 /** where fish i of a school is at time t (and its heading) */
 export function fishAt(S: School, i: number, t: number): {p: V3; yaw: number; pitch: number} {
   const j = S.seed * 1000 + i, ph = rnd(j) * 2 * PI, off: V3 = [(rnd(j + 1) - 0.5) * 2, (rnd(j + 2) - 0.5) * 0.8, (rnd(j + 3) - 0.5) * 2];
@@ -197,11 +213,11 @@ export const Shafts: React.FC<{t: number; cam: THREE.Vector3; n?: number; op?: n
   o.m.opacity = op;
   return <>{Array.from({length: n}, (_, i) => { const x = wrap(rnd(i) * 900 + Math.sin(t * 0.05 + i) * 2, cam.x), z = wrap(rnd(i + 50) * 900, cam.z), w = 1.5 + rnd(i + 9) * 5, L = 22 + rnd(i + 3) * 24;
     const fl = 0.55 + 0.45 * Math.sin(t * (0.4 + rnd(i + 2) * 0.5) + i * 3), fade = Math.min(1, Math.hypot(x - cam.x, z - cam.z) / 8);
-    return <mesh key={i} geometry={o.g} material={o.m} renderOrder={-2} position={[x, -0.7, z]} rotation={[0, Math.atan2(cam.x - x, cam.z - z), 0]} scale={[w * fl * fade + 1e-3, L, 1]} />; })}</>;
+    return <mesh key={i} geometry={o.g} material={o.m} renderOrder={-3} position={[x, -0.7, z]} rotation={[0, Math.atan2(cam.x - x, cam.z - z), 0]} scale={[w * fl * fade + 1e-3, L, 1]} />; })}</>;
 };
 export const Plankton: React.FC<{t: number; cam: THREE.Vector3; n?: number; box?: number; y0?: number; y1?: number; op?: number; size?: number}> = ({t, cam, n = 1600, box = 40, y0 = -26, y1 = -0.9, op = 0.55, size = 0.07}) => {
   const pts = useMemo(() => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
-    const o = new THREE.Points(g, patchUW(new THREE.PointsMaterial({size, map: MOTE(), transparent: true, depthWrite: false, color: '#dff6ff', opacity: op, sizeAttenuation: true, alphaTest: 0.01}))); o.frustumCulled = false; o.renderOrder = -2; return o; }, [n, size, op]);
+    const o = new THREE.Points(g, patchUW(new THREE.PointsMaterial({size, map: MOTE(), transparent: true, depthWrite: false, color: '#dff6ff', opacity: op, sizeAttenuation: true, alphaTest: 0.01}))); o.frustumCulled = false; o.renderOrder = -3; return o; }, [n, size, op]);
   const a = pts.geometry.attributes.position as THREE.BufferAttribute, wrap = (v: number, c: number) => c + ((((v - c) % box) + box * 1.5) % box) - box / 2, H = y1 - y0;
   for (let i = 0; i < n; i++) { const ang = t * (0.1 + rnd(i + 9) * 0.15) + i;
     a.setXYZ(i, wrap(rnd(i) * 500 + 0.15 * t + Math.sin(ang) * 0.5, cam.x), y0 + ((((rnd(i + 1) * 500 + Math.sin(ang * 0.7) * 0.4 + 0.04 * t) % H) + H) % H), wrap(rnd(i + 2) * 500 + Math.cos(ang) * 0.5, cam.z)); }

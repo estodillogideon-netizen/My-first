@@ -16,6 +16,8 @@ export const UW = {
   uwDen: {value: XV('uwden', 0.006)},                                    // scattering per metre of water path
   uwAbs: {value: new THREE.Vector3(0.05, 0.013, 0.0077).multiplyScalar(XV('uwabs', 1))},   // absorption per metre (r, g, b)
   uwDark: {value: 0},                                      // 0..1 the light goes out under the town
+  uwOff: {value: 0},                                       // 1 while the glass mirror is drawn (its camera is under the glass)
+  uwGlass: {value: new THREE.Vector3(0.9, 0.965, 0.945)},  // light through 3 cm of real glass (a green edge, not clear)
 };
 
 const VD = 'varying vec3 vUwW;\n';
@@ -30,8 +32,10 @@ const VB = `
   vUwW = (modelMatrix * uwp).xyz; }
 `;
 const FD = `varying vec3 vUwW;
-uniform float uwTop; uniform vec3 uwCol; uniform float uwDen; uniform vec3 uwAbs; uniform float uwDark;
+uniform float uwTop; uniform vec3 uwCol; uniform float uwDen; uniform vec3 uwAbs; uniform float uwDark; uniform float uwOff; uniform vec3 uwGlass;
 vec3 uwApply(vec3 c, vec3 w) {
+  if (uwOff > 0.5) return c;
+  if ((cameraPosition.y > 0.0) != (w.y > -0.02)) c *= uwGlass;
   float y0 = cameraPosition.y - uwTop, y1 = w.y - uwTop, fr = 0.0;
   if (y0 < 0.0 && y1 < 0.0) fr = 1.0; else if (y0 < 0.0) fr = -y0 / max(1e-4, y1 - y0); else if (y1 < 0.0) fr = -y1 / max(1e-4, y0 - y1);
   float wl = length(w - cameraPosition) * fr, dep = max(0.0, -y1);
@@ -54,11 +58,11 @@ export function patchUW<T extends THREE.Material>(m: T): T {
     prev.call(m, sh, r);
     const vOk = sh.vertexShader.includes('#include <project_vertex>'), fMark = sh.fragmentShader.includes('#include <tonemapping_fragment>') ? '#include <tonemapping_fragment>' : sh.fragmentShader.includes('#include <fog_fragment>') ? '#include <fog_fragment>' : null;
     if (!vOk || !fMark) return;
-    sh.uniforms.uwTop = UW.uwTop; sh.uniforms.uwCol = UW.uwCol; sh.uniforms.uwDen = UW.uwDen; sh.uniforms.uwAbs = UW.uwAbs; sh.uniforms.uwDark = UW.uwDark;
+    sh.uniforms.uwTop = UW.uwTop; sh.uniforms.uwCol = UW.uwCol; sh.uniforms.uwDen = UW.uwDen; sh.uniforms.uwAbs = UW.uwAbs; sh.uniforms.uwDark = UW.uwDark; sh.uniforms.uwOff = UW.uwOff; sh.uniforms.uwGlass = UW.uwGlass;
     sh.vertexShader = VD + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n' + VB);
     sh.fragmentShader = FD + sh.fragmentShader.replace(fMark, FB + fMark);
   };
-  m.customProgramCacheKey = () => prevKey + '|uw1';
+  m.customProgramCacheKey = () => prevKey + '|uw2';
   m.needsUpdate = true;
   return m;
 }

@@ -10,6 +10,7 @@ import * as THREE from 'three';
 import {cv} from '../suburb/matlib';
 import {UW, patchUW} from './water';
 import {R, type V3} from './town';
+import {withCaustics} from './sea';
 
 const PI = Math.PI;
 const sm = (a: number, b: number, x: number) => { const u = Math.min(1, Math.max(0, (x - a) / (b - a))); return u * u * (3 - 2 * u); };
@@ -94,7 +95,7 @@ function skinMat(map: THREE.Texture, glow: THREE.Texture, U: {gSwim: {value: num
   transformed.y += gSwim * 4.0 * sin(gTime * 0.9 * 0.5 - position.z * 0.01) * smoothstep(-60.0, -120.0, position.z) * (1.0 - ax);
   if (position.z < -122.0) transformed.x += gSwim * 9.0 * sin(gTime * 0.7 + position.z * 0.03) * smoothstep(-122.0, -230.0, position.z);
   transformed *= 1.0 + gBeat * 0.012 * (1.0 - ax); }`); };
-  m.customProgramCacheKey = () => 'grayskin'; return patchUW(m); }
+  m.customProgramCacheKey = () => 'grayskin'; return withCaustics(patchUW(m), 0.75); }
 
 type Rigs = {skin: THREE.MeshStandardMaterial; g: THREE.Group; U: {gSwim: {value: number}; gBeat: {value: number}; gTime: {value: number}}; eyes: {g: THREE.Group; ball: THREE.Mesh; up: THREE.Mesh; lo: THREE.Mesh}[]};
 function build(): Rigs {
