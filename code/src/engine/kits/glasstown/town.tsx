@@ -224,10 +224,12 @@ const GO = `
   float gRw = gFr * mirOn * mirK * (1.0 - 0.8 * clamp(gz.y * 2.5, 0.0, 1.0));
   float gF = mirOn > 0.5 ? gFr : 0.04 + 0.96 * pow(1.0 - gCos, 5.0);
   vec3 gLit = totalDiffuse / max(diffuseColor.rgb, vec3(1e-3));
+  // room glass: lamp highlights off (the camera fill light, straight above the lens, made a white blob on the kitchen floor; the mirror shows the room)
+  vec3 gSpec = totalSpecular * (gTown > 1.5 ? 0.0 : 1.0);
   float gEdge = (1.0 - smoothstep(0.02, 0.05, gEd)) * gNear * gClear;
-  vec4 gOut = vec4(totalDiffuse * gB + totalSpecular + totalEmissiveRadiance + gMir * gRw * (1.0 - gB) + gEdge * gLit * vec3(0.02, 0.06, 0.045),
+  vec4 gOut = vec4(totalDiffuse * gB + gSpec + totalEmissiveRadiance + gMir * gRw * (1.0 - gB) + gEdge * gLit * vec3(0.02, 0.06, 0.045),
                    1.0 - (1.0 - gF) * (1.0 - gB) * (1.0 - gEdge * 0.3));
-  vec4 gJoint = vec4(gLit * vec3(0.12, 0.13, 0.14) + totalSpecular * 0.5 + gMir * 0.08 * mirOn, 1.0);
+  vec4 gJoint = vec4(gLit * vec3(0.12, 0.13, 0.14) + gSpec * 0.5 + gMir * 0.08 * mirOn, 1.0);
   gl_FragColor = mix(gOut, gJoint, gz.z * gClear);
 `;
 export const GLASS_U = {gClear: {value: 1}, gTown: {value: 1}, mirMap: {value: null as THREE.Texture | null}, mirTex: {value: new THREE.Matrix4()}, mirOn: {value: 0}, mirK: {value: XV('mirk', 1)}};

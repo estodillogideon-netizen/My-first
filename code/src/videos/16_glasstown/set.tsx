@@ -2,7 +2,7 @@
 // One set per beat; the drone camera (takes.ts CAMPATH) flies through them.
 import React from 'react';
 import * as THREE from 'three';
-import type {Tod} from '../../engine/look/look';
+import {X, type Tod} from '../../engine/look/look';
 import {GlassFloor, GlassTown, Islands, SummerSky, Motes, Blob, type V3} from '../../engine/kits/glasstown/town';
 import {SeaFloor, SeaLife, Fish, Jellies, Shafts, Plankton, SCHOOLS, type School, type Jelly} from '../../engine/kits/glasstown/sea';
 import {OldGray} from '../../engine/kits/glasstown/gray';
@@ -33,7 +33,7 @@ const face = (a: V3, b: V3) => Math.atan2(b[0] - a[0], b[2] - a[2]);
 const World: React.FC<{t: number; cam: THREE.Vector3; dark?: number; schools?: School[]; jellies?: Jelly[]; town?: boolean}> = ({t, cam, dark = 0, schools = SCHOOLS, jellies, town = true}) => {
   UW.uwTime.value = t; UW.uwDark.value = dark * 0.4;
   return <><UnderwaterPatch /><GlassFloor />{town && <GlassTown lamps={dark} rooms={0.3 + dark} />}<Islands /><SummerSky cam={cam} />
-    <SeaFloor /><SeaLife /><Fish t={t} schools={schools} /><Jellies t={t} list={jellies} near={cam} range={140} glow={1 + dark * 1.2} /><Shafts t={t} cam={cam} op={0.07 * (1 - dark)} /><Plankton t={t} cam={cam} /></>;
+    <SeaFloor /><SeaLife /><Fish t={t} schools={schools} /><Jellies t={t} list={jellies} near={cam} range={140} glow={1 + dark * 1.2} /><Shafts t={t} cam={cam} op={X('noshaft') ? 0 : 0.07 * (1 - dark)} /><Plankton t={t} cam={cam} /></>;
 };
 /** townsfolk walking the sidewalks near the camera (stop = the time they all stop and look down) */
 const Folk: React.FC<{t: number; cam: THREE.Vector3; near?: number; stop?: number; look?: number; skip?: number[]}> = ({t, cam, near = 70, stop = 0, look = 0, skip = []}) => <>{Q.WALKERS.map((w) => {
