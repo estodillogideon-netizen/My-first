@@ -231,7 +231,7 @@ const GO = `
   // the mirror: each panel a touch out of level + slow float-glass waves; frost blurs it away
   vec2 gTilt = vec2(gHash(gId + 1.7), gHash(gId + 8.3)) - 0.5;
   vec2 gWav = vec2(gNoise(vGW.xz * 0.45), gNoise(vGW.zx * 0.45 + 3.1)) - 0.5;
-  vec4 gMq = vMir; gMq.xy += (gTilt * 0.007 + gWav * 0.006) * gMq.w;
+  vec4 gMq = vMir; gMq.xy += (gTilt * ${XV('gtilt', 0.007).toFixed(4)} + gWav * ${XV('gwav', 0.006).toFixed(4)}) * gMq.w;
   vec3 gMir = texture2DProj(mirMap, gMq).rgb;
   float gFr = 0.06 + 0.94 * pow(1.0 - gCos, 5.0);
   float gRw = gFr * mirOn * mirK * (1.0 - 0.8 * clamp(gz.y * 2.5, 0.0, 1.0));
@@ -287,7 +287,7 @@ export const GlassFloor: React.FC = () => { if (X('noglass')) return null; retur
 const GlassFloorIn: React.FC = () => {
   const size = useThree((s) => s.size);
   const o = useMemo(() => {
-    const k = XV('mres', 0.5), r = new Reflector(new THREE.PlaneGeometry(2400, 2400, 1, 1), {textureWidth: Math.round(size.width * k), textureHeight: Math.round(size.height * k), clipBias: 0.003, multisample: 0});
+    const k = XV('mres', 0.5), r = new Reflector(new THREE.PlaneGeometry(2400, 2400, 1, 1), {textureWidth: Math.round(size.width * k), textureHeight: Math.round(size.height * k), clipBias: 0.003, multisample: XV('mms', 0)});
     r.rotation.x = -PI / 2; r.updateMatrixWorld();
     const tm = (r.material as THREE.ShaderMaterial).uniforms.textureMatrix.value as THREE.Matrix4, inv = new THREE.Matrix4(), cw = new THREE.Vector3();
     (r.material as THREE.Material).dispose(); r.material = glassMat();

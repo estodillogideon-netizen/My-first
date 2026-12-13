@@ -1,7 +1,11 @@
 // 16 THE GLASS TOWN - the camera: drone flights in the approved fly-example style. Each FLIGHT is one continuous move
 // (time-scaled Hermite through world keys); a new flight starts with a hard cut. TAKES only name the beats.
+import {X} from '../../engine/look/look';
 import {K, type Take, type Kick, type Whip, type Flash, type Props, type Setup} from '../../engine/camera/takes_api';
-import {SHOT_REAL as R} from './timeline';
+import {SHOT_START} from './timeline';
+/** v2: flights switch on the exact cut frame (SHOT_START), like the sets do; SHOT_REAL could be up to 1/30 s earlier and the new camera
+ *  showed the old set for a frame or two at every cut (ghost flashes) */
+const R: Record<string, number> = Object.fromEntries(Object.entries(SHOT_START).map(([k, v]) => [k, v / 30]));
 import {kAt} from '../../engine/kits/glasstown/home';
 import {SKATE, CRACK, OKA_CRACK, EYE, ME_WALK, OKA_AT, PIP_FROM, PIP_TO, KNOCKS} from './places';
 type V3 = [number, number, number];
@@ -139,6 +143,6 @@ export const CAMPATH = (t: number) => {
   const K = FLIGHTS[fi]; t = Math.min(Math.max(t, K[0].t), K[K.length - 1].t);
   let i = 0; while (i + 1 < K.length - 1 && K[i + 1].t <= t) i++;
   const A = K[i], B = K[i + 1], h = B.t - A.t, v = herm(vec(A), vec(B), tan(K, i), tan(K, i + 1), (t - A.t) / h, h);
-  const k = shakeAt(t), sx = k * (Math.sin(t * 37.1) + 0.6 * Math.sin(t * 53.3)), sy = k * (Math.sin(t * 41.7 + 1) + 0.6 * Math.sin(t * 61.1)), sz = k * Math.sin(t * 29.3 + 2);
+  const k = X('shake') ? shakeAt(t) : 0, sx = k * (Math.sin(t * 37.1) + 0.6 * Math.sin(t * 53.3)), sy = k * (Math.sin(t * 41.7 + 1) + 0.6 * Math.sin(t * 61.1)), sz = k * Math.sin(t * 29.3 + 2);
   return {p: [v[0] + sx, v[1] + sy, v[2] + sz] as V3, l: [v[3] + sx * 0.5, v[4] + sy * 0.5, v[5] + sz * 0.5] as V3, fov: v[6], roll: v[7] + 0.15 * k * Math.sin(t * 23.0)};
 };
