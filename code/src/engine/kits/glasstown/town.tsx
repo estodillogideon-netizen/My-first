@@ -208,7 +208,7 @@ const GO = `
 `;
 export const GLASS_U = {gClear: {value: 1}, gTown: {value: 1}};
 export function glassMat(opts: {town?: boolean; room?: boolean; color?: string} = {}) {
-  const m = new THREE.MeshStandardMaterial({color: opts.color ?? '#e8f4f6', roughness: 0.05, metalness: 0, envMap: SKY_ENV(), envMapIntensity: XV('genv', 0.55), transparent: true, depthWrite: false, side: THREE.DoubleSide});
+  const m = new THREE.MeshStandardMaterial({color: opts.color ?? '#e8f4f6', roughness: opts.room ? 0.22 : 0.05, metalness: 0, envMap: SKY_ENV(), envMapIntensity: XV('genv', 0.55), transparent: true, depthWrite: false, side: THREE.DoubleSide});
   m.blending = THREE.CustomBlending; m.blendEquation = THREE.AddEquation; m.blendSrc = THREE.OneFactor; m.blendDst = THREE.OneMinusSrcAlphaFactor;
   m.blendSrcAlpha = THREE.OneFactor; m.blendDstAlpha = THREE.OneMinusSrcAlphaFactor;
   const mode = opts.room ? 2 : opts.town !== false ? 1 : 0;

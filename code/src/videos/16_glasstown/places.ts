@@ -28,5 +28,5 @@ export const grayAt = (n: string, t: number): GrayPose => {
 };
 
 // ------------------------------------------------------------------ the skaters (b_skate): three kids skate east on the south lane
-export const SKATE = {x0: -38, v: 4.4, z: [-1.8, -2.9, -0.7] as number[], lag: [0, 0.9, 1.7] as number[]};
+export const SKATE = {x0: -38, v: 4.4, z: [-0.3, -1.2, 0.7] as number[], lag: [0, 0.9, 1.7] as number[]};
 export const skaterAt = (k: number, t: number): V3 => [SKATE.x0 + SKATE.v * Math.max(0, t - R.b_skate) - SKATE.lag[k] * 1.6, 0, SKATE.z[k]];

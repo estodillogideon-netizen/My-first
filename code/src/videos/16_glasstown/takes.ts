@@ -32,7 +32,7 @@ export const FLIGHTS: Key[][] = [
   // b_cereal "You can watch fish swim under your cereal." - Pip at the kitchen table, tilt down past the bowl to the glass floor
   fl('b_cereal', [[0, kAt(0.75, 1.45, 1.75), kAt(-0.05, 0.95, -0.45), 44, 0], [0.35, kAt(0.8, 1.6, 1.8), kAt(0.0, 0.7, -0.35), 44, 0], [1, kAt(1.0, 2.0, 1.85), kAt(1.15, -1.5, 0.8), 50, 0]]),
   // b_skate "Kids skate to school over jellyfish the size of cars." - trucking with the skaters, low over the road
-  fl('b_skate', [[0, [SKATE.x0 - 4.0, 2.4, -5.7], [SKATE.x0 - 0.6, -1.4, -1.6], 54, 0], [1, [SKATE.x0 + SKATE.v * (endOf('b_skate') - R.b_skate) - 4.0, 2.6, -5.7], [SKATE.x0 + SKATE.v * (endOf('b_skate') - R.b_skate) - 0.6, -1.6, -1.6], 54, 0]]),
+  fl('b_skate', [[0, [SKATE.x0 - 3.6, 2.4, -3.75], [SKATE.x0 - 0.2, -1.5, 0.0], 54, 0], [1, [SKATE.x0 + SKATE.v * (endOf('b_skate') - R.b_skate) - 3.6, 2.6, -3.75], [SKATE.x0 + SKATE.v * (endOf('b_skate') - R.b_skate) - 0.2, -1.7, 0.0], 54, 0]]),
 ];
 export const DEMO_END = 1e9;
 const herm = (a: number[], b: number[], ma: number[], mb: number[], u: number, h: number) => {

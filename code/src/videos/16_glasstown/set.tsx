@@ -45,8 +45,8 @@ const Folk: React.FC<{t: number; cam: THREE.Vector3; near?: number; stop?: numbe
 /** shots with Old Gray under the town: only the fish far out */
 const FAR = SCHOOLS.filter((q) => Math.abs(q.c[2]) > 50), NOJ: Jelly[] = [];
 /** b_cereal: fish swim right under the kitchen floor */
-const KITCHEN_FISH: School[] = [{kind: 'tang', n: 26, c: [0, 0, 0], rx: 0, rz: 0, speed: 0.18, spread: 0.9, seed: 31, line: [[KITCHEN[0] - 6, -1.35, KITCHEN[2] + 1.2], [KITCHEN[0] + 6, -1.5, KITCHEN[2] + 0.6], R.b_cereal - 1.0]},
-  {kind: 'sardine', n: 160, c: [0, 0, 0], rx: 0, rz: 0, speed: -0.3, spread: 1.4, seed: 32, line: [[KITCHEN[0] + 12, -2.6, KITCHEN[2] + 1.8], [KITCHEN[0] - 12, -2.4, KITCHEN[2] - 0.6], R.b_cereal - 2.0]},
+const KITCHEN_FISH: School[] = [{kind: 'tang', n: 26, c: [0, 0, 0], rx: 0, rz: 0, speed: 0.4, spread: 0.9, seed: 31, line: [[KITCHEN[0] - 6, -1.3, KITCHEN[2] + 0.8], [KITCHEN[0] + 6, -1.45, KITCHEN[2] + 0.8], R.b_cereal - 1.06]},
+  {kind: 'sardine', n: 160, c: [0, 0, 0], rx: 0, rz: 0, speed: 0.35, spread: 1.4, seed: 32, line: [[KITCHEN[0] + 10, -2.4, KITCHEN[2] + 1.6], [KITCHEN[0] - 10, -2.2, KITCHEN[2] + 0.2], R.b_cereal - 2.24]},
   {kind: 'snapper', n: 16, c: [KITCHEN[0], -6, KITCHEN[2]], rx: 9, rz: 5, speed: 0.12, spread: 3, seed: 33}];
 /** b_skate: big jellies under the road */
 const SKATE_JELLY: Jelly[] = [{p: [-33, -2.6, -2.4], s: 1.9, col: '#ff8ad8', seed: 101}, {p: [-27, -3.4, 0.8], s: 2.2, col: '#8ae8ff', seed: 102}, {p: [-21, -2.4, -3.6], s: 1.6, col: '#c8a0ff', seed: 103},
