@@ -138,7 +138,7 @@ vBack = back; { float ph = instanceMatrix[3].x * 3.1 + instanceMatrix[3].z * 1.7
 export function fishAt(S: School, i: number, t: number): {p: V3; yaw: number; pitch: number} {
   const j = S.seed * 1000 + i, ph = rnd(j) * 2 * PI, off: V3 = [(rnd(j + 1) - 0.5) * 2, (rnd(j + 2) - 0.5) * 0.8, (rnd(j + 3) - 0.5) * 2];
   const wob = (k: number) => Math.sin(t * (0.6 + rnd(j + k) * 0.5) + rnd(j + k + 7) * 6);
-  if (S.line) { const [a, b, T0] = S.line, L = Math.hypot(b[0] - a[0], b[2] - a[2]), u = ((t - T0) * S.speed * 6 + rnd(j + 5) * 0.4 * L) / L;
+  if (S.line) { const [a, b, T0] = S.line, L = Math.hypot(b[0] - a[0], b[2] - a[2]), u = ((t - T0) * Math.abs(S.speed) * 6 + rnd(j + 5) * 0.12 * L) / L;
     const x = a[0] + (b[0] - a[0]) * u + off[0] * S.spread + wob(1) * 0.3, z = a[2] + (b[2] - a[2]) * u + off[2] * S.spread + wob(2) * 0.3, y = a[1] + (b[1] - a[1]) * u + off[1] * S.spread + wob(3) * 0.2;
     return {p: [x, y, z], yaw: Math.atan2(-(b[2] - a[2]), b[0] - a[0]) + wob(4) * 0.12, pitch: 0}; }
   const a = t * S.speed + (rnd(j + 4) - 0.5) * 0.9 + ph * 0.0, rr = 1 + off[0] * S.spread / Math.max(S.rx, 1);

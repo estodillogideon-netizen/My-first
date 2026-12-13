@@ -28,12 +28,12 @@ export const eyeLocal = (s: number): V3 => { const z = zOf(OG.eyeQ * QMAX), x = 
 function skinTex() {
   const N = 2048, [c, g] = cv(N, N), r = R(1313);
   // soft mottling: painted small, scaled up (bilinear = a free blur; canvas blur filters are far too slow here)
-  { const [m, mg] = cv(128, 128); mg.fillStyle = '#717a82'; mg.fillRect(0, 0, 128, 128);
-    for (let i = 0; i < 160; i++) { mg.fillStyle = r() < 0.5 ? 'rgba(60,66,74,0.3)' : 'rgba(140,148,154,0.22)'; mg.beginPath(); mg.ellipse(r() * 128, r() * 128, 4 + r() * 14, 3 + r() * 10, r() * 3, 0, 7); mg.fill(); }
+  { const [m, mg] = cv(128, 128); mg.fillStyle = '#4c545c'; mg.fillRect(0, 0, 128, 128);
+    for (let i = 0; i < 160; i++) { mg.fillStyle = r() < 0.5 ? 'rgba(30,34,40,0.35)' : 'rgba(110,118,126,0.25)'; mg.beginPath(); mg.ellipse(r() * 128, r() * 128, 4 + r() * 14, 3 + r() * 10, r() * 3, 0, 7); mg.fill(); }
     g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(m, 0, 0, N, N); }
   // pale spots in loose rows across the back (whale shark), smaller toward the wing edges
-  for (let row = 0; row < 70; row++) { const y = row / 70 * N; for (let x = 0; x < N; x += 18 + r() * 26) { const cx = Math.abs(x / N - 0.5) * 2, s = (3 + r() * 6) * (1.2 - cx * 0.7);
-    g.fillStyle = `rgba(226,232,236,${0.55 + r() * 0.35})`; g.beginPath(); g.ellipse(x + (r() - 0.5) * 12, y + (r() - 0.5) * 14, s, s * (0.8 + r() * 0.4), 0, 0, 7); g.fill(); } }
+  for (let row = 0; row < 90; row++) { const y = row / 90 * N; for (let x = 0; x < N; x += 26 + r() * 40) { const cx = Math.abs(x / N - 0.5) * 2, s = (1.6 + r() * 3) * (1.2 - cx * 0.7);
+    g.fillStyle = `rgba(214,220,224,${0.45 + r() * 0.3})`; g.beginPath(); g.ellipse(x + (r() - 0.5) * 12, y + (r() - 0.5) * 14, s, s * (0.8 + r() * 0.4), 0, 0, 7); g.fill(); } }
   // old scars: long pale scratches
   g.lineCap = 'round'; for (let i = 0; i < 46; i++) { const x = r() * N, y = r() * N, a = r() * 6, L = 80 + r() * 380; g.strokeStyle = `rgba(214,220,224,${0.4 + r() * 0.4})`; g.lineWidth = 2 + r() * 5;
     g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(a) * L * 0.5 + (r() - 0.5) * 60, y + Math.sin(a) * L * 0.5 + (r() - 0.5) * 60, x + Math.cos(a) * L, y + Math.sin(a) * L); g.stroke();

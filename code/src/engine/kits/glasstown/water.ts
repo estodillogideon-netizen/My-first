@@ -13,8 +13,8 @@ export const UW = {
   uwTime: {value: 0},
   uwTop: {value: -0.62},                                   // water top (the glass underside)
   uwCol: {value: new THREE.Color('#1688a4').multiplyScalar(XV('uwc', 1))},              // scattered water colour (sunlit)
-  uwDen: {value: XV('uwden', 0.012)},                                    // scattering per metre of water path
-  uwAbs: {value: new THREE.Vector3(0.09, 0.024, 0.014).multiplyScalar(XV('uwabs', 1))},   // absorption per metre (r, g, b)
+  uwDen: {value: XV('uwden', 0.006)},                                    // scattering per metre of water path
+  uwAbs: {value: new THREE.Vector3(0.05, 0.013, 0.0077).multiplyScalar(XV('uwabs', 1))},   // absorption per metre (r, g, b)
   uwDark: {value: 0},                                      // 0..1 the light goes out under the town
 };
 

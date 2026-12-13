@@ -43,7 +43,6 @@ export const Kitchen: React.FC<{light?: number}> = ({light = 1}) => {
     const bits = new THREE.Group(); for (let k = 0; k < 26; k++) { const a = k * 2.4, r = 0.02 + (k % 7) * 0.011, q = new THREE.Mesh(new THREE.TorusGeometry(0.012, 0.006, 5, 8), std(['#e8a030', '#d87a2a', '#f0c050'][k % 3], {roughness: 0.8}));
       q.position.set(TABLE[0] - 0.2 + Math.cos(a) * r, TABLE_H + 0.068, TABLE[2] - 0.25 + Math.sin(a) * r); q.rotation.set(PI / 2 + Math.sin(k) * 0.4, 0, k); bits.add(q); } g.add(bits);
     add(new THREE.CylinderGeometry(0.035, 0.03, 0.12, 16), std('#f0a030', {roughness: 0.2, transparent: true, opacity: 0.85}), [TABLE[0] + 0.15, TABLE_H + 0.06, TABLE[2] - 0.3]);
-    add(wbox(0.2, 0.3, 0.07), std('#d84a3a'), [TABLE[0] + 0.25, TABLE_H + 0.15, TABLE[2] + 0.1], 0.4);
     add(new THREE.CylinderGeometry(0.1, 0.08, 0.18, 16), std('#c8724a'), kAt(-2.4, 1.02, D / 2 - 0.3)); add(new THREE.IcosahedronGeometry(0.16, 1), std('#4a8a3a'), kAt(-2.4, 1.22, D / 2 - 0.3));
     add(new THREE.CylinderGeometry(0.09, 0.11, 0.2, 16), steel, kAt(0.6, 1.03, D / 2 - 0.3));
     void x0;

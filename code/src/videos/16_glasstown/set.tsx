@@ -31,7 +31,7 @@ const face = (a: V3, b: V3) => Math.atan2(b[0] - a[0], b[2] - a[2]);
 
 /** the sea + the town for a time of day (dark 0..1 = Old Gray's darkness) */
 const World: React.FC<{t: number; cam: THREE.Vector3; dark?: number; schools?: School[]; jellies?: Jelly[]; town?: boolean}> = ({t, cam, dark = 0, schools = SCHOOLS, jellies, town = true}) => {
-  UW.uwTime.value = t; UW.uwDark.value = dark * 0.85;
+  UW.uwTime.value = t; UW.uwDark.value = dark * 0.4;
   return <><UnderwaterPatch /><GlassFloor />{town && <GlassTown lamps={dark} rooms={0.3 + dark} />}<Islands /><SummerSky cam={cam} />
     <SeaFloor /><SeaLife /><Fish t={t} schools={schools} /><Jellies t={t} list={jellies} near={cam} range={140} glow={1 + dark * 1.2} /><Shafts t={t} cam={cam} op={0.07 * (1 - dark)} /><Plankton t={t} cam={cam} /></>;
 };
@@ -45,12 +45,12 @@ const Folk: React.FC<{t: number; cam: THREE.Vector3; near?: number; stop?: numbe
 /** shots with Old Gray under the town: only the fish far out */
 const FAR = SCHOOLS.filter((q) => Math.abs(q.c[2]) > 50), NOJ: Jelly[] = [];
 /** b_cereal: fish swim right under the kitchen floor */
-const KITCHEN_FISH: School[] = [{kind: 'tang', n: 40, c: [0, 0, 0], rx: 0, rz: 0, speed: 0.55, spread: 1.6, seed: 31, line: [[KITCHEN[0] - 26, -1.9, KITCHEN[2] - 0.6], [KITCHEN[0] + 26, -2.4, KITCHEN[2] - 0.2], R.b_cereal - 3.2]},
-  {kind: 'sardine', n: 120, c: [0, 0, 0], rx: 0, rz: 0, speed: -0.4, spread: 2.2, seed: 32, line: [[KITCHEN[0] + 30, -3.6, KITCHEN[2] + 1.2], [KITCHEN[0] - 30, -3.2, KITCHEN[2] + 0.4], R.b_cereal - 4.5]},
+const KITCHEN_FISH: School[] = [{kind: 'tang', n: 26, c: [0, 0, 0], rx: 0, rz: 0, speed: 0.18, spread: 0.9, seed: 31, line: [[KITCHEN[0] - 6, -1.35, KITCHEN[2] + 1.2], [KITCHEN[0] + 6, -1.5, KITCHEN[2] + 0.6], R.b_cereal - 1.0]},
+  {kind: 'sardine', n: 160, c: [0, 0, 0], rx: 0, rz: 0, speed: -0.3, spread: 1.4, seed: 32, line: [[KITCHEN[0] + 12, -2.6, KITCHEN[2] + 1.8], [KITCHEN[0] - 12, -2.4, KITCHEN[2] - 0.6], R.b_cereal - 2.0]},
   {kind: 'snapper', n: 16, c: [KITCHEN[0], -6, KITCHEN[2]], rx: 9, rz: 5, speed: 0.12, spread: 3, seed: 33}];
 /** b_skate: big jellies under the road */
-const SKATE_JELLY: Jelly[] = [{p: [-32, -4.2, -2.2], s: 1.9, col: '#ff8ad8', seed: 101}, {p: [-24, -5.6, 1.4], s: 2.2, col: '#8ae8ff', seed: 102}, {p: [-18, -3.8, -3.4], s: 1.6, col: '#c8a0ff', seed: 103},
-  {p: [-38, -6.4, 2.6], s: 2.0, col: '#a0ffd8', seed: 104}, {p: [-12, -5.0, 0.4], s: 1.8, col: '#ffb0a0', seed: 105}, {p: [-6, -7.5, -1.5], s: 2.3, col: '#8ae8ff', seed: 106}];
+const SKATE_JELLY: Jelly[] = [{p: [-33, -2.6, -2.4], s: 1.9, col: '#ff8ad8', seed: 101}, {p: [-27, -3.4, 0.8], s: 2.2, col: '#8ae8ff', seed: 102}, {p: [-21, -2.4, -3.6], s: 1.6, col: '#c8a0ff', seed: 103},
+  {p: [-38, -4.2, 1.6], s: 2.0, col: '#a0ffd8', seed: 104}, {p: [-15, -3.0, -0.6], s: 1.8, col: '#ffb0a0', seed: 105}, {p: [-9, -4.5, -2.5], s: 2.3, col: '#8ae8ff', seed: 106}];
 
 export const SetBefore: React.FC<P> = ({f, cam}) => {
   const t = f / 30, n = shotAt(f).name, T = R[n] ?? 0, dark = darkAt(t), g = Q.grayAt(n, t);
@@ -65,16 +65,16 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
       const mouth = robloxPoint(base, 'head'), cyc = ((t - T) / 1.6) % 1, up = Math.sin(Math.min(1, Math.max(0, (cyc - 0.25) / 0.5)) * PI), hand: V3 = Q.L3([bowl[0], bowl[1] + 0.06, bowl[2]], [mouth[0], mouth[1] - 0.08, mouth[2]], up * 0.85);
       const c: RobloxP = {...base, hands: {r: hand, k: 1, space: 'world'}, look: -0.1};
       return <><World t={t} cam={cam} schools={KITCHEN_FISH} town={false} /><Kitchen /><Roblox c={c} /><Spoon p={hand} ry={c.ry + 0.4} rx={-0.3 - up * 0.6} />
-        <Blob p={[TABLE[0], 0, TABLE[2]]} s={1.4} op={0.25} /></>; }
+</>; }
     case 'b_skate': { const cols = ['#e84a3a', '#3a8ac8', '#f2c440'];
       return <><World t={t} cam={cam} jellies={SKATE_JELLY} /><Folk t={t} cam={cam} />
-        {[0, 1, 2].map((k) => { const p = Q.skaterAt(k, t), bob = 0.02 * Math.sin(t * 5 + k), c: RobloxP = {who: KIDS[k % KIDS.length], p: [p[0], 0.115 + bob, p[2]], ry: PI, t, look: -0.9, expr: k === 1 ? 'laugh' : 'grin', blink: true,
+        {[0, 1, 2].map((k) => { const p = Q.skaterAt(k, t), bob = 0.02 * Math.sin(t * 5 + k), c: RobloxP = {who: KIDS[k % KIDS.length], p: [p[0], 0.115 + bob, p[2]], ry: 0, t, look: 0.9, expr: k === 1 ? 'laugh' : 'grin', blink: true,
           arms: {flex: 0.15, abd: 0.9 + 0.1 * Math.sin(t * 2 + k), elbow: 0.35, k: 1}, lean: 0.08};
           return <group key={k}><Skateboard p={[p[0], 0, p[2]]} ry={0} col={cols[k]} tilt={0.03 * Math.sin(t * 3 + k)} /><Roblox c={c} /><Blob p={p} s={1.0} op={0.4} /></group>; })}</>; }
     default: return <><World t={t} cam={cam} dark={dark} /><Folk t={t} cam={cam} /></>;
   }
 };
-void kAt;
+void kAt; void Blob;
 const CamFill: React.FC<{cam: THREE.Vector3; k?: number}> = ({cam, k = 1}) => <pointLight position={[cam.x, cam.y + 2.5, cam.z]} intensity={2.4 * k} distance={14} decay={1.2} color="#f2f6fa" />;
 export const SetAfter: React.FC<P> = ({f, cam, tod}) => { const t = f / 30, room = tod === 'gtroom', dark = darkAt(t);
   return <>{cam.y > 0 && <Motes t={t} cam={cam} n={room ? 160 : 420} box={room ? 6 : 22} size={room ? 0.012 : 0.045} op={0.55 * (1 - dark * 0.6)} y1={room ? 2.8 : 1e9} minD={room ? 0.5 : 1.4} />}
