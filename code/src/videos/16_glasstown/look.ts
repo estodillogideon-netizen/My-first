@@ -10,11 +10,12 @@ export const INTERIOR = {shots: [] as string[], centre: [0, 0] as [number, numbe
   wide: true, free: true, far: 3200, noPractical: true};
 const sm = (x: number) => { const u = Math.min(1, Math.max(0, x)); return u * u * (3 - 2 * u); };
 /** the darkness 0..1 at real time t (seconds) */
+const C = (n: string) => SHOT_START[n] / 30;   // v3 (2026-12-13): switch on the exact cut frame like the sets (R could be 1-2 frames off: a dark frame at f_noon)
 export const darkAt = (t: number) => {
-  if (t >= R.a_stop && t < R.b_see) return 0.72;                                       // yesterday: it stopped (dark)
-  if (t >= R.d_dark && t < R.e_pip) return 0.82 * sm((t - R.d_dark - 0.15) / 0.9);    // every day at noon: dark for eight seconds
-  if (t >= R.e_pip && t < R.f_noon) return 0.88;                                       // night (Pip waves at it)
-  if (t >= R.f_noon) return 0.85 * sm((t - R.f_noon - 0.5) / 1.6);                     // yesterday at noon: dark ... and stayed dark
+  if (t >= C('a_stop') && t < C('b_see')) return 0.72;                                       // yesterday: it stopped (dark)
+  if (t >= C('d_dark') && t < C('e_pip')) return 0.82 * sm((t - R.d_dark - 0.15) / 0.9);    // every day at noon: dark for eight seconds
+  if (t >= C('e_pip') && t < C('f_noon')) return 0.88;                                       // night (Pip waves at it)
+  if (t >= C('f_noon')) return 0.85 * sm((t - R.f_noon - 0.5) / 1.6);                        // yesterday at noon: dark ... and stayed dark
   return 0;
 };
 export const MOOD = (f: number) => darkAt(f / 30);
