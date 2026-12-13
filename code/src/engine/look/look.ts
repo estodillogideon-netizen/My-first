@@ -644,4 +644,4 @@ if (LOOK_COLOUR) LOOK_COLOUR.gtday = {vib: [0.16, 0.1, 0.3, 0.5], hue: [0.0, 0.0
   skyFill: '#c8dcf0', groundFill: '#7ccdd6', hemiI: XV('grhemi', 1.2), amb: '#f0e8dc', ambI: 0.36, rim: '#fff0dc', rimI: 0.6, bounce: '#86d6e0', bounceI: 0.55, shadowRadius: 5};
 (LOOK_FOG as any).gtroom = {color: '#cfe4f0', near: 260, far: 1800};
 LOOK_SKY.gtroom = LOOK_SKY.day; LOOK_CHAR_TINT.gtroom = '#fff8f0'; LOOK_HALO.gtroom = {color: '#ffffff', opacity: 0.0}; LOOK_BG.gtroom = '#cfe4f0';
-LOOK_GRADE.gtroom = LOOK_GRADE.gtday; if (LOOK_COLOUR) LOOK_COLOUR.gtroom = LOOK_COLOUR.gtday; (LOOK_POST as any).gtroom = (LOOK_POST as any).gtday;
+LOOK_GRADE.gtroom = LOOK_GRADE.gtday; if (LOOK_COLOUR) LOOK_COLOUR.gtroom = LOOK_COLOUR.gtday; (LOOK_POST as any).gtroom = {...(LOOK_POST as any).gtday, ao: XV('gao', 0)};   // AO off in the kitchen: at table range its 0.9 m kernel striped the table top (row noise 0.30 -> 0.02)
