@@ -7,13 +7,14 @@
 import * as THREE from 'three';
 import {useLayoutEffect} from 'react';
 import {useThree} from '@react-three/fiber';
+import {XV} from '../../look/look';
 
 export const UW = {
   uwTime: {value: 0},
   uwTop: {value: -0.62},                                   // water top (the glass underside)
-  uwCol: {value: new THREE.Color('#0d6c8c')},              // scattered water colour (sunlit)
-  uwDen: {value: 0.03},                                    // scattering per metre of water path
-  uwAbs: {value: new THREE.Vector3(0.16, 0.042, 0.026)},   // absorption per metre (r, g, b)
+  uwCol: {value: new THREE.Color('#1688a4').multiplyScalar(XV('uwc', 1))},              // scattered water colour (sunlit)
+  uwDen: {value: XV('uwden', 0.012)},                                    // scattering per metre of water path
+  uwAbs: {value: new THREE.Vector3(0.09, 0.024, 0.014).multiplyScalar(XV('uwabs', 1))},   // absorption per metre (r, g, b)
   uwDark: {value: 0},                                      // 0..1 the light goes out under the town
 };
 

@@ -12,7 +12,7 @@ import {house, winSlots, lotW, busTownMats, type Lot} from '../bustown/town';
 import {cv} from '../suburb/matlib';
 import type {Label} from '../sky/sky';
 import {patchUW} from './water';
-import {X} from '../../look/look';
+import {X, XV} from '../../look/look';
 
 export type V3 = [number, number, number];
 const PI = Math.PI;
@@ -203,12 +203,12 @@ const GO = `
   float gB = clamp((gz.x + gz.y) * gClear, 0.0, 1.0);
   vec3 gLit = totalDiffuse / max(diffuseColor.rgb, vec3(1e-3));
   vec4 gOut = vec4(totalDiffuse * gB + totalSpecular + totalEmissiveRadiance, 1.0 - (1.0 - gF) * (1.0 - gB));
-  vec4 gJoint = vec4(gLit * vec3(0.32, 0.34, 0.36) + totalSpecular * 0.6, 1.0);
+  vec4 gJoint = vec4(gLit * vec3(0.12, 0.13, 0.14) + totalSpecular * 0.5, 1.0);
   gl_FragColor = mix(gOut, gJoint, gz.z * gClear);
 `;
 export const GLASS_U = {gClear: {value: 1}, gTown: {value: 1}};
 export function glassMat(opts: {town?: boolean; room?: boolean; color?: string} = {}) {
-  const m = new THREE.MeshStandardMaterial({color: opts.color ?? '#e8f4f6', roughness: 0.05, metalness: 0, envMap: SKY_ENV(), envMapIntensity: 1.1, transparent: true, depthWrite: false, side: THREE.DoubleSide});
+  const m = new THREE.MeshStandardMaterial({color: opts.color ?? '#e8f4f6', roughness: 0.05, metalness: 0, envMap: SKY_ENV(), envMapIntensity: XV('genv', 0.55), transparent: true, depthWrite: false, side: THREE.DoubleSide});
   m.blending = THREE.CustomBlending; m.blendEquation = THREE.AddEquation; m.blendSrc = THREE.OneFactor; m.blendDst = THREE.OneMinusSrcAlphaFactor;
   m.blendSrcAlpha = THREE.OneFactor; m.blendDstAlpha = THREE.OneMinusSrcAlphaFactor;
   const mode = opts.room ? 2 : opts.town !== false ? 1 : 0;

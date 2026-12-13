@@ -42,6 +42,8 @@ const Folk: React.FC<{t: number; cam: THREE.Vector3; near?: number; stop?: numbe
     expr: halted ? 'worried' : 'smile', nod: halted ? 0.55 * look : 0};
   return <group key={w.i}><Roblox c={c} /><Blob p={a.p} s={0.85} op={0.35} /></group>; })}</>;
 
+/** shots with Old Gray under the town: only the fish far out */
+const FAR = SCHOOLS.filter((q) => Math.abs(q.c[2]) > 50), NOJ: Jelly[] = [];
 /** b_cereal: fish swim right under the kitchen floor */
 const KITCHEN_FISH: School[] = [{kind: 'tang', n: 40, c: [0, 0, 0], rx: 0, rz: 0, speed: 0.55, spread: 1.6, seed: 31, line: [[KITCHEN[0] - 26, -1.9, KITCHEN[2] - 0.6], [KITCHEN[0] + 26, -2.4, KITCHEN[2] - 0.2], R.b_cereal - 3.2]},
   {kind: 'sardine', n: 120, c: [0, 0, 0], rx: 0, rz: 0, speed: -0.4, spread: 2.2, seed: 32, line: [[KITCHEN[0] + 30, -3.6, KITCHEN[2] + 1.2], [KITCHEN[0] - 30, -3.2, KITCHEN[2] + 0.4], R.b_cereal - 4.5]},
@@ -55,8 +57,8 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
   const gray = g && <OldGray p={g.p} ry={g.ry} t={t} swim={g.swim} eye={g.eye} beat={g.beat} />;
   switch (n) {
     case 'a_town': return <><World t={t} cam={cam} /><Folk t={t} cam={cam} near={140} /></>;
-    case 'a_huge': return <><World t={t} cam={cam} />{gray}<Folk t={t} cam={cam} /></>;
-    case 'a_stop': return <><World t={t} cam={cam} dark={dark} />{gray}<Folk t={t} cam={cam} near={90} stop={T - 1} look={1} /></>;
+    case 'a_huge': return <><World t={t} cam={cam} schools={FAR} jellies={NOJ} />{gray}<Folk t={t} cam={cam} /></>;
+    case 'a_stop': return <><World t={t} cam={cam} dark={dark} schools={FAR} jellies={NOJ} />{gray}<Folk t={t} cam={cam} near={90} stop={T - 1} look={1} /></>;
     case 'b_see': return <><World t={t} cam={cam} /><Folk t={t} cam={cam} /></>;
     case 'b_cereal': { const seat = TABLE_H * 0 + 0.47, a = 4.4, sp: V3 = [TABLE[0] + Math.cos(a) * 0.86, seat - sitHeight(PIP), TABLE[2] + Math.sin(a) * 0.86];
       const bowl: V3 = [TABLE[0] - 0.2, TABLE_H + 0.07, TABLE[2] - 0.25], base: RobloxP = {who: PIP, p: sp, ry: face(sp, [TABLE[0], 0, TABLE[2]]), t, sit: 1, sitFix: true, expr: 'smile', blink: true, nod: 0.35};

@@ -1,6 +1,6 @@
 // ENGINE kit glasstown/sea (2026-12-13, 16_glasstown): the living sea under Clearwater's glass.
-// THE DEEP: a blue-black chasm runs under Main Street (|z - zc(x)| < ~55 m, down to -95 m) - Old Gray's road. Either side a sunlit
-// sand shelf at ~-26 m with dunes, rocks, kelp forests and reef mounds that rise to ~-9 m (corals in colour), caustics dancing on the sand.
+// A sunlit sand plain at ~-34 m (dunes, rock ridges, caustics dancing on the sand). Under the town (|z| < 145, Old Gray's road) only
+// low reefs, small rocks and seagrass (nothing above -30 m); further out kelp forests and coral reefs that rise to ~-10 m.
 // In the water: fish schools (silver sardines, blue snappers, yellow tangs), big solitary fish, car-sized glowing jellyfish,
 // light shafts under the glass, drifting plankton. All materials carry the underwater term (water.ts).
 import React, {useMemo} from 'react';
@@ -11,16 +11,18 @@ import {MOTE, R, rnd, type V3} from './town';
 
 const PI = Math.PI;
 const sm = (a: number, b: number, x: number) => { const u = Math.min(1, Math.max(0, (x - a) / (b - a))); return u * u * (3 - 2 * u); };
-/** the chasm centre line (z) and the sea floor height */
-export const chasmZ = (x: number) => 6 * Math.sin(x * 0.011) + 3 * Math.sin(x * 0.031 + 1.3);
 const MOUNDS: [number, number, number, number][] = (() => { const r = R(321), o: [number, number, number, number][] = [];   // x, z, radius, top
-  for (let i = 0; i < 46; i++) { const s = r() < 0.5 ? -1 : 1; o.push([-260 + r() * 520, s * (72 + r() * 90), 9 + r() * 16, -9 - r() * 9]); }
-  o.push([-24, -68, 14, -8], [30, 70, 16, -9], [-70, 74, 12, -10], [8, -150, 18, -5]); return o; })();
+  for (let i = 0; i < 40; i++) { const s = r() < 0.5 ? -1 : 1; o.push([-300 + r() * 600, s * (150 + r() * 110), 10 + r() * 16, -10 - r() * 8]); }
+  for (let i = 0; i < 26; i++) o.push([-260 + r() * 520, -120 + r() * 240, 6 + r() * 9, -29 - r() * 3]);   // low reefs under the town (Old Gray's belly clears -30)
+  o.push([8, -150, 18, -5]); return o; })();
+/** the sea floor: a sunlit sand plain at ~-34 m (dunes, rock ridges), low reefs under the town, tall reefs further out */
 export const seaY = (x: number, z: number) => {
-  const d = Math.abs(z - chasmZ(x)), shelf = -26 + 2.2 * Math.sin(x * 0.05 + z * 0.03) + 1.4 * Math.sin(x * 0.13 - z * 0.09) + 0.6 * Math.sin(x * 0.4 + z * 0.33);
-  let y = shelf + (-95 - shelf) * (1 - sm(42, 72, d)) + 4 * Math.sin(x * 0.07) * (1 - sm(42, 72, d));
-  for (const [mx, mz, mr, top] of MOUNDS) { const q = Math.hypot(x - mx, z - mz) / mr; if (q < 1.6) y = Math.max(y, top + (shelf - top) * sm(0.15, 1.6, q) + 0.8 * Math.sin(x * 1.3 + z * 0.9)); }
+  const shelf = -34 + 1.8 * Math.sin(x * 0.05 + z * 0.03) + 1.2 * Math.sin(x * 0.13 - z * 0.09) + 0.5 * Math.sin(x * 0.4 + z * 0.33) + 2.2 * Math.max(0, Math.sin(x * 0.021 - z * 0.017) - 0.6) * 3;
+  let y = Math.min(shelf, -31);
+  for (const [mx, mz, mr, top] of MOUNDS) { const q = Math.hypot(x - mx, z - mz) / mr; if (q < 1.6) y = Math.max(y, top + (y - top) * sm(0.15, 1.6, q) + 0.6 * Math.sin(x * 1.3 + z * 0.9)); }
   return y; };
+/** inside Old Gray's road (under the town): nothing taller than -30 m */
+export const lowZone = (z: number) => Math.abs(z) < 145;
 
 // ------------------------------------------------------------------ caustics
 function causticTex() {
@@ -57,7 +59,7 @@ export const SeaFloor: React.FC = () => { const o = useMemo(() => {
   const N = 300, S = 1400, g = new THREE.PlaneGeometry(S, S, N, N); g.rotateX(-PI / 2); const p = g.attributes.position as THREE.BufferAttribute;
   for (let i = 0; i < p.count; i++) p.setY(i, seaY(p.getX(i), p.getZ(i)));
   g.computeVertexNormals(); const n = g.attributes.normal as THREE.BufferAttribute, col = new Float32Array(p.count * 3);
-  const SAND = new THREE.Color('#e4d4ac'), SAND2 = new THREE.Color('#c8b488'), ROCK = new THREE.Color('#4a4a48'), DEEP = new THREE.Color('#2a2c30');
+  const SAND = new THREE.Color('#f2e4c0'), SAND2 = new THREE.Color('#d8c49a'), ROCK = new THREE.Color('#4a4a48'), DEEP = new THREE.Color('#2a2c30');
   for (let i = 0; i < p.count; i++) { const up = n.getY(i), y = p.getY(i), c = SAND.clone().lerp(SAND2, rnd(i) * 0.5 + 0.25 * Math.sin(p.getX(i) * 0.3));
     c.lerp(ROCK, 1 - sm(0.55, 0.85, up)); c.lerp(DEEP, sm(-40, -80, y)); col.set([c.r, c.g, c.b], i * 3); }
   g.setAttribute('color', new THREE.BufferAttribute(col, 3));
@@ -73,14 +75,14 @@ export const SeaLife: React.FC = () => { const o = useMemo(() => {
   const grp = new THREE.Group(), r = R(55), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), V = new THREE.Vector3(), S = new THREE.Vector3();
   // rocks
   const rocks: THREE.Matrix4[] = [];
-  for (let i = 0; i < 900; i++) { const x = -500 + r() * 1000, z = -400 + r() * 800, y = seaY(x, z), s = 1 + r() * r() * 7; Q.setFromEuler(E.set(r() * 0.4, r() * 6, r() * 0.4));
+  for (let i = 0; i < 900; i++) { const x = -500 + r() * 1000, z = -400 + r() * 800, y = seaY(x, z), s = (1 + r() * r() * 7) * (lowZone(z) ? 0.45 : 1); Q.setFromEuler(E.set(r() * 0.4, r() * 6, r() * 0.4));
     rocks.push(new THREE.Matrix4().compose(V.set(x, y + s * 0.2, z), Q.clone(), S.set(s, s * (0.6 + r() * 0.6), s * (0.7 + r() * 0.5)))); }
   const rm = withCaustics(new THREE.MeshStandardMaterial({color: '#6a665c', roughness: 1, flatShading: true}), 0.8), ri = new THREE.InstancedMesh(rockGeo(), rm, rocks.length);
   rocks.forEach((m, i) => ri.setMatrixAt(i, m)); ri.frustumCulled = false; grp.add(ri);
   // kelp forests: on the shelf, in bands
   const kelp: THREE.Matrix4[] = [], kc: THREE.Color[] = [];
-  for (let i = 0; i < 2600; i++) { const s = r() < 0.5 ? -1 : 1, x = -500 + r() * 1000, z = s * (64 + r() * 150), y = seaY(x, z);
-    if (y < -34 || Math.sin(x * 0.03 + s) + Math.sin(z * 0.05) < -0.1) continue; const h = Math.min(-y - 3, 9 + r() * 20);
+  for (let i = 0; i < 4200; i++) { const s = r() < 0.5 ? -1 : 1, x = -500 + r() * 1000, z = s * (r() * 300), y = seaY(x, z);
+    if (Math.sin(x * 0.03 + s) + Math.sin(z * 0.05) < -0.1) continue; const h = lowZone(z) ? Math.min(-30 - y, 1.2 + r() * 2.5) : Math.min(-y - 3, 9 + r() * 20); if (h < 0.6) continue;
     Q.setFromEuler(E.set(0, r() * 6, 0)); kelp.push(new THREE.Matrix4().compose(V.set(x, y, z), Q.clone(), S.set(0.6 + r() * 0.6, h, 1)));
     kc.push(new THREE.Color().setHSL(0.15 + r() * 0.07, 0.55, 0.28 + r() * 0.12)); }
   const km = new THREE.MeshStandardMaterial({color: '#ffffff', roughness: 0.7, side: THREE.DoubleSide});
