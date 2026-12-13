@@ -9,7 +9,7 @@ from scipy.signal import butter, sosfilt, fftconvolve
 from scipy.io import wavfile
 ROOT = '/home/user/My-first'; PUB = f'{ROOT}/code/public/glass'
 WJ = json.load(open(f'{ROOT}/glass-town/words.json')); WORDS = WJ['words']; END = WJ['end']
-TL = open(f'{ROOT}/code/src/videos/16_glasstown/timeline.ts').read(); R = json.loads(re.search(r'SHOT_REAL[^=]*= (\{.*?\})', TL).group(1))
+TL = open(os.environ.get('GT_CODE', f'{ROOT}/code') + '/src/videos/16_glasstown/timeline.ts').read(); R = json.loads(re.search(r'SHOT_REAL[^=]*= (\{.*?\})', TL).group(1))
 SR = 48000; DUR = END + 0.05; N = int(DUR * SR); rng = np.random.default_rng(16)
 mf = lambda m: 440.0 * 2 ** ((m - 69) / 12)
 lp = lambda x, f, o=2: sosfilt(butter(o, f, 'low', fs=SR, output='sos'), x)
@@ -147,17 +147,50 @@ chord([40, 47, 52, 59], R['i_bigger'], R['j_right'] + 0.2, 0.4, 0.8, 900, 0.8)
 chord([40, 47, 52, 55], R['j_right'], R['j_so'] + 0.2, 0.5, 0.6, 600, 0.75)
 for k, ms in enumerate([[40, 47], [40, 47, 52], [40, 47, 52, 55], [40, 47, 52, 55, 59]]): chord(ms, R['j_so'] + k * 0.75, R['j_looked'] - 0.05, 0.6, 0.15, 700, 0.55)
 LU = W(r'looked', R['j_looked']) + 0.4
-chord([76, 83, 88, 92], R['j_sky'] - 0.05, R['j_knock'] + 1.0, 1.0, 1.2, 4000, 0.45)
+# v3 ending (2026-12-13): the sky glass; "something up there was trying to get in": a growl + claws scraping the glass (dread drone);
+# "We spent our whole lives staring at the sea...": the music turns warm (Old Gray was never the monster); "look up.": silence;
+# "Knock... knock... CRASH!": two huge knocks, then the sky shatters: a snap, a boom, glass raining down, the growl right on top of us.
+def growl(dur, level=1.0):   # a huge throat: low band noise with a rough (random, non-periodic) grain + a fixed 41 Hz body; volume swell only
+    n = int(dur * SR); x = bp(rng.normal(0, 1, n), 55, 320); rough = lp(np.abs(rng.normal(0, 1, n)), 28); rough /= rough.max() + 1e-9
+    t = np.arange(n) / SR; body = np.sin(2 * np.pi * 41 * t) * 0.6
+    y = (x / (np.abs(x).max() + 1e-9) * (0.35 + 0.65 * rough) + body) * np.minimum(1, t / 0.8) * np.minimum(1, (dur - t) / 0.8); return level * y
+def scrape(dur, level=1.0, every=0.55):   # claws dragged over thick glass: fixed-band hiss strokes
+    n = int(dur * SR); y = np.zeros(n)
+    for t0 in np.arange(0, dur - 0.3, every):
+        m = int(0.42 * SR); k = int(t0 * SR); st = bp(rng.normal(0, 1, m), 1800, 5200) * np.sin(np.pi * np.arange(m) / m) ** 2 * (0.7 + 0.3 * rng.random())
+        y[k:k + m] += st[:max(0, min(m, n - k))]
+    return level * y / (np.abs(y).max() + 1e-9)
+def tinkle(level=1.0):   # one falling shard hitting the street: a tiny high glass ping
+    return glass(int(rng.integers(90, 104)), level, 0.35 + 0.4 * rng.random())
+chord([76, 83, 88, 92], R['j_sky'] - 0.05, R['j_knock'] + 0.3, 1.0, 1.0, 4000, 0.45)
 for k, m in enumerate([88, 83, 92]): put(mel, glass(m, 0.3, 4.0), R['j_sky'] + 0.2 + k * 0.35)
-put(pad, drone([28, 35], R['j_knock'] + 1.2 - R['j_sky'], 0.7, 1.0, 0.8), R['j_sky'])
-KN = [R['j_knock'] + 1.38, R['j_knock'] + 2.0, R['j_knock'] + 2.62, R['j_knock'] + 3.5]
-for k, t0 in enumerate(KN): put(fx, knock(1.0 if k < 3 else 1.25), t0)
-
+put(pad, drone([28, 35], R['k_sea'] + 0.6 - R['j_sky'], 0.7, 1.0, 0.8), R['j_sky'])
+put(fx, growl(R['k_sea'] + 0.6 - R['j_knock'], 0.55), R['j_knock'] + 0.1)
+put(fx, scrape(R['k_sea'] - R['j_knock'] - 0.2, 0.32), R['j_knock'] + 0.3)
+chord([40, 46, 51], R['j_knock'], R['k_sea'] + 0.2, 0.6, 0.6, 400, 0.7)
+# the turn: warm, slow, Old Gray's glass tune
+chord([52, 59, 64, 68], R['k_sea'], R['k_never'], 1.2, 0.8, 900, 0.6)
+chord([49, 56, 61, 64], R['k_gray'], R['k_never'] + 0.4, 0.8, 0.8, 900, 0.55)
+chord([52, 59, 64, 68, 71], R['k_never'], R['k_tell'] + 0.2, 0.5, 0.8, 1100, 0.7)
+for k, m in enumerate([76, 80, 83, 88]): put(mel, glass(m, 0.4, 3.0), W(r'never', R['k_never']) + k * 0.4)
+put(pad, drone([28, 35, 40], R['k_look'] + 0.3 - R['k_sea'], 0.8, 1.5, 0.8), R['k_sea'])
+for k, ms in enumerate([[40, 47], [40, 47, 52], [40, 47, 52, 55], [40, 47, 52, 55, 58]]): chord(ms, R['k_tell'] + k * 0.38, R['k_look'] + 0.05, 0.3, 0.12, 700, 0.6)
+# knock, knock, CRASH
+KN = [R['l_knock'] + 0.15, R['l_knock'] + 0.5, R['l_knock'] + 0.76]
+for t0 in KN[:2]: put(fx, knock(1.05), t0)
+B = KN[2]; put(fx, snap(1.3), B - 0.02); put(fx, knock(1.4), B); put(fx, thud(1.2, 3.5), B + 0.02)
+put(fx, crackle(1.6, 0.9, 140), B)
+for k in range(90):   # the glass rain: dense at first, thinning out
+    put(fx, tinkle(0.12 + 0.18 * rng.random()), B + 0.25 + 4.6 * rng.random() ** 1.7)
+put(fx, growl(END - B - 0.2, 0.9), B + 0.15)
+chord([28, 34, 40, 46, 51], B, END - 0.2, 0.05, 2.5, 500, 0.85)
 mix = 0.5 * mel + 0.38 * pad + 0.9 * fx
 ir = rng.normal(0, 1, int(2.2 * SR)) * np.exp(-np.arange(int(2.2 * SR)) / SR / 0.6); ir = lp(ir, 3800); ir /= np.abs(ir).sum() ** 0.5 * 6
 mix = hp(mix + 0.65 * fftconvolve(mix, ir)[:N], 26)
 sil = int((LU - 0.35) * SR), int((R['j_sky'] - 0.05) * SR)   # "I looked up.": the music holds its breath
 mix[sil[0]:sil[1]] *= np.linspace(1, 0.15, sil[1] - sil[0])
+LK = W(r'look', R['k_look']); s2 = int((LK - 0.15) * SR), int((KN[0] - 0.03) * SR)   # "look up.": the music stops
+mix[s2[0]:s2[1]] *= np.linspace(0.6, 0.05, s2[1] - s2[0])
 vsr, v = wavfile.read(f'{PUB}/voice_v2.wav'); v = v.astype(float) / 32768.0; v = v if v.ndim == 1 else v.mean(1)
 v = np.pad(v, (0, max(0, N - len(v))))[:N]; e = lp(np.abs(v), 6); g = np.ones(N); thr = 0.02; a1 = np.exp(-1 / (0.3 * SR)); a2 = np.exp(-1 / (2.0 * SR)); s = 0.0
 for i in range(0, N, 48):
