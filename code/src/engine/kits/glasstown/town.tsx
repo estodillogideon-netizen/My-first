@@ -12,6 +12,7 @@ import {house, winSlots, lotW, busTownMats, type Lot} from '../bustown/town';
 import {cv} from '../suburb/matlib';
 import type {Label} from '../sky/sky';
 import {patchUW} from './water';
+import {X} from '../../look/look';
 
 export type V3 = [number, number, number];
 const PI = Math.PI;
@@ -64,13 +65,13 @@ export function skyTex(glass = 0) {
   const W = 2048, H = 1024, [c, g] = cv(W, H), r = R(41), grd = g.createLinearGradient(0, 0, 0, H / 2);
   for (const [k, col] of [[0, '#3f7fc8'], [0.45, '#6aa4dc'], [0.85, '#b8d6ee'], [1, '#e2eef6']] as [number, string][]) grd.addColorStop(k, col);
   g.fillStyle = grd; g.fillRect(0, 0, W, H / 2); const lo = g.createLinearGradient(0, H / 2, 0, H); lo.addColorStop(0, '#d8e8f0'); lo.addColorStop(1, '#4a8aa8'); g.fillStyle = lo; g.fillRect(0, H / 2, W, H / 2);
-  // cumulus: clusters of soft puffs with a lit top and a grey belly
-  g.filter = 'blur(10px)';
-  for (let i = 0; i < 46; i++) { const cx = r() * W, cy = H * (0.2 + r() * 0.26), s = 40 + r() * 90 * (cy / (H * 0.4));
-    for (let k = 0; k < 9; k++) { const px = cx + (r() - 0.5) * s * 3, py = cy - r() * s * 0.6, rr = s * (0.4 + r() * 0.6);
-      g.fillStyle = 'rgba(176,192,212,0.55)'; g.beginPath(); g.ellipse(px, py + rr * 0.25, rr * 1.2, rr * 0.55, 0, 0, 7); g.fill();
-      g.fillStyle = 'rgba(255,255,255,0.8)'; g.beginPath(); g.ellipse(px, py, rr, rr * 0.62, 0, 0, 7); g.fill(); } }
-  g.filter = 'none';
+  // cumulus: clusters of soft puffs with a lit top and a grey belly (painted at 1/4 size, scaled up = soft edges, fast)
+  { const [m, mg] = cv(W / 4, H / 4);
+    for (let i = 0; i < 46; i++) { const cx = r() * W / 4, cy = H / 4 * (0.2 + r() * 0.26), s = (40 + r() * 90 * (cy / (H / 4 * 0.4))) / 4;
+      for (let k = 0; k < 9; k++) { const px = cx + (r() - 0.5) * s * 3, py = cy - r() * s * 0.6, rr = s * (0.4 + r() * 0.6);
+        mg.fillStyle = 'rgba(176,192,212,0.55)'; mg.beginPath(); mg.ellipse(px, py + rr * 0.25, rr * 1.2, rr * 0.55, 0, 0, 7); mg.fill();
+        mg.fillStyle = 'rgba(255,255,255,0.8)'; mg.beginPath(); mg.ellipse(px, py, rr, rr * 0.62, 0, 0, 7); mg.fill(); } }
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(m, 0, 0, W, H); }
   if (glass > 0) { g.strokeStyle = `rgba(220,240,255,${0.16 * glass})`; g.lineWidth = 2; for (let x = 0; x < W; x += 64) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H / 2); g.stroke(); }
     for (let y = 16; y < H / 2; y += 40) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); } }
   const t = ctex(c); t.mapping = THREE.EquirectangularReflectionMapping; return t;
@@ -220,7 +221,8 @@ export function glassMat(opts: {town?: boolean; room?: boolean; color?: string} 
   return patchUW(m);
 }
 /** the glass floor of the whole town (and the sea around it) */
-export const GlassFloor: React.FC = () => { const o = useMemo(() => { const g = new THREE.PlaneGeometry(2400, 2400, 1, 1); g.rotateX(-PI / 2);
+export const GlassFloor: React.FC = () => { if (X('noglass')) return null; return <GlassFloorIn />; };
+const GlassFloorIn: React.FC = () => { const o = useMemo(() => { const g = new THREE.PlaneGeometry(2400, 2400, 1, 1); g.rotateX(-PI / 2);
   const m = new THREE.Mesh(g, glassMat()); m.renderOrder = -1; m.receiveShadow = true; m.frustumCulled = false; return m; }, []); return <primitive object={o} />; };
 
 // ------------------------------------------------------------------ the world around

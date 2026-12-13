@@ -27,9 +27,10 @@ export const eyeLocal = (s: number): V3 => { const z = zOf(OG.eyeQ * QMAX), x = 
 // ------------------------------------------------------------------ skin texture
 function skinTex() {
   const N = 2048, [c, g] = cv(N, N), r = R(1313);
-  g.fillStyle = '#717a82'; g.fillRect(0, 0, N, N);
-  g.filter = 'blur(40px)'; for (let i = 0; i < 260; i++) { g.fillStyle = r() < 0.5 ? 'rgba(60,66,74,0.35)' : 'rgba(140,148,154,0.25)'; g.beginPath(); g.ellipse(r() * N, r() * N, 60 + r() * 220, 40 + r() * 160, r() * 3, 0, 7); g.fill(); }
-  g.filter = 'blur(1.5px)';
+  // soft mottling: painted small, scaled up (bilinear = a free blur; canvas blur filters are far too slow here)
+  { const [m, mg] = cv(128, 128); mg.fillStyle = '#717a82'; mg.fillRect(0, 0, 128, 128);
+    for (let i = 0; i < 160; i++) { mg.fillStyle = r() < 0.5 ? 'rgba(60,66,74,0.3)' : 'rgba(140,148,154,0.22)'; mg.beginPath(); mg.ellipse(r() * 128, r() * 128, 4 + r() * 14, 3 + r() * 10, r() * 3, 0, 7); mg.fill(); }
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(m, 0, 0, N, N); }
   // pale spots in loose rows across the back (whale shark), smaller toward the wing edges
   for (let row = 0; row < 70; row++) { const y = row / 70 * N; for (let x = 0; x < N; x += 18 + r() * 26) { const cx = Math.abs(x / N - 0.5) * 2, s = (3 + r() * 6) * (1.2 - cx * 0.7);
     g.fillStyle = `rgba(226,232,236,${0.55 + r() * 0.35})`; g.beginPath(); g.ellipse(x + (r() - 0.5) * 12, y + (r() - 0.5) * 14, s, s * (0.8 + r() * 0.4), 0, 0, 7); g.fill(); } }
@@ -41,7 +42,6 @@ function skinTex() {
   for (let cl = 0; cl < 140; cl++) { const head = r() < 0.6, cx = head ? N * (0.3 + r() * 0.4) : (r() < 0.5 ? r() * 0.2 : 0.8 + r() * 0.2) * N, cy = head ? N * (0.75 + r() * 0.25) : r() * N;
     for (let k = 0; k < 26; k++) { const x = cx + (r() - 0.5) * 90, y = cy + (r() - 0.5) * 70, s = 2 + r() * 6;
       g.fillStyle = 'rgba(200,196,182,0.9)'; g.beginPath(); g.arc(x, y, s, 0, 7); g.fill(); g.fillStyle = 'rgba(54,50,46,0.9)'; g.beginPath(); g.arc(x, y, s * 0.4, 0, 7); g.fill(); } }
-  g.filter = 'none';
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
 function eyeTex() {
   const N = 1024, [c, g] = cv(N, N), r = R(77), cx = N / 2, cy = N / 2;

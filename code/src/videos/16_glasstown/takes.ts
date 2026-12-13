@@ -22,7 +22,7 @@ const fl = (n: string, ks: [number, V3, V3, number, number][]): Key[] => ks.map(
 const add = (a: V3, b: V3): V3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 export const FLIGHTS: Key[][] = [
   // a_town "In this town, the ground is made of glass." - high over Main Street, gliding in and down: the sea shows through the street
-  fl('a_town', [[0, [-46, 44, -66], [4, -8, 8], 46, 0], [1, [-20, 22, -38], [14, -10, 6], 42, 0]]),
+  fl('a_town', [[0, [-74, 46, -12], [8, -14, 1], 50, 0], [1, [-46, 28, -8], [22, -16, 0.5], 48, 0]]),
   // a_huge "And something huge swims under it." - low over the glass road, looking down: Old Gray's back slides in under the street
   fl('a_huge', [[0, [-12, 2.4, -1.4], [4, -14, 1.8], 52, 0], [1, [-6, 2.1, -1.2], [12, -16, 2.2], 54, 0]]),
   // a_stop "Yesterday... it stopped swimming." - the dark town, high over the school: the huge shape lies still under it

@@ -11,7 +11,7 @@ const opts = {inputProps, browserExecutable: '/usr/bin/google-chrome', chromeMod
 const composition = await selectComposition({serveUrl, id, ...opts});
 for (const f of frames.split(',').map(Number)) {
   const t = Date.now();
-  await renderStill({composition, serveUrl, output: path.join(out, `f${String(f).padStart(4, '0')}.png`), frame: f, ...opts});
+  await renderStill({composition, serveUrl, output: path.join(out, `f${String(f).padStart(4, '0')}.png`), frame: f, ...opts, ...(process.env.LOGS ? {onBrowserLog: (l) => { if (l.type === 'error' || l.type === 'warning' || /THREE/.test(l.text)) console.log('[browser]', l.type, l.text.slice(0, 600)); }} : {})});
   console.log('frame', f, ((Date.now() - t) / 1000).toFixed(1) + 's');
 }
 fs.rmSync(serveUrl, {recursive: true, force: true});   // (2026-12-09) remove the temp bundle: each one copies public/ (~250 MB) and they filled the disk
