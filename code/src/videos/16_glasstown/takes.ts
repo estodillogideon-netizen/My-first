@@ -2,7 +2,7 @@
 // (time-scaled Hermite through world keys); a new flight starts with a hard cut. TAKES only name the beats.
 import {X} from '../../engine/look/look';
 import {K, type Take, type Kick, type Whip, type Flash, type Props, type Setup} from '../../engine/camera/takes_api';
-import {SHOT_START} from './timeline';
+import {SHOT_START, OLD_TOTAL as TOTAL} from './timeline';
 /** v2: flights switch on the exact cut frame (SHOT_START), like the sets do; SHOT_REAL could be up to 1/30 s earlier and the new camera
  *  showed the old set for a frame or two at every cut (ghost flashes) */
 const R: Record<string, number> = Object.fromEntries(Object.entries(SHOT_START).map(([k, v]) => [k, v / 30]));
@@ -20,7 +20,7 @@ export const FLASHES: Flash[] = [];
 type Key = {t: number; p: V3; l: V3; fov: number; roll: number};
 const ORDER = Object.keys(R).sort((a, b) => R[a] - R[b]);
 /** the end of a shot's flight (the next shot's start + 0.3 s overlap) */
-const endOf = (n: string) => { const i = ORDER.indexOf(n); return i + 1 < ORDER.length ? R[ORDER[i + 1]] + 0.3 : R[n] + 5.5; };
+const endOf = (n: string) => { const i = ORDER.indexOf(n); return i + 1 < ORDER.length ? R[ORDER[i + 1]] + 0.3 : TOTAL / 30; };   // v2: the last flight runs to the end
 /** keys at fractions u of the shot: [u, p, l, fov, roll] */
 const fl = (n: string, ks: [number, V3, V3, number, number][]): Key[] => ks.map(([u, p, l, fov, roll]) => ({t: R[n] + u * (endOf(n) - R[n]), p, l, fov, roll}));
 const add = (a: V3, b: V3): V3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
@@ -119,7 +119,22 @@ export const FLIGHTS: Key[][] = [
   // j_sky "The sky is made of glass too." - from behind me, tilting all the way up
   fl('j_sky', [[0, [-62.2, 1.0, 3.3], [-63.2, 1.55, 1.6], 46, 0], [0.25, [-62.3, 1.05, 3.2], [-63.0, 2.6, 1.3], 48, 0], [1, [-62.8, 1.2, 2.6], [-62.63, 10.95, 0.49], 54, 0]]),
   // j_knock "And something up there... is knocking." - looking up at the glass sky: a crack grows at each knock
-  fl('j_knock', [[0, [-62.8, 1.2, 2.6], [-52, 600, -130], 54, 0], [1, [-63.0, 1.2, 2.2], [-52, 600, -130], 38, 0]]),
+  fl('j_knock', [[0, [-62.8, 1.2, 2.6], [-52, 600, -130], 54, 0], [0.45, [-62.9, 1.2, 2.4], [-52, 600, -130], 44, 0], [1, [-63.1, 1.15, 2.1], [-52, 600, -130], 50, 0]]),
+  // ---- v3 ending (2026-12-13): "We spent our whole lives staring at the sea, scared of Old Gray. But Old Gray was never the monster. It stopped to tell us one thing: look up. Knock... knock... CRASH!"
+  // k_sea: high over the school, looking down through the glass: the town stares at the sea, Old Gray's eye under them
+  fl('k_sea', [[0, [EYE[0] + 12, 24, EYE[2] - 20], [EYE[0], EYE[1] + 3, EYE[2] + 4], 46, 0], [1, [EYE[0] + 10, 20.5, EYE[2] - 17], [EYE[0], EYE[1] + 3, EYE[2] + 4], 46, 0]]),
+  // k_gray: under the glass, Old Gray pressed up against the town (huge, still)
+  fl('k_gray', [[0, [-40, -14, 14], [-75, -13, -4], 50, 0], [1, [-43, -14.5, 11.5], [-75, -13, -4], 48, 0]]),
+  // k_never: the eye under me, wide open
+  fl('k_never', [[0, [-62.6, 7.5, 6.5], [EYE[0], EYE[1], EYE[2]], 44, 0], [1, [-62.8, 6.2, 5.6], [EYE[0], EYE[1], EYE[2]], 42, 0]]),
+  // k_tell: from the eye, straight up through the water, the glass, the town... to the sky
+  fl('k_tell', [[0, [EYE[0] + 0.4, -4.6, EYE[2] + 0.2], [EYE[0] + 1.0, 40, EYE[2] + 2.0], 54, 0], [1, [EYE[0] + 0.4, -3.4, EYE[2] + 0.2], [EYE[0] + 1.0, 40, EYE[2] + 2.0], 50, 0]]),
+  // k_look: "look up." every head snaps up
+  fl('k_look', [[0, [-62.75, 0.95, 2.75], [-63.2, 1.45, 1.6], 42, 0], [1, [-62.85, 0.9, 2.6], [-63.2, 1.5, 1.6], 40, 0]]),
+  // l_knock: the sky: two knocks, then it breaks
+  fl('l_knock', [[0, [-62.9, 1.2, 2.4], [-52, 600, -130], 48, 0], [0.3, [-63.0, 1.18, 2.25], [-52, 600, -130], 45, 0], [1, [-63.1, 1.15, 2.1], [-52, 600, -130], 52, 0]]),
+  // l_rain: low, behind me: the town looks up at the hole, the glass comes down
+  fl('l_rain', [[0, [-63.0, 0.3, 4.1], [-63.1, 8.5, -1.6], 64, 0], [1, [-63.05, 0.35, 3.6], [-63.1, 8.8, -1.8], 60, 0]]),
 ];
 export const DEMO_END = 1e9;
 const smo = (x: number) => { const u = Math.min(1, Math.max(0, x)); return u * u * (3 - 2 * u); };

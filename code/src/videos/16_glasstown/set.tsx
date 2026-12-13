@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import {X, type Tod} from '../../engine/look/look';
 import {GlassFloor, GlassTown, Islands, SummerSky, Motes, Blob, GLASS_U, type V3} from '../../engine/kits/glasstown/town';
 import {Torch, Ball, BowlingBall, Party, PartyHat, SkyGlass, Knocker, skyPanel} from '../../engine/kits/glasstown/props';
+import {SkyThing} from '../../engine/kits/glasstown/monster';
 import {SeaFloor, SeaLife, Fish, Jellies, Shafts, Plankton, SCHOOLS, type School, type Jelly} from '../../engine/kits/glasstown/sea';
 import {OldGray} from '../../engine/kits/glasstown/gray';
 import {Kitchen, Skateboard, Spoon, TABLE, TABLE_H, kAt, KITCHEN} from '../../engine/kits/glasstown/home';
@@ -172,13 +173,22 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
       return <><World t={t} cam={cam} dark={dark} schools={FAR} jellies={NOJ} />{gray}<Folk t={t} cam={cam} near={45} stop={R.f_noon + 1.6} look={1} /><Crowd t={t} S={R.f_noon + 1.6} down={0.5} face={Q.CRACK} />
         <Prone p={mp} ry={-PI / 2} c={c} /><Roblox c={pip} /><Roblox c={{who: OKAFOR, p: Q.OKA_AT, ry: face(Q.OKA_AT, mp), t, blink: true, expr: 'worried', nod: 0.4}} /></>; }
     // ---------------------------------------------------------------- j: Okafor was right; I looked up
-    case 'j_right': case 'j_below': case 'j_so': case 'j_looked': case 'j_sky': case 'j_knock': { const mp: V3 = [-63.2, 0, 1.6], up = n === 'j_looked' ? Q.sm((t - T - 0.15) / 0.5) : n === 'j_sky' || n === 'j_knock' ? 1 : 0;
-      const me = meStand(t, mp, n === 'j_so' ? 0.5 + 0.25 * Q.sm((t - T) / 3) : 0.75, {nod: 0.35 - 1.05 * up, expr: up > 0.5 ? 'wow' : 'neutral', look: 0});
-      const ok: RobloxP = {who: OKAFOR, p: Q.OKA_AT, ry: face(Q.OKA_AT, mp), t, blink: true, expr: n === 'j_right' ? 'worried' : 'neutral', nod: n === 'j_right' ? -0.55 : 0.2};
-      const sky = n === 'j_sky' || n === 'j_knock' || n === 'j_looked', kn = Q.knockAt(t);
-      return <><World t={t} cam={cam} dark={dark} schools={FAR} jellies={NOJ} />{gray}<Folk t={t} cam={cam} near={45} stop={R.f_noon + 1.6} look={1} /><Crowd t={t} S={R.f_noon + 1.6} down={0.5} face={mp} />
-        <Roblox c={me} /><Roblox c={ok} /><Roblox c={{who: PIP, p: Q.PIP_TO, ry: face(Q.PIP_TO, mp), t, blink: true, expr: 'worried'}} />
-        {sky && <><SkyGlass c={SKY_C} r={SKY_R} crack={[KNOCK_PANEL[0], KNOCK_PANEL[1], 900, n === 'j_knock' ? 0.12 + kn : 0]} flash={Q.flashAt(t)} /><Knocker c={SKY_C} dir={KNOCK_DIR} op={n === 'j_knock' ? 0.18 + 0.5 * Q.sm((t - R.j_knock) / 3.5) + 0.2 * Q.flashAt(t) : 0.1} /></>}</>; }
+    case 'j_right': case 'j_below': case 'j_so': case 'j_looked': case 'j_sky': case 'j_knock':
+    case 'k_sea': case 'k_gray': case 'k_never': case 'k_tell': case 'k_look': case 'l_knock': case 'l_rain': { const mp: V3 = [-63.2, 0, 1.6], g2 = n[0];
+      // v3 ending: k_ = everybody stares down at the sea (as always) while Old Gray looks up; k_look = every head snaps up; l_ = the sky breaks
+      const up = n === 'j_looked' ? Q.sm((t - T - 0.15) / 0.5) : n === 'j_sky' || n === 'j_knock' || g2 === 'l' ? 1 : n === 'k_look' ? Q.sm((t - T - 0.05) / 0.3) : 0;
+      const down = g2 === 'k' ? 1 - up : 0, scared = g2 === 'l' && t > Q.KNOCKS[0];
+      const me = meStand(t, mp, n === 'j_so' ? 0.5 + 0.25 * Q.sm((t - T) / 3) : 0.75, {nod: 0.35 - 1.05 * up + 0.2 * down, expr: scared ? 'scared' : up > 0.5 ? 'wow' : 'neutral', look: 0});
+      const ok: RobloxP = {who: OKAFOR, p: Q.OKA_AT, ry: face(Q.OKA_AT, mp), t, blink: true, expr: scared ? 'scared' : n === 'j_right' ? 'worried' : 'neutral', nod: n === 'j_right' ? -0.55 : g2 === 'k' || g2 === 'l' ? 0.5 * down - 0.75 * up : 0.2};
+      const pip: RobloxP = {who: PIP, p: Q.PIP_TO, ry: face(Q.PIP_TO, mp), t, blink: true, expr: scared ? 'scared' : 'worried', nod: g2 === 'k' || g2 === 'l' ? 0.55 * down - 0.7 * up : 0};
+      const sky = n === 'j_sky' || n === 'j_knock' || n === 'j_looked' || n === 'k_tell' || n === 'k_look' || g2 === 'l', thing = n === 'j_sky' || n === 'j_knock' || n === 'k_tell' || n === 'k_look' || g2 === 'l';
+      const kn = g2 === 'l' ? Q.knockAt(t) : 0, BRK = Q.KNOCKS[2], brk = g2 === 'l' && t >= BRK;
+      return <><World t={t} cam={cam} dark={dark} schools={FAR} jellies={NOJ} />{gray}<Folk t={t} cam={cam} near={45} stop={R.f_noon + 1.6} look={1} />
+        <Crowd t={t} S={R.f_noon + 1.6} down={g2 === 'k' || g2 === 'l' ? 1.0 * down - 1.4 * up : 0.5} face={mp} />
+        <Roblox c={me} /><Roblox c={ok} /><Roblox c={pip} />
+        {sky && <><SkyGlass c={SKY_C} r={SKY_R} crack={[KNOCK_PANEL[0], KNOCK_PANEL[1], 900, thing ? 0.12 + kn : 0]} flash={Q.flashAt(t)} hole={[KNOCK_PANEL[0], KNOCK_PANEL[1], brk ? 70 * Q.sm((t - BRK) / 0.25) + 12 * Q.sm((t - BRK - 0.3) / 2.5) : 0]} />
+          {thing ? <SkyThing c={SKY_C} r={SKY_R} dir={KNOCK_DIR} t={t} knocks={Q.KNOCKS.slice(0, 2)} brk={BRK} flash={Q.flashAt(t)} hole={70} wake={R.j_knock + 0.1} scrape={[R.j_knock + 1.3, R.k_sea + 0.3]} fogIn={R.j_sky + 0.3} emerge={[R.j_knock + 0.2, R.j_knock + 2.2]} />
+            : null}{n === 'j_sky' && <Knocker c={SKY_C} dir={KNOCK_DIR} op={0.1} />}</>}</>; }
     default: return <><World t={t} cam={cam} dark={dark} /><Folk t={t} cam={cam} /></>;
   }
 };

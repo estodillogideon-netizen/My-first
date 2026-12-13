@@ -34,7 +34,7 @@ export const grayAt = (n: string, t: number): GrayPose => {
   if (g === 'e') return {p: [-40 + 3 * (t - R.e_pip), -28, -175], ry: PI / 2, swim: 0.5, eye: 0, beat: 0};
   if (n === 'f_noon' || n === 'f_stayed') { const u = sm((t - R.f_noon + 1.0) / 4.2); return {p: [STOP[0] - 70 * (1 - u), -23 - 3 * u, STOP[2]], ry: PI / 2, swim: 1 - u * 0.95, eye: 0, beat: 0}; }
   if (g === 'f' || g === 'g' || n === 'h_pip' || n === 'h_crack' || n === 'h_split') return {p: STOP, ry: PI / 2, swim: 0.05 + (n === 'h_split' ? 0.1 : 0), eye: 0, beat: 0};
-  if (g === 'h' || g === 'i' || g === 'j') { const u = sm((t - R.h_rose - 0.15) / 2.2), eye = sm((t - R.i_eye - 0.25) / 1.1);
+  if (g === 'h' || g === 'i' || g === 'j' || g === 'k' || g === 'l') { const u = sm((t - R.h_rose - 0.15) / 2.2), eye = sm((t - R.i_eye - 0.25) / 1.1);
     return {p: [STOP[0], STOP[1] + (PRESS_Y - STOP[1]) * u, STOP[2]], ry: PI / 2, swim: 0.15 * (1 - u), eye, beat: beatAt(t), look: [EYE[0] + 2, 400, EYE[2] + 3]}; }
   return null;
 };
@@ -45,8 +45,8 @@ export const CRACK: V3 = [-62.2, 0, -0.5], OKA_CRACK: V3 = [39.4, 0, 5.3];
 export const crackAt = (t: number) => { if (t < R.f_cracks) return 0; const u = Math.min(t, R.h_stopped - 0.3);
   return 0.1 + 0.5 * sm((u - R.f_cracks) / 2.6) + 0.1 * sm((u - R.f_parents) / 8) + 0.16 * sm((u - R.h_split - 0.05) / 1.2) + 0.12 * sm((u - R.h_split) / 9); };
 /** the sky crack growth (j_knock): it jumps at each knock */
-export const KNOCKS = [R.j_knock + 1.38, R.j_knock + 2.0, R.j_knock + 2.62, R.j_knock + 3.5];
-export const knockAt = (t: number) => KNOCKS.reduce((a, k, i) => a + (t > k ? 0.22 * (1 - Math.exp(-(t - k) * 9)) * (i === 3 ? 1.5 : 1) : 0), 0);
+export const KNOCKS = [R.l_knock + 0.15, R.l_knock + 0.5, R.l_knock + 0.76];   // v3: "Knock... knock... CRASH!" - the 3rd breaks the sky
+export const knockAt = (t: number) => KNOCKS.reduce((a, k, i) => a + (t > k ? 0.22 * (1 - Math.exp(-(t - k) * 9)) * (i === 2 ? 1.5 : 1) : 0), 0);
 export const flashAt = (t: number) => KNOCKS.reduce((a, k) => Math.max(a, t > k ? Math.exp(-(t - k) * 7) : 0), 0);
 
 // ------------------------------------------------------------------ people in the story beats

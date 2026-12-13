@@ -86,7 +86,7 @@ export const Party: React.FC<{p: V3; t: number; ry?: number}> = ({p, t, ry = 0})
 
 // ------------------------------------------------------------------ the sky is glass too
 const SKY_V = `varying vec3 vP; void main() { vP = (modelMatrix * vec4(position, 1.0)).xyz; gl_Position = projectionMatrix * viewMatrix * vec4(vP, 1.0); }`;
-const SKY_F = `varying vec3 vP; uniform vec3 sC; uniform float sOp; uniform sampler2D crTex; uniform vec4 sCr; uniform float sFlash;
+const SKY_F = `varying vec3 vP; uniform vec3 sC; uniform float sOp; uniform sampler2D crTex; uniform vec4 sCr; uniform float sFlash; uniform vec3 sHole;
 float ln(float x, float per, float w) { float d = abs(fract(x / per + 0.5) - 0.5) * per, fw = fwidth(x); return (1.0 - smoothstep(w, w + fw, d)) * clamp(w * 2.0 / max(fw, 1e-4), 0.0, 1.0); }
 void main() {
   vec3 d = normalize(vP - sC); if (d.y < 0.02) discard;
@@ -94,17 +94,22 @@ void main() {
   float j = max(ln(q.x, 90.0, 0.9), ln(q.y, 90.0, 0.9)), fr = pow(1.0 - d.y, 3.0);
   vec2 u = (q - sCr.xy) / sCr.z + 0.5; float cr = 0.0;
   if (sCr.w > 0.0 && u.x > 0.0 && u.y > 0.0 && u.x < 1.0 && u.y < 1.0) { vec4 c = texture2D(crTex, u); cr = c.a * smoothstep(sCr.w, sCr.w - 0.01, c.g); }
+  if (sHole.z > 0.0) {                                         // v2: the hole it breaks (panel coords centre + radius): the dark outside, a white broken rim
+    vec2 hv = q - sHole.xy; float ang = atan(hv.y, hv.x), hd = length(hv);
+    float jr = sHole.z * (0.82 + 0.16 * sin(ang * 7.0 + 1.3) + 0.09 * sin(ang * 13.0 + 0.4) + 0.06 * sin(ang * 29.0 + 2.0));
+    if (hd < jr) { gl_FragColor = vec4(vec3(0.004, 0.005, 0.009) + vec3(0.02, 0.025, 0.04) * (1.0 - hd / jr), 1.0) * sOp; return; }
+    cr = max(cr, smoothstep(jr + 0.08 * sHole.z, jr, hd)); }
   vec3 col = mix(vec3(0.82, 0.9, 0.96), vec3(0.18, 0.21, 0.25), j);
   float a = (0.05 + 0.25 * fr) * (1.0 - j) + 0.75 * j;
   col = mix(col, vec3(1.0) * (1.0 + 3.0 * sFlash), cr); a = max(a, cr * 0.95);
   gl_FragColor = vec4(col * a, a) * sOp;
 }`;
 /** the glass sky: a dome of panels over the town (centre c, radius r); crack = [panel x, panel z, size, grow]; flash 0..1 at a knock */
-export const SkyGlass: React.FC<{c?: V3; r?: number; op?: number; crack?: [number, number, number, number]; flash?: number}> = ({c = [0, -300, 0], r = 1250, op = 1, crack = [0, 0, 1, 0], flash = 0}) => {
+export const SkyGlass: React.FC<{c?: V3; r?: number; op?: number; crack?: [number, number, number, number]; flash?: number; hole?: [number, number, number]}> = ({c = [0, -300, 0], r = 1250, op = 1, crack = [0, 0, 1, 0], flash = 0, hole = [0, 0, 0]}) => {
   const m = useMemo(() => new THREE.ShaderMaterial({vertexShader: SKY_V, fragmentShader: SKY_F, transparent: true, depthWrite: false, side: THREE.BackSide, fog: false,
     blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
-    uniforms: {sC: {value: new THREE.Vector3()}, sOp: {value: 1}, crTex: {value: CRACK_TEX()}, sCr: {value: new THREE.Vector4()}, sFlash: {value: 0}}}), []);
-  m.uniforms.sC.value.set(...c); m.uniforms.sOp.value = op; m.uniforms.sCr.value.set(...crack); m.uniforms.sFlash.value = flash;
+    uniforms: {sC: {value: new THREE.Vector3()}, sOp: {value: 1}, crTex: {value: CRACK_TEX()}, sCr: {value: new THREE.Vector4()}, sFlash: {value: 0}, sHole: {value: new THREE.Vector3()}}}), []);
+  m.uniforms.sC.value.set(...c); m.uniforms.sOp.value = op; m.uniforms.sCr.value.set(...crack); m.uniforms.sFlash.value = flash; m.uniforms.sHole.value.set(...hole);
   return <mesh position={c} material={m} renderOrder={-9} frustumCulled={false}><sphereGeometry args={[r, 96, 48, 0, 2 * PI, 0, PI / 2]} /></mesh>;
 };
 /** the panel coordinates of a sky direction (to aim the crack and the knocker) */
