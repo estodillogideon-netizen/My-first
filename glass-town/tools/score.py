@@ -166,7 +166,11 @@ chord([76, 83, 88, 92], R['j_sky'] - 0.05, R['j_knock'] + 0.3, 1.0, 1.0, 4000, 0
 for k, m in enumerate([88, 83, 92]): put(mel, glass(m, 0.3, 4.0), R['j_sky'] + 0.2 + k * 0.35)
 put(pad, drone([28, 35], R['k_sea'] + 0.6 - R['j_sky'], 0.7, 1.0, 0.8), R['j_sky'])
 put(fx, growl(R['k_sea'] + 0.6 - R['j_knock'], 0.55), R['j_knock'] + 0.1)
-put(fx, scrape(R['k_sea'] - R['j_knock'] - 0.2, 0.32), R['j_knock'] + 0.3)
+put(fx, scrape(R['k_sea'] - R['j_knock'] - 1.3, 0.32), R['j_knock'] + 1.3)   # v3b: the claws come out of the fog at +1.3 s
+def wind(dur, level=1.0):   # the fog rolling in: low filtered air, volume swell only
+    n = int(dur * SR); t = np.arange(n) / SR; x = bp(rng.normal(0, 1, n), 90, 900); x /= np.abs(x).max() + 1e-9
+    return level * x * np.minimum(1, t / 1.2) * np.minimum(1, (dur - t) / 1.5)
+put(fx, wind(R['k_sea'] - R['j_sky'], 0.35), R['j_sky'] + 0.3)
 chord([40, 46, 51], R['j_knock'], R['k_sea'] + 0.2, 0.6, 0.6, 400, 0.7)
 # the turn: warm, slow, Old Gray's glass tune
 chord([52, 59, 64, 68], R['k_sea'], R['k_never'], 1.2, 0.8, 900, 0.6)
