@@ -35,3 +35,22 @@ export const WALKERS: Walker[] = Array.from({length: 60}, (_, i) => { const side
 export const folkAt = (w: Walker, t: number): {p: V3; ry: number; walk: number} => { const d = t * w.v, x = ((w.x0 + w.dir * d + 170) % 340 + 340) % 340 - 170;
   return {p: [x, 0.12, w.z], ry: w.dir > 0 ? PI / 2 : -PI / 2, walk: d / 0.56}; };
 export const T = R;
+
+// ---- b_ to h_ (2026-12-15): story beats (real seconds from the words)
+export const W = {
+  wxQuote: wordAt(/^zero/, 15), wxEnd: wordAt(/^rectangle/, 16.8) + 0.56,
+  anyway: wordAt(/^came/, 30), mayorGone: wordAt(/^didn't/, 31) - 0.12,
+  swing: wordAt(/^fight/, 32.4), swing2: wordAt(/^baseball/, 33.3),
+  thumb: wordAt(/^thumb/, 38.5), heart: wordAt(/^heart/, 40.5), first: wordAt(/^"?first/, 44), ding: wordAt(/^DING/, 47), ducks: wordAt(/^ducks/, 48.5),
+  gmaQ: wordAt(/^"It/, 62), gmaQEnd: wordAt(/^watching/, 63.5) + 0.62,
+  leoTalk: [wordAt(/^Me\?/, 53) - 0.05, wordAt(/^things/, 54.4) + 0.5] as [number, number],
+  blue: wordAt(/^turned/, 72.3), dadUp: wordAt(/^looked/, 73.4), dont: [wordAt(/^"Dad/, 74) - 0.05, wordAt(/^don't/, 74.4) + 0.4] as [number, number], dadGone: wordAt(/^DING/, 74.8) - 0.05,
+  laugh: wordAt(/^laughed/, 82.5), cried: wordAt(/^It/, 83.2),
+  n1311: wordAt(/^one/, 90.2), n1200: wordAt(/^one/, 91.9), n900: wordAt(/^nine/, 93.1),
+  anyway2: wordAt(/^came/, 97.6), ceiling: wordAt(/^ceiling/, 98.9), flicker: wordAt(/^flicker/, 101.3),
+  turn: wordAt(/^someone/, 106), you: [wordAt(/^It's/, 108) - 0.05, wordAt(/^you/, 108.2) + 0.45] as [number, number],
+  swipe: [wordAt(/^Please/, 109.2) - 0.05, wordAt(/^swipe/, 110) + 0.6] as [number, number], still: [wordAt(/^…You're/, 112.2) - 0.05, wordAt(/^here/, 112.5) + 0.5] as [number, number],
+};
+// Leo's family home is the Craftsman N-70 (faces Main Street); the edge-of-town sign faces +x (east)
+export const LEO_HOUSE = lotById('mn-70');
+export const HALL = lotById('hall');

@@ -51,6 +51,8 @@ function heartTex() { const [c, g] = cv(256, 256); g.translate(128, 136); g.fill
   g.fillStyle = 'rgba(255,255,255,0.45)'; g.beginPath(); g.ellipse(-38, -40, 18, 10, -0.6, 0, 7); g.fill(); return ctex(c); }
 function commentTex(txt: string) { const [c, g] = cv(512, 128); g.fillStyle = 'rgba(255,255,255,0.92)'; rrect(g, 6, 10, 500, 108, 30); g.fill(); g.fillStyle = '#7a8ab8'; g.beginPath(); g.arc(62, 64, 34, 0, 7); g.fill();
   g.fillStyle = '#1a1a22'; g.font = 'bold 30px Arial'; g.fillText('user_8812', 116, 52); g.font = '44px Arial'; g.fillText(txt, 116, 98); return ctex(c); }
+/** a plain word written on the light (no bubble, no name: the town must not guess what it is) */
+function wordTex(txt: string) { const [c, g] = cv(512, 160); g.clearRect(0, 0, 512, 160); g.filter = 'blur(1.5px)'; g.fillStyle = 'rgba(40,50,80,0.85)'; g.font = 'bold 96px Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, 256, 84); return ctex(c); }
 function bannerTex() { const [c, g] = cv(512, 128); g.fillStyle = 'rgba(250,250,252,0.95)'; rrect(g, 6, 8, 500, 112, 28); g.fill(); g.fillStyle = '#e8402a'; rrect(g, 24, 28, 72, 72, 18); g.fill();
   g.fillStyle = '#ffffff'; g.font = 'bold 48px Arial'; g.fillText('!', 52, 82); g.fillStyle = '#1a1a22'; g.font = 'bold 30px Arial'; g.fillText('New notification', 116, 58); g.fillStyle = '#555'; g.font = '26px Arial'; g.fillText('Tap to see more', 116, 96); return ctex(c); }
 
@@ -69,11 +71,15 @@ export const Rectangle: React.FC<RectP> = ({k, phone = 0, t = 0, face = 0, thumb
     return {scr, ui, bez, fc, th, halo, hm, bn, lt, tg, quat: q.quaternion.clone()}; }, []);
   // corners round off only as it turns into a phone (phone 0 = a hard-edged rectangle of light)
   const rq = Math.round(phone * 20) / 20, geo = useMemo(() => ({g1: roundedRect(RECT.w, RECT.h, 0.5 + rq * 24), g0: roundedRect(RECT.w + 10 * rq + 0.01, RECT.h + 10 * rq + 0.01, 0.5 + rq * 28)}), [rq]);
-  const cm = useMemo(() => text ? new THREE.MeshBasicMaterial({map: commentTex(text), transparent: true, fog: false, depthWrite: false}) : null, [text]);
+  const plain = phone < 0.5, cm = useMemo(() => text ? new THREE.MeshBasicMaterial({map: plain ? wordTex(text) : commentTex(text), transparent: true, fog: false, depthWrite: false}) : null, [text, plain]);
+  const rip = useMemo(() => new THREE.SpriteMaterial({map: GLOW(), color: '#cfe0ff', transparent: true, fog: false, depthWrite: false, blending: THREE.AdditiveBlending}), []);
   const {w, h} = RECT; if (k <= 0.001) return null;
-  const breathe = 1 + 0.035 * Math.sin(t * 1.3) + 0.02 * Math.sin(t * 3.1 + 1);
-  o.scr.opacity = k; o.bez.opacity = k * phone; o.ui.opacity = k * phone; o.scr.color.setScalar(1.0 * glow * breathe); o.fc.opacity = k * face; o.th.opacity = k * thumbK; o.halo.opacity = 0.4 * k * glow * breathe; o.bn.opacity = k * sm(ding * 3);
-  o.lt.intensity = 3.0 * k * light; if (cm) cm.opacity = k * textK;
+  // ding (plain mode) = seconds since the DING: one bright pulse + a ring of light swelling out of it
+  const pulse = plain && ding > 0 ? Math.exp(-ding * 3.2) * sm(ding * 12) : 0;
+  const breathe = (1 + 0.035 * Math.sin(t * 1.3) + 0.02 * Math.sin(t * 3.1 + 1)) * (1 + 0.9 * pulse);
+  rip.opacity = plain && ding > 0 ? 0.55 * Math.exp(-ding * 2.0) * sm(ding * 10) : 0;
+  o.scr.opacity = k; o.bez.opacity = k * phone; o.ui.opacity = k * phone; o.scr.color.setScalar(1.0 * glow * breathe); o.fc.opacity = k * face; o.th.opacity = k * thumbK; o.halo.opacity = 0.4 * k * glow * breathe; o.bn.opacity = plain ? 0 : k * sm(ding * 3);
+  o.lt.intensity = 3.0 * k * light * (1 + 0.8 * pulse); if (cm) cm.opacity = k * textK;
   return <>
     <primitive object={o.lt} /><primitive object={o.tg} />
     <group position={RECT.c} quaternion={o.quat}>
@@ -83,8 +89,9 @@ export const Rectangle: React.FC<RectP> = ({k, phone = 0, t = 0, face = 0, thumb
       {phone > 0 && <mesh material={o.ui} renderOrder={-3} position={[0, 0, 0.3]}><planeGeometry args={[w, h]} /></mesh>}
       {face > 0 && <mesh material={o.fc} renderOrder={-3} position={[0, 0, 0.5]}><planeGeometry args={[w * 0.98, h * 0.98]} /></mesh>}
       {thumbK > 0 && <mesh material={o.th} renderOrder={-2} position={[w * 0.12 - thumb * w * 0.1, -h * 0.45 + thumb * h * 0.9, 1.5]} rotation-z={0.25}><planeGeometry args={[w * 0.55, w * 0.82]} /></mesh>}
-      {cm && textK > 0 && <mesh material={cm} renderOrder={-2} position={[-w * 0.08, -h * 0.3, 1.0]}><planeGeometry args={[w * 0.78, w * 0.195]} /></mesh>}
-      {ding > 0 && <mesh material={o.bn} renderOrder={-2} position={[0, h * 0.5 - w * 0.16 - (1 - sm(ding * 2.5)) * -w * 0.2 + 0, 1.2]}><planeGeometry args={[w * 0.92, w * 0.23]} /></mesh>}
+      {cm && textK > 0 && <mesh material={cm} renderOrder={-2} position={plain ? [0, 0, 1.0] : [-w * 0.08, -h * 0.3, 1.0]}><planeGeometry args={plain ? [w * 0.8, w * 0.25] : [w * 0.78, w * 0.195]} /></mesh>}
+      {plain && ding > 0 && <sprite material={rip} renderOrder={-7} position={[0, 0, -6]} scale={[w * (1.6 + ding * 2.2), h * (1.3 + ding * 1.6), 1]} />}
+      {!plain && ding > 0 && <mesh material={o.bn} renderOrder={-2} position={[0, h * 0.5 - w * 0.16 - (1 - sm(ding * 2.5)) * -w * 0.2 + 0, 1.2]}><planeGeometry args={[w * 0.92, w * 0.23]} /></mesh>}
       {hearts.map((s, i) => { if (s < 0 || s > 3.2) return null; const u = s / 3.2, x = w * 0.32 + Math.sin(s * 2.2 + i) * w * 0.06, y = -h * 0.32 + u * h * 0.95, sc = w * 0.16 * (0.6 + 0.4 * sm(s * 4));
         return <sprite key={i} position={[x, y, 2 + u * 40]} scale={[sc, sc, 1]} renderOrder={-1}><primitive object={o.hm} attach="material" /></sprite>; })}
     </group></>;

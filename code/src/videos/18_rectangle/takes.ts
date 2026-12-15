@@ -2,6 +2,8 @@
 // through world keys, eased); a new flight starts with a hard cut on the exact cut frame. No camera shake (the user).
 import {K, type Take, type Kick, type Whip, type Flash, type Props, type Setup} from '../../engine/camera/takes_api';
 import {SHOT_START, OLD_TOTAL as TOTAL} from './timeline';
+import {ROOMS} from '../../engine/kits/rectangle/rooms';
+const ra = (r: keyof typeof ROOMS, x: number, y: number, z: number): V3 => [ROOMS[r][0] + x, y, ROOMS[r][2] + z];
 const R: Record<string, number> = Object.fromEntries(Object.entries(SHOT_START).map(([k, v]) => [k, v / 30]));
 type V3 = [number, number, number];
 export const PROPS: Props = {};
@@ -32,13 +34,71 @@ export const FLIGHTS: Key[][] = [
   fl('a_midnight', [[0, [-95.2, 1.45, -0.6], [-97.8, 3.0, -9], 52, 0], [1, [-95.9, 1.5, -1.3], [-98.0, 3.1, -9], 50, 0]]),
   // a_wedding "Once, during a wedding." - behind the guests in the park, the couple in the gazebo, the rectangle in the afternoon sky
   fl('a_wedding', [[0, [57.4, 3.25, -9.2], [60, 2.5, -22], 46, 0], [1, [58.4, 3.05, -10.9], [60, 2.6, -22], 44, 0]]),
-  // DEBUG views of the town (replaced when these shots are staged)
-  fl('b_ready', [[0, [-100, 2.5, -1], [-85, 4, 14], 55, 0], [1, [-100, 2.5, -1], [-85, 4, 14], 55, 0]]),
-  fl('b_umbrella', [[0, [-128, 2.5, 1], [-100, 4, -14], 55, 0], [1, [-128, 2.5, 1], [-100, 4, -14], 55, 0]]),
-  fl('b_weather', [[0, [-30, 3, 0], [0, 4, 8], 55, 0], [1, [-30, 3, 0], [0, 4, 8], 55, 0]]),
-  fl('b_drill', [[0, [10, 30, 40], [45, 0, 0], 55, 0], [1, [10, 30, 40], [45, 0, 0], 55, 0]]),
-  fl('b_hall', [[0, [-150, 60, 90], [0, 0, 0], 55, 0], [1, [-150, 60, 90], [0, 0, 0], 55, 0]]),
-  fl('b_hoa', [[0, [0, 15, 60], [18, 25, 92], 55, 0], [1, [0, 15, 60], [18, 25, 92], 55, 0]]),
+  // ---- b: so we're ready
+  // b_ready "So we're ready." - a quick dolly along the shop fronts: everyone on Main Street walks under an open umbrella
+  fl('b_ready', [[0, [-12, 4.2, -3.3], [-2, 0.9, -5.7], 50, 0], [1, [-8.5, 4.0, -3.3], [2, 0.9, -5.7], 48, 0]]),
+  // b_umbrella "Everybody carries an umbrella. Even indoors." - behind the diner counter, gliding past the customers under their umbrellas
+  fl('b_umbrella', [[0, ra('diner', -4.3, 2.15, 0.1), ra('diner', 1.0, 1.45, -1.3), 52, 0], [1, ra('diner', -3.4, 1.95, 0.45), ra('diner', 2.0, 1.4, -1.25), 50, 0]]),
+  // b_weather "The weatherman now says: zero percent rain, forty percent rectangle." - TV camera push from wide to the 40%
+  fl('b_weather', [[0, ra('studio', 0.4, 1.8, 3.6), ra('studio', 0.6, 1.85, -3.2), 52, 0], [0.45, ra('studio', 0.8, 1.75, 2.2), ra('studio', 1.0, 1.75, -3.2), 50, 0], [1, ra('studio', 1.05, 1.7, 1.4), ra('studio', 1.15, 1.7, -3.4), 48, 0]]),
+  // b_drill "Our school does rectangle drills..." - the drone looks straight down through the ceiling and turns slowly over the flat class
+  fl('b_drill', [[0, ra('cls', 0.8, 8.6, 3.6), ra('cls', 0.1, 0, 0.0), 50, 0], [1, ra('cls', -1.2, 7.0, 2.6), ra('cls', -0.1, 0, -0.1), 50, 0]]),
+  // b_hall "Mrs. Hall hasn't opened her curtains in four years." - creeping in from the doorway
+  fl('b_hall', [[0, ra('hallroom', 1.0, 1.55, 2.2), ra('hallroom', 0.2, 1.0, -1.4), 50, 0], [1, ra('hallroom', 0.45, 1.3, 0.9), ra('hallroom', 0.2, 1.0, -1.4), 46, 0]]),
+  // b_hoa "Mr. Henderson from the HOA filed a complaint against the sky." - low behind him, the rectangle over his clipboard
+  fl('b_hoa', [[0, [-141.9, 0.55, -2.4], [-139.6, 3.7, -10], 56, 0], [1, [-141.3, 0.65, -3.3], [-139.7, 3.5, -10], 52, 0]]),
+  // b_tarp "The mayor built a giant tarp over the whole town." - high aerial over the blue tarp
+  fl('b_tarp', [[0, [-120, 58, 175], [0, 34, -30], 54, 0], [1, [-90, 54, 160], [10, 46, -60], 56, 0]]),
+  // b_tarp2 "The rectangle came anyway. The mayor didn't." - behind the mayor on the hall steps, the crowd below, the tarp glowing
+  fl('b_tarp2', [[0, [55.35, 3.35, 13.6], [54.8, 4.0, 0], 60, 0], [1, [55.3, 3.2, 13.3], [54.8, 5.4, 0], 58, 0]]),
+  // b_kevin "Kevin tried to fight it. With a baseball bat." - low behind Kevin in the middle of the street, the rectangle above him
+  fl('b_kevin', [[0, [-111.4, 0.45, 2.9], [-109.6, 4.6, -6], 60, 0], [1, [-110.9, 0.6, 1.7], [-109.7, 4.2, -6], 54, 0]]),
+  // b_bat "Kevin's gone. The bat's still up there." - from the street, a push up into the sky: the bat stuck in the rectangle
+  fl('b_bat', [[0, [-109, 7, 1.5], [0, 240, -420], 46, 0], [1, [-108, 9, 0.5], [25, 340, -500], 26, 0]]),
+  // ---- c: it does weird stuff
+  fl('c_weird', [[0, [0.6, 1.25, -6.8], [0, 2.0, 0.8], 46, 0], [1, [-0.9, 1.35, -5.0], [-0.2, 2.0, 0.8], 44, 0]]),
+  fl('c_thumb', [[0, [6, 11, 4], [2, 250, -460], 46, 0], [1, [4.5, 12, 3], [0, 295, -520], 42, 0]]),
+  fl('c_heart', [[0, [-48, 1.5, 3], [-6, 250, -470], 46, 0], [1, [-46, 2.2, 2], [-4, 300, -500], 42, 0]]),
+  fl('c_first', [[0, [20, 12, 2], [2, 290, -520], 34, 0], [1, [19, 13, 1.5], [0, 300, -520], 28, 0]]),
+  fl('c_nobody', [[0, [-10.2, 1.5, 0.9], [-10, 1.3, 5.5], 50, 0], [1, [-9.9, 1.5, 1.6], [-10, 1.3, 5.5], 48, 0]]),
+  fl('c_ding', [[0, [-15, 1.75, 2.5], [-4, 0.8, 5.2], 54, 0], [1, [-12.8, 1.6, 2.8], [-3, 0.7, 5.3], 52, 0]]),
+  fl('c_rule', [[0, [2, 1.7, 0.6], [2, 160, -270], 50, 0], [0.45, [1.8, 1.8, 0.4], [1.6, 20, -45], 50, 0], [1, [1.2, 1.9, 0.6], [0, 0.9, -6], 50, 0]]),
+  // ---- d: me? I'm Leo
+  fl('d_leo', [[0, [-70.4, 1.15, 2.5], [-70, 1.15, 5.6], 40, 0], [1, [-70.2, 1.15, 3.4], [-70, 1.15, 5.6], 36, 0]]),
+  fl('d_sign', [[0, [187, 1.5, -4.6], [175, 1.7, -7.0], 46, 0], [1, [185.4, 1.5, -5.1], [175.6, 1.9, -7.4], 44, 0]]),
+  fl('d_2000', [[0, [183.2, 1.4, -6.0], [178, 2.2, -8.2], 40, 0], [1, [181.6, 1.9, -7.3], [178, 2.25, -8.2], 38, 0]]),
+  fl('d_1312', [[0, [184, 1.35, -4.4], [178.2, 2.0, -8.0], 44, 0], [1, [182.6, 1.55, -5.3], [178.2, 2.1, -8.1], 42, 0]]),
+  fl('d_grandma', [[0, ra('home', 1.0, 1.3, 0.5), ra('home', 2.45, 1.0, -1.75), 46, 0], [1, ra('home', 1.45, 1.22, -0.35), ra('home', 2.55, 1.0, -1.85), 42, 0]]),
+  fl('d_us', [[0, ra('home', -0.8, 1.5, -4.45), ra('home', -0.8, 1.4, -3.0), 42, 0], [1, ra('home', -0.8, 1.45, -4.2), ra('home', -0.8, 1.42, -3.0), 38, 0]]),
+  fl('d_grandpa', [[0, ra('home', 1.0, 1.3, 1.5), ra('home', 3.2, 1.1, 0.55), 48, 0], [1, ra('home', 1.4, 1.25, 1.25), ra('home', 3.2, 1.1, 0.55), 44, 0]]),
+  fl('d_tv', [[0, ra('retro', 0.9, 1.3, -1.2), ra('retro', 0, 1.05, 1.5), 50, 0], [1, ra('retro', 0.6, 1.2, -0.9), ra('retro', 0, 1.05, 1.5), 46, 0]]),
+  // ---- e: dinner
+  fl('e_dinner', [[0, ra('home', 1.9, 2.25, 2.5), ra('home', -1.2, 0.85, 0), 48, 0], [1, ra('home', 1.2, 1.95, 2.0), ra('home', -1.3, 0.9, -0.2), 44, 0]]),
+  fl('e_dad', [[0, ra('home', -1.05, 1.36, 0.42), ra('home', -1.2, 1.4, -0.72), 46, 0], [1, ra('home', -1.1, 1.36, 0.25), ra('home', -1.2, 1.42, -0.72), 44, 0]]),
+  fl('e_dont', [[0, ra('home', -0.8, 1.38, -0.55), ra('home', -0.3, 1.15, 0.72), 48, 0], [1, ra('home', -0.75, 1.36, -0.4), ra('home', -0.3, 1.15, 0.72), 46, 0]]),
+  fl('e_ding', [[0, ra('home', -0.9, 2.0, 1.45), ra('home', -1.2, 1.05, -0.72), 50, 0], [1, ra('home', -0.95, 1.98, 1.3), ra('home', -1.2, 1.05, -0.72), 48, 0]]),
+  fl('e_empty', [[0, ra('home', -0.5, 1.3, 0.3), ra('home', -1.2, 0.88, -0.45), 44, 0], [1, ra('home', -0.95, 1.08, -0.02), ra('home', -1.22, 0.92, -0.36), 40, 0]]),
+  // ---- f: I watched it
+  fl('f_find', [[0, ra('bedroom', 0.55, 1.3, -1.95), ra('bedroom', 1.7, 1.15, -1.0), 46, 0], [1, ra('bedroom', 0.75, 1.25, -1.98), ra('bedroom', 1.7, 1.15, -1.0), 44, 0]]),
+  fl('f_watched', [[0, ra('bedroom', -0.03, 1.4, -3.1), ra('bedroom', -0.03, 1.3, -1.8), 42, 0], [1, ra('bedroom', -0.03, 1.38, -2.85), ra('bedroom', -0.03, 1.32, -1.8), 38, 0]]),
+  fl('f_laughed', [[0, [-150.6, 1.5, 1.2], [-150.6, 1.55, 5.6], 46, 0], [0.4, [-150.0, 1.5, 1.3], [-150.2, 1.5, 5.6], 46, 0], [0.55, [-146.6, 1.45, 1.5], [-145.4, 1.15, 5.8], 44, 0], [1, [-146.0, 1.4, 1.9], [-145.0, 1.05, 5.8], 42, 0]]),
+  fl('f_most', [[0, [-41.4, 1.4, 4.6], [-43.4, 5.0, -8], 66, 0], [1, [-42.2, 1.5, 3.6], [-43.6, 5.6, -8], 60, 0]]),
+  fl('f_400', [[0, ra('bedroom', -1.4, 1.5, 1.8), ra('bedroom', 1.6, 1.3, -0.2), 52, 0], [1, ra('bedroom', -0.7, 1.4, 1.35), ra('bedroom', 1.8, 1.3, -0.1), 48, 0]]),
+  fl('f_sign', [[0, [183.6, 1.4, -5.0], [178, 2.2, -8.2], 42, 0], [1, [181.3, 1.9, -7.0], [178, 2.25, -8.2], 38, 0]]),
+  // ---- g: the basement
+  fl('g_basement', [[0, ra('basement', 2.4, 1.85, 2.1), ra('basement', 0.1, 0.6, 0.6), 50, 0], [1, ra('basement', 2.0, 1.5, 1.9), ra('basement', 0.15, 0.6, 0.6), 46, 0]]),
+  fl('g_anyway', [[0, ra('basement', 1.9, 0.45, 2.1), ra('basement', 0.6, 1.5, 0.2), 56, 0], [1, ra('basement', 1.7, 0.5, 1.7), ra('basement', 0.6, 1.9, 0.1), 54, 0]]),
+  fl('g_face', [[0, ra('basement', 0.62, 0.86, 1.35), ra('basement', 0.6, 0.8, 0.6), 38, 0], [1, ra('basement', 0.6, 0.86, 1.2), ra('basement', 0.6, 0.82, 0.6), 36, 0]]),
+  fl('g_flicker', [[0, ra('basement', 1.8, 1.0, 2.0), ra('basement', 0.6, 0.55, 0.5), 46, 0], [1, ra('basement', 1.6, 0.95, 1.8), ra('basement', 0.6, 0.55, 0.5), 44, 0]]),
+  // ---- h: someone is watching
+  fl('h_grandma', [[0, ra('basement', 0.45, 1.25, 2.0), ra('basement', -0.5, 1.2, 1.0), 40, 0], [1, ra('basement', 0.3, 1.22, 1.8), ra('basement', -0.5, 1.2, 1.0), 36, 0]]),
+  fl('h_never', [[0, ra('home', 1.7, 1.2, -0.3), ra('home', 2.6, 1.0, -1.9), 42, 0], [1, ra('home', 1.9, 1.15, -0.7), ra('home', 2.6, 1.0, -1.9), 40, 0]]),
+  fl('h_someone', [[0, ra('basement', -0.45, 1.18, 2.7), ra('basement', -0.5, 1.15, 1.0), 40, 0], [1, ra('basement', -0.48, 1.18, 2.35), ra('basement', -0.5, 1.18, 1.0), 38, 0]]),
+  fl('h_you', [[0, ra('basement', -0.5, 1.22, 1.95), ra('basement', -0.5, 1.2, 1.0), 38, 0], [1, ra('basement', -0.5, 1.22, 1.8), ra('basement', -0.5, 1.2, 1.0), 37, 0]]),
+  fl('h_swipe', [[0, ra('basement', -0.5, 1.22, 1.8), ra('basement', -0.5, 1.2, 1.0), 37, 0], [1, ra('basement', -0.5, 1.22, 1.6), ra('basement', -0.5, 1.2, 1.0), 35, 0]]),
+  fl('h_still', [[0, ra('basement', -0.3, 1.3, 2.3), ra('basement', -0.3, 1.0, 0.8), 50, 0], [1, ra('basement', -0.25, 1.32, 2.2), ra('basement', -0.3, 1.02, 0.8), 48, 0]]),
+  // h_gone - the sign (899), then up and round to the sky: the rectangle is a phone, someone's face behind it
+  fl('h_gone', [[0, [183.2, 1.3, -5.4], [178, 2.2, -8.2], 44, 0], [0.38, [184.2, 2.6, -4.6], [176, 8, -14], 46, 0], [1, [186, 6, -1], [20, 280, -480], 54, 0]]),
 ];
 const herm = (a: number[], b: number[], ma: number[], mb: number[], u: number, h: number) => {
   const u2 = u * u, u3 = u2 * u, h00 = 2 * u3 - 3 * u2 + 1, h10 = u3 - 2 * u2 + u, h01 = -2 * u3 + 3 * u2, h11 = u3 - u2;

@@ -335,3 +335,8 @@ export const TownMist: React.FC<{cam: THREE.Vector3; t: number; n?: number; op?:
     Q.setFromAxisAngle(Y, Math.atan2(cam.x - V.x, cam.z - V.z)); const e = Math.max(0.0001, kk * edge); S.set(q.s * 1.9 * e, q.s * 0.55 * e, 1); M.compose(V, Q, S); o.im.setMatrixAt(i, M); });
   o.im.instanceMatrix.needsUpdate = true; return <primitive object={o.im} />;
 };
+/** one car on its own (a crash, a story car): same build as the parked cars */
+export const CarProp: React.FC<{x: number; z: number; ry: number; col: string; seed?: number; tip?: number}> = ({x, z, ry, col, seed = 5, tip = 0}) => {
+  const o = useMemo(() => { const bag = new Bag(); car(bag, 0, 0, 0, col, seed); return meshesOf(bag, [], townMats()); }, [col, seed]);
+  return <group position={[x, 0, z]} rotation={[0, ry, tip]}>{o.map((m, i) => <primitive key={i} object={m} />)}</group>;
+};

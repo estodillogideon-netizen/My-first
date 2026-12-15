@@ -13,27 +13,15 @@ import {SHOT_REAL as R} from './timeline';
 import {ENV, SHP} from './lips';
 import {todOf, skyOf} from './look';
 import * as Q from './places';
+import {World, Folk, lip} from './common';
+import {More, INSIDE} from './set2';
+export {lip};
 
 export const AUDIO: {voice: string | null; bed: string | null} = {voice: 'rectangle/voice_v1.wav', bed: null};
 export const useSetData = () => null;
 export const SSAA: Record<string, number> = {};
 type P = {d: unknown; f: number; st: Stage; cam: THREE.Vector3; vel: (THREE.Vector3 | null)[]; tod: Tod};
 const PI = Math.PI;
-/** lip sync from the voice (lips.ts, 100 Hz; already snapped to mouth levels + held 60 ms + 40 ms lead) */
-export const lip = (t: number): {talk: number; mouthShape?: 'o' | 'e' | 'm'} => { const i = Math.max(0, Math.min(ENV.length - 1, Math.round(t * 100))), v = (ENV.charCodeAt(i) - 48) / 40, sh = SHP[i];
-  return {talk: Math.max(0, Math.min(1, v)), mouthShape: sh === 'o' ? 'o' : sh === 'e' ? 'e' : sh === 'm' ? 'm' : undefined}; };
-
-/** the whole town for a time of day */
-const World: React.FC<{t: number; cam: THREE.Vector3; tod: Tod; rect?: RectP; sign?: number}> = ({t, cam, tod, rect, sign = 2000}) => {
-  const night = tod === 'rcnight' || tod === 'rcroom' || tod === 'rcblue', morn = tod === 'rcmorn';
-  return <><MapleGround /><MapleTown lit={night ? 1.2 : morn ? 0.5 : 0.35} lamps={night ? 1 : 0} /><Canopies /><Pines /><Hills /><MapleSky mode={skyOf(tod)} cam={cam} />
-    <PopSign n={sign} />{night && <LampLights cam={cam} />}<TownMist cam={cam} t={t} op={night ? 0.2 : morn ? 0.13 : 0.08} near={4} col={night ? '#7888b4' : morn ? '#f0e6d8' : '#eef2f6'} n={night ? 620 : 420} />{rect && <Rectangle t={t} {...rect} />}</>;
-};
-/** townsfolk on the Main Street sidewalks near the camera */
-const Folk: React.FC<{t: number; cam: THREE.Vector3; near?: number; skip?: (x: number, z: number) => boolean}> = ({t, cam, near = 70, skip}) => <>{Q.WALKERS.map((w) => {
-  const a = Q.folkAt(w, t); if (Math.hypot(a.p[0] - cam.x, a.p[2] - cam.z) > near || skip?.(a.p[0], a.p[2])) return null;
-  const c: RobloxP = {who: FOLK[w.i % FOLK.length], p: a.p, ry: a.ry, t, walk: a.walk, stepLen: 0.56, stride: 1, blink: true, expr: 'neutral'};
-  return <Roblox key={w.i} c={c} />; })}</>;
 /** a paper grocery bag (+ a baguette and apples); falls when dropped (drop = seconds since let go, -1 = held) */
 const Bag: React.FC<{p: V3; ry: number; drop?: number}> = ({p, ry, drop = -1}) => {
   const u = drop < 0 ? 0 : Math.min(1, drop / 0.32), y = drop < 0 ? p[1] : p[1] - (p[1] - 0.12) * u * u, tip = drop < 0 ? 0 : Q.sm((drop - 0.28) / 0.25) * 1.35;
@@ -93,9 +81,10 @@ export const SetBefore: React.FC<P> = ({f, cam, tod}) => {
         <Roblox c={{who: OFFICIANT, p: Q.OFF_P, ry: 0, t, blink: true, expr: shock > 0.5 ? 'scared' : 'smile', hands: {l: [0.15, 1.05, 0.3], r: [-0.15, 1.05, 0.3], k: 1, space: 'local'}}} />
         {Q.CHAIRS.map((ch) => <group key={ch.i}><Chair p={ch.p} ry={PI} /><Roblox c={{who: GUESTS[ch.i % GUESTS.length], p: ch.p, ry: PI, t: t + ch.i, sit: 1, sitFix: true, blink: true, expr: shock > 0.5 && ch.i % 3 !== 0 ? 'scared' : 'smile', look: shock * (Q.rnd(ch.i) - 0.5) * 0.4}} /></group>)}
         <Vanish p={Q.GROOM_P} u={u} h={1.9} seed={9} /></>; }
-    default: return <World t={t} cam={cam} tod={tod} rect={{k: 1}} />;
+    default: return <More n={n} t={t} f={f} cam={cam} tod={tod} />;
   }
 };
 const CamFill: React.FC<{cam: THREE.Vector3; k?: number}> = ({cam, k = 1}) => <pointLight position={[cam.x, cam.y + 2.5, cam.z]} intensity={2.2 * k} distance={14} decay={1.2} color="#f2f0ea" />;
 export const SetAfter: React.FC<P> = ({f, cam, tod}) => { const t = f / 30, night = tod === 'rcnight';
+  if (INSIDE.has(shotAt(f).name)) return <CamFill cam={cam} k={0.45} />;
   return <><FallingLeaves t={t} cam={cam} n={night ? 160 : 220} op={night ? 0.75 : 0.95} /><CamFill cam={cam} k={night ? 0.7 : 0.5} /></>; };
