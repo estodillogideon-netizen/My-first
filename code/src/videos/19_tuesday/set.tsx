@@ -35,7 +35,7 @@ const cafe = (t: number, cam: THREE.Vector3) => {
     expr: trip > 0.3 && !after ? 'scared' : 'smile', lean: trip * 0.42, nod: trip * 0.2, look: after ? -0.3 : 0,
     hands: {r: [-0.14 - trip * 0.05, 1.3 - trip * 0.12, 0.3 + trip * 0.25], l: trip > 0.2 ? [0.3, 1.25, 0.42] : undefined, k: 1, space: 'local'}};
   const lady: RobloxP = {who: CUSTOMER, p: [S.lady[0], 0.08 + 0.485 - sitHeight(CUSTOMER), S.lady[2]], ry: 0, t, sit: 1, sitFix: true, blink: true,
-    expr: after ? 'smile' : spilt > 0.5 ? (lt > TRIP + 0.9 ? 'angry' : 'wow') : 'smile', lean: -spilt * 0.12, look: after ? 0.25 : -0.35 * (1 - spilt),
+    expr: after ? 'smile' : spilt > 0.5 ? (lt > TRIP + 0.55 ? 'angry' : 'wow') : 'smile', lean: -spilt * 0.12, look: after ? 0.25 : -0.35 * (1 - spilt),
     hands: {r: t > tu - 0.45 ? [-0.26, 0.9, 0.34] : [-0.15, 0.82, 0.3], l: spilt > 0.5 && !after ? [0.18, 0.95, 0.25] : [0.13, 0.8, 0.3], k: 1, space: 'local'}};
   const tray = robloxPoint(waiter, 'handR'), trayP: V3 = [tray[0], tray[1] + 0.03, tray[2]], chest = robloxPoint(lady, 'chest');
   const cupFly = sm((lt - TRIP - 0.05) / 0.3), cupP: V3 = [trayP[0] + (chest[0] - 0.05 - trayP[0]) * cupFly, trayP[1] + 0.02 + Math.sin(cupFly * PI) * 0.25 - (trayP[1] - 0.82) * cupFly * cupFly, trayP[2] + (S.table[2] - 0.25 - trayP[2]) * cupFly];
@@ -45,8 +45,9 @@ const cafe = (t: number, cam: THREE.Vector3) => {
     <Roblox c={waiter} /><Roblox c={lady} />
     <group position={trayP} rotation={[-trip * 0.5, 0, 0]}><mesh><cylinderGeometry args={[0.2, 0.2, 0.015, 24]} /><meshStandardMaterial color="#c8ccd0" roughness={0.3} metalness={0.8} /></mesh></group>
     <Cup p={cupFly > 0 ? cupP : [trayP[0], trayP[1] + 0.01, trayP[2]]} tip={cupFly} saucer={cupFly <= 0} />
-    {lt > TRIP + 0.08 && lt < TRIP + 0.7 && <Pour a={add(trayP, [0, 0.08, 0])} b={[chest[0] + 0.02, chest[1] - 0.15, chest[2] + 0.18]} u={sm((lt - TRIP - 0.08) / 0.25) * (1 - sm((lt - TRIP - 0.45) / 0.25))} />}
-    <Stain p={[chest[0], chest[1] - 0.12, chest[2] + 0.235]} k={spilt * (after ? 0 : 1)} w={0.36} />
+    {lt > TRIP + 0.08 && lt < TRIP + 0.7 && <Pour a={add(trayP, [0, 0.08, 0])} b={[S.lady[0], 0.08 + 0.485 + 0.18, S.lady[2] + 0.22]} u={sm((lt - TRIP - 0.08) / 0.25) * (1 - sm((lt - TRIP - 0.45) / 0.25))} />}
+    <Stain p={[S.lady[0], 0.08 + 0.485 + 0.155, S.lady[2] + 0.22]} rot={[-PI / 2, 0, 0.4]} k={spilt * (after ? 0 : 1)} w={0.42} />
+    <Stain p={[chest[0] + 0.05, chest[1] - 0.2, chest[2] + 0.2]} rot={[0, 0.3, 0]} k={spilt * (after ? 0 : 1)} w={0.26} />
     {raise > 0 && <Remote {...R1} press={sm((t - tu + 0.05) / 0.05) * (1 - sm((t - tu - 0.15) / 0.1))} glow={1 - sm((t - tu - 0.4) / 0.4)} s={1.3} />}
     <PressFx p={add(R1.p, [0, 0.05, 0])} u={fxU(t, tu)} cam={cam} s={0.9} />
   </>;
@@ -64,7 +65,7 @@ const pancake = (t: number, cam: THREE.Vector3) => {
   return <>
     <Kitchen /><Roblox c={dad} />
     <Pan p={tAt('kitchen', KIT.pan[0], KIT.pan[1], KIT.pan[2])} ry={PI / 2} burn={burn} flip={flip} />
-    <Smoke p={tAt('kitchen', KIT.pan[0], KIT.pan[1] + 0.05, KIT.pan[2])} lt={Math.max(0, lt - FLIP - 0.4)} k={smoke > 0 ? 1 : 0} n={30} col="#46423e" />
+    <Smoke p={tAt('kitchen', KIT.pan[0], KIT.pan[1] + 0.05, KIT.pan[2])} lt={Math.max(0, lt - FLIP - 0.4)} k={smoke > 0 ? 1 : 0} n={34} col="#6e6a66" />
     {raise > 0 && <Remote {...R1} press={sm((t - tu + 0.05) / 0.05) * (1 - sm((t - tu - 0.15) / 0.1))} glow={1 - sm((t - tu - 0.4) / 0.4)} s={1.3} />}
     <PressFx p={add(R1.p, [0, 0.05, 0])} u={fxU(t, tu)} cam={cam} s={0.8} />
   </>;

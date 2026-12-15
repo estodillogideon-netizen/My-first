@@ -92,7 +92,7 @@ export const tintK = (t: number, tu: number, dur = 0.6) => { const u = t - tu; r
 // ------------------------------------------------------------------ the kitchen beats
 /** frying pan (handle toward local +x) with a pancake: burn 0..1 golden -> black; puff 0..1 lifts it a little */
 export const Pan: React.FC<{p: V3; ry?: number; burn?: number; flip?: number}> = ({p, ry = 0, burn = 0, flip = 0}) => {
-  const pc = new THREE.Color('#e8b45a').lerp(new THREE.Color('#2a1a12'), Math.min(1, burn)), pm = useMemo(() => new THREE.MeshStandardMaterial({roughness: 0.85}), []); pm.color.copy(pc);
+  const pc = new THREE.Color('#e8b45a').lerp(new THREE.Color('#0c0908'), Math.min(1, burn)), pm = useMemo(() => new THREE.MeshStandardMaterial({roughness: 0.85}), []); pm.color.copy(pc);
   const fy = Math.sin(Math.min(1, flip) * PI) * 0.35, fr = Math.min(1, flip) * PI * 2;
   return <group position={p} rotation-y={ry}>
     <mesh position={[0, 0.02, 0]} material={std('#2a2a2e', 0.35, 0.6)} castShadow><cylinderGeometry args={[0.15, 0.12, 0.045, 28, 1, true]} /></mesh>
@@ -104,10 +104,16 @@ export const Pan: React.FC<{p: V3; ry?: number; burn?: number; flip?: number}> =
 /** smoke puffs from p as a function of the beat clock lt (so a rewind sucks them back in). k = density 0..1 */
 export const Smoke: React.FC<{p: V3; lt: number; k?: number; n?: number; col?: string}> = ({p, lt, k = 1, n = 18, col = '#5a5650'}) => <group position={p}>{Array.from({length: n}, (_, i) => {
   const born = i * 0.07, age = lt - born; if (age <= 0 || k <= 0) return null; const life = 2.0, a = Math.min(age, life), r = ((i * 53) % 17) / 17 - 0.5, r2 = ((i * 31) % 13) / 13 - 0.5;
-  const m = smokeM(col, i); m.opacity = Math.min(1, age / 0.15) * (1 - a / life) * 0.85 * k;
-  const sc = 0.3 + a * 0.9; return <sprite key={i} position={[r * 0.35 * a + Math.sin(age * 2 + i) * 0.06, 0.1 + a * 0.85, r2 * 0.3 * a]} scale={[sc, sc, 1]} material={m} />; })}</group>;
+  const m = smokeM(col, i); m.opacity = Math.min(1, age / 0.15) * (1 - a / life) * 0.95 * k;
+  const sc = 0.4 + a * 1.2; return <sprite key={i} position={[r * 0.4 * a + Math.sin(age * 2 + i) * 0.08, 0.15 + a * 1.1, r2 * 0.35 * a + 0.12 * a]} scale={[sc, sc, 1]} material={m} />; })}</group>;
 const SM_M = new Map<string, THREE.SpriteMaterial>();
-const smokeM = (col: string, i: number) => { const k = col + i; if (!SM_M.has(k)) SM_M.set(k, new THREE.SpriteMaterial({map: GLOW(), color: col, transparent: true, depthWrite: false})); return SM_M.get(k)!; };
+let _puff: THREE.Texture | null = null;
+/** a cloud puff: overlapping soft blobs, a little darker at the bottom (reads as a billow, not a glow) */
+const puffTex = () => _puff ??= (() => { const S = 128, [c, g] = cv(S, S); let s = 7; const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  for (let k = 0; k < 9; k++) { const x = 34 + r() * 60, y = 34 + r() * 60, rr = 18 + r() * 22, gr = g.createRadialGradient(x, y, 0, x, y, rr), v = Math.round(200 + (64 - y) * 0.6 + r() * 30);
+    gr.addColorStop(0, `rgba(${v},${v},${v},0.95)`); gr.addColorStop(0.65, `rgba(${v},${v},${v},0.7)`); gr.addColorStop(1, `rgba(${v},${v},${v},0)`); g.fillStyle = gr; g.beginPath(); g.arc(x, y, rr, 0, 7); g.fill(); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+const smokeM = (col: string, i: number) => { const k = col + i; if (!SM_M.has(k)) SM_M.set(k, new THREE.SpriteMaterial({map: puffTex(), color: col, transparent: true, depthWrite: false, rotation: i * 1.3})); return SM_M.get(k)!; };
 
 /** dentures (upper + lower), mouth opening along local +z. chatter adds a clack */
 export const Dentures: React.FC<{p: V3; rot?: [number, number, number]; s?: number; open?: number}> = ({p, rot = [0, 0, 0], s = 1, open = 0.15}) => {
@@ -146,7 +152,7 @@ export const Pour: React.FC<{a: V3; b: V3; u: number; col?: string}> = ({a, b, u
     const x = a[0] + (b[0] - a[0]) * s, z = a[2] + (b[2] - a[2]) * s, y = a[1] + (b[1] - a[1]) * s + Math.sin(s * PI) * 0.18; return <mesh key={i} position={[x, y, z]} material={m}><sphereGeometry args={[0.014 + 0.006 * Math.sin(i * 1.7) ** 2, 8, 6]} /></mesh>; })}</>; };
 /** a brown stain growing on a surface (dress): a flat blob, k 0..1 */
 export const Stain: React.FC<{p: V3; rot?: [number, number, number]; k: number; w?: number}> = ({p, rot = [0, 0, 0], k, w = 0.24}) => k <= 0.01 ? null :
-  <mesh position={p} rotation={rot} scale={[k, k, 1]} material={std('#6a3a1a', 0.3)}><circleGeometry args={[w / 2, 20]} /></mesh>;
+  <mesh position={p} rotation={rot} scale={[k, k * 1.25, 1]} material={std('#4a2810', 0.3)}><circleGeometry args={[w / 2, 20]} /></mesh>;
 
 /** sunny-air motes: soft specks drifting round the camera (box of +-r m that wraps with the camera), warm in sun */
 export const Motes: React.FC<{t: number; cam: THREE.Vector3; n?: number; r?: number; op?: number; col?: string}> = ({t, cam, n = 140, r = 7, op = 0.55, col = '#fff4d8'}) => {
