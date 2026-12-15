@@ -31,7 +31,7 @@ export const FLIGHTS: Key[][] = [
   // b_people "and even the people are folded," - tracking alongside three townsfolk on the north sidewalk (they walk -x)
   fl('b_people', [[0, [-2.5, 2.2, 1.2], [4.0, 1.1, 5.6], 46, 0], [1, [-3.8, 2.15, 1.3], [2.7, 1.1, 5.6], 46, 0]]),
   // b_elbow "with neat little creases at their elbows." - close on the woman's arm with the paper bag: the fold at the elbow
-  fl('b_elbow', [[0, [0.3, 1.45, 3.7], [1.92, 1.22, 5.45], 32, 0], [1, [-1.25, 1.43, 3.75], [0.36, 1.22, 5.45], 32, 0]]),
+  fl('b_elbow', [[0, [1.1, 1.75, 1.3], [1.92, 1.45, 5.45], 30, 0], [1, [-0.45, 1.72, 1.35], [0.36, 1.45, 5.45], 30, 0]]),
 ];
 const herm = (a: number[], b: number[], ma: number[], mb: number[], u: number, h: number) => {
   const u2 = u * u, u3 = u2 * u, h00 = 2 * u3 - 3 * u2 + 1, h10 = u3 - 2 * u2 + u, h01 = -2 * u3 + 3 * u2, h11 = u3 - u2;
