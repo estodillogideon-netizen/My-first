@@ -252,7 +252,8 @@ function tileMats() {
 /** the whole sheet. wave = seconds since Ivy pulled the corner (< 0 = folded town). The tiles only exist while they turn. */
 export const Sheet: React.FC<{wave: number}> = ({wave}) => {
   const {geo, tiles, tileG} = useMemo(() => {
-    const geo = new THREE.PlaneGeometry(SHEET_W, SHEET_D, 1, 1); geo.rotateX(-PI / 2); geo.translate((SHEET.x0 + SHEET.x1) / 2, 0, (SHEET.z0 + SHEET.z1) / 2);
+    // subdivided (48 x 30): one huge quad loses depth precision in the rasterizer
+    const geo = new THREE.PlaneGeometry(SHEET_W, SHEET_D, 48, 30); geo.rotateX(-PI / 2); geo.translate((SHEET.x0 + SHEET.x1) / 2, 0, (SHEET.z0 + SHEET.z1) / 2);
     const S = WAVE.S, tileG = new THREE.BoxGeometry(S, 0.03, S), n = NX * NZ, at = new Float32Array(n * 4);
     for (let i = 0; i < NX; i++) for (let k = 0; k < NZ; k++) { const j = i * NZ + k, cx = SHEET.x0 + (i + 0.5) * S, cz = SHEET.z0 + (k + 0.5) * S, dx = cx - CORNER[0], dz = cz - CORNER[1], L = Math.hypot(dx, dz) || 1;
       at[j * 4] = cx; at[j * 4 + 1] = cz; at[j * 4 + 2] = -dz / L; at[j * 4 + 3] = dx / L; }
@@ -269,10 +270,10 @@ export const Sheet: React.FC<{wave: number}> = ({wave}) => {
     tiles.instanceMatrix.needsUpdate = true; tiles.visible = any > 0; }
   return <><mesh geometry={geo} material={sheetMat()} receiveShadow position={[0, 0.012, 0]} />
     {/* the sheet's cut edge (a thin rim, the paper's thickness) */}
-    <mesh position={[(SHEET.x0 + SHEET.x1) / 2, 0.006, SHEET.z0]} material={paperMat('rim', {color: '#efe8d8'})}><boxGeometry args={[SHEET_W, 0.024, 0.04]} /></mesh>
-    <mesh position={[(SHEET.x0 + SHEET.x1) / 2, 0.006, SHEET.z1]} material={paperMat('rim', {color: '#efe8d8'})}><boxGeometry args={[SHEET_W, 0.024, 0.04]} /></mesh>
-    <mesh position={[SHEET.x0, 0.006, 0]} material={paperMat('rim', {color: '#efe8d8'})}><boxGeometry args={[0.04, 0.024, SHEET_D]} /></mesh>
-    <mesh position={[SHEET.x1, 0.006, 0]} material={paperMat('rim', {color: '#efe8d8'})}><boxGeometry args={[0.04, 0.024, SHEET_D]} /></mesh>
+    <mesh position={[(SHEET.x0 + SHEET.x1) / 2, -0.032, SHEET.z0]} material={paperMat('rim', {color: '#efe8d8'})}><boxGeometry args={[SHEET_W, 0.1, 0.04, 48, 1, 1]} /></mesh>
+    <mesh position={[(SHEET.x0 + SHEET.x1) / 2, -0.032, SHEET.z1]} material={paperMat('rim', {color: '#efe8d8'})}><boxGeometry args={[SHEET_W, 0.1, 0.04, 48, 1, 1]} /></mesh>
+    <mesh position={[SHEET.x0, -0.032, 0]} material={paperMat('rim', {color: '#efe8d8'})}><boxGeometry args={[0.04, 0.1, SHEET_D, 1, 1, 30]} /></mesh>
+    <mesh position={[SHEET.x1, -0.032, 0]} material={paperMat('rim', {color: '#efe8d8'})}><boxGeometry args={[0.04, 0.1, SHEET_D, 1, 1, 30]} /></mesh>
     <primitive object={tiles} /></>;
 };
 
@@ -312,9 +313,9 @@ export const Land: React.FC<{t: number}> = ({t}) => {
     return {meadow, sand, hm, hills: [...hills, ...side], sea}; }, []);
   (L.sea.normalMap as THREE.Texture).offset.set(t * 0.004, t * 0.011);
   return <>
-    <mesh rotation={[-PI / 2, 0, 0]} position={[0, -0.02, (BEACH.z0 + 900) / 2]} material={L.meadow} receiveShadow><planeGeometry args={[4000, 900 - BEACH.z0]} /></mesh>
-    <mesh rotation={[-PI / 2, 0, 0]} position={[0, -0.03, (BEACH.z0 + BEACH.sea - 6) / 2]} material={L.sand} receiveShadow><planeGeometry args={[4000, BEACH.z0 - BEACH.sea + 6]} /></mesh>
-    <mesh rotation={[-PI / 2, 0, 0]} position={[0, -0.35, BEACH.sea - 1200]} material={L.sea}><planeGeometry args={[4000, 2400]} /></mesh>
+    <mesh rotation={[-PI / 2, 0, 0]} position={[0, -0.08, (BEACH.z0 + 900) / 2]} material={L.meadow} receiveShadow><planeGeometry args={[4000, 900 - BEACH.z0, 80, 24]} /></mesh>
+    <mesh rotation={[-PI / 2, 0, 0]} position={[0, -0.09, (BEACH.z0 + BEACH.sea - 6) / 2]} material={L.sand} receiveShadow><planeGeometry args={[4000, BEACH.z0 - BEACH.sea + 6, 80, 2]} /></mesh>
+    <mesh rotation={[-PI / 2, 0, 0]} position={[0, -0.35, BEACH.sea - 1200]} material={L.sea}><planeGeometry args={[4000, 2400, 40, 24]} /></mesh>
     {L.hills.map((g, i) => <mesh key={i} geometry={g} material={L.hm} receiveShadow castShadow={i < 2} />)}</>;
 };
 

@@ -211,7 +211,7 @@ export function letterMat(sag = false): THREE.MeshStandardMaterial {
 export const PLAZA: [number, number] = [SHEET.x0 + 17, SHEET.z1 - 15];
 export const STREETS = {main: 4.2, walk: 2.4, cross: [-172, -122, -72, -22, 28, 78, 128, 178] as number[], crossW: 3.6, back: [38, 76, 114] as number[], backW: 3.4};
 let _town: THREE.Texture | null = null;
-/** 4096 x 2560 over the sheet: cut-paper collage - grey-blue streets with paper lane dashes, cream sidewalks, green lawns
+/** 8192 x 5120 over the sheet: cut-paper collage - grey-blue streets with paper lane dashes, cream sidewalks, green lawns
  *  (each piece with a soft shadow line under its edge, like layered card), a round plaza at the clock tower */
 export function townTex() {
   if (_town) return _town;
