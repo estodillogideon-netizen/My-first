@@ -1,4 +1,4 @@
-# TUESDAY — narration script v1 (about 2:15, loops back to the first line)
+# TUESDAY — narration script v2 (about 2:00 at the Rectangle voice pace, loops back to the first line)
 
 In this town, it's been Tuesday for forty years.
 Nobody notices. Because everyone here has an undo button.
@@ -6,6 +6,7 @@ Nobody notices. Because everyone here has an undo button.
 Dad burns the pancakes? Undo.
 Grandma's teeth fall in the soup? Undo.
 The mayor sneezes on the president? Undo. Undo. UNDO.
+My sister has undone the same haircut nine hundred times.
 Nobody in this town has ever said sorry. Not once.
 
 Everyone has an undo button… except me.
@@ -16,6 +17,7 @@ Broccoli? Skip.
 The line for the roller coaster? Skip. …I threw up. Skip.
 
 But my button has one problem. I can't go back.
+I skipped the dentist… and woke up with braces.
 I skipped one boring week… and missed my own birthday party.
 Mom said, "Just undo it, sweetie."
 "I CAN'T!"
@@ -43,6 +45,7 @@ Every undo button in town went beep… beep… dead.
 And everything came back. All at once.
 Ten thousand burnt pancakes fell from the sky.
 Every vase since 1985 broke again.
+That dog peed on that tree. Forty years of it. In one second.
 The mayor's worst haircut came back. Twice.
 Grandma's teeth flew everywhere. Every time they ever fell.
 And the president? He's still wiping his face.
