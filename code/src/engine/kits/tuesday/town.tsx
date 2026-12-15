@@ -134,7 +134,7 @@ export function svMats() {
     azul: () => std({map: azulejoTex(), roughness: 0.3, side: THREE.DoubleSide}), bronze: () => std({color: '#6a5030', roughness: 0.35, metalness: 0.8}), gold: () => std({color: '#d8a84a', roughness: 0.3, metalness: 0.85}),
     clockFace: () => std({color: '#f8f2e0', roughness: 0.5}), rail: () => std({color: '#f4f4f0', roughness: 0.5}), steelR: () => std({color: '#d83a2a', roughness: 0.4, metalness: 0.5}),
     steelB: () => std({color: '#f4f2ea', roughness: 0.45, metalness: 0.4}), steelY: () => std({color: '#f0c020', roughness: 0.4, metalness: 0.3}), canvasW: () => std({color: '#f4f0e8', roughness: 0.9, side: THREE.DoubleSide}),
-    bark: () => std({color: '#8a7458', roughness: 1}), hill: () => std({color: '#5f7a3e', roughness: 1}), hill2: () => std({color: '#7e8450', roughness: 1}),
+    bark: () => std({color: '#8a7458', roughness: 1}), hill: () => std({color: '#5f7a3e', roughness: 1}), hill2: () => std({color: '#7e8450', roughness: 1}), hill3: () => std({color: '#6a8098', roughness: 1}),
     rock: () => std({color: '#8a8070', roughness: 1, flatShading: true}), umb: () => std({color: '#e84a3a', roughness: 0.8, side: THREE.DoubleSide}), umb2: () => std({color: '#2a8ac0', roughness: 0.8, side: THREE.DoubleSide}),
     towel: () => std({color: '#f0c020', roughness: 0.95}), bulb: () => std({color: '#fff4d8', emissive: '#ffe0a0', emissiveIntensity: 1.2, roughness: 0.3}),
   };
@@ -445,6 +445,12 @@ export const SVHills: React.FC = () => { const o = useMemo(() => { const g = new
     for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), n = 1 + 0.07 * Math.sin(x * 7 + k) * Math.cos(z * 5 + k * 2) + 0.04 * Math.sin(x * 17 + z * 13);
       p.setXYZ(i, x * wr * n, Math.pow(Math.max(0, y), 0.8) * h * n, z * wr * 0.7 * n); } c.computeVertexNormals();
     const q = new THREE.Mesh(c, r() < 0.7 ? m('hill') : m('hill2')); q.position.set(Math.cos(a) * d, -14, Math.sin(a) * d * 0.6 - 160); q.rotation.y = r() * PI; q.receiveShadow = true; g.add(q); }
+  // a far range behind: taller, lost in the haze (the fog turns it pale blue) so the hills read as near and far
+  for (let k = 0; k < 22; k++) { const a = PI + 0.12 + k / 21 * (PI - 0.24) + (r() - 0.5) * 0.05, d = 1150 + r() * 150, h = 150 + r() * 130, wr = h * (1.8 + r() * 0.8);
+    const c = new THREE.SphereGeometry(1, 24, 12, 0, PI * 2, 0, PI / 2), p = c.attributes.position as THREE.BufferAttribute;
+    for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), n = 1 + 0.1 * Math.sin(x * 5 + k * 3) * Math.cos(z * 4 + k);
+      p.setXYZ(i, x * wr * n, Math.pow(Math.max(0, y), 0.7) * h * n, z * wr * 0.6 * n); } c.computeVertexNormals();
+    const q = new THREE.Mesh(c, m('hill3')); q.position.set(Math.cos(a) * d, -20, Math.sin(a) * d * 0.55 - 160); q.rotation.y = r() * PI; g.add(q); }
   // two headlands into the sea at the ends of the bay
   for (const s of [-1, 1]) { const c = new THREE.SphereGeometry(1, 32, 14, 0, PI * 2, 0, PI / 2); c.scale(200, 75, 120); const q = new THREE.Mesh(c, m('hill')); q.position.set(s * 430, -6, 250); g.add(q);
     const cl = new THREE.CylinderGeometry(196, 202, 10, 32, 1, true); cl.scale(1, 1, 0.6); const rq = new THREE.Mesh(cl, m('rock')); rq.position.set(s * 430, -2, 250); g.add(rq); }
