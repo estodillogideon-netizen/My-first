@@ -359,7 +359,7 @@ function dressLimbs(b: Builder, o: Dress) {
     const sh = L.ankle, sl = L.shoeL, f = b.foot[i], back = ld / 2 + 0.03;
     f.add(mesh(rb(lw * 1.04, sh + 0.12, sl, 0.12), o.shoe, 0, -sh / 2 + 0.06, sl / 2 - back));
     if (o.highTop) f.add(mesh(rb(lw * 1.06, 0.36, ld * 1.08, 0.08), o.highTop, 0, 0.14, 0));
-    f.add(mesh(rb(lw * 1.045, sh * 0.42, sl + 0.03, 0.07), mat(o.sole, 0.7), 0, -sh + sh * 0.21, sl / 2 - back + 0.005));
+    f.add(mesh(rb(lw * 1.045, sh * 0.42, sl + 0.03, 0.07), mat(o.sole, 0.7), 0, -sh + sh * 0.21 - 0.012, sl / 2 - back + 0.005));   // 2026-12-15: bottom 1.2 cm below the upper's (was coplanar: soles flickered when seen from below/overhead lying down)
     if (o.soleStripe) f.add(mesh(rb(lw * 1.05, sh * 0.07, sl + 0.04, 0.02), mat(o.soleStripe, 0.6), 0, -sh + sh * 0.27, sl / 2 - back + 0.005));
     if (o.shoeToe) f.add(mesh(rb(lw * 0.9, sh * 0.55, 0.3, 0.12), mat(o.shoeToe, 0.5), 0, -sh * 0.55, sl - back - 0.12));
     if (o.laces) for (let k = 0; k < 3; k++) f.add(mesh(rb(lw * 0.5, 0.035, 0.05, 0.015), mat(o.laces, 0.6), 0, -0.02 - k * 0.0 + 0.02, ld / 2 + 0.03 - back + 0.05 + k * 0.12, 0.5));
