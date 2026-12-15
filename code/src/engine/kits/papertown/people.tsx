@@ -50,9 +50,10 @@ function paperPatch(s: any, edges = true) {
 const PAPERED = new Map<string, THREE.Material>();
 /** swap every body material of a rig for its paper version (shared between rigs: one paper copy per source material) */
 function paperRig(rig: Rig) {
+  const onHead = new Set<THREE.Object3D>(); rig.head.traverse((q) => onHead.add(q));   // hats and hair: paper, but no light outline (it read as goggles)
   rig.root.traverse((o: any) => { if (!o.isMesh || o.name === 'face' || o.name === 'crease') return;
     // folded light edges only on the block parts (boxes); hair, hats and round bits get the paper fibre without them
-    const box = o.geometry instanceof THREE.BoxGeometry, key = (u: string) => u + (box ? 'e' : '');
+    const box = o.geometry instanceof THREE.BoxGeometry && !onHead.has(o), key = (u: string) => u + (box ? 'e' : '');
     const swap = (m: THREE.Material) => { if (m.transparent) return m; let c = PAPERED.get(key(m.uuid));
       if (!c) { const n = (m as THREE.MeshStandardMaterial).clone(); n.bumpMap = null; n.normalMap = null; n.metalness = 0; n.roughness = 0.95;
         n.onBeforeCompile = (sh) => paperPatch(sh, box); n.customProgramCacheKey = () => 'paperskin' + (n.map ? 'm' : '') + (box ? 'e' : ''); n.userData.paper = true; n.userData.edges = box; PAPERED.set(key(m.uuid), n); c = n; }
