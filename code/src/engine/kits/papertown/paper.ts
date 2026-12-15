@@ -89,7 +89,7 @@ export function paperMat(key: string, o: MatO): THREE.MeshStandardMaterial {
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.42, uWet * 0.8);')
       .replace('#include <color_fragment>', `#include <color_fragment>\ndiffuseColor.rgb *= mix(1.0, 0.62, uWet);`);
     if (o.crease) s.fragmentShader = s.fragmentShader.replace('uniform float uWet;', 'uniform float uWet; uniform sampler2D uCrease;')
-      .replace('#include <color_fragment>', '#include <color_fragment>\n#ifdef USE_MAP\n{ vec3 cr = texture2D(uCrease, vMapUv * 0.17).rgb; diffuseColor.rgb *= (0.55 + cr.r * 0.9); }\n#endif');
+      .replace('#include <color_fragment>', '#include <color_fragment>\n#ifdef USE_MAP\n{ vec3 cr = texture2D(uCrease, vMapUv * 0.17).rgb; diffuseColor.rgb *= (0.78 + cr.r * 0.44); }\n#endif');
     if (o.glow) s.fragmentShader = s.fragmentShader.replace('uniform float uWet;', 'uniform float uWet; uniform float uGlow;')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n#ifdef USE_COLOR\ntotalEmissiveRadiance += vColor.rgb * vec3(1.0, 0.62, 0.3) * uGlow * 0.09;\n#endif');
     if (o.world) s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', `#ifdef USE_MAP\n vec4 sampledDiffuseColor = texture2D(map, vPW.xz / ${FIB.toFixed(2)});\n diffuseColor *= sampledDiffuseColor;\n#endif`)

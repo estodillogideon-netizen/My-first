@@ -25,13 +25,13 @@ export const FLIGHTS: Key[][] = [
   // over the roofs to the black clouds rolling over the hills
   fl('a_rain', [[0, [34, 2.4, -1.6], [-6, 3.2, 3.5], 48, 0], [0.4, [28, 3.6, -1.2], [-12, 9, 22], 50, 0], [1, [22, 6.5, -0.6], [-40, 80, 320], 54, 0]]),
   // b_houses "The houses are folded," - a slow truck along the north row at eye height: the card edges, the layered windows, the shutters
-  fl('b_houses', [[0, [-4.2, 2.0, 0.6], [-7.2, 3.4, 9], 44, 0], [1, [-9.6, 2.3, 0.9], [-12.4, 3.6, 9], 44, 0]]),
+  fl('b_houses', [[0, [1.0, 3.2, -2.6], [-11.0, 3.6, 8.4], 42, 0], [1, [-4.0, 3.0, -2.4], [-16.0, 3.6, 8.4], 42, 0]]),
   // b_trees "the trees are folded," - low across the road to the pleated paper trees on the south side
-  fl('b_trees', [[0, [-25.4, 1.0, -2.2], [-29.4, 2.2, -9.4], 42, 0], [1, [-27.6, 1.2, -2.0], [-30.0, 2.4, -9.6], 42, 0]]),
+  fl('b_trees', [[0, [-23.6, 2.3, 3.2], [-29.6, 2.4, -9.4], 40, 0], [1, [-26.4, 2.2, 3.0], [-31.4, 2.4, -9.4], 40, 0]]),
   // b_people "and even the people are folded," - tracking alongside three townsfolk on the north sidewalk (they walk -x)
-  fl('b_people', [[0, [2.4, 1.6, 0.8], [4.0, 1.1, 5.4], 44, 0], [1, [1.0, 1.5, 0.95], [2.7, 1.1, 5.4], 44, 0]]),
+  fl('b_people', [[0, [2.4, 1.6, 0.8], [3.7, 1.1, 5.4], 44, 0], [1, [1.0, 1.5, 0.95], [2.4, 1.1, 5.4], 44, 0]]),
   // b_elbow "with neat little creases at their elbows." - close on the woman's arm with the paper bag: the fold at the elbow
-  fl('b_elbow', [[0, [1.3, 1.25, 4.05], [1.92, 1.05, 5.2], 34, 0], [1, [-0.22, 1.2, 4.1], [0.36, 1.05, 5.2], 32, 0]]),
+  fl('b_elbow', [[0, [1.0, 1.5, 2.8], [1.92, 1.3, 5.3], 30, 0], [1, [-0.55, 1.45, 2.85], [0.36, 1.3, 5.3], 30, 0]]),
 ];
 const herm = (a: number[], b: number[], ma: number[], mb: number[], u: number, h: number) => {
   const u2 = u * u, u3 = u2 * u, h00 = 2 * u3 - 3 * u2 + 1, h10 = u3 - 2 * u2 + u, h01 = -2 * u3 + 3 * u2, h11 = u3 - u2;
