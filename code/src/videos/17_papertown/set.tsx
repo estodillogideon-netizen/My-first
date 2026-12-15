@@ -55,7 +55,7 @@ export const SetBefore: React.FC<P> = ({f, cam, tod}) => {
       const T1 = R.b_people, u = t - T1, trio = [{who: FOLK[1], x0: 3.2, z: 5.45, v: 0.85}, {who: FOLK[8], x0: 3.9, z: 6.1, v: 0.85}, {who: FOLK[4], x0: 5.0, z: 5.0, v: 0.85}];
       return <><World t={t} cam={cam} tod={tod} range={140} /><Folk t={t} cam={cam} skip={Q.WALKERS.filter((w) => w.z > 0 && Math.abs(Q.walkerAt(w, T1).p[0] - 2) < 20).map((w) => w.i)} />
         {trio.map((q, k) => { const p: V3 = [q.x0 - u * q.v, 0, q.z], c: RobloxP = {who: q.who, p, ry: -PI / 2, t: t + k, walk: u * q.v / 0.5, stepLen: 0.5, stride: 1, blink: true, expr: 'smile',
-          arms: k === 0 ? {flex: 0.35, abd: 0.1, elbow: 1.25 + 0.2 * Math.sin(u * 2.4), k: 1} : undefined};
+          arms: k === 0 ? {flex: 0.18, abd: 0.06, elbow: 0.95 + 0.25 * Math.sin(u * 2.4), k: 1} : undefined};
           return <PaperPerson key={k} c={c} />; })}</>; }
     default: return <><World t={t} cam={cam} tod={tod} range={200} /><Folk t={t} cam={cam} /></>;
   }
