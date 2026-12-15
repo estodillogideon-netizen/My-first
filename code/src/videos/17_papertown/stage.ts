@@ -1,4 +1,4 @@
-// 16 THE GLASS TOWN: staging lives in set.tsx (one set per shot). The engine stage is empty.
+// 17 PAPER TOWN: staging lives in set.tsx (one set per shot). The engine stage is empty.
 import {TOTAL, shotAt} from '../../engine/core/clock';
 import {PersonP} from '../../engine/chars/rig';
 import type {CarP, MeterP, Things} from '../../engine/kits/downtown/street';

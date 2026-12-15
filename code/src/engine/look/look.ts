@@ -19,7 +19,7 @@ export const V5 = V4 || X('v5');
 
 /** time of day / light setup per story beat (todAt): day street, golden-hour street (later beats), practical-lit workshop interior */
 /** indoor (ENGINE v1.1): daylight interior (the grocery) - day rig, calmer colour so teal/blue tiles and shelves do not clip */
-export type Tod = 'day' | 'golden' | 'workshop' | 'indoor' | 'roblox' | 'rbxsoft' | 'rbxnight' | 'rbxkitchen' | 'rbxdayin' | 'rbxday' | 'rbxhouse' | 'rbxdark' | 'rbxdusk' | 'rbxdawn' | 'rbxvoid' | 'rbxautumn' | 'rbxsky' | 'rbxsunny' | 'rbxcloud' | 'rbxmoon' | 'rbxhome' | 'rbxeve' | 'rbxfog' | 'rbxwood' | 'rbxlamp' | 'rbxsleep' | 'rbxmill' | 'rbxwalk' | 'rbxbus' | 'rbxbusin' | 'rbxfly' | 'rbxhill' | 'rbxmorn' | 'rbxsnow' | 'rbxroom' | 'rbxsnownight' | 'rbxsnowfar' | 'rbxoffice' | 'hrday' | 'hrdawn' | 'hrdusk' | 'hrnight' | 'hrroom' | 'gtday' | 'gtroom';
+export type Tod = 'day' | 'golden' | 'workshop' | 'indoor' | 'roblox' | 'rbxsoft' | 'rbxnight' | 'rbxkitchen' | 'rbxdayin' | 'rbxday' | 'rbxhouse' | 'rbxdark' | 'rbxdusk' | 'rbxdawn' | 'rbxvoid' | 'rbxautumn' | 'rbxsky' | 'rbxsunny' | 'rbxcloud' | 'rbxmoon' | 'rbxhome' | 'rbxeve' | 'rbxfog' | 'rbxwood' | 'rbxlamp' | 'rbxsleep' | 'rbxmill' | 'rbxwalk' | 'rbxbus' | 'rbxbusin' | 'rbxfly' | 'rbxhill' | 'rbxmorn' | 'rbxsnow' | 'rbxroom' | 'rbxsnownight' | 'rbxsnowfar' | 'rbxoffice' | 'hrday' | 'hrdawn' | 'hrdusk' | 'hrnight' | 'hrroom' | 'gtday' | 'gtroom' | 'ptday' | 'ptdusk' | 'ptnight' | 'ptstorm' | 'ptroom' | 'ptmorn';
 
 /** soft 5-step toon ramp (linear filtered): deep, slightly cool core shadow -> clean white. Replaces v3 `ramp` (0.47/0.75/1.0 nearest). */
 export const LOOK_RAMP = (() => {
@@ -645,3 +645,23 @@ if (LOOK_COLOUR) LOOK_COLOUR.gtday = {vib: [0.16, 0.1, 0.3, 0.5], hue: [0.0, 0.0
 (LOOK_FOG as any).gtroom = {color: '#cfe4f0', near: 260, far: 1800};
 LOOK_SKY.gtroom = LOOK_SKY.day; LOOK_CHAR_TINT.gtroom = '#fff8f0'; LOOK_HALO.gtroom = {color: '#ffffff', opacity: 0.0}; LOOK_BG.gtroom = '#cfe4f0';
 LOOK_GRADE.gtroom = LOOK_GRADE.gtday; if (LOOK_COLOUR) LOOK_COLOUR.gtroom = LOOK_COLOUR.gtday; (LOOK_POST as any).gtroom = {...(LOOK_POST as any).gtday, ao: XV('gao', 0)};   // AO off in the kitchen: at table range its 0.9 m kernel striped the table top (row noise 0.30 -> 0.02)
+
+// ---- 17_papertown (2026-12-15) THE PAPER TOWN. Paper wants soft, broad light: a big sky fill, warm paper bounce from the ground, soft shadows.
+// 'ptday' afternoon (town life), 'ptdusk' the storm coming at sunset (the hook), 'ptnight' moonlit with glowing paper lanterns and windows,
+// 'ptstorm' under the black clouds in the rain (dim, cool, low contrast, rain haze), 'ptroom' the Folder's workshop (desk lamp), 'ptmorn' the sun after.
+const PT = (k: string, L: any, fog: [string, number, number], bg: string, tint: string, grade: any, post: any) => {
+  (LOOK_LIGHT as any)[k] = L; (LOOK_FOG as any)[k] = {color: fog[0], near: fog[1], far: fog[2]}; (LOOK_SKY as any)[k] = LOOK_SKY.day; (LOOK_CHAR_TINT as any)[k] = tint;
+  (LOOK_HALO as any)[k] = {color: '#ffffff', opacity: 0.0}; (LOOK_BG as any)[k] = bg; (LOOK_GRADE as any)[k] = grade; if (LOOK_COLOUR) (LOOK_COLOUR as any)[k] = LOOK_COLOUR.gtday; (LOOK_POST as any)[k] = post; };
+const PTG = (vig: number, sat = 1.04): any => ({ky: [0.0, 0.06, 0.2, 0.47, 0.74, 0.91, 0.99], sat: [sat, sat + 0.05, 1.0], tintS: [0.0, 0.004], tintM: [0.002, 0.0], tintH: [-0.002, 0.002], vig: [vig, 0.45]});
+PT('ptday', {sun: '#fff2dc', sunI: XV('psun', 3.3), sunOff: [-6, 11, 5] as [number, number, number], skyFill: '#b6cdea', groundFill: '#d8ccb0', hemiI: XV('phemi', 1.25), amb: '#f2ece2', ambI: 0.3,
+  rim: '#fff0dc', rimI: 0.6, bounce: '#f0e0c4', bounceI: 0.45, shadowRadius: 7}, ['#d6e0e8', 240, 1700], '#d6e0e8', '#fff8f0', PTG(0.14), {ink: false, noise: 0.004, bloomI: 0.35, bloomT: 0.86, dof: 0});
+PT('ptdusk', {sun: '#ffb27a', sunI: XV('pdsun', 2.6), sunOff: [-10, 4.2, -5] as [number, number, number], skyFill: '#8c8cbc', groundFill: '#a88a74', hemiI: XV('pdhemi', 1.0), amb: '#c8aaa4', ambI: 0.3,
+  rim: '#ffc890', rimI: 1.0, bounce: '#e8b890', bounceI: 0.35, shadowRadius: 7}, ['#a898a8', 160, 1300], '#a898a8', '#fff0e4', PTG(0.2, 1.06), {ink: false, noise: 0.006, bloomI: 0.5, bloomT: 0.8, dof: 0});
+PT('ptnight', {sun: '#a8bcff', sunI: XV('pnsun', 1.25), sunOff: [5, 10, -8] as [number, number, number], skyFill: '#3c4c84', groundFill: '#3a3440', hemiI: XV('pnhemi', 0.75), amb: '#4c5c8c', ambI: 0.3,
+  rim: '#8aa8ff', rimI: 0.9, bounce: '#ffb070', bounceI: 0.2, shadowRadius: 6}, ['#141c34', 50, 700], '#141c34', '#e8ecff', PTG(0.24), {ink: false, noise: 0.01, bloomI: 0.85, bloomT: 0.7, dof: 0});
+PT('ptstorm', {sun: '#a4b0c6', sunI: XV('pssun', 0.95), sunOff: [4, 12, -6] as [number, number, number], skyFill: '#5a667e', groundFill: '#34363e', hemiI: XV('pshemi', 0.95), amb: '#5c6678', ambI: 0.36,
+  rim: '#a0b4d4', rimI: 0.65, bounce: '#ffb070', bounceI: 0.16, shadowRadius: 9}, ['#2c333f', 30, 420], '#2c333f', '#e8ecf4', PTG(0.26, 0.96), {ink: false, noise: 0.012, bloomI: 0.7, bloomT: 0.72, dof: 0});
+PT('ptroom', {sun: '#9ab0d8', sunI: XV('prsun', 0.7), sunOff: [3, 9, -6] as [number, number, number], skyFill: '#7a849c', groundFill: '#5a4434', hemiI: XV('prhemi', 0.55), amb: '#a08468', ambI: 0.3,
+  rim: '#9ab0d8', rimI: 0.5, bounce: '#ffb070', bounceI: 0.3, shadowRadius: 5}, ['#1a1a22', 60, 260], '#1a1a22', '#fff2e4', PTG(0.26), {ink: false, noise: 0.01, bloomI: 0.6, bloomT: 0.75, dof: 0});
+PT('ptmorn', {sun: '#ffdcae', sunI: XV('pmsun', 3.6), sunOff: [11, 5.5, -4] as [number, number, number], skyFill: '#a8c4e8', groundFill: '#e8d2b4', hemiI: XV('pmhemi', 1.2), amb: '#f4e8dc', ambI: 0.3,
+  rim: '#fff0d4', rimI: 0.8, bounce: '#ffe0c0', bounceI: 0.45, shadowRadius: 7}, ['#f0e2d4', 220, 1500], '#f0e2d4', '#fff6ea', PTG(0.16, 1.06), {ink: false, noise: 0.004, bloomI: 0.5, bloomT: 0.82, dof: 0});
