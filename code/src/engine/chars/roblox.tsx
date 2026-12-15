@@ -840,8 +840,8 @@ function lookSpec(L: Look): Spec {
         if (k === 'tee') { cuff = undefined; } }
       if (open) {   // open layer over a shirt (suit / blazer: + shirt collar, tie, buttoned front)
         const lay = k === 'cardigan' ? fab(T.col, 'cable', 2, 0.03) : fab(T.col, k === 'jacket' ? 'twill' : 'tweed', 3, 0.015); sleeve = lay;
-        chest.add(mesh(rb(W, upH + 0.1, D * 0.9, 0.1), lay, 0, upH / 2 - 0.05, -0.06));
-        for (const sx of [-1, 1]) { chest.add(mesh(rb(W * 0.3, upH + 0.1, 0.14, 0.05), lay, sx * W * 0.35, upH / 2 - 0.05, D / 2 - 0.04));
+        chest.add(mesh(rb(W, upH + 0.12, D * 0.9, 0.1), lay, 0, upH / 2 - 0.04, -0.06));   // 2026-12-15: top 2 cm above the shirt top (was coplanar: z-fight stripe)
+        for (const sx of [-1, 1]) { chest.add(mesh(rb(W * 0.3, upH + 0.12, 0.14, 0.05), lay, sx * W * 0.35, upH / 2 - 0.04, D / 2 - 0.04));
           if (k !== 'cardigan') { chest.add(mesh(rb(0.3, upH * 0.45, 0.07, 0.04), fab(shade(T.col, k === 'jacket' ? -0.06 : -0.1), k === 'jacket' ? 'twill' : 'cotton', 1, 0.02), sx * W * 0.21, upH * 0.76, D / 2 + 0.05, 0, 0, sx * 0.3));
             chest.add(mesh(rb(0.5, 0.07, 0.06, 0.02), mat(shade(T.col, -0.1)), sx * W * 0.34, upH * 0.28, D / 2 + 0.04)); }
           else chest.add(mesh(rb(0.09, upH + 0.1, 0.13, 0.03), accent, sx * W * 0.21, upH / 2 - 0.05, D / 2 - 0.025)); }

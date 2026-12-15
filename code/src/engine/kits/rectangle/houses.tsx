@@ -69,7 +69,7 @@ function roofP(put: Put, key: string, len: number, og: number, prof: [number, nu
     const [z0, y0] = prof[i], [z1, y1] = prof[i + 1], dz = (z1 - z0) * s, dy = y1 - y0, L = Math.hypot(dz, dy), th0 = s > 0 ? Math.atan2(-dy, dz) : -Math.atan2(-dy, -dz);
     const n = new THREE.Vector3(0, Math.cos(th0), Math.sin(th0)), cz = (z0 + z1) / 2 * s + n.z * th / 2, cy = (y0 + y1) / 2 + n.y * th / 2;
     put(key, wbox(len + 2 * og, th, L + th * 0.7), 0, cy, cz, 0, th0);
-    for (const e of [-1, 1]) put(rake, wbox(0.07, 0.24, L + 0.1), e * (len / 2 + og - 0.035), cy - n.y * 0.05, cz - n.z * 0.05, 0, th0);
+    for (const e of [-1, 1]) put(rake, wbox(0.08, 0.24, L + 0.1), e * (len / 2 + og - 0.03), cy - n.y * 0.05, cz - n.z * 0.05, 0, th0);
     if (i === prof.length - 2) { put(rake, wbox(len + 2 * og, 0.22, 0.06), 0, y1 - 0.06, z1 * s + s * 0.03);   // fascia
       if (tails) for (let x = -len / 2 - og + 0.3; x < len / 2 + og - 0.2; x += 0.6) put('rafter', wbox(0.08, 0.12, 0.35), x, y1 + 0.02, z1 * s - s * 0.12, 0, th0); }
   }
