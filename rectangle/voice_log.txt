@@ -1,0 +1,51 @@
+runs 73 END 116.28 speech end 113.03 words/s 3.31 max gap 1.69
+
+ 1   0.04 In@0.04 this@0.15 town,@0.33 sometimes@0.74 a@1.22 glowing@1.32 rectangle@1.73 appears@2.21 in@2.52 the@2.58 sky.@2.63 
+ 2   3.34 And@3.34 every@3.57 time@3.81 it@4.03 shows@4.09 up…@4.36 someone@4.86 disappears.@5.27 
+ 3   6.27 It@6.27 comes@6.38 whenever@6.67 it@7.12 wants.@7.17 Breakfast.@7.83 Midnight.@8.50 Once,@9.28 during@9.70 a@9.93 wedding.@9.96 
+ 4  10.60 So@10.60 we're@10.98 ready.@11.12 
+ 5  11.63 Everybody@11.63 carries@12.05 an@12.32 umbrella.@12.39 Even@13.07 indoors.@13.30 
+ 6  14.05 The@14.05 weatherman@14.13 now@14.52 says:@14.71 zero@15.22 percent@15.52 rain,@15.82 forty@16.37 percent@16.60 rectangle.@16.91 
+ 7  17.69 Our@17.69 school@17.80 does@18.10 rectangle@18.26 drills.@18.71 Everyone@19.26 lies@19.56 on@19.78 the@19.86 floor@19.91 and@20.28 pretends@20.38 to@20.76 be@20.84 a@20.93 carpet.@20.96 
+ 8  21.57 Mrs.@21.57 Hall@21.85 hasn't@22.13 opened@22.39 her@22.60 curtains@22.70 in@23.09 four@23.22 years.@23.58 
+ 9  24.36 Mr.@24.36 Henderson@24.58 from@24.97 the@25.10 HOA@25.18 filed@25.32 a@25.54 complaint@25.94 against@26.35 the@26.60 sky.@26.66 
+10  27.32 The@27.32 mayor@27.38 built@27.66 a@27.88 giant@27.93 tarp@28.38 over@28.64 the@28.81 whole@28.88 town.@29.21 
+11  29.81 The@29.81 rectangle@29.86 came@30.26 anyway.@30.48 The@31.09 mayor@31.15 didn't.@31.41 
+12  31.93 Kevin@31.93 tried@32.20 to@32.52 fight@32.62 it.@32.85 With@33.24 a@33.40 baseball@33.44 bat.@33.98 
+13  34.49 Kevin's@34.49 gone.@34.82 The@35.38 bat's@35.44 still@35.64 up@35.90 there.@36.00 
+14  36.44 And@36.44 it@36.55 does@36.64 weird@36.87 stuff.@37.22 
+15  37.92 Sometimes@37.92 a@38.40 giant@38.45 thumb@38.80 slides@39.08 across@39.36 it.@39.67 
+16  40.01 Sometimes@40.01 a@40.48 red@40.53 heart@40.76 floats@41.05 up@41.31 out@41.43 of@41.57 it.@41.66 
+17  41.98 Sometimes@41.98 words@42.46 appear@42.81 in@43.08 it.@43.14 Last@43.46 week@43.70 it@43.97 said@44.10 "first."@44.30 
+18  45.08 Nobody@45.08 knows@45.39 what@45.67 it@45.76 means.@45.82 
+19  46.46 And@46.46 sometimes…@46.56 DING.@47.49 The@48.17 whole@48.22 town@48.53 ducks.@48.80 
+20  49.40 There's@49.40 only@49.56 one@49.89 rule:@50.18 when@50.80 the@50.93 rectangle@50.98 comes,@51.40 don't@52.03 look@52.32 up.@52.54 
+21  53.11 Me?@53.11 I'm@53.56 Leo.@53.70 I@54.22 count@54.30 things.@54.53 
+22  55.06 Like@55.06 the@55.17 sign@55.24 at@55.49 the@55.56 edge@55.67 of@55.76 town.@55.83 
+23  56.40 Last@56.40 year@56.67 it@56.85 said@56.98 Population:@57.26 two@57.93 thousand.@58.14 
+24  58.82 Today@58.82 it@59.22 says@59.32 one@59.55 thousand@59.81 three@60.23 hundred@60.41 twelve.@60.70 
+25  61.30 Grandma@61.30 always@61.59 says,@61.87 "It@62.33 only@62.51 comes@62.81 when@63.12 someone@63.24 is@63.54 watching."@63.64 
+26  64.32 I@64.32 thought@64.44 she@64.62 meant@64.72 it@64.88 was@64.93 watching@65.05 us.@65.34 
+27  65.95 Grandpa@65.95 says@66.26 back@66.56 in@66.75 his@66.82 day,@67.06 the@67.31 rectangle@67.39 was@67.90 way@68.04 bigger.@68.38 
+28  68.81 And@68.81 it@69.01 lived@69.06 in@69.23 the@69.30 living@69.35 room.@69.64 
+29  70.08 Then@70.08 one@70.48 night,@70.67 at@71.04 dinner,@71.21 the@71.77 whole@71.82 room@72.18 turned@72.48 blue.@72.73 
+30  73.35 Dad@73.35 looked@73.54 up.@73.73 
+31  74.19 "Dad,@74.19 don't—"@74.50 
+32  74.97 DING.@74.97 
+33  75.67 His@75.67 chair@75.82 was@76.06 empty.@76.23 His@76.83 spaghetti@76.92 was@77.33 still@77.46 spinning@77.72 on@78.07 the@78.16 fork.@78.21 
+34  78.87 I@78.87 had@78.94 to@79.25 find@79.33 out@79.55 what@79.66 it@79.78 was.@79.83 
+35  80.45 So@80.45 I@80.61 watched@80.65 it.@81.00 Every@81.30 night.@81.61 
+36  82.17 It@82.17 came@82.28 when@82.52 we@82.60 laughed.@82.71 It@83.37 came@83.45 when@83.67 we@83.76 cried.@83.85 
+37  84.52 But@84.52 it@84.62 came@84.69 the@84.90 most…@84.96 when@85.43 something@85.68 bad@85.98 happened.@86.24 
+38  86.86 The@86.86 night@86.92 Dad@87.14 disappeared,@87.34 it@87.98 came@88.06 four@88.32 hundred@88.70 times.@89.10 
+39  89.80 The@89.80 sign@89.88 went@90.15 one@90.33 thousand@90.56 three@90.95 hundred@91.12 eleven…@91.36 one@92.03 thousand@92.17 two@92.49 hundred…@92.68 nine@93.28 hundred.@93.56 
+40  94.13 I@94.13 hid@94.22 my@94.39 little@94.49 sister@94.67 Mia@94.94 in@95.19 the@95.32 basement.@95.37 No@96.07 windows.@96.21 No@96.84 sky.@97.03 
+41  97.66 It@97.66 came@97.74 anyway.@98.00 Right@98.60 through@98.80 the@98.93 ceiling.@99.00 
+42  99.71 Blue@99.71 light@99.95 on@100.17 her@100.26 face.@100.32 
+43 100.94 She@100.94 started@101.04 to@101.33 flicker.@101.40 
+44 102.07 And@102.07 then@102.22 I@102.61 remembered@102.64 Grandma.@103.06 
+45 103.73 She@103.73 never@103.85 said@104.17 it@104.37 was@104.42 watching@104.56 us.@104.94 
+46 105.54 She@105.54 said@105.73 someone@106.07 is@106.71 watching.@106.86 
+47 108.09 It's@108.09 you.@108.27 
+48 109.29 Please…@109.29 swipe.@110.09 
+49 112.29 …You're@112.29 still@112.36 here.@112.61 
