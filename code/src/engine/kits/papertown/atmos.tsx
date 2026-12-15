@@ -31,14 +31,21 @@ function dome() {
         gl_FragColor = vec4(c, 1.0); }`}));
 }
 let _cloudT: THREE.Texture[] | null = null;
-/** 4 cloud textures: cauliflower heaps, white tops, grey bellies (alpha), painted at 512 */
+/** 4 CUT-PAPER clouds: a crisp scalloped silhouette cut from card (hard, clean edge), a flat-ish bottom, the lower part a little
+ *  shaded (the card curls), paper fibre speckle, and a soft contact shadow under the edge as if it is pinned a little off the sky. */
 function cloudTex() {
   if (_cloudT) return _cloudT; const out: THREE.Texture[] = [];
-  for (let s = 0; s < 4; s++) { const W = 512, H = 320, [c, g] = cv(W, H), r = R(31 + s * 17);
-    for (let i = 0; i < 46; i++) { const x = W * (0.2 + r() * 0.6), y = H * (0.36 + r() * 0.34), rad = 26 + r() * 62 * (1 - Math.abs(x / W - 0.5) * 1.4), shade = 0.55 + 0.45 * Math.pow(1 - y / H, 1.4);
-      const gr = g.createRadialGradient(x, y - rad * 0.2, 0, x, y, rad), v = Math.round(255 * shade); gr.addColorStop(0, `rgba(${v},${v},${v},0.95)`); gr.addColorStop(0.55, `rgba(${v},${v},${v},0.8)`); gr.addColorStop(0.85, `rgba(${v},${v},${v},0.25)`); gr.addColorStop(1, `rgba(${v},${v},${v},0)`);
-      g.fillStyle = gr; g.fillRect(x - rad, y - rad, rad * 2, rad * 2); }
-    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; out.push(t); }
+  for (let s = 0; s < 4; s++) { const W = 512, H = 320, [c, g] = cv(W, H), r = R(31 + s * 17), base = H * 0.78;
+    const puffs: [number, number, number][] = []; let x = W * 0.12;
+    while (x < W * 0.88) { const rad = H * (0.13 + r() * 0.13) * (1 - Math.abs(x / W - 0.5) * 0.9); puffs.push([x, base - rad * (0.55 + r() * 0.5), rad]); x += rad * (0.9 + r() * 0.5); }
+    for (let k = 0; k < 3; k++) { const px = W * (0.32 + r() * 0.36), rad = H * (0.2 + r() * 0.1); puffs.push([px, base - rad * (1.0 + r() * 0.4), rad]); }
+    const path = () => { g.beginPath(); for (const [px, py, pr] of puffs) { g.moveTo(px + pr, py); g.arc(px, py, pr, 0, PI * 2); } g.rect(W * 0.12, base - H * 0.12, W * 0.76, H * 0.12); };
+    g.save(); g.translate(5, 7); g.filter = 'blur(6px)'; g.fillStyle = 'rgba(40,40,60,0.28)'; path(); g.fill(); g.restore();   // contact shadow
+    g.save(); g.fillStyle = '#ffffff'; path(); g.fill(); g.globalCompositeOperation = 'source-atop';
+    const gr = g.createLinearGradient(0, base - H * 0.55, 0, base); gr.addColorStop(0, 'rgb(255,255,255)'); gr.addColorStop(0.6, 'rgb(236,236,240)'); gr.addColorStop(1, 'rgb(196,198,210)'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 1600; i++) { const v = r() < 0.5 ? 0 : 255; g.fillStyle = `rgba(${v},${v},${v},${0.03 + r() * 0.04})`; g.fillRect(r() * W, r() * H, 1 + r() * 2, 1); }   // fibre speckle
+    g.restore();
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; out.push(t); }
   return (_cloudT = out);
 }
 type Cl = {x: number; y: number; z: number; s: number; k: number; tex: number; storm: boolean};

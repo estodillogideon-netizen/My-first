@@ -2,7 +2,7 @@
 // One set per beat; the drone camera (takes.ts CAMPATH) flies through them.
 import React from 'react';
 import * as THREE from 'three';
-import type {Tod} from '../../engine/look/look';
+import {LOOK_LIGHT, type Tod} from '../../engine/look/look';
 import {Sheet, Land, Houses, Trees, Lamps, LampLights, ClockTower, setNight, sm} from '../../engine/kits/papertown/town';
 import {Sky, Rain} from '../../engine/kits/papertown/atmos';
 import {PU, type V3} from '../../engine/kits/papertown/paper';
@@ -31,6 +31,7 @@ const face = (a: V3, b: V3) => Math.atan2(b[0] - a[0], b[2] - a[2]);
 /** the world: sky, land, the sheet, houses, trees, lanterns, the clock tower. wave = seconds since the corner was pulled (< 0: folded) */
 const World: React.FC<{t: number; cam: THREE.Vector3; tod: Tod; wave?: number; storm?: number; range?: number}> = ({t, cam, tod, wave = -100, storm = 0, range = 260}) => {
   const night = tod === 'ptnight' ? 1 : tod === 'ptstorm' || tod === 'ptroom' ? 0.85 : tod === 'ptdusk' ? 0.55 : 0; setNight(night); PU.time.value = t;
+  { const L = (LOOK_LIGHT as any)[tod]; if (L) { PU.sunDir.value.set(...(L.sunOff as V3)).normalize(); PU.sunCol.value.set(L.sun).multiplyScalar(L.sunI); } }
   return <><Sky look={skyOf(tod)} t={t} storm={storm} cam={cam} /><Land t={t} /><Sheet wave={wave} />
     <Houses wave={wave} cam={cam} range={range} /><Trees wave={wave} cam={cam} range={Math.min(range, 160)} /><Lamps near={cam} range={range} /><ClockTower hour={tod === 'ptmorn' ? 6.6 : tod === 'ptday' ? 3.3 : 7.8} />
     {night > 0.3 && <LampLights cam={cam} n={6} k={night} />}</>;

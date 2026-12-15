@@ -654,14 +654,14 @@ const PT = (k: string, L: any, fog: [string, number, number], bg: string, tint: 
   (LOOK_HALO as any)[k] = {color: '#ffffff', opacity: 0.0}; (LOOK_BG as any)[k] = bg; (LOOK_GRADE as any)[k] = grade; if (LOOK_COLOUR) (LOOK_COLOUR as any)[k] = LOOK_COLOUR.gtday; (LOOK_POST as any)[k] = post; };
 const PTG = (vig: number, sat = 1.04): any => ({ky: [0.0, 0.06, 0.2, 0.47, 0.74, 0.91, 0.99], sat: [sat, sat + 0.05, 1.0], tintS: [0.0, 0.004], tintM: [0.002, 0.0], tintH: [-0.002, 0.002], vig: [vig, 0.45]});
 PT('ptday', {sun: '#fff2dc', sunI: XV('psun', 3.3), sunOff: [-6, 11, 5] as [number, number, number], skyFill: '#b6cdea', groundFill: '#d8ccb0', hemiI: XV('phemi', 1.25), amb: '#f2ece2', ambI: 0.3,
-  rim: '#fff0dc', rimI: 0.6, bounce: '#f0e0c4', bounceI: 0.45, shadowRadius: 7}, ['#d6e0e8', 240, 1700], '#d6e0e8', '#fff8f0', PTG(0.14), {ink: false, noise: 0.004, bloomI: 0.35, bloomT: 0.86, dof: 0});
+  rim: '#fff0dc', rimI: 0.6, bounce: '#f0e0c4', bounceI: 0.45, shadowRadius: 7}, ['#d6e0e8', 240, 1700], '#d6e0e8', '#fff8f0', PTG(0.14), {ink: false, noise: 0.004, bloomI: 0.35, bloomT: 0.86, dof: 1});
 PT('ptdusk', {sun: '#ffb27a', sunI: XV('pdsun', 2.6), sunOff: [-10, 4.2, -5] as [number, number, number], skyFill: '#8c8cbc', groundFill: '#a88a74', hemiI: XV('pdhemi', 1.0), amb: '#c8aaa4', ambI: 0.3,
-  rim: '#ffc890', rimI: 1.0, bounce: '#e8b890', bounceI: 0.35, shadowRadius: 7}, ['#a898a8', 160, 1300], '#a898a8', '#fff0e4', PTG(0.2, 1.06), {ink: false, noise: 0.006, bloomI: 0.5, bloomT: 0.8, dof: 0});
+  rim: '#ffc890', rimI: 1.0, bounce: '#e8b890', bounceI: 0.35, shadowRadius: 7}, ['#a898a8', 160, 1300], '#a898a8', '#fff0e4', PTG(0.2, 1.06), {ink: false, noise: 0.006, bloomI: 0.5, bloomT: 0.8, dof: 1});
 PT('ptnight', {sun: '#a8bcff', sunI: XV('pnsun', 1.25), sunOff: [5, 10, -8] as [number, number, number], skyFill: '#3c4c84', groundFill: '#3a3440', hemiI: XV('pnhemi', 0.75), amb: '#4c5c8c', ambI: 0.3,
-  rim: '#8aa8ff', rimI: 0.9, bounce: '#ffb070', bounceI: 0.2, shadowRadius: 6}, ['#141c34', 50, 700], '#141c34', '#e8ecff', PTG(0.24), {ink: false, noise: 0.01, bloomI: 0.85, bloomT: 0.7, dof: 0});
+  rim: '#8aa8ff', rimI: 0.9, bounce: '#ffb070', bounceI: 0.2, shadowRadius: 6}, ['#141c34', 50, 700], '#141c34', '#e8ecff', PTG(0.24), {ink: false, noise: 0.01, bloomI: 0.85, bloomT: 0.7, dof: 1});
 PT('ptstorm', {sun: '#a4b0c6', sunI: XV('pssun', 0.95), sunOff: [4, 12, -6] as [number, number, number], skyFill: '#5a667e', groundFill: '#34363e', hemiI: XV('pshemi', 0.95), amb: '#5c6678', ambI: 0.36,
-  rim: '#a0b4d4', rimI: 0.65, bounce: '#ffb070', bounceI: 0.16, shadowRadius: 9}, ['#2c333f', 30, 420], '#2c333f', '#e8ecf4', PTG(0.26, 0.96), {ink: false, noise: 0.012, bloomI: 0.7, bloomT: 0.72, dof: 0});
+  rim: '#a0b4d4', rimI: 0.65, bounce: '#ffb070', bounceI: 0.16, shadowRadius: 9}, ['#2c333f', 30, 420], '#2c333f', '#e8ecf4', PTG(0.26, 0.96), {ink: false, noise: 0.012, bloomI: 0.7, bloomT: 0.72, dof: 1});
 PT('ptroom', {sun: '#9ab0d8', sunI: XV('prsun', 0.7), sunOff: [3, 9, -6] as [number, number, number], skyFill: '#7a849c', groundFill: '#5a4434', hemiI: XV('prhemi', 0.55), amb: '#a08468', ambI: 0.3,
-  rim: '#9ab0d8', rimI: 0.5, bounce: '#ffb070', bounceI: 0.3, shadowRadius: 5}, ['#1a1a22', 60, 260], '#1a1a22', '#fff2e4', PTG(0.26), {ink: false, noise: 0.01, bloomI: 0.6, bloomT: 0.75, dof: 0});
+  rim: '#9ab0d8', rimI: 0.5, bounce: '#ffb070', bounceI: 0.3, shadowRadius: 5}, ['#1a1a22', 60, 260], '#1a1a22', '#fff2e4', PTG(0.26), {ink: false, noise: 0.01, bloomI: 0.6, bloomT: 0.75, dof: 1});
 PT('ptmorn', {sun: '#ffdcae', sunI: XV('pmsun', 3.6), sunOff: [11, 5.5, -4] as [number, number, number], skyFill: '#a8c4e8', groundFill: '#e8d2b4', hemiI: XV('pmhemi', 1.2), amb: '#f4e8dc', ambI: 0.3,
-  rim: '#fff0d4', rimI: 0.8, bounce: '#ffe0c0', bounceI: 0.45, shadowRadius: 7}, ['#f0e2d4', 220, 1500], '#f0e2d4', '#fff6ea', PTG(0.16, 1.06), {ink: false, noise: 0.004, bloomI: 0.5, bloomT: 0.82, dof: 0});
+  rim: '#fff0d4', rimI: 0.8, bounce: '#ffe0c0', bounceI: 0.45, shadowRadius: 7}, ['#f0e2d4', 220, 1500], '#f0e2d4', '#fff6ea', PTG(0.16, 1.06), {ink: false, noise: 0.004, bloomI: 0.5, bloomT: 0.82, dof: 1});

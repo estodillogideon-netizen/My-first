@@ -20,7 +20,9 @@ export const SHEET_W = SHEET.x1 - SHEET.x0, SHEET_D = SHEET.z1 - SHEET.z0;
 export const letterUV = (x: number, z: number): [number, number] => [(x - SHEET.x0) / SHEET_W, (SHEET.z1 - z) / SHEET_D];
 
 // ------------------------------------------------------------------ global uniforms
-export const PU = {wet: {value: 0}, sag: {value: 0}, night: {value: 0}, time: {value: 0}, inkRun: {value: 0}};
+export const PU = {wet: {value: 0}, sag: {value: 0}, night: {value: 0}, time: {value: 0}, inkRun: {value: 0},
+  /** world direction TO the sun and its colour x strength: paper is thin, the sun shines THROUGH a sheet onto its shadow side (set per look in the set) */
+  sunDir: {value: new THREE.Vector3(-0.4, 0.7, 0.4).normalize()}, sunCol: {value: new THREE.Color('#ffe8c8')}};
 
 // ------------------------------------------------------------------ fonts
 preloadFont('Homemade Apple', 'paper/homemade_apple.woff2');
@@ -75,11 +77,15 @@ export function paperMat(key: string, o: MatO): THREE.MeshStandardMaterial {
   const F = fibre(), m = new THREE.MeshStandardMaterial({color: o.color, roughness: o.rough ?? 0.93, metalness: 0, map: o.map ?? F.map, bumpMap: F.bump, bumpScale: o.bump ?? 0.35, side: o.side ?? THREE.FrontSide,
     emissive: o.emissive ?? '#000000', emissiveIntensity: o.emI ?? 0, vertexColors: !!o.vc});
   m.onBeforeCompile = (s) => {
-    s.uniforms.uWet = PU.wet; s.uniforms.uSag = PU.sag; s.uniforms.uGlow = PU.night; s.uniforms.uCrease = {value: o.crease ? creaseTex() : null};
+    s.uniforms.uWet = PU.wet; s.uniforms.uSag = PU.sag; s.uniforms.uGlow = PU.night; s.uniforms.uSunDir = PU.sunDir; s.uniforms.uSunCol = PU.sunCol; s.uniforms.uCrease = {value: o.crease ? creaseTex() : null};
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uSag;\nvarying vec3 vPW;' + (o.sag ? '\nattribute vec2 aSag;' : ''))
       .replace('#include <begin_vertex>', `#include <begin_vertex>\n${o.sag ? '{ vec2 q = aSag; float b = sin(3.14159 * clamp(q.x, 0.0, 1.0)) * sin(3.14159 * clamp(q.y, 0.0, 1.0)); transformed.z -= uSag * 0.55 * b; }' : ''}`)
       .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvPW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uWet;\nvarying vec3 vPW;')
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uWet;\nuniform vec3 uSunDir; uniform vec3 uSunCol;\nvarying vec3 vPW;')
+      // translucency: the sun through the paper lights its shadow side with the paper's own colour (a soft glow, as real card does)
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        { vec3 nW = normalize(inverseTransformDirection(normal, viewMatrix)); float bt = max(0.0, -dot(nW, uSunDir));
+          totalEmissiveRadiance += diffuseColor.rgb * uSunCol * (bt * 0.75 + 0.25) * bt * ${(o.tr ?? 0.1).toFixed(3)} * (1.0 - uWet * 0.5); }`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.42, uWet * 0.8);')
       .replace('#include <color_fragment>', `#include <color_fragment>\ndiffuseColor.rgb *= mix(1.0, 0.62, uWet);`);
     if (o.crease) s.fragmentShader = s.fragmentShader.replace('uniform float uWet;', 'uniform float uWet; uniform sampler2D uCrease;')
@@ -89,7 +95,7 @@ export function paperMat(key: string, o: MatO): THREE.MeshStandardMaterial {
     if (o.world) s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', `#ifdef USE_MAP\n vec4 sampledDiffuseColor = texture2D(map, vPW.xz / ${FIB.toFixed(2)});\n diffuseColor *= sampledDiffuseColor;\n#endif`)
       .replace('#include <bumpmap_pars_fragment>', '#include <bumpmap_pars_fragment>');
   };
-  m.customProgramCacheKey = () => 'paper' + (o.sag ? 's' : '') + (o.world ? 'w' : '') + (o.vc ? 'c' : '') + (o.glow ? 'g' : '') + (o.crease ? 'k' : '');
+  m.customProgramCacheKey = () => 'paper' + (o.sag ? 's' : '') + (o.world ? 'w' : '') + (o.vc ? 'c' : '') + (o.glow ? 'g' : '') + (o.crease ? 'k' : '') + 't' + (o.tr ?? 0.1);
   MATS.set(k, m); return m;
 }
 

@@ -32,10 +32,14 @@ export function mergeParts(parts: Part[], nMat = 4): THREE.BufferGeometry {
   o.setAttribute('position', new THREE.Float32BufferAttribute(all.p, 3)); o.setAttribute('normal', new THREE.Float32BufferAttribute(all.n, 3)); o.setAttribute('uv', new THREE.Float32BufferAttribute(all.uv, 2));
   o.setAttribute('color', new THREE.Float32BufferAttribute(all.c, 3)); o.setAttribute('aSag', new THREE.Float32BufferAttribute(all.s, 2)); o.computeBoundingSphere(); return o;
 }
+const CORE = new THREE.Color('#f7f3ea');
 /** a coloured box (deco: frames, sills, shutters, doors) */
 export function boxG(w: number, h: number, d: number, col: string, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0): Part {
   const g = new THREE.BoxGeometry(w, h, d), c = new THREE.Color(col), n = g.getAttribute('position').count, a = new Float32Array(n * 3);
-  for (let i = 0; i < n; i++) { const top = g.getAttribute('normal').getY(i) > 0.5 ? 1.04 : 1; a[i * 3] = c.r * top; a[i * 3 + 1] = c.g * top; a[i * 3 + 2] = c.b * top; }
+  // thin card (one side under 0.2 m): the faces across its thickness are CUT EDGES and show the paler core of the card
+  const dims = [w, h, d], thin = Math.min(...dims) < 0.2 ? dims.indexOf(Math.min(...dims)) : -1, e = c.clone().lerp(CORE, 0.55), N = g.getAttribute('normal');
+  for (let i = 0; i < n; i++) { const nv = [Math.abs(N.getX(i)), Math.abs(N.getY(i)), Math.abs(N.getZ(i))], ax = nv.indexOf(Math.max(...nv)), q = thin >= 0 && ax !== thin ? e : c, top = N.getY(i) > 0.5 ? 1.04 : 1;
+    a[i * 3] = q.r * top; a[i * 3 + 1] = q.g * top; a[i * 3 + 2] = q.b * top; }
   g.setAttribute('color', new THREE.BufferAttribute(a, 3)); const uv = g.getAttribute('uv'); for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * Math.max(w, d) / FIB, uv.getY(i) * h / FIB);
   g.clearGroups(); return {g, m: 0, M: new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(1, 1, 1))};
 }
@@ -60,10 +64,11 @@ export function setNight(n: number) { houseMats(); PANE.lit!.emissiveIntensity =
 // ------------------------------------------------------------------ house layout
 export type HouseSpec = {id: string; idx: number; x: number; z: number; ry: number; w: number; d: number; h: number; rh: number; floors: number;
   wall: string; roof: string; trim: string; door: string; shutter: string; lit: number[]; chimney: boolean; north: boolean};
-const WALLS = ['#f1e9db', '#bccfdd', '#efc4b2', '#c8dabf', '#f3dea2', '#d6cae0', '#f7f3ea', '#dfc09c', '#b3c8d4', '#f4d3c4', '#d3dfba', '#ecdcc0'];
-const ROOFS = ['#7f8ea3', '#bf7a68', '#6f8f7c', '#9a7f9a', '#62728a', '#b08a66'];
-const DOORS = ['#4a6e96', '#c0614f', '#4a806c', '#e2b85a', '#7a6090', '#966a4a'];
-const SHUT = ['#5b7f9c', '#7f9c6e', '#b97a6a', '#6a6a7c', '#d2aa62', '#7590aa'];
+// paper-model colours: mostly cream and white card, soft pastel papers, muted coloured card for the roofs (no saturated plastic tones)
+const WALLS = ['#f4efe4', '#ebe2d0', '#f7f3ea', '#e4d8c2', '#dce4e6', '#f0ddd0', '#e0e8d4', '#f2e6c6', '#e4dce8', '#f5ece0', '#d9e2e6', '#eedfcc'];
+const ROOFS = ['#8794a6', '#b78a7a', '#8a9e8c', '#a092a0', '#7b889c', '#b39b7e', '#c2ae96', '#96a3ac'];
+const DOORS = ['#6f88a6', '#b97a6a', '#6f9484', '#d8b670', '#8f80a2', '#a4846a'];
+const SHUT = ['#7f98ae', '#93aa86', '#c0948a', '#8a8a9a', '#d6b880', '#8ea2b8'];
 export const ROWS: {zf: number; dir: 1 | -1}[] = [   // front edge z and which way the front faces (+1 = +z)
   {zf: STREETS.main + STREETS.walk + 1.8, dir: -1}, {zf: -(STREETS.main + STREETS.walk + 1.8), dir: 1},
   {zf: STREETS.back[1] - STREETS.backW / 2 - STREETS.walk - 1.6, dir: 1}, {zf: -(STREETS.back[1] - STREETS.backW / 2 - STREETS.walk - 1.6), dir: -1},
@@ -133,7 +138,7 @@ export function buildHouse(H: HouseSpec): HouseObj {
     const base = new THREE.Group(), hinge = new THREE.Group(); base.position.set(0, H.h, 0); base.add(hinge); w.hinge.add(base);
     const parts: Part[] = [{g: sagCardGeo(rw, rl, TH, 12, 9, H.roof, edge, -ov), M: new THREE.Matrix4().makeTranslation(0, 0, TH / 2)}];
     for (let k = 1; k < 7; k++) parts.push(boxG(rw, 0.035, 0.05, H.roof, 0, -ov + (rl + ov) * k / 7, TH + 0.02));   // scored shingle rows (paper strips)
-    if (nm === 'roofB') { parts.push(boxG(rw, 0.05, 0.36, H.roof, 0, rl - 0.03, TH / 2 + 0.02, -0.5)); if (H.chimney) parts.push(boxG(0.9, 2.2, 0.9, '#b86a52', H.w * 0.22, rl * 0.72, 0.6, a));
+    if (nm === 'roofB') { parts.push(boxG(rw, 0.05, 0.36, H.roof, 0, rl - 0.03, TH / 2 + 0.02, -0.5)); if (H.chimney) parts.push(boxG(0.9, 2.2, 0.9, '#c49a88', H.w * 0.22, rl * 0.72, 0.6, a));
       if (H.chimney) parts.push(boxG(1.1, 0.16, 1.1, H.trim, H.w * 0.22, rl * 0.72 + Math.cos(a) * 1.1, 0.6 + Math.sin(a) * 1.1, a)); }
     const mesh = new THREE.Mesh(mergeParts(parts), rmats); mesh.castShadow = mesh.receiveShadow = true; mesh.name = nm; hinge.add(mesh);
     leaves.push({base, hinge, kind: 'roof', a, mesh}); }
@@ -162,31 +167,40 @@ export function treeSpecs(): TreeSpec[] {
   return (_trees = o);
 }
 let _treeG: THREE.BufferGeometry[] | null = null;
-/** 2 tree kinds x 3 greens: a pleated cone stack (fir) and a pleated ball (folded fan crown) on a folded trunk. Flat-shaded folds. */
+/** paper-model trees: two card cut-outs slotted together in a cross (the classic paper diorama tree). Every cut edge shows the lighter
+ *  core of the card. 2 kinds x 3 greens: kind 0 = round scalloped crown, kind 1 = tiered fir. */
 function treeGeos() {
-  if (_treeG) return _treeG; const out: THREE.BufferGeometry[] = [], GREENS = [['#5f8f5a', '#6e9e62', '#7fae6c'], ['#4f7f62', '#5f8f6e', '#73a07a'], ['#7a9a52', '#8aaa5e', '#9aba6a']];
-  const pleat = (r0: number, r1: number, y0: number, y1: number, n: number, col: string, inner = 0.78): Part => {   // pleated frustum: 2n facets, alternating radius
-    const pos: number[] = [], c = new THREE.Color(col), cols: number[] = [];
-    for (let i = 0; i < 2 * n; i++) { const a0 = (i / (2 * n)) * PI * 2, a1 = ((i + 1) / (2 * n)) * PI * 2, k0 = i % 2 ? inner : 1, k1 = (i + 1) % 2 ? inner : 1;
-      const A = [Math.cos(a0) * r0 * k0, y0, Math.sin(a0) * r0 * k0], B = [Math.cos(a1) * r0 * k1, y0, Math.sin(a1) * r0 * k1], C = [Math.cos(a1) * r1 * k1, y1, Math.sin(a1) * r1 * k1], D = [Math.cos(a0) * r1 * k0, y1, Math.sin(a0) * r1 * k0];
-      const sh = i % 2 ? 0.86 : 1.0; for (const v of [A, C, B, A, D, C]) { pos.push(...v); cols.push(c.r * sh, c.g * sh, c.b * sh); } }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
-    const uv: number[] = []; for (let i = 0; i < pos.length / 3; i++) uv.push(pos[i * 3] / FIB * 2 + pos[i * 3 + 2] / FIB, pos[i * 3 + 1] / FIB * 2); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.computeVertexNormals();
-    return {g, m: 0}; };
-  for (const gr of GREENS) {
-    // fir: trunk + 3 tiers
-    out.push(mergeParts([pleat(0.22, 0.16, 0, 1.4, 3, '#8a6a4a', 0.85), pleat(2.0, 0.02, 1.0, 3.4, 8, gr[0]), pleat(1.6, 0.02, 2.3, 4.4, 8, gr[1]), pleat(1.1, 0.02, 3.4, 5.4, 8, gr[2])], 1));
-    // round: trunk + a pleated ball (two frusta)
-    out.push(mergeParts([pleat(0.2, 0.15, 0, 2.0, 3, '#8a6a4a', 0.85), pleat(1.2, 2.2, 1.6, 3.2, 9, gr[0], 0.8), pleat(2.2, 0.15, 3.2, 5.0, 9, gr[1], 0.8)], 1));
-  }
+  if (_treeG) return _treeG; const out: THREE.BufferGeometry[] = [], GREENS = ['#7fa66e', '#6c9a72', '#93ad6a'], TR = '#b0916c', EDGE = new THREE.Color('#f4f0e2'), TH2 = 0.07;
+  const cut = (sh: THREE.Shape, col: string, ry: number, sd = 1): Part => {   // extrude a cut-out, centre it on its thickness, colour face + edge
+    const g = new THREE.ExtrudeGeometry(sh, {depth: TH2, bevelEnabled: false, curveSegments: 10, steps: 1}); g.translate(0, 0, -TH2 / 2);
+    const P = g.getAttribute('position'), cs = new Float32Array(P.count * 3), c = new THREE.Color(col).multiplyScalar(sd), e = new THREE.Color(col).lerp(EDGE, 0.6);
+    for (const gr of g.groups) for (let i = gr.start; i < gr.start + gr.count; i++) { const q = gr.materialIndex === 1 ? e : c; cs[i * 3] = q.r; cs[i * 3 + 1] = q.g; cs[i * 3 + 2] = q.b; }
+    g.setAttribute('color', new THREE.BufferAttribute(cs, 3)); g.clearGroups();
+    const uv = g.getAttribute('uv'); for (let i = 0; i < uv.count; i++) uv.setXY(i, (P.getX(i) + P.getZ(i)) / FIB, P.getY(i) / FIB);
+    return {g, m: 0, M: new THREE.Matrix4().makeRotationY(ry)}; };
+  const trunk = () => { const sh = new THREE.Shape(); sh.moveTo(-0.2, 0); sh.lineTo(0.2, 0); sh.lineTo(0.13, 2.1); sh.lineTo(-0.13, 2.1); sh.lineTo(-0.2, 0); return sh; };
+  const round = (seed: number) => { const r = R(seed), sh = new THREE.Shape(), n = 11, cy = 3.25, rx = 1.75, ry = 1.65;   // a scalloped cloud of a crown
+    for (let i = 0; i <= n; i++) { const a0 = -PI / 2 + (i / n) * PI * 2, a1 = -PI / 2 + ((i + 1) / n) * PI * 2, k = 0.92 + r() * 0.1;
+      const p0 = [Math.cos(a0) * rx * k, cy + Math.sin(a0) * ry * k], am = (a0 + a1) / 2, bulge = 1.16 + r() * 0.06, pm = [Math.cos(am) * rx * bulge, cy + Math.sin(am) * ry * bulge];
+      if (i === 0) sh.moveTo(p0[0], p0[1]); if (i < n) { const a2 = a1, p1 = [Math.cos(a2) * rx * (0.92 + r() * 0.1), cy + Math.sin(a2) * ry * (0.92 + r() * 0.1)]; sh.quadraticCurveTo(pm[0], pm[1], p1[0], p1[1]); } }
+    return sh; };
+  const fir = (seed: number) => { const r = R(seed), sh = new THREE.Shape(), tiers = 4, y0 = 1.1, y1 = 5.9, w0 = 2.0;   // stacked zig-zag tiers
+    const L: [number, number][] = [], Rt: [number, number][] = [];
+    for (let k = 0; k < tiers; k++) { const t = k / tiers, yb = y0 + (y1 - y0) * t * 0.92, w = w0 * (1 - t * 0.68) * (0.95 + r() * 0.08), yt = y0 + (y1 - y0) * (k + 1) / tiers * 0.92;
+      L.push([-w, yb], [-w * 0.42, yt - (k + 1 < tiers ? 0.15 : 0)]); Rt.push([w, yb], [w * 0.42, yt - (k + 1 < tiers ? 0.15 : 0)]); }
+    sh.moveTo(0, y1); for (let i = L.length - 1; i >= 0; i--) sh.lineTo(L[i][0], L[i][1]); sh.lineTo(-0.15, y0 - 0.02); sh.lineTo(0.15, y0 - 0.02);
+    for (const p of Rt) sh.lineTo(p[0], p[1]); sh.lineTo(0, y1); return sh; };
+  GREENS.forEach((gc, gi) => {
+    out.push(mergeParts([cut(trunk(), TR, 0), cut(trunk(), TR, PI / 2, 0.9), cut(round(gi * 7 + 1), gc, 0), cut(round(gi * 7 + 1), gc, PI / 2, 0.88)], 1));
+    out.push(mergeParts([cut(trunk(), TR, 0), cut(trunk(), TR, PI / 2, 0.9), cut(fir(gi * 5 + 2), gc, 0), cut(fir(gi * 5 + 2), gc, PI / 2, 0.88)], 1)); });
   return (_treeG = out);
 }
 /** a tree; fall 0..1 = it tips over away from `from` and flattens to a paper silhouette on the ground */
 export const Tree: React.FC<{T: TreeSpec; fall?: number; from?: [number, number]; wet?: number}> = ({T, fall = 0, from = [TOWER.x, TOWER.z]}) => {
-  const geo = treeGeos()[(T.seed % 3) * 2 + T.kind], mat = useMemo(() => paperMat('tree', {vc: true, color: '#ffffff', rough: 0.9}), []);
+  const geo = treeGeos()[(T.seed % 3) * 2 + T.kind], mat = useMemo(() => paperMat('tree', {vc: true, color: '#ffffff', rough: 0.9, side: THREE.DoubleSide, crease: true, tr: 0.3}), []);
   const dx = T.x - from[0], dz = T.z - from[1], L = Math.hypot(dx, dz) || 1, ax = new THREE.Vector3(dz / L, 0, -dx / L), f = sm(fall);
   const q = new THREE.Quaternion().setFromAxisAngle(ax, f * PI / 2 * 0.98);
-  return <group position={[T.x, 0.06 + f * 0.1, T.z]} quaternion={q}><group scale={[T.s * (1 - 0.0 * f), T.s, T.s]}>
+  return <group position={[T.x, 0.06 + f * 0.1, T.z]} quaternion={q}><group scale={[T.s * (1 - 0.0 * f), T.s, T.s]} rotation={[0, (T.seed * 0.73) % PI, 0]}>
     <mesh geometry={geo} material={mat} castShadow receiveShadow scale={[1, 1, 1]} /></group></group>;
 };
 
@@ -273,21 +287,26 @@ function seaNormal() {
     id.data[o] = (nx * 0.5 + 0.5) * 255; id.data[o + 1] = (ny * 0.5 + 0.5) * 255; id.data[o + 2] = (nz * 0.5 + 0.5) * 255; id.data[o + 3] = 255; }
   g.putImageData(id, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(60, 30); return (_seaN = t);
 }
-/** folded paper hills: accordion ridges (flat-shaded folds) in layers that fade with distance */
+/** cut-paper hills: one smooth rolling silhouette cut from a sheet of card (thickness = depth), its cut edge lighter.
+ *  Layers stand one behind another like a paper diorama; farther layers are paler and bluer. */
 function hillGeo(seed: number, z: number, x0: number, x1: number, hMax: number, col: string, depth: number): THREE.BufferGeometry {
-  const r = R(seed), pos: number[] = [], cols: number[] = [], c = new THREE.Color(col), step = 22;
-  const hs: number[] = []; { const W = Array.from({length: 4}, () => ({f: 0.004 + r() * 0.012, p: r() * 7, a: 0.3 + r() * 0.7})); for (let x = x0; x <= x1 + step; x += step) { let h = 0; for (const w of W) h += w.a * (0.5 + 0.5 * Math.sin(x * w.f + w.p)); hs.push(0.15 + 0.85 * h / W.reduce((a, w) => a + w.a, 0)); } }
-  for (let i = 0; i + 1 < hs.length; i++) { const xa = x0 + i * step, xb = xa + step, ha = hs[i] * hMax, hb = hs[i + 1] * hMax;
-    const za = z + (i % 2 ? depth : -depth), zb = z + ((i + 1) % 2 ? depth : -depth), sh = i % 2 ? 0.94 : 1.0;
-    for (const v of [[xa, 0, z], [xb, 0, z], [xb, hb, zb], [xa, 0, z], [xb, hb, zb], [xa, ha, za]]) { pos.push(...v); cols.push(c.r * sh, c.g * sh, c.b * sh); } }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
-  const uv: number[] = []; for (let i = 0; i < pos.length / 3; i++) uv.push(pos[i * 3] / 6, pos[i * 3 + 1] / 6); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.computeVertexNormals(); return g;
+  const r = R(seed), W = Array.from({length: 5}, (_, k) => ({f: (0.0025 + r() * 0.006) * (1 + k * 0.6), p: r() * 7, a: (0.4 + r() * 0.6) / (1 + k * 0.8)})), A = W.reduce((a, w) => a + w.a, 0);
+  const sh = new THREE.Shape(), n = 160; sh.moveTo(x0, -2);
+  for (let i = 0; i <= n; i++) { const x = x0 + (x1 - x0) * i / n; let h = 0; for (const w of W) h += w.a * (0.5 + 0.5 * Math.sin(x * w.f + w.p)); sh.lineTo(x, (0.12 + 0.88 * h / A) * hMax); }
+  sh.lineTo(x1, -2); sh.lineTo(x0, -2);
+  const g = new THREE.ExtrudeGeometry(sh, {depth: depth, bevelEnabled: false, curveSegments: 1, steps: 1}); g.translate(0, 0, z - depth / 2);
+  const P = g.getAttribute('position'), cols = new Float32Array(P.count * 3), c = new THREE.Color(col), e = c.clone().lerp(new THREE.Color('#f6f1e6'), 0.55);
+  for (const gr of g.groups) for (let i = gr.start; i < gr.start + gr.count; i++) { const q = gr.materialIndex === 1 ? e : c; cols[i * 3] = q.r; cols[i * 3 + 1] = q.g; cols[i * 3 + 2] = q.b; }
+  g.setAttribute('color', new THREE.BufferAttribute(cols, 3)); g.clearGroups();
+  const uv = g.getAttribute('uv'); for (let i = 0; i < uv.count; i++) uv.setXY(i, P.getX(i) / 9 + P.getZ(i) / 9, P.getY(i) / 9); return g;
 }
 export const Land: React.FC<{t: number}> = ({t}) => {
   const L = useMemo(() => {
-    const meadow = paperMat('meadow', {color: '#93ae7c', world: true}), sand = paperMat('sand', {color: '#e6d3a6', world: true}), hm = paperMat('hill', {vc: true, color: '#ffffff', side: THREE.DoubleSide});
-    const hills = [hillGeo(3, 240, -900, 900, 26, '#98b285', 3), hillGeo(7, 380, -1200, 1200, 48, '#86a687', 4), hillGeo(11, 560, -1500, 1500, 80, '#8fa3a6', 5), hillGeo(13, 820, -2000, 2000, 120, '#9aa8b8', 6)];
-    const side = [hillGeo(21, 0, -500, 500, 30, '#93ae82', 3).rotateY(PI / 2).translate(-300, 0, 0), hillGeo(23, 0, -500, 500, 34, '#8ea883', 3).rotateY(-PI / 2).translate(320, 0, 0)];
+    const meadow = paperMat('meadow', {color: '#93ae7c', world: true}), sand = paperMat('sand', {color: '#e6d3a6', world: true}), hm = paperMat('hill', {vc: true, color: '#ffffff', side: THREE.DoubleSide, crease: true, tr: 0.25});
+    // five cut-paper layers behind the town (north), paler with distance; two low layers at the sides
+    const hills = [hillGeo(3, 230, -900, 900, 22, '#9cb98a', 2.5), hillGeo(5, 320, -1100, 1100, 38, '#8fae88', 3), hillGeo(7, 440, -1300, 1300, 60, '#94ad99', 4),
+      hillGeo(11, 600, -1600, 1600, 92, '#a2b4b0', 5), hillGeo(13, 820, -2100, 2100, 135, '#b3bfc6', 6)];
+    const side = [hillGeo(21, 0, -500, 500, 26, '#98b488', 2.5).rotateY(PI / 2).translate(-300, 0, 0), hillGeo(23, 0, -500, 500, 30, '#93b089', 2.5).rotateY(-PI / 2).translate(320, 0, 0)];
     const sea = new THREE.MeshStandardMaterial({color: '#28485a', roughness: 0.12, metalness: 0.0, normalMap: seaNormal(), normalScale: new THREE.Vector2(0.6, 0.6)});
     return {meadow, sand, hm, hills: [...hills, ...side], sea}; }, []);
   (L.sea.normalMap as THREE.Texture).offset.set(t * 0.004, t * 0.011);
@@ -297,7 +316,7 @@ export const Land: React.FC<{t: number}> = ({t}) => {
     <mesh rotation={[-PI / 2, 0, 0]} position={[760, -0.02, -150]} material={L.meadow} receiveShadow><planeGeometry args={[1280, 300]} /></mesh>
     <mesh rotation={[-PI / 2, 0, 0]} position={[0, -0.03, (SHEET.z0 + BEACH.sea) / 2 + 2]} material={L.sand} receiveShadow><planeGeometry args={[240, SHEET.z0 - BEACH.sea + 8]} /></mesh>
     <mesh rotation={[-PI / 2, 0, 0]} position={[0, -0.35, BEACH.sea - 1200]} material={L.sea}><planeGeometry args={[4000, 2400]} /></mesh>
-    {L.hills.map((g, i) => <mesh key={i} geometry={g} material={L.hm} receiveShadow />)}</>;
+    {L.hills.map((g, i) => <mesh key={i} geometry={g} material={L.hm} receiveShadow castShadow={i < 2} />)}</>;
 };
 
 // ------------------------------------------------------------------ the clock tower (on the sheet's corner) + the dog-ear tab

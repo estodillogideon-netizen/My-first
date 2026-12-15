@@ -40,10 +40,12 @@ const vec = (k: Key) => [...k.p, ...k.l, k.fov, k.roll];
 /** tangents: Catmull-Rom (one-sided at the ends: the drone is already moving when the shot cuts in) */
 const tan = (K: Key[], i: number) => { const a = K[Math.max(0, i - 1)], b = K[Math.min(K.length - 1, i + 1)], va = vec(a), vb = vec(b);
   return va.map((x, j) => (vb[j] - x) / Math.max(1e-3, b.t - a.t)); };
+/** miniature lens: a shallow focus on the look point (cInf px at 1080 x LOOK_DOF scale) so the paper town reads as a real paper model */
+const PT_DOF = 22;
 export const CAMPATH = (t: number) => {
   let fi = 0; while (fi + 1 < FLIGHTS.length && FLIGHTS[fi + 1][0].t <= t) fi++;
   const K = FLIGHTS[fi]; t = Math.min(Math.max(t, K[0].t), K[K.length - 1].t);
   let i = 0; while (i + 1 < K.length - 1 && K[i + 1].t <= t) i++;
   const A = K[i], B = K[i + 1], h = B.t - A.t, v = herm(vec(A), vec(B), tan(K, i), tan(K, i + 1), (t - A.t) / h, h);
-  return {p: [v[0], v[1], v[2]] as V3, l: [v[3], v[4], v[5]] as V3, fov: v[6], roll: v[7]};
+  return {p: [v[0], v[1], v[2]] as V3, l: [v[3], v[4], v[5]] as V3, fov: v[6], roll: v[7], dof: PT_DOF};
 };
