@@ -1,4 +1,4 @@
-# The Rectangle — script v2 (about 2:10, the twist is only in the last 10 s, narrated by Leo, 12)
+# The Rectangle — script v3 (about 2:30, the twist is only in the last 10 s, narrated by Leo, 12)
 
 [a small town at night; a huge glowing rectangle in the sky; behind it, a giant blurry face lit blue]
 In this town, sometimes a glowing rectangle appears in the sky.
@@ -7,9 +7,14 @@ And every time it shows up… someone disappears.
 It comes whenever it wants. Breakfast. Midnight. Once, during a wedding.
 So we're ready.
 Everybody carries an umbrella. Even indoors.
+The weatherman now says: zero percent rain, forty percent rectangle.
+Our school does rectangle drills. Everyone lies on the floor and pretends to be a carpet.
 Mrs. Hall hasn't opened her curtains in four years.
+Mr. Henderson from the HOA filed a complaint against the sky.
 The mayor built a giant tarp over the whole town.
 The rectangle came anyway. The mayor didn't.
+Kevin tried to fight it. With a baseball bat.
+Kevin's gone. The bat's still up there.
 
 And it does weird stuff.
 Sometimes a giant thumb slides across it.
@@ -26,6 +31,8 @@ Last year it said Population: 2,000.
 Today it says 1,312.
 Grandma always says, "It only comes when someone is watching."
 I thought she meant it was watching us.
+Grandpa says back in his day, the rectangle was way bigger.
+And it lived in the living room.
 
 Then one night, at dinner, the whole room turned blue.
 Dad looked up.
