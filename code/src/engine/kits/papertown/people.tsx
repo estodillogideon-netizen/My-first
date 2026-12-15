@@ -40,11 +40,14 @@ function paperPatch(s: any, edges = true) {
     .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvONp = normal; vPWp = (modelMatrix * vec4(transformed, 1.0)).xyz;');
   s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vONp; varying vec3 vPWp; uniform sampler2D uFibP; uniform sampler2D uCrP;')
     .replace('#include <color_fragment>', `#include <color_fragment>
+      #ifdef USE_MAP
+      { vec3 hi = texture2D(map, vMapUv).rgb, lo = textureLod(map, vMapUv, 4.0).rgb; diffuseColor.rgb *= mix(vec3(1.0), (lo + 0.03) / (hi + 0.03), 0.4); }   // fabric weave -> printed paper
+      #endif
       { float lum = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(lum), 0.12) * 0.94 + 0.05;   // paper, not plastic
         vec3 q = vPWp * 1.6; vec3 fb = texture2D(uFibP, q.xz + q.y * 0.37).rgb * texture2D(uFibP, q.zy * 0.93 + 0.3).rgb; diffuseColor.rgb *= 0.55 + 0.47 * fb;   // fibre
         float cr = texture2D(uCrP, (vPWp.xy + vPWp.zy) * 0.6).r; diffuseColor.rgb *= 0.86 + 0.28 * cr;   // soft creases
         vec3 a = abs(normalize(vONp)); float mx = max(a.x, max(a.y, a.z)), mn = min(a.x, min(a.y, a.z)), md = a.x + a.y + a.z - mx - mn;
-        float edge = smoothstep(0.18, 0.42, md); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.97, 0.95, 0.9), edge * ${edges ? '0.6' : '0.0'}); }`)
+        float edge = smoothstep(0.18, 0.42, md); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.97, 0.95, 0.9), edge * ${edges ? '0.45' : '0.0'}); }`)
     .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = max(roughnessFactor, 0.93);');
 }
 const PAPERED = new Map<string, THREE.Material>();

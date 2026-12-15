@@ -6,7 +6,7 @@
 // Around the sheet: paper meadows, folded hills, a sand beach and the real sea (the one thing in town that is not paper).
 import React, {useMemo} from 'react';
 import * as THREE from 'three';
-import {SHEET, SHEET_W, SHEET_D, PLAZA, STREETS, PU, R, rnd, FIB, paperMat, letterMat, letterTex, townTex, fibre, cardGeo, sagCardGeo, letterUV, type V3} from './paper';
+import {SHEET, SHEET_W, SHEET_D, PLAZA, STREETS, PU, R, rnd, FIB, paperMat, letterMat, letterTex, townTex, fibre, cardGeo, sagCardGeo, letterUV, fluteTex, FLUTE, type V3} from './paper';
 import {cv} from '../suburb/matlib';
 
 const PI = Math.PI;
@@ -37,7 +37,7 @@ const CORE = new THREE.Color('#f7f3ea');
 export function boxG(w: number, h: number, d: number, col: string, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0): Part {
   const g = new THREE.BoxGeometry(w, h, d), c = new THREE.Color(col), n = g.getAttribute('position').count, a = new Float32Array(n * 3);
   // thin card (one side under 0.2 m): the faces across its thickness are CUT EDGES and show the paler core of the card
-  const dims = [w, h, d], thin = Math.min(...dims) < 0.2 ? dims.indexOf(Math.min(...dims)) : -1, e = c.clone().lerp(CORE, 0.55), N = g.getAttribute('normal');
+  const dims = [w, h, d], sd = [...dims].sort((p, q) => p - q), thin = sd[0] < 0.2 && sd[0] <= 0.6 * sd[1] ? dims.indexOf(sd[0]) : -1, e = c.clone().lerp(CORE, 0.55), N = g.getAttribute('normal');
   for (let i = 0; i < n; i++) { const nv = [Math.abs(N.getX(i)), Math.abs(N.getY(i)), Math.abs(N.getZ(i))], ax = nv.indexOf(Math.max(...nv)), q = thin >= 0 && ax !== thin ? e : c, top = N.getY(i) > 0.5 ? 1.04 : 1;
     a[i * 3] = q.r * top; a[i * 3 + 1] = q.g * top; a[i * 3 + 2] = q.b * top; }
   g.setAttribute('color', new THREE.BufferAttribute(a, 3)); const uv = g.getAttribute('uv'); for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * Math.max(w, d) / FIB, uv.getY(i) * h / FIB);
@@ -53,13 +53,16 @@ export const PANE = {dark: null as THREE.MeshStandardMaterial | null, lit: null 
 /** house materials: [paper (vertex colours), letter, pane, lit pane] */
 export function houseMats() {
   if (_hm) return _hm;
-  PANE.dark = new THREE.MeshStandardMaterial({color: '#d8d0bc', roughness: 0.6, metalness: 0, emissive: '#ffcf8a', emissiveIntensity: 0, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2});
-  PANE.lit = new THREE.MeshStandardMaterial({color: '#f2e2b8', roughness: 0.6, metalness: 0, emissive: '#ffbe6a', emissiveIntensity: 0.1, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2});
-  return (_hm = [paperMat('house', {vc: true, color: '#ffffff', glow: true, bump: 0.6, crease: true}), letterMat(), PANE.dark, PANE.lit]);
+  // windows are VELLUM (tracing paper): matte, fibrous, a little light coming through them even by day
+  const vel = (c: string, e: string) => { const m = new THREE.MeshStandardMaterial({color: c, map: fibre().map, roughness: 0.94, metalness: 0, emissive: e, emissiveIntensity: 0.05,
+    polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2}); return m; };
+  PANE.dark = vel('#d9d2c2', '#ffd9a0'); PANE.lit = vel('#f3e4bc', '#ffbe6a');
+  return (_hm = [paperMat('house', {vc: true, color: '#ffffff', glow: true, bump: 0.6, crease: true, rib: true}), letterMat(), PANE.dark, PANE.lit,
+    paperMat('flute', {vc: true, color: '#ffffff', map: fluteTex(), bump: 0.25})]);
 }
 export function roofMats() { return (_rm ??= [paperMat('roof', {vc: true, color: '#ffffff', sag: true, bump: 0.6, crease: true}), letterMat(true), houseMats()[2], houseMats()[3]]); }
 /** the lit windows glow at night (n 0..1) */
-export function setNight(n: number) { houseMats(); PANE.lit!.emissiveIntensity = 0.15 + 1.9 * n; PANE.dark!.emissiveIntensity = 0; PU.night.value = n; if (LANTERN) LANTERN.emissiveIntensity = 0.2 + 2.6 * n; }
+export function setNight(n: number) { houseMats(); PANE.lit!.emissiveIntensity = 0.15 + 1.9 * n; PANE.dark!.emissiveIntensity = 0.05 * (1 - n); PU.night.value = n; if (LANTERN) LANTERN.emissiveIntensity = 0.2 + 2.6 * n; }
 
 // ------------------------------------------------------------------ house layout
 export type HouseSpec = {id: string; idx: number; x: number; z: number; ry: number; w: number; d: number; h: number; rh: number; floors: number;
@@ -98,16 +101,20 @@ export const houseW = (H: HouseSpec, lx: number, y: number, lz: number): V3 => {
 // ------------------------------------------------------------------ one house (imperative: rebuilt once, posed per frame)
 type Leaf = {base: THREE.Group; hinge: THREE.Group; kind: 'wall' | 'roof'; a: number; mesh: THREE.Mesh};
 export type HouseObj = {root: THREE.Group; leaves: Leaf[]; spec: HouseSpec; set: (u: number) => void};
-const TH = 0.045;
+const TH = 0.045, TW = FLUTE.th;   // roof card / wall board (corrugated)
+/** the window holes of the wall being built: every window is CUT through the corrugated board (its reveal shows the flutes) */
+let HOLES: [number, number][][] | null = null;
 function windowParts(parts: Part[], cx: number, cy: number, ww: number, wh: number, trim: string, shut: string, lit: boolean, shutters: boolean) {
-  const fd = 0.035, z = fd / 2, f = 0.085;
+  const fd = 0.035, z = fd / 2, f = 0.085, zp = -TW + 0.004;   // zp: the vellum is glued behind the hole, on the inside of the board
+  if (HOLES) HOLES.push([[cx - ww / 2, cy - wh / 2], [cx + ww / 2, cy - wh / 2], [cx + ww / 2, cy + wh / 2], [cx - ww / 2, cy + wh / 2]]);
   parts.push(boxG(ww + 2 * f, f, fd, trim, cx, cy + wh / 2 + f / 2, z), boxG(ww + 2 * f, f, fd, trim, cx, cy - wh / 2 - f / 2, z));
   parts.push(boxG(f, wh, fd, trim, cx - ww / 2 - f / 2, cy, z), boxG(f, wh, fd, trim, cx + ww / 2 + f / 2, cy, z));
-  parts.push(boxG(0.045, wh, 0.03, trim, cx, cy, 0.03), boxG(ww, 0.045, 0.03, trim, cx, cy + wh * 0.08, 0.03));                 // muntins
+  parts.push(boxG(0.045, wh - 0.004, 0.03, trim, cx, cy, zp + 0.017), boxG(ww - 0.004, 0.045, 0.03, trim, cx, cy + wh * 0.08, zp + 0.017));   // muntins (paper strips on the vellum)
   parts.push(boxG(ww + 0.34, 0.035, 0.16, trim, cx, cy - wh / 2 - f - 0.02, 0.08));                                                // sill
   if (shutters) for (const s of [-1, 1]) { parts.push(boxG(ww * 0.42, wh + 0.1, 0.03, shut, cx + s * (ww / 2 + f + ww * 0.23), cy, 0.025));
     for (let k = -2; k <= 2; k++) parts.push(boxG(ww * 0.36, 0.03, 0.02, shut, cx + s * (ww / 2 + f + ww * 0.23), cy + k * wh * 0.18, 0.05, -0.35)); }   // louvres
-  parts.push(paneG(ww, wh, cx, cy, 0.012, lit));
+  parts.push(paneG(ww, wh, cx, cy, zp, lit));
+  { const g = new THREE.PlaneGeometry(ww, wh); g.rotateY(PI); g.clearGroups(); parts.push({g, m: 1, M: new THREE.Matrix4().makeTranslation(cx, cy, -TW)}); }   // the letter goes on behind it
 }
 export function buildHouse(H: HouseSpec): HouseObj {
   const root = new THREE.Group(); root.position.set(H.x, 0, H.z); root.rotation.y = H.ry;
@@ -116,8 +123,9 @@ export function buildHouse(H: HouseSpec): HouseObj {
   const wallLeaf = (name: string, W: number, at: V3, yaw: number, k: number, gable: boolean, deco: (p: Part[]) => void) => {
     const base = new THREE.Group(), hinge = new THREE.Group(), y0 = hb(k); base.position.set(at[0], y0, at[2]); base.rotation.y = yaw; base.add(hinge); root.add(base);
     const pts: [number, number][] = gable ? [[-W / 2, -y0], [W / 2, -y0], [W / 2, H.h], [0, H.h + H.rh * (W / 2 + 0.05) / (W / 2)], [-W / 2, H.h]] : [[-W / 2, -y0], [W / 2, -y0], [W / 2, H.h], [-W / 2, H.h]];
-    const parts: Part[] = [{g: cardGeo(pts, TH, H.wall, edge), M: new THREE.Matrix4().makeTranslation(0, 0, -TH / 2)}]; deco(parts);
-    const mesh = new THREE.Mesh(mergeParts(parts), mats); mesh.castShadow = mesh.receiveShadow = true; mesh.name = name; hinge.add(mesh);
+    const parts: Part[] = [], holes: [number, number][][] = []; HOLES = holes; deco(parts); HOLES = null;
+    parts.unshift({g: cardGeo(pts, TW, H.wall, edge, 4, holes), M: new THREE.Matrix4().makeTranslation(0, 0, -TW / 2)});
+    const mesh = new THREE.Mesh(mergeParts(parts, 5), mats); mesh.castShadow = mesh.receiveShadow = true; mesh.name = name; hinge.add(mesh);
     const L: Leaf = {base, hinge, kind: 'wall', a: 0, mesh}; leaves.push(L); return L; };
   // front: door + windows; floors 1..2
   const nCol = Math.max(2, Math.floor((H.w - 1.2) / 2.7)), colX = (i: number) => -H.w / 2 + (H.w / nCol) * (i + 0.5), fy = (f: number) => 1.55 + f * 2.75;
@@ -131,14 +139,16 @@ export function buildHouse(H: HouseSpec): HouseObj {
     p.push(boxG(H.w + 0.02, 0.22, 0.06, '#d9cdb8', 0, 0.11 - hb(0), 0.03));   // plinth strip
   });
   const back = wallLeaf('back', H.w, [0, 0, -H.d / 2], PI, 1, false, (p) => { for (let f = 0; f < H.floors; f++) for (let i = 0; i < nCol; i++) if ((i + f) % 2 === 0) windowParts(p, colX(i), fy(f), 1.0, 1.25, H.trim, H.shutter, !!H.lit[12 + f * 6 + i], false); });
-  wallLeaf('left', H.d - 2 * TH, [-H.w / 2 + 0.004, 0, 0], -PI / 2, 1, true, (p) => { for (let f = 0; f < H.floors; f++) windowParts(p, 0, fy(f), 0.95, 1.2, H.trim, H.shutter, !!H.lit[20 + f], false); p.push(boxG(0.7, 0.7, 0.06, H.trim, 0, H.h + H.rh * 0.45, 0.03, 0, 0, PI / 4)); });
-  wallLeaf('right', H.d - 2 * TH, [H.w / 2 - 0.004, 0, 0], PI / 2, 2, true, (p) => { for (let f = 0; f < H.floors; f++) if (f === H.floors - 1) windowParts(p, 0, fy(f), 0.95, 1.2, H.trim, H.shutter, !!H.lit[22 + f], false); });
+  wallLeaf('left', H.d - 2 * TW, [-H.w / 2 + 0.004, 0, 0], -PI / 2, 1, true, (p) => { for (let f = 0; f < H.floors; f++) windowParts(p, 0, fy(f), 0.95, 1.2, H.trim, H.shutter, !!H.lit[20 + f], false); p.push(boxG(0.7, 0.7, 0.06, H.trim, 0, H.h + H.rh * 0.45, 0.03, 0, 0, PI / 4)); });
+  wallLeaf('right', H.d - 2 * TW, [H.w / 2 - 0.004, 0, 0], PI / 2, 2, true, (p) => { for (let f = 0; f < H.floors; f++) if (f === H.floors - 1) windowParts(p, 0, fy(f), 0.95, 1.2, H.trim, H.shutter, !!H.lit[22 + f], false); });
   // roofs: on the front and back walls' top edges
   const ov = 0.45, rl = Math.hypot(H.rh, H.d / 2) + 0.08, rw = H.w + 2 * ov, a = Math.atan2(H.d / 2, H.rh);
   for (const [w, nm] of [[front, 'roofF'], [back, 'roofB']] as [Leaf, string][]) {
     const base = new THREE.Group(), hinge = new THREE.Group(); base.position.set(0, H.h, 0); base.add(hinge); w.hinge.add(base);
     const parts: Part[] = [{g: sagCardGeo(rw, rl, TH, 12, 9, H.roof, edge, -ov), M: new THREE.Matrix4().makeTranslation(0, 0, TH / 2)}];
-    for (let k = 1; k < 7; k++) parts.push(boxG(rw, 0.035, 0.05, H.roof, 0, -ov + (rl + ov) * k / 7, TH + 0.02));   // scored shingle rows (paper strips)
+    { const nR = 8, ph = (rl + ov) / nR, rc = new THREE.Color(H.roof);   // overlapping rows of folded paper tabs, lower edge lifted
+      for (let k = 0; k < nR; k++) { const tint = '#' + rc.clone().multiplyScalar(0.95 + 0.1 * rnd(H.idx * 13 + k + (nm === 'roofB' ? 50 : 0))).getHexString(), y0 = -ov + ph * k, tl = -0.07;
+        parts.push(boxG(rw - 0.02, ph * 0.98, 0.012, tint, 0, y0 + ph * 0.49, TH + 0.008 + ph * 0.49 * Math.sin(-tl), tl)); } }
     if (nm === 'roofB') { parts.push(boxG(rw, 0.05, 0.36, H.roof, 0, rl - 0.03, TH / 2 + 0.02, -0.5)); if (H.chimney) parts.push(boxG(0.9, 2.2, 0.9, '#c49a88', H.w * 0.22, rl * 0.72, 0.6, a));
       if (H.chimney) parts.push(boxG(1.1, 0.16, 1.1, H.trim, H.w * 0.22, rl * 0.72 + Math.cos(a) * 1.1, 0.6 + Math.sin(a) * 1.1, a)); }
     const mesh = new THREE.Mesh(mergeParts(parts), rmats); mesh.castShadow = mesh.receiveShadow = true; mesh.name = nm; hinge.add(mesh);
@@ -366,10 +376,10 @@ let LANTERN: THREE.MeshStandardMaterial | null = null;
 export const LAMPS: V3[] = (() => { const o: V3[] = []; for (let x = SHEET.x0 + 8; x < SHEET.x1 - 4; x += 15) for (const s of [-1, 1]) { if (STREETS.cross.some((c) => Math.abs(x - c) < 4)) continue; o.push([x + (s > 0 ? 0 : 7.5), 0, s * (STREETS.main + STREETS.walk - 0.5)]); } return o; })();
 let _lampG: THREE.BufferGeometry | null = null;
 export const Lamps: React.FC<{near?: THREE.Vector3; range?: number}> = ({near, range = 1e9}) => {
-  const G = useMemo(() => { LANTERN ??= new THREE.MeshStandardMaterial({color: '#f6e6c2', roughness: 0.8, emissive: '#ffb860', emissiveIntensity: 0.2});
-    _lampG ??= mergeParts([boxG(0.14, 3.4, 0.14, '#2c2e36', 0, 1.7, 0), boxG(0.5, 0.12, 0.5, '#2c2e36', 0, 0.06, 0), boxG(0.62, 0.08, 0.62, '#2c2e36', 0, 3.42, 0), boxG(0.7, 0.1, 0.7, '#2c2e36', 0, 4.3, 0),
-      boxG(0.08, 0.9, 0.08, '#2c2e36', 0.28, 3.9, 0.28), boxG(0.08, 0.9, 0.08, '#2c2e36', -0.28, 3.9, 0.28), boxG(0.08, 0.9, 0.08, '#2c2e36', 0.28, 3.9, -0.28), boxG(0.08, 0.9, 0.08, '#2c2e36', -0.28, 3.9, -0.28)], 1);
-    return {post: paperMat('post', {vc: true, color: '#ffffff'})}; }, []);
+  const G = useMemo(() => { LANTERN ??= new THREE.MeshStandardMaterial({color: '#f6e6c2', map: fibre().map, roughness: 0.94, metalness: 0, emissive: '#ffb860', emissiveIntensity: 0.2});
+    _lampG ??= mergeParts([boxG(0.14, 3.4, 0.14, '#3b3d47', 0, 1.7, 0), boxG(0.5, 0.12, 0.5, '#3b3d47', 0, 0.06, 0), boxG(0.62, 0.08, 0.62, '#3b3d47', 0, 3.42, 0), boxG(0.7, 0.1, 0.7, '#3b3d47', 0, 4.3, 0),
+      boxG(0.08, 0.9, 0.08, '#3b3d47', 0.28, 3.9, 0.28), boxG(0.08, 0.9, 0.08, '#3b3d47', -0.28, 3.9, 0.28), boxG(0.08, 0.9, 0.08, '#3b3d47', 0.28, 3.9, -0.28), boxG(0.08, 0.9, 0.08, '#3b3d47', -0.28, 3.9, -0.28)], 1);
+    return {post: paperMat('post', {vc: true, color: '#ffffff', crease: true})}; }, []);
   return <>{LAMPS.map((p, i) => { if (near && Math.hypot(p[0] - near.x, p[2] - near.z) > range) return null;
     return <group key={i} position={p}><mesh geometry={_lampG!} material={G.post} castShadow /><mesh position={[0, 3.88, 0]} material={LANTERN!}><boxGeometry args={[0.5, 0.78, 0.5]} /></mesh></group>; })}</>;
 };

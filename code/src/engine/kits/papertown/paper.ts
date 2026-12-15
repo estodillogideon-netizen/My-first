@@ -7,6 +7,7 @@ import {cv} from '../suburb/matlib';
 import {preloadFont} from './fonts';
 
 export type V3 = [number, number, number];
+const PI2 = Math.PI * 2;
 export const R = (s: number) => { s = Math.abs(Math.floor(s)) % 2147483646 || 1; return () => ((s = (s * 16807 + 11) % 2147483647) / 2147483647); };
 export const rnd = (i: number) => { const x = Math.sin(i * 91.7 + 17.3) * 43758.5453; return x - Math.floor(x); };
 const ctex = (c: HTMLCanvasElement, srgb = true, rep = true) => { const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 16;
@@ -65,11 +66,31 @@ export function creaseTex() {
   for (let i = 0; i < 40; i++) { const x = r() * N, y = r() * N, rad = 20 + r() * 60, gr = g.createRadialGradient(x, y, 0, x, y, rad), d = r() < 0.5; gr.addColorStop(0, v(d ? -0.03 : 0.025) + '0.8)'); gr.addColorStop(1, v(0) + '0)'); g.fillStyle = gr; g.fillRect(x - rad, y - rad, rad * 2, rad * 2); }
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return (_crease = t);
 }
+let _flute: THREE.Texture | null = null;
+/** the CUT EDGE of corrugated cardboard, 4 flutes per tile: a pale liner on each face, the wavy kraft flute between them, the
+ *  tunnels of the flutes in shadow. u runs along the edge (4 flutes), v across the board's thickness. */
+export function fluteTex() {
+  if (_flute) return _flute; const W = 512, H = 128, [c, g] = cv(W, H), r = R(808), lin = 15, A = (H - 2 * lin) / 2 - 7, mid = H / 2;
+  g.fillStyle = '#5e4a36'; g.fillRect(0, 0, W, H);
+  // the tunnels: dark at the back, lighter toward the flute paper
+  for (let x = 0; x < W; x++) { const y = mid + A * Math.sin(x / W * PI2 * 4);
+    for (const [y0, y1] of [[lin, y], [y, H - lin]]) { const gr = g.createLinearGradient(0, y0, 0, y1); const up = y0 === lin;
+      gr.addColorStop(0, up ? '#4a3a2a' : '#8a7152'); gr.addColorStop(1, up ? '#8a7152' : '#4a3a2a'); g.fillStyle = gr; g.fillRect(x, y0, 1, y1 - y0); } }
+  // the flute: a wavy strip of kraft paper
+  g.strokeStyle = '#d6bc90'; g.lineWidth = 9; g.beginPath(); for (let x = -4; x <= W + 4; x++) { const y = mid + A * Math.sin(x / W * PI2 * 4); x < -3 ? g.moveTo(x, y) : g.lineTo(x, y); } g.stroke();
+  g.strokeStyle = 'rgba(255,240,210,0.55)'; g.lineWidth = 2.5; g.beginPath(); for (let x = -4; x <= W + 4; x++) { const y = mid - 3 + A * Math.sin(x / W * PI2 * 4); x < -3 ? g.moveTo(x, y) : g.lineTo(x, y); } g.stroke();
+  // the two liners (the coloured faces of the board, cut: their white core)
+  for (const y0 of [0, H - lin]) { g.fillStyle = '#f1ebdf'; g.fillRect(0, y0, W, lin); g.fillStyle = 'rgba(90,70,50,0.35)'; g.fillRect(0, y0 === 0 ? lin - 2 : y0, W, 2); }
+  for (let i = 0; i < 1400; i++) { g.fillStyle = `rgba(${r() < 0.5 ? '255,250,235' : '70,55,40'},${0.05 + r() * 0.08})`; g.fillRect(r() * W, r() * H, 1 + r() * 2, 1); }   // pulp grain
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.ClampToEdgeWrapping; t.anisotropy = 16; return (_flute = t);
+}
+/** corrugated board: flute pitch (m) at house scale, and the wall board's thickness */
+export const FLUTE = {pitch: 0.16, th: 0.11};
 /** metres per fibre tile */
 export const FIB = 1.2;
 
 // ------------------------------------------------------------------ material patch: wet + sag + detail fibre in world space
-type MatO = {crease?: boolean; glow?: boolean; vc?: boolean; color: string; rough?: number; bump?: number; side?: THREE.Side; map?: THREE.Texture | null; emissive?: string; emI?: number; sag?: boolean; world?: boolean; tr?: number};
+type MatO = {rib?: boolean; crease?: boolean; glow?: boolean; vc?: boolean; color: string; rough?: number; bump?: number; side?: THREE.Side; map?: THREE.Texture | null; emissive?: string; emI?: number; sag?: boolean; world?: boolean; tr?: number};
 const MATS = new Map<string, THREE.MeshStandardMaterial>();
 /** paper card. world = fibre mapped in world space (big pieces: ground, hills) instead of the UVs. sag = this is a roof (bends with PU.sag). */
 export function paperMat(key: string, o: MatO): THREE.MeshStandardMaterial {
@@ -90,12 +111,18 @@ export function paperMat(key: string, o: MatO): THREE.MeshStandardMaterial {
       .replace('#include <color_fragment>', `#include <color_fragment>\ndiffuseColor.rgb *= mix(1.0, 0.62, uWet);`);
     if (o.crease) s.fragmentShader = s.fragmentShader.replace('uniform float uWet;', 'uniform float uWet; uniform sampler2D uCrease;')
       .replace('#include <color_fragment>', '#include <color_fragment>\n#ifdef USE_MAP\n{ vec3 cr = texture2D(uCrease, vMapUv * 0.17).rgb; diffuseColor.rgb *= (0.78 + cr.r * 0.44); }\n#endif');
+    // corrugated board: the flutes behind the liner show as very faint vertical ribs (faded out before they could alias)
+    if (o.rib) s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+      #ifdef USE_MAP
+      { float cx = vMapUv.x * ${(FIB / 0.16).toFixed(4)}; float fw = fwidth(cx); float rb = 0.5 + 0.5 * cos(6.28318 * cx);
+        diffuseColor.rgb *= 1.0 - 0.05 * rb * (1.0 - smoothstep(0.18, 0.45, fw)); }
+      #endif`);
     if (o.glow) s.fragmentShader = s.fragmentShader.replace('uniform float uWet;', 'uniform float uWet; uniform float uGlow;')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n#ifdef USE_COLOR\ntotalEmissiveRadiance += vColor.rgb * vec3(1.0, 0.62, 0.3) * uGlow * 0.09;\n#endif');
     if (o.world) s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', `#ifdef USE_MAP\n vec4 sampledDiffuseColor = texture2D(map, vPW.xz / ${FIB.toFixed(2)});\n diffuseColor *= sampledDiffuseColor;\n#endif`)
       .replace('#include <bumpmap_pars_fragment>', '#include <bumpmap_pars_fragment>');
   };
-  m.customProgramCacheKey = () => 'paper' + (o.sag ? 's' : '') + (o.world ? 'w' : '') + (o.vc ? 'c' : '') + (o.glow ? 'g' : '') + (o.crease ? 'k' : '') + 't' + (o.tr ?? 0.1);
+  m.customProgramCacheKey = () => 'paper' + (o.sag ? 's' : '') + (o.world ? 'w' : '') + (o.vc ? 'c' : '') + (o.glow ? 'g' : '') + (o.crease ? 'k' : '') + (o.rib ? 'r' : '') + 't' + (o.tr ?? 0.1);
   MATS.set(k, m); return m;
 }
 
@@ -253,25 +280,29 @@ export function townTex() {
 // ------------------------------------------------------------------ geometry: a card (a flat polygon with thickness)
 /** a card in its own frame: polygon pts in x-y (metres), thickness th along z (outside = +z). Material groups: 0 = outside + edge (vertex colours), 1 = inside (the letter).
  *  UVs: outside = x, y in fibre tiles; inside = filled later (letterUVs) so the letter lines up when the town is flat; edge = along the rim. */
-export function cardGeo(pts: [number, number][], th: number, cOut = '#ffffff', cEdge = '#fbf8f2'): THREE.BufferGeometry {
+export function cardGeo(pts: [number, number][], th: number, cOut = '#ffffff', cEdge = '#fbf8f2', edgeMat = 0, holes: [number, number][][] = []): THREE.BufferGeometry {
   const co = new THREE.Color(cOut), ce = new THREE.Color(cEdge), col: number[] = [];
-  const tri = THREE.ShapeUtils.triangulateShape(pts.map(([x, y]) => new THREE.Vector2(x, y)), []);
+  const all = [...pts, ...holes.flat()], tri = THREE.ShapeUtils.triangulateShape(pts.map(([x, y]) => new THREE.Vector2(x, y)), holes.map((h) => h.map(([x, y]) => new THREE.Vector2(x, y))));
   const pos: number[] = [], nor: number[] = [], uv: number[] = [], groups: [number, number, number][] = [];
   let cc = co; const push = (x: number, y: number, z: number, nx: number, ny: number, nz: number, u: number, v: number) => { pos.push(x, y, z); nor.push(nx, ny, nz); uv.push(u, v); col.push(cc.r, cc.g, cc.b); };
+  // every triangle wound to face +z (outside) / -z (inside), whatever the triangulator returns
+  const up = tri.map(([a, b, c]) => { const A = all[a], B = all[b], C = all[c]; return (B[0] - A[0]) * (C[1] - A[1]) - (B[1] - A[1]) * (C[0] - A[0]) >= 0 ? [a, b, c] : [a, c, b]; });
   let s = pos.length / 3;
-  for (const [a, b, c] of tri) for (const i of [a, b, c]) push(pts[i][0], pts[i][1], th / 2, 0, 0, 1, pts[i][0] / FIB, pts[i][1] / FIB);
+  for (const t of up) for (const i of t) push(all[i][0], all[i][1], th / 2, 0, 0, 1, all[i][0] / FIB, all[i][1] / FIB);
   groups.push([s, pos.length / 3 - s, 0]); s = pos.length / 3;
-  for (const [a, b, c] of tri) for (const i of [a, c, b]) push(pts[i][0], pts[i][1], -th / 2, 0, 0, -1, 0, 0);
+  for (const [a, b, c] of up) for (const i of [a, c, b]) push(all[i][0], all[i][1], -th / 2, 0, 0, -1, 0, 0);
   groups.push([s, pos.length / 3 - s, 1]); s = pos.length / 3; cc = ce;
-  // orientation: make the rim face outward whatever the winding
-  let area = 0; for (let i = 0; i < pts.length; i++) { const p = pts[i], q = pts[(i + 1) % pts.length]; area += p[0] * q[1] - q[0] * p[1]; }
-  const cw = area < 0; let run = 0;
-  for (let i = 0; i < pts.length; i++) { const p = pts[i], q = pts[(i + 1) % pts.length], dx = q[0] - p[0], dy = q[1] - p[1], L = Math.hypot(dx, dy) || 1;
-    let nx = dy / L, ny = -dx / L; if (cw) { nx = -nx; ny = -ny; }
-    const A: V3 = [p[0], p[1], th / 2], B: V3 = [q[0], q[1], th / 2], C: V3 = [q[0], q[1], -th / 2], D: V3 = [p[0], p[1], -th / 2];
-    const quad = cw ? [A, C, B, A, D, C] : [A, B, C, A, C, D];
-    for (const v of quad) push(v[0], v[1], v[2], nx, ny, 0, (run + (v === B || v === C ? L : 0)) / FIB, v[2] > 0 ? 0.02 : 0); run += L; }
-  groups.push([s, pos.length / 3 - s, 0]);
+  // the cut rims (outline and every hole): each face points AWAY from the card's material
+  const rim = (L: [number, number][], hole: boolean) => {
+    let area = 0; for (let i = 0; i < L.length; i++) { const p = L[i], q = L[(i + 1) % L.length]; area += p[0] * q[1] - q[0] * p[1]; }
+    const flip = (area < 0) !== hole; let run = 0;
+    for (let i = 0; i < L.length; i++) { const p = L[i], q = L[(i + 1) % L.length], dx = q[0] - p[0], dy = q[1] - p[1], Ln = Math.hypot(dx, dy) || 1;
+      let nx = dy / Ln, ny = -dx / Ln; if (flip) { nx = -nx; ny = -ny; }
+      const A: V3 = [p[0], p[1], th / 2], B: V3 = [q[0], q[1], th / 2], C: V3 = [q[0], q[1], -th / 2], D: V3 = [p[0], p[1], -th / 2];
+      const quad = flip ? [A, C, B, A, D, C] : [A, B, C, A, C, D];
+      for (const v of quad) push(v[0], v[1], v[2], nx, ny, 0, (run + (v === B || v === C ? Ln : 0)) / (edgeMat ? FLUTE.pitch * 4 : FIB), edgeMat ? (v[2] > 0 ? 0.985 : 0.015) : v[2] > 0 ? 0.02 : 0); run += Ln; } };
+  rim(pts, false); for (const h of holes) rim(h, true);
+  groups.push([s, pos.length / 3 - s, edgeMat]);
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
   g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); for (const [st, n, m] of groups) g.addGroup(st, n, m); g.computeBoundingSphere(); return g;
 }

@@ -23,7 +23,7 @@ export const FLIGHTS: Key[][] = [
   fl('a_town', [[0, [70, 95, -260], [-10, 0, -10], 44, 0], [1, [48, 62, -205], [-25, 0, 10], 44, 0]]),
   // a_rain "and tonight, for the first time in a hundred years, it's going to rain." - low down Main Street at the glowing windows, then tilting up
   // over the roofs to the black clouds rolling over the hills
-  fl('a_rain', [[0, [34, 2.4, -1.6], [-6, 3.2, 3.5], 48, 0], [0.4, [28, 3.6, -1.2], [-12, 9, 22], 50, 0], [1, [22, 6.5, -0.6], [-40, 80, 320], 54, 0]]),
+  fl('a_rain', [[0, [34, 2.4, -1.6], [-6, 3.2, 3.5], 48, 0], [0.45, [28, 3.6, -1.2], [-12, 8.2, 12.5], 50, 0], [1, [22, 6.5, -0.6], [-110, 115, 120], 54, 0]]),
   // b_houses "The houses are folded," - a slow truck along the north row at eye height: the card edges, the layered windows, the shutters
   fl('b_houses', [[0, [4.0, 4.2, -5.0], [-12.0, 3.4, 8.4], 40, 0], [1, [-1.5, 4.0, -4.8], [-17.5, 3.4, 8.4], 40, 0]]),
   // b_trees "the trees are folded," - low across the road to the pleated paper trees on the south side
