@@ -41,7 +41,7 @@ const vec = (k: Key) => [...k.p, ...k.l, k.fov, k.roll];
 const tan = (K: Key[], i: number) => { const a = K[Math.max(0, i - 1)], b = K[Math.min(K.length - 1, i + 1)], va = vec(a), vb = vec(b);
   return va.map((x, j) => (vb[j] - x) / Math.max(1e-3, b.t - a.t)); };
 /** miniature lens: a shallow focus on the look point (cInf px at 1080 x LOOK_DOF scale) so the paper town reads as a real paper model */
-const PT_DOF = 22;
+const PT_DOF = 0;   // no lens blur: the user wants every house, road and object sharp
 export const CAMPATH = (t: number) => {
   let fi = 0; while (fi + 1 < FLIGHTS.length && FLIGHTS[fi + 1][0].t <= t) fi++;
   const K = FLIGHTS[fi]; t = Math.min(Math.max(t, K[0].t), K[K.length - 1].t);
