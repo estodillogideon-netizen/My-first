@@ -13,7 +13,7 @@ import {NOTE, R, PU} from './paper';
 const PI = Math.PI;
 type Rig = ReturnType<typeof buildRoblox>;
 let _creaseM: THREE.MeshBasicMaterial[] | null = null;
-const creaseMats = () => (_creaseM ??= [new THREE.MeshBasicMaterial({color: '#000000', transparent: true, opacity: 0.3, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3}),
+const creaseMats = () => (_creaseM ??= [new THREE.MeshBasicMaterial({color: '#000000', transparent: true, opacity: 0.55, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3}),
   new THREE.MeshBasicMaterial({color: '#ffffff', transparent: true, opacity: 0.16, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3})]);
 /** a crease ring round the first mesh of a limb group, at its joint (y = 0 of the group) */
 function addCrease(grp: THREE.Group, y: number) {

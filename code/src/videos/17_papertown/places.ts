@@ -11,9 +11,9 @@ export const wordAt = (re: RegExp, t0 = 0) => { const w = WORDS.find((q) => q[1]
 // ------------------------------------------------------------------ townsfolk on the Main Street sidewalks
 export type Walker = {i: number; dir: 1 | -1; x0: number; v: number; z: number};
 const SW = STREETS.main + STREETS.walk / 2;
-export const WALKERS: Walker[] = Array.from({length: 44}, (_, i) => { const side = i % 2 ? 1 : -1, dir = (rnd(i + 3) < 0.5 ? 1 : -1) as 1 | -1;
-  return {i, dir, x0: -118 + rnd(i) * 236, v: 1.0 + rnd(i + 7) * 0.4, z: side * (SW + (rnd(i + 11) - 0.5) * 1.3)}; });
+export const WALKERS: Walker[] = Array.from({length: 130}, (_, i) => { const side = i % 2 ? 1 : -1, dir = (rnd(i + 3) < 0.5 ? 1 : -1) as 1 | -1;
+  return {i, dir, x0: -236 + rnd(i) * 472, v: 1.0 + rnd(i + 7) * 0.4, z: side * (SW + (rnd(i + 11) - 0.5) * 1.3)}; });
 /** walkers wrap along the street (never pop: they leave the sheet at one end, come back at the other, far from any camera) */
-export const walkerAt = (w: Walker, t: number): {p: V3; ry: number; walk: number} => { const d = t * w.v, x = ((w.x0 + w.dir * d + 118) % 236 + 236) % 236 - 118;
+export const walkerAt = (w: Walker, t: number): {p: V3; ry: number; walk: number} => { const d = t * w.v, x = ((w.x0 + w.dir * d + 236) % 472 + 472) % 472 - 236;
   return {p: [x, 0, w.z], ry: w.dir > 0 ? PI / 2 : -PI / 2, walk: d / 0.6}; };
 export const T = R;

@@ -69,17 +69,18 @@ const WALLS = ['#f4efe4', '#ebe2d0', '#f7f3ea', '#e4d8c2', '#dce4e6', '#f0ddd0',
 const ROOFS = ['#8794a6', '#b78a7a', '#8a9e8c', '#a092a0', '#7b889c', '#b39b7e', '#c2ae96', '#96a3ac'];
 const DOORS = ['#6f88a6', '#b97a6a', '#6f9484', '#d8b670', '#8f80a2', '#a4846a'];
 const SHUT = ['#7f98ae', '#93aa86', '#c0948a', '#8a8a9a', '#d6b880', '#8ea2b8'];
-export const ROWS: {zf: number; dir: 1 | -1}[] = [   // front edge z and which way the front faces (+1 = +z)
+export const ROWS: {zf: number; dir: 1 | -1}[] = [   // front edge z and which way the front faces (+1 = +z). Main Street rows first (ids h0_, h1_)
   {zf: STREETS.main + STREETS.walk + 1.8, dir: -1}, {zf: -(STREETS.main + STREETS.walk + 1.8), dir: 1},
-  {zf: STREETS.back[1] - STREETS.backW / 2 - STREETS.walk - 1.6, dir: 1}, {zf: -(STREETS.back[1] - STREETS.backW / 2 - STREETS.walk - 1.6), dir: -1},
-  {zf: STREETS.back[1] + STREETS.backW / 2 + STREETS.walk + 1.6, dir: -1}, {zf: -(STREETS.back[1] + STREETS.backW / 2 + STREETS.walk + 1.6), dir: 1}];
+  ...STREETS.back.flatMap((b) => { const a = b - STREETS.backW / 2 - STREETS.walk - 1.6, c = b + STREETS.backW / 2 + STREETS.walk + 1.6;
+    return [{zf: a, dir: 1 as const}, {zf: -a, dir: -1 as const}, {zf: c, dir: -1 as const}, {zf: -c, dir: 1 as const}]; })];
 export const TOWER = {x: SHEET.x0 + 4.6, z: SHEET.z1 - 4.6, base: 9.2, h: 24};
 let _houses: HouseSpec[] | null = null;
 export function houseSpecs(): HouseSpec[] {
   if (_houses) return _houses; const o: HouseSpec[] = []; let idx = 0;
-  ROWS.forEach((row, ri) => { for (let x = SHEET.x0 + 9; x <= SHEET.x1 - 8; x += 12.6) {
+  const X0 = -111 - 12.6 * Math.floor((-111 - (SHEET.x0 + 8)) / 12.6);   // keep the Main Street grid where the staging expects it (x = -111 + 12.6 k)
+  ROWS.forEach((row, ri) => { for (let x = X0; x <= SHEET.x1 - 8; x += 12.6) {
     let qn = 0; const r = () => rnd(idx * 31.7 + (qn++) * 7.31 + 0.5);
-    const w = 8.2 + r() * 2.2, d = 7.6 + r() * 1.6, floors = r() < 0.72 ? 2 : 1, h = floors === 2 ? 5.9 + r() * 0.5 : 3.4 + r() * 0.3, rh = 2.4 + r() * 1.4;
+    const w = 8.2 + r() * 2.2, d = 7.6 + r() * 1.6, f3 = r(), floors = ri < 2 && f3 < 0.4 ? 3 : r() < 0.72 ? 2 : 1, h = floors === 3 ? 8.6 + r() * 0.4 : floors === 2 ? 5.9 + r() * 0.5 : 3.4 + r() * 0.3, rh = 2.4 + r() * 1.4;
     const zc = row.zf - row.dir * d / 2;
     if (STREETS.cross.some((cx) => Math.abs(x - cx) < STREETS.crossW / 2 + STREETS.walk + w / 2 + 0.6)) { idx++; continue; }
     if (Math.hypot(x - PLAZA[0], zc - PLAZA[1]) < 18 || Math.hypot(x - TOWER.x, zc - TOWER.z) < 16) { idx++; continue; }
@@ -306,15 +307,13 @@ export const Land: React.FC<{t: number}> = ({t}) => {
     // five cut-paper layers behind the town (north), paler with distance; two low layers at the sides
     const hills = [hillGeo(3, 230, -900, 900, 22, '#9cb98a', 2.5), hillGeo(5, 320, -1100, 1100, 38, '#8fae88', 3), hillGeo(7, 440, -1300, 1300, 60, '#94ad99', 4),
       hillGeo(11, 600, -1600, 1600, 92, '#a2b4b0', 5), hillGeo(13, 820, -2100, 2100, 135, '#b3bfc6', 6)];
-    const side = [hillGeo(21, 0, -500, 500, 26, '#98b488', 2.5).rotateY(PI / 2).translate(-300, 0, 0), hillGeo(23, 0, -500, 500, 30, '#93b089', 2.5).rotateY(-PI / 2).translate(320, 0, 0)];
+    const side = [hillGeo(21, 0, -600, 600, 26, '#98b488', 2.5).rotateY(PI / 2).translate(-400, 0, 0), hillGeo(23, 0, -600, 600, 30, '#93b089', 2.5).rotateY(-PI / 2).translate(420, 0, 0)];
     const sea = new THREE.MeshStandardMaterial({color: '#28485a', roughness: 0.12, metalness: 0.0, normalMap: seaNormal(), normalScale: new THREE.Vector2(0.6, 0.6)});
     return {meadow, sand, hm, hills: [...hills, ...side], sea}; }, []);
   (L.sea.normalMap as THREE.Texture).offset.set(t * 0.004, t * 0.011);
   return <>
-    <mesh rotation={[-PI / 2, 0, 0]} position={[0, -0.02, 200]} material={L.meadow} receiveShadow><planeGeometry args={[3000, 800]} /></mesh>
-    <mesh rotation={[-PI / 2, 0, 0]} position={[-760, -0.02, -150]} material={L.meadow} receiveShadow><planeGeometry args={[1280, 300]} /></mesh>
-    <mesh rotation={[-PI / 2, 0, 0]} position={[760, -0.02, -150]} material={L.meadow} receiveShadow><planeGeometry args={[1280, 300]} /></mesh>
-    <mesh rotation={[-PI / 2, 0, 0]} position={[0, -0.03, (SHEET.z0 + BEACH.sea) / 2 + 2]} material={L.sand} receiveShadow><planeGeometry args={[240, SHEET.z0 - BEACH.sea + 8]} /></mesh>
+    <mesh rotation={[-PI / 2, 0, 0]} position={[0, -0.02, (BEACH.z0 + 900) / 2]} material={L.meadow} receiveShadow><planeGeometry args={[4000, 900 - BEACH.z0]} /></mesh>
+    <mesh rotation={[-PI / 2, 0, 0]} position={[0, -0.03, (BEACH.z0 + BEACH.sea - 6) / 2]} material={L.sand} receiveShadow><planeGeometry args={[4000, BEACH.z0 - BEACH.sea + 6]} /></mesh>
     <mesh rotation={[-PI / 2, 0, 0]} position={[0, -0.35, BEACH.sea - 1200]} material={L.sea}><planeGeometry args={[4000, 2400]} /></mesh>
     {L.hills.map((g, i) => <mesh key={i} geometry={g} material={L.hm} receiveShadow castShadow={i < 2} />)}</>;
 };

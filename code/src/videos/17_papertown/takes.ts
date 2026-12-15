@@ -20,7 +20,7 @@ const endOf = (n: string) => { const i = ORDER.indexOf(n); return i + 1 < ORDER.
 const fl = (n: string, ks: [number, V3, V3, number, number][]): Key[] => ks.map(([u, p, l, fov, roll]) => ({t: R[n] + u * (endOf(n) - R[n]), p, l, fov, roll}));
 export const FLIGHTS: Key[][] = [
   // a_town "In this town, everything is made of paper," - high over the beach at sunset, gliding in over the rooftops toward the clock tower
-  fl('a_town', [[0, [46, 52, -128], [-10, 2, -10], 46, 0], [1, [30, 36, -96], [-24, 1, 6], 46, 0]]),
+  fl('a_town', [[0, [70, 95, -260], [-10, 0, -10], 44, 0], [1, [48, 62, -205], [-25, 0, 10], 44, 0]]),
   // a_rain "and tonight, for the first time in a hundred years, it's going to rain." - low down Main Street at the glowing windows, then tilting up
   // over the roofs to the black clouds rolling over the hills
   fl('a_rain', [[0, [34, 2.4, -1.6], [-6, 3.2, 3.5], 48, 0], [0.4, [28, 3.6, -1.2], [-12, 9, 22], 50, 0], [1, [22, 6.5, -0.6], [-40, 80, 320], 54, 0]]),
@@ -29,9 +29,9 @@ export const FLIGHTS: Key[][] = [
   // b_trees "the trees are folded," - low across the road to the pleated paper trees on the south side
   fl('b_trees', [[0, [-23.6, 2.3, 3.2], [-29.6, 2.4, -9.4], 40, 0], [1, [-26.4, 2.2, 3.0], [-31.4, 2.4, -9.4], 40, 0]]),
   // b_people "and even the people are folded," - tracking alongside three townsfolk on the north sidewalk (they walk -x)
-  fl('b_people', [[0, [2.4, 1.6, 0.8], [3.7, 1.1, 5.4], 44, 0], [1, [1.0, 1.5, 0.95], [2.4, 1.1, 5.4], 44, 0]]),
+  fl('b_people', [[0, [0.6, 2.4, 0.2], [6.5, 1.3, 5.6], 46, 0], [1, [-0.8, 2.3, 0.4], [5.2, 1.3, 5.6], 46, 0]]),
   // b_elbow "with neat little creases at their elbows." - close on the woman's arm with the paper bag: the fold at the elbow
-  fl('b_elbow', [[0, [1.0, 1.5, 2.8], [1.92, 1.3, 5.3], 30, 0], [1, [-0.55, 1.45, 2.85], [0.36, 1.3, 5.3], 30, 0]]),
+  fl('b_elbow', [[0, [1.6, 1.35, 3.1], [1.92, 1.2, 5.45], 34, 0], [1, [0.05, 1.33, 3.1], [0.36, 1.2, 5.45], 34, 0]]),
 ];
 const herm = (a: number[], b: number[], ma: number[], mb: number[], u: number, h: number) => {
   const u2 = u * u, u3 = u2 * u, h00 = 2 * u3 - 3 * u2 + 1, h10 = u3 - 2 * u2 + u, h01 = -2 * u3 + 3 * u2, h11 = u3 - u2;

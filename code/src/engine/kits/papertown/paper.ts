@@ -13,7 +13,7 @@ const ctex = (c: HTMLCanvasElement, srgb = true, rep = true) => { const t = new 
   if (rep) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; return t; };
 
 /** the sheet: the whole town is one sheet of paper. Its corner (the dog-ear Ivy pulls) is under the clock tower, at (x0, z1) = the end of the letter. */
-export const SHEET = {x0: -120, x1: 120, z0: -75, z1: 75};
+export const SHEET = {x0: -240, x1: 240, z0: -150, z1: 150};
 export const SHEET_W = SHEET.x1 - SHEET.x0, SHEET_D = SHEET.z1 - SHEET.z0;
 /** letter UV of a world point. Read from above with -z up the screen: the top of the letter is at z0 (south... the beach side), the last line at z1.
  *  (canvas row 0 = z0; CanvasTexture flipY: v = 1 at row 0) */
@@ -103,13 +103,13 @@ export function paperMat(key: string, o: MatO): THREE.MeshStandardMaterial {
 /** the grandfather's letter. It is written on the inside of the whole town. The last line is at the bottom, by the clock-tower corner. */
 export const LETTER = `My dearest Ivy, I am writing down everything, so that nothing is ever lost again. The bakery on Mill Street with the blue door and the bell that always stuck. Mrs. Abernathy's roses, red and white, and her cat that slept on the post box. The bridge where you dropped your shoe and laughed so hard you hiccuped for an hour. Mr. Hobbs and his terrible sneezes. The clock tower that was always four minutes late, and nobody minded. The school with the crooked weather vane. Your mother humming in the kitchen. The lamp lighter, the milk cart, the swings by the river, the smell of rain on warm stones. Every house, every neighbor, every street, every window, every door. And your laugh, Ivy, the sound of it, like a little bell running down the stairs. The storm came in the night and the sea took all of it away, and I was the only one left. So I am folding it back together, crease by crease, as carefully as I can. I will keep it dry. I will mend every tear. I will walk the streets every night until the sun comes up. And I will fold myself in too, so that I can stay with you and keep you safe forever. `;
 export const LAST_LINE = 'If it ever rains again, lie flat and wait for the sun.  - Grandpa';
-export const LT = {W: 4096, H: 2560, line: 3.6, size: 58};
+export const LT = {W: 4096, H: 2560, line: 3.6, size: 58};   // line in LETTER metres (u = W / 240): the letter is written big, to be read from the air
 type Sk = {id: string; x0: number; z0: number; x1: number; z1: number; draw: (g: CanvasRenderingContext2D, w: number, h: number, pxm: number) => void};
 const line = (g: CanvasRenderingContext2D, pts: number[][], wdt: number) => { g.lineWidth = wdt; g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke(); };
 const jit = (r: () => number, a: number) => (r() - 0.5) * a;
 /** ink sketches on the letter, drawn by a careful old hand: slightly wobbly double strokes, hatching for shade */
 export const SKETCHES: Sk[] = [
-  {id: 'town', x0: -66, z0: -51, x1: -30, z1: -35, draw: (g, w, h) => { const r = R(41), base = h * 0.86, lw = 4;
+  {id: 'town', x0: -132, z0: -102, x1: -60, z1: -70, draw: (g, w, h) => { const r = R(41), base = h * 0.86, lw = 4;
     line(g, [[0, base], [w, base]], lw);
     let x = w * 0.02; while (x < w * 0.95) { const hw = w * (0.07 + r() * 0.05), hh = h * (0.28 + r() * 0.2), roof = hh * (0.35 + r() * 0.2);
       if (x > w * 0.42 && x < w * 0.5) { const tw = w * 0.06, th = h * 0.72;   // the clock tower
@@ -119,7 +119,7 @@ export const SKETCHES: Sk[] = [
       line(g, [[x + hw * 0.4, base], [x + hw * 0.4, base - hh * 0.38], [x + hw * 0.6, base - hh * 0.38], [x + hw * 0.6, base]], 2.5);
       x += hw + w * (0.012 + r() * 0.02); }
     g.lineWidth = 2; for (let i = 0; i < 40; i++) { const sx = r() * w, sy = h * 0.05 + r() * h * 0.15; g.beginPath(); g.arc(sx, sy, 2, 0, 7); g.stroke(); } }},
-  {id: 'girl', x0: -24, z0: -53, x1: -10, z1: -34, draw: (g, w, h) => { const cx = w * 0.5, r = R(7), lw = 4.5;
+  {id: 'girl', x0: -48, z0: -106, x1: -20, z1: -68, draw: (g, w, h) => { const cx = w * 0.5, r = R(7), lw = 4.5;
     g.lineWidth = lw; g.beginPath(); g.arc(cx, h * 0.2, w * 0.13, 0, 7); g.stroke();                                    // head
     line(g, [[cx + w * 0.12, h * 0.14], [cx + w * 0.3, h * 0.1], [cx + w * 0.36, h * 0.22], [cx + w * 0.3, h * 0.34]], lw);   // ponytail
     g.lineWidth = 3; g.beginPath(); g.arc(cx, h * 0.215, w * 0.06, 0.15 * Math.PI, 0.85 * Math.PI); g.stroke();             // laughing mouth
@@ -130,7 +130,7 @@ export const SKETCHES: Sk[] = [
     line(g, [[cx - w * 0.08, h * 0.7], [cx - w * 0.1, h * 0.92]], lw); line(g, [[cx + w * 0.08, h * 0.7], [cx + w * 0.1, h * 0.92]], lw);
     for (let i = 0; i < 5; i++) { const a = -1.1 + i * 0.25; line(g, [[cx + Math.cos(a) * w * 0.3, h * 0.2 + Math.sin(a) * w * 0.3], [cx + Math.cos(a) * w * 0.38, h * 0.2 + Math.sin(a) * w * 0.38]], 2.5); }   // laugh marks
     void r; }},
-  {id: 'storm', x0: -4, z0: -52, x1: 30, z1: -34, draw: (g, w, h) => { const r = R(13), lw = 4.5;
+  {id: 'storm', x0: -8, z0: -104, x1: 60, z1: -68, draw: (g, w, h) => { const r = R(13), lw = 4.5;
     // the great wave curling over a row of tiny houses, rain slashing
     g.lineWidth = lw; g.beginPath(); g.moveTo(0, h * 0.9); g.bezierCurveTo(w * 0.2, h * 0.85, w * 0.35, h * 0.1, w * 0.62, h * 0.12); g.bezierCurveTo(w * 0.82, h * 0.14, w * 0.84, h * 0.42, w * 0.68, h * 0.4);
     g.bezierCurveTo(w * 0.6, h * 0.38, w * 0.62, h * 0.28, w * 0.7, h * 0.3); g.stroke();
@@ -138,7 +138,7 @@ export const SKETCHES: Sk[] = [
     let x = w * 0.62; while (x < w * 0.98) { const hw = w * 0.05, hh = h * 0.12; line(g, [[x, h * 0.9], [x, h * 0.9 - hh], [x + hw / 2, h * 0.9 - hh * 1.6], [x + hw, h * 0.9 - hh], [x + hw, h * 0.9]], 3); x += hw * 1.3; }
     line(g, [[0, h * 0.9], [w, h * 0.9]], 3);
     for (let i = 0; i < 70; i++) { const rx = r() * w, ry = r() * h * 0.7; line(g, [[rx, ry], [rx - w * 0.02, ry + h * 0.08]], 1.6); } }},
-  {id: 'grandpa', x0: 38, z0: -53, x1: 52, z1: -34, draw: (g, w, h) => { const cx = w * 0.45, lw = 4.5;
+  {id: 'grandpa', x0: 76, z0: -106, x1: 104, z1: -68, draw: (g, w, h) => { const cx = w * 0.45, lw = 4.5;
     line(g, [[cx - w * 0.16, h * 0.13], [cx + w * 0.16, h * 0.13], [cx + w * 0.12, h * 0.07], [cx - w * 0.12, h * 0.07], [cx - w * 0.16, h * 0.13]], lw);   // cap
     g.lineWidth = lw; g.beginPath(); g.arc(cx, h * 0.2, w * 0.12, 0, 7); g.stroke();
     line(g, [[cx - w * 0.1, h * 0.24], [cx - w * 0.06, h * 0.36], [cx + w * 0.06, h * 0.36], [cx + w * 0.1, h * 0.24]], 3);   // beard
@@ -148,7 +148,7 @@ export const SKETCHES: Sk[] = [
     line(g, [[cx + w * 0.12, h * 0.4], [cx + w * 0.3, h * 0.55]], lw); line(g, [[cx + w * 0.3, h * 0.55], [cx + w * 0.3, h * 0.6]], 3);   // arm + lantern
     g.lineWidth = 3; g.strokeRect(cx + w * 0.25, h * 0.6, w * 0.1, h * 0.1); for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; line(g, [[cx + w * 0.3 + Math.cos(a) * w * 0.09, h * 0.65 + Math.sin(a) * w * 0.09], [cx + w * 0.3 + Math.cos(a) * w * 0.14, h * 0.65 + Math.sin(a) * w * 0.14]], 1.6); }
     line(g, [[cx - w * 0.08, h * 0.88], [cx - w * 0.08, h * 0.96]], lw); line(g, [[cx + w * 0.08, h * 0.88], [cx + w * 0.08, h * 0.96]], lw); line(g, [[0, h * 0.97], [w, h * 0.97]], 2.5); }},
-  {id: 'hands', x0: 58, z0: -50, x1: 80, z1: -35, draw: (g, w, h) => { const lw = 4;
+  {id: 'hands', x0: 116, z0: -100, x1: 160, z1: -70, draw: (g, w, h) => { const lw = 4;
     // a little paper house half folded up between two hands
     line(g, [[w * 0.32, h * 0.8], [w * 0.68, h * 0.8], [w * 0.68, h * 0.5], [w * 0.5, h * 0.3], [w * 0.32, h * 0.5], [w * 0.32, h * 0.8]], lw);
     line(g, [[w * 0.68, h * 0.8], [w * 0.9, h * 0.92], [w * 0.68, h * 0.5]], 3); line(g, [[w * 0.32, h * 0.8], [w * 0.1, h * 0.92], [w * 0.32, h * 0.5]], 3);   // flaps still opening
@@ -161,7 +161,7 @@ let _letter: THREE.Texture | null = null;
 /** the letter over the whole sheet (4096 x 2560 = 240 x 150 m): cream laid paper, faint ruled lines, blue-black ink, a few blots */
 export function letterTex() {
   if (_letter) return _letter;
-  const {W, H} = LT, [c, g] = cv(W, H), r = R(5), pxm = W / SHEET_W, lh = LT.line * pxm;
+  const {W, H} = LT, [c, g] = cv(W, H), r = R(5), wpx = W / SHEET_W, pxm = W / 240, lh = LT.line * pxm;   // wpx: world m -> px; pxm: letter units
   g.fillStyle = '#f3ecdc'; g.fillRect(0, 0, W, H);
   for (let i = 0; i < 1400; i++) { const x = r() * W, y = r() * H, rad = 40 + r() * 220, gr = g.createRadialGradient(x, y, 0, x, y, rad), a = 0.02 + r() * 0.03, dk = r() < 0.6;
     gr.addColorStop(0, dk ? `rgba(170,140,95,${a})` : `rgba(255,252,240,${a})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - rad, y - rad, rad * 2, rad * 2); }
@@ -170,7 +170,7 @@ export function letterTex() {
   g.strokeStyle = 'rgba(110,140,190,0.35)'; g.lineWidth = 2.2; for (let y = top + lh; y < H - 1.2 * pxm; y += lh) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
   g.strokeStyle = 'rgba(200,80,80,0.45)'; g.lineWidth = 3; g.beginPath(); g.moveTo(left - 1.4 * pxm, 0); g.lineTo(left - 1.4 * pxm, H); g.stroke();
   // the ink sketches (the camera reads them in h_): boxes in world metres; words flow around them
-  const boxes = SKETCHES.map((k) => ({...k, X0: (k.x0 - SHEET.x0) * pxm, X1: (k.x1 - SHEET.x0) * pxm, Y0: (k.z0 - SHEET.z0) * pxm, Y1: (k.z1 - SHEET.z0) * pxm}));
+  const boxes = SKETCHES.map((k) => ({...k, X0: (k.x0 - SHEET.x0) * wpx, X1: (k.x1 - SHEET.x0) * wpx, Y0: (k.z0 - SHEET.z0) * wpx, Y1: (k.z1 - SHEET.z0) * wpx}));
   for (const b of boxes) { g.save(); g.translate(b.X0, b.Y0); g.strokeStyle = 'rgba(22,28,76,0.92)'; g.fillStyle = 'rgba(22,28,76,0.92)'; g.lineCap = 'round'; g.lineJoin = 'round';
     b.draw(g, b.X1 - b.X0, b.Y1 - b.Y0, pxm); g.restore(); }
   const hit = (x0: number, x1: number, y: number) => boxes.find((b) => x1 > b.X0 - 0.6 * pxm && x0 < b.X1 + 0.6 * pxm && y > b.Y0 - 0.4 * pxm && y - lh * 0.7 < b.Y1 + 0.4 * pxm);
@@ -209,23 +209,25 @@ export function letterMat(sag = false): THREE.MeshStandardMaterial {
 
 // ------------------------------------------------------------------ the town map painted on the sheet (what the ground looks like before it opens)
 export const PLAZA: [number, number] = [SHEET.x0 + 17, SHEET.z1 - 15];
-export const STREETS = {main: 4.2, walk: 2.4, cross: [-72, -22, 28, 78] as number[], crossW: 3.6, back: [-38, 38] as number[], backW: 3.4};
+export const STREETS = {main: 4.2, walk: 2.4, cross: [-172, -122, -72, -22, 28, 78, 128, 178] as number[], crossW: 3.6, back: [38, 76, 114] as number[], backW: 3.4};
 let _town: THREE.Texture | null = null;
 /** 4096 x 2560 over the sheet: cut-paper collage - grey-blue streets with paper lane dashes, cream sidewalks, green lawns
  *  (each piece with a soft shadow line under its edge, like layered card), a round plaza at the clock tower */
 export function townTex() {
   if (_town) return _town;
-  const W = 4096, H = 2560, [c, g] = cv(W, H), r = R(11), pxm = W / SHEET_W, X = (x: number) => (x - SHEET.x0) * pxm, Z = (z: number) => (z - SHEET.z0) * pxm;
+  const W = 8192, H = 5120, [c, g] = cv(W, H), r = R(11), pxm = W / SHEET_W, X = (x: number) => (x - SHEET.x0) * pxm, Z = (z: number) => (z - SHEET.z0) * pxm;
   const piece = (fill: string, path: () => void, sh = 0.18) => { g.save(); g.shadowColor = `rgba(40,30,20,${sh})`; g.shadowBlur = 10; g.shadowOffsetY = 4; g.shadowOffsetX = 2; g.fillStyle = fill; g.beginPath(); path(); g.fill(); g.restore(); };
   const rect = (x0: number, z0: number, x1: number, z1: number) => () => g.rect(X(x0), Z(z0), (x1 - x0) * pxm, (z1 - z0) * pxm);
   g.fillStyle = '#e9e2d0'; g.fillRect(0, 0, W, H);   // the sheet itself (seen at the edges)
   // lawns: one green card per block, slightly varied greens, ragged hand-cut edges
   const GR = ['#9fbf86', '#a8c48c', '#94b77e', '#adc994'];
   const xs = [SHEET.x0 + 1.2, ...STREETS.cross.flatMap((x) => [x - STREETS.crossW / 2 - STREETS.walk, x + STREETS.crossW / 2 + STREETS.walk]), SHEET.x1 - 1.2];
-  const zs = [SHEET.z0 + 1.2, -STREETS.back[1] - STREETS.backW / 2 - STREETS.walk, -STREETS.main - STREETS.walk, STREETS.main + STREETS.walk, STREETS.back[1] - STREETS.backW / 2 - STREETS.walk, SHEET.z1 - 1.2];
+  // lawn bands between the street bands (each street + its sidewalks)
+  const bands = [[-STREETS.main, STREETS.main], ...STREETS.back.flatMap((b) => [[b - STREETS.backW / 2, b + STREETS.backW / 2], [-b - STREETS.backW / 2, -b + STREETS.backW / 2]])].sort((a, b) => a[0] - b[0]);
+  const zs = [SHEET.z0 + 1.2, ...bands.flatMap(([a, b]) => [a - STREETS.walk, b + STREETS.walk]), SHEET.z1 - 1.2];
   // sidewalks first (cream band under everything), then lawns cut inside them
   g.fillStyle = '#efe6d2'; g.fillRect(X(SHEET.x0 + 0.6), Z(SHEET.z0 + 0.6), (SHEET_W - 1.2) * pxm, (SHEET_D - 1.2) * pxm);
-  for (let i = 0; i + 1 < xs.length; i += 2) for (let j = 0; j + 1 < zs.length; j++) {
+  for (let i = 0; i + 1 < xs.length; i += 2) for (let j = 0; j + 1 < zs.length; j += 2) {
     const zA = zs[j] + (j === 0 ? 0 : 0), zB = zs[j + 1]; if (zB - zA < 2) continue;
     const xa = xs[i], xb = xs[i + 1], col = GR[Math.floor(r() * GR.length)];
     piece(col, () => { const n = 40; g.moveTo(X(xa), Z(zA)); for (let k = 1; k <= n; k++) g.lineTo(X(xa + (xb - xa) * k / n) + (r() - 0.5) * 2, Z(zA) + (r() - 0.5) * 2);
