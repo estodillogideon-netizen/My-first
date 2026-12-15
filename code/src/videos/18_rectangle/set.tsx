@@ -3,7 +3,7 @@
 import React from 'react';
 import * as THREE from 'three';
 import type {Tod} from '../../engine/look/look';
-import {MapleTown, MapleGround, Canopies, Pines, Hills, MapleSky, PopSign, LampLights, FallingLeaves, type V3} from '../../engine/kits/rectangle/town';
+import {MapleTown, MapleGround, Canopies, Pines, Hills, MapleSky, PopSign, LampLights, FallingLeaves, TownMist, type V3} from '../../engine/kits/rectangle/town';
 import {Rectangle, Vanish, type RectP} from '../../engine/kits/rectangle/rect';
 import {Roblox, robloxPoint, type RobloxP} from '../../engine/chars/roblox';
 import {shotAt} from '../../engine/core/clock';
@@ -27,7 +27,7 @@ export const lip = (t: number): {talk: number; mouthShape?: 'o' | 'e' | 'm'} => 
 const World: React.FC<{t: number; cam: THREE.Vector3; tod: Tod; rect?: RectP; sign?: number}> = ({t, cam, tod, rect, sign = 2000}) => {
   const night = tod === 'rcnight' || tod === 'rcroom' || tod === 'rcblue', morn = tod === 'rcmorn';
   return <><MapleGround /><MapleTown lit={night ? 1.2 : morn ? 0.5 : 0.35} lamps={night ? 1 : 0} /><Canopies /><Pines /><Hills /><MapleSky mode={skyOf(tod)} cam={cam} />
-    <PopSign n={sign} />{night && <LampLights cam={cam} />}{rect && <Rectangle t={t} {...rect} />}</>;
+    <PopSign n={sign} />{night && <LampLights cam={cam} />}<TownMist cam={cam} t={t} op={night ? 0.2 : morn ? 0.13 : 0.08} near={4} col={night ? '#7888b4' : morn ? '#f0e6d8' : '#eef2f6'} n={night ? 620 : 420} />{rect && <Rectangle t={t} {...rect} />}</>;
 };
 /** townsfolk on the Main Street sidewalks near the camera */
 const Folk: React.FC<{t: number; cam: THREE.Vector3; near?: number; skip?: (x: number, z: number) => boolean}> = ({t, cam, near = 70, skip}) => <>{Q.WALKERS.map((w) => {

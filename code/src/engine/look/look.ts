@@ -672,11 +672,11 @@ PT('ptmorn', {sun: '#ffdcae', sunI: XV('pmsun', 3.6), sunOff: [11, 5.5, -4] as [
 // (clear autumn afternoon), 'rcroom' interiors (warm lamps), 'rcblue' the dinner room when it turns blue (screen-light key).
 const RCG = (vig: number, sat = 1.04, cool = 0): any => ({ky: [0.0, 0.055, 0.19, 0.45, 0.72, 0.9, 0.99], sat: [sat, sat + 0.05, 1.0], tintS: [cool * 0.02, 0.004 - cool * 0.006], tintM: [0.002, 0.0], tintH: [-0.004, 0.004], vig: [vig, 0.46]});
 PT('rcnight', {sun: '#9ab4ff', sunI: XV('rnsun', 1.5), sunOff: [0, 6, -11] as [number, number, number], skyFill: '#3a4c84', groundFill: '#2a2e3a', hemiI: XV('rnhemi', 1.0), amb: '#4a5a8c', ambI: 0.26,
-  rim: '#9ab8ff', rimI: 0.9, bounce: '#ffb070', bounceI: 0.18, shadowRadius: 7}, ['#141c30', 70, 520], '#0c1224', '#e6ecff', RCG(0.24, 1.05, 1), {ink: false, noise: 0.01, bloomI: 0.9, bloomT: 0.7, dof: 0});
+  rim: '#9ab8ff', rimI: 0.9, bounce: '#ffb070', bounceI: 0.18, shadowRadius: 7}, ['#1c2640', 28, 330], '#0c1224', '#e6ecff', RCG(0.24, 1.05, 1), {ink: false, noise: 0.01, bloomI: 0.9, bloomT: 0.7, dof: 0});
 PT('rcmorn', {sun: '#ffd6a0', sunI: XV('rmsun', 3.4), sunOff: [10, 4.2, 6] as [number, number, number], skyFill: '#a8c0e0', groundFill: '#b8a888', hemiI: XV('rmhemi', 1.15), amb: '#e8e0d4', ambI: 0.3,
-  rim: '#ffe0b8', rimI: 0.8, bounce: '#e8c8a0', bounceI: 0.4, shadowRadius: 7}, ['#d8dce4', 160, 1200], '#d8dce4', '#fff6ec', RCG(0.16, 1.06), {ink: false, noise: 0.004, bloomI: 0.45, bloomT: 0.84, dof: 0});
+  rim: '#ffe0b8', rimI: 0.8, bounce: '#e8c8a0', bounceI: 0.4, shadowRadius: 7}, ['#d8dce4', 60, 620], '#d8dce4', '#fff6ec', RCG(0.16, 1.06), {ink: false, noise: 0.004, bloomI: 0.45, bloomT: 0.84, dof: 0});
 PT('rcday', {sun: '#fff0d8', sunI: XV('rdsun', 3.6), sunOff: [-6, 10, 5] as [number, number, number], skyFill: '#a8c4ea', groundFill: '#a8a07a', hemiI: XV('rdhemi', 1.25), amb: '#f0ece4', ambI: 0.3,
-  rim: '#fff0dc', rimI: 0.6, bounce: '#e8d8b0', bounceI: 0.4, shadowRadius: 6}, ['#c8d8e8', 220, 1600], '#c8d8e8', '#fffaf2', RCG(0.14, 1.08), {ink: false, noise: 0.004, bloomI: 0.35, bloomT: 0.86, dof: 0});
+  rim: '#fff0dc', rimI: 0.6, bounce: '#e8d8b0', bounceI: 0.4, shadowRadius: 6}, ['#c8d8e8', 110, 900], '#c8d8e8', '#fffaf2', RCG(0.14, 1.08), {ink: false, noise: 0.004, bloomI: 0.35, bloomT: 0.86, dof: 0});
 PT('rcroom', {sun: '#9ab0d8', sunI: XV('rrsun', 0.6), sunOff: [3, 9, -6] as [number, number, number], skyFill: '#c8a888', groundFill: '#4a3424', hemiI: XV('rrhemi', 0.7), amb: '#8a7464', ambI: 0.3,
   rim: '#ffd8a8', rimI: 0.7, bounce: '#6a4a30', bounceI: 0.3, shadowRadius: 5}, ['#1a1820', 60, 260], '#1a1820', '#fff2e4', RCG(0.24), {ink: false, noise: 0.01, bloomI: 0.6, bloomT: 0.75, dof: 0});
 PT('rcblue', {sun: '#a8c8ff', sunI: XV('rbsun', 2.4), sunOff: [0, 8, -6] as [number, number, number], skyFill: '#5a78c0', groundFill: '#1a2238', hemiI: XV('rbhemi', 0.8), amb: '#4a64a8', ambI: 0.3,

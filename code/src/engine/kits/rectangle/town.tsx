@@ -317,3 +317,21 @@ export const FallingLeaves: React.FC<{t: number; cam: THREE.Vector3; n?: number;
     a.setXYZ(i, X, Math.max(0.15, Y), Z); }
   a.needsUpdate = true; return <primitive object={pts} />;
 };
+
+// ------------------------------------------------------------------ low drifting mist
+function mistTex() { const [c, g] = cv(256, 256); let s = 23; const r = () => ((s = (s * 16807 + 11) % 2147483647) / 2147483647);
+  for (let k = 0; k < 46; k++) { const x = 56 + r() * 144, y = 78 + r() * 100, rr = 28 + r() * 62, gr = g.createRadialGradient(x, y, 0, x, y, rr); gr.addColorStop(0, 'rgba(255,255,255,0.16)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 256, 256); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+let _mt: THREE.Texture | null = null;
+/** soft mist banks over the whole town, drifting slowly; each bank turns to face the camera (yaw only) and
+ *  shrinks away when the camera comes within `near` m, so no bank ever fills the lens. */
+export const TownMist: React.FC<{cam: THREE.Vector3; t: number; n?: number; op?: number; col?: string; y?: number; s?: number; near?: number}> = ({cam, t, n = 560, op = 0.16, col = '#7c8cb8', y = 0.6, s = 1, near = 7}) => {
+  const o = useMemo(() => { const im = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({map: (_mt ??= mistTex()), color: col, transparent: true, opacity: op, depthWrite: false}), n);
+    const seeds = Array.from({length: n}, (_, i) => ({x: -230 + rnd(i * 3 + 1) * 460, z: -150 + rnd(i * 3 + 2) * 300, s: (8 + rnd(i * 7 + 5) * 14) * s, h: rnd(i * 5 + 3) * 2.2, v: 0.25 + rnd(i * 11 + 4) * 0.45}));
+    im.frustumCulled = false; im.renderOrder = 3; return {im, seeds}; }, [n, op, col, s]);
+  const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), V = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0);
+  o.seeds.forEach((q, i) => { const x = -230 + ((((q.x + 230 + t * q.v) % 460) + 460) % 460); V.set(x, y + q.h + q.s * 0.2, q.z + Math.sin(t * 0.07 + i) * 1.5);
+    const d = Math.hypot(V.x - cam.x, V.z - cam.z), k = Math.min(1, Math.max(0, (d - near) / near)), kk = k * k * (3 - 2 * k), edge = Math.min(1, (230 - Math.abs(x)) / 20);
+    Q.setFromAxisAngle(Y, Math.atan2(cam.x - V.x, cam.z - V.z)); const e = Math.max(0.0001, kk * edge); S.set(q.s * 1.9 * e, q.s * 0.55 * e, 1); M.compose(V, Q, S); o.im.setMatrixAt(i, M); });
+  o.im.instanceMatrix.needsUpdate = true; return <primitive object={o.im} />;
+};
