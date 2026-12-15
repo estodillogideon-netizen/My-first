@@ -1,7 +1,9 @@
 // 19 TUESDAY light per cut. Sunny day is the default (it is always the same Tuesday); rooms use 'tuin'; the Wednesday storm uses 'tustorm'.
 import type {Tod} from '../../engine/look/look';
 import {SHOT_START} from './timeline';
-export const DAY: Record<string, Tod> = {};
+/** the shots inside rooms (kits/tuesday/rooms) */
+export const INSIDE = new Set(['b_pancake', 'b_teeth']);
+export const DAY: Record<string, Tod> = Object.fromEntries([...INSIDE].map((k) => [k, 'tuin' as Tod]));
 export const todOf = (n: string): Tod => DAY[n] ?? 'tuday';
 /** the sky for a tod (kits/tuesday/town SVSky) */
 export const skyOf = (t: Tod) => (({tuday: 'day', tumorn: 'gold', tuin: 'day', tunight: 'dusk', tustorm: 'storm'} as Record<string, string>)[t] ?? 'day') as 'day' | 'gold' | 'dusk' | 'storm';

@@ -18,9 +18,20 @@ const ORDER = Object.keys(R).sort((a, b) => R[a] - R[b]);
 const endOf = (n: string) => { const i = ORDER.indexOf(n); return i + 1 < ORDER.length ? R[ORDER[i + 1]] + 0.3 : TOTAL / 30; };
 /** keys at fractions u of the shot: [u, p, l, fov, roll] */
 const fl = (n: string, ks: [number, V3, V3, number, number][]): Key[] => ks.map(([u, p, l, fov, roll]) => ({t: R[n] + u * (endOf(n) - R[n]), p, l, fov, roll}));
+/** a flight over a span of shots: keys at fractions u of [R[a], end of b] */
+const fl2 = (a: string, b: string, ks: [number, V3, V3, number, number][]): Key[] => ks.map(([u, p, l, fov, roll]) => ({t: R[a] + u * (endOf(b) - R[a]), p, l, fov, roll}));
+const K3 = (x: number, y: number, z: number): V3 => [3000 + x, y, z];   // kitchen (kits/tuesday/rooms TROOMS.kitchen)
 export const FLIGHTS: Key[][] = [
-  // a_town "In this town, it's been Tuesday for forty years." - the drone comes in over the sea toward Sol Vista, the plaza and the clock tower ahead
-  fl('a_town', [[0, [30, 60, 190], [0, 10, 0], 50, 0], [1, [8, 34, 80], [0, 14, -26], 46, 0]]),
+  // a_town "In this town, it's been Tuesday for forty years." - in from the sea over the beach and the plaza, up to the clock tower and its day board: TUESDAY
+  fl('a_town', [[0, [46, 58, 205], [4, 8, 10], 50, 0], [0.45, [24, 36, 92], [2, 12, -12], 48, 0], [1, [4, 19.5, 2], [0, 16.6, -23.4], 44, 0]]),
+  // a_notice + a_button "Nobody notices. Because everyone here has an undo button." - low across the plaza to the cafe terrace;
+  // the waiter trips, the coffee lands on the lady in white; she holds up her remote: undo. The camera ends close on the remote.
+  fl2('a_notice', 'a_button', [[0, [-1.5, 1.9, 29.5], [-11, 1.3, 17.5], 46, 0], [0.3, [-6.0, 1.6, 24.8], [-11.6, 1.05, 18.8], 44, 0],
+    [0.62, [-9.4, 1.3, 21.6], [-11.85, 1.0, 18.9], 42, 0], [1, [-10.75, 1.28, 20.95], [-12.0, 1.02, 18.95], 40, 0]]),
+  // b_pancake "Dad burns the pancakes? Undo." - over the island: Dad flips it, it is charcoal, smoke; undo
+  fl('b_pancake', [[0, K3(1.0, 2.0, 2.0), K3(-0.6, 1.3, -1.4), 50, 0], [0.6, K3(0.55, 1.85, 1.25), K3(-0.6, 1.3, -1.4), 48, 0], [1, K3(0.35, 1.8, 1.0), K3(-0.6, 1.32, -1.45), 48, 0]]),
+  // b_teeth "Grandma's teeth fall in the soup? Undo." - across the dinner table at Grandma: the teeth arc into the soup; undo: they fly back
+  fl('b_teeth', [[0, K3(2.35, 1.7, 2.95), K3(1.3, 1.05, 0.55), 48, 0], [0.5, K3(2.05, 1.6, 2.55), K3(1.25, 1.05, 0.55), 47, 0], [1, K3(1.8, 1.55, 2.35), K3(1.2, 1.05, 0.5), 46, 0]]),
 ];
 const herm = (a: number[], b: number[], ma: number[], mb: number[], u: number, h: number) => {
   const u2 = u * u, u3 = u2 * u, h00 = 2 * u3 - 3 * u2 + 1, h10 = u3 - 2 * u2 + u, h01 = -2 * u3 + 3 * u2, h11 = u3 - u2;

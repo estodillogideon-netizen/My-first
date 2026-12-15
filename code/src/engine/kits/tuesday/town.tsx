@@ -339,7 +339,7 @@ export function svLots(): Lot[] {
 export const lotById = (id: string) => svLots().find((L) => L.id === id)!;
 /** palm positions */
 export const PALMS: {x: number; z: number; h: number; lean: number; s: number}[] = (() => { const o: {x: number; z: number; h: number; lean: number; s: number}[] = []; let s = 1;
-  for (const [x, z] of [[-18, -16], [18, -16], [-18, 20], [18, 20], [-10, 20], [10, 20], [-18, 2], [18, 2]]) o.push({x, z, h: 9 + rnd(s) * 3, lean: 0.12, s: s++});
+  for (const [x, z] of [[-18, -16], [18, -16], [-20.8, 10.8], [18, 20], [-20.8, 20.8], [10, 20], [-18, 2], [18, 2]]) o.push({x, z, h: 9 + rnd(s) * 3, lean: 0.12, s: s++});
   for (let x = -190; x <= 190; x += 12) { if (Math.abs(x) < 24) continue; o.push({x: x + 3, z: 23.8, h: 8 + rnd(s) * 3, lean: 0.1, s: s++}); }
   for (let x = -190; x <= 190; x += 9) { if (x > 56 && x < 78) continue; o.push({x, z: 52 + (rnd(s) - 0.5) * 2, h: 9 + rnd(s + 1) * 5, lean: 0.25, s: s++}); }
   for (let i = 0; i < 26; i++) { const x = -180 + i * 15; o.push({x: x + 4, z: SV.sol + 4.2, h: 8 + rnd(s) * 3, lean: 0.14, s: s++}); }
@@ -440,7 +440,7 @@ export const Palms: React.FC = () => { const o = useMemo(() => { const m = svMat
   return g; }, []); return <primitive object={o} />; };
 /** far hills round the bay */
 export const SVHills: React.FC = () => { const o = useMemo(() => { const g = new THREE.Group(), m = svMats(), r = R(9);
-  for (let k = 0; k < 34; k++) { const a = PI + 0.08 + k / 33 * (PI - 0.16) + (r() - 0.5) * 0.04, d = 480 + r() * 300, h = 70 + r() * 110, wr = h * (2.2 + r() * 1.2);
+  for (let k = 0; k < 34; k++) { const a = PI + 0.08 + k / 33 * (PI - 0.16) + (r() - 0.5) * 0.04, d = 640 + r() * 320, h = 45 + r() * 75, wr = h * (2.6 + r() * 1.4);
     const c = new THREE.SphereGeometry(1, 28, 14, 0, PI * 2, 0, PI / 2), p = c.attributes.position as THREE.BufferAttribute;
     for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), n = 1 + 0.07 * Math.sin(x * 7 + k) * Math.cos(z * 5 + k * 2) + 0.04 * Math.sin(x * 17 + z * 13);
       p.setXYZ(i, x * wr * n, Math.pow(Math.max(0, y), 0.8) * h * n, z * wr * 0.7 * n); } c.computeVertexNormals();
