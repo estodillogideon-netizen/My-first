@@ -1,4 +1,4 @@
-# The Rectangle — script v1 (about 2:10, narrated by Leo, 12)
+# The Rectangle — script v2 (about 2:10, the twist is only in the last 10 s, narrated by Leo, 12)
 
 [a small town at night; a huge glowing rectangle in the sky; behind it, a giant blurry face lit blue]
 In this town, sometimes a glowing rectangle appears in the sky.
@@ -33,25 +33,24 @@ Dad looked up.
 DING.
 His chair was empty. His spaghetti was still spinning on the fork.
 
-I ran to the sign. 1,311.
-And then I saw it.
-Every time the rectangle came, the number went down by one.
-Like it was counting.
-Not counting us.
-Counting… views.
+I had to find out what it was.
+So I watched it. Every night.
+It came when we laughed. It came when we cried.
+But it came the most… when something bad happened.
+The night Dad disappeared, it came four hundred times.
+The sign went 1,311… 1,200… 900.
 
-It's not a monster. It's not a ghost.
-[Leo turns and looks straight into the camera]
+I hid my little sister Mia in the basement. No windows. No sky.
+It came anyway. Right through the ceiling.
+Blue light on her face.
+She started to flicker.
+
+And then I remembered Grandma.
+She never said it was watching us.
+She said someone is watching.
+[Leo slowly turns and looks straight into the camera]
 It's you.
-You're the rectangle.
-Every time you watch this… one of us is gone.
-
-So please.
-Swipe.
+Please… swipe.
 [silence]
 …You're still here.
-[his little sister Mia, beside him, flickers]
-Mia?
-[she's gone; the sign: 1,310]
-In this town, sometimes a glowing rectangle appears in the sky.
-Right now… it's yours.
+[Mia is gone. The sign: 899]
