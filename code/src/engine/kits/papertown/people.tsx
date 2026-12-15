@@ -8,7 +8,7 @@ import React, {useMemo} from 'react';
 import * as THREE from 'three';
 import {buildRoblox, poseRoblox, type RobloxP} from '../../chars/roblox';
 import {cv} from '../suburb/matlib';
-import {NOTE, R, PU} from './paper';
+import {NOTE, R, PU, fibre, creaseTex} from './paper';
 
 const PI = Math.PI;
 type Rig = ReturnType<typeof buildRoblox>;
@@ -31,19 +31,45 @@ export function handTile() {
   for (let y = 70; y < N + 40; y += 78) { let x = -r() * 80; while (x < N) { const w = words[Math.floor(r() * words.length)]; g.font = `${(54 + r() * 8) | 0}px ${NOTE}`; g.fillStyle = `rgba(22,30,${(80 + r() * 30) | 0},${0.8 + r() * 0.2})`; g.fillText(w, x, y); x += g.measureText(w + ' ').width; } }
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return (_hand = t);
 }
+// ------------------------------------------------------------------ PAPER SKIN: every body part reads as folded card
+/** shader patch: matte card with paper fibre (world-mapped), soft fold creases, and every folded EDGE of a block lighter (the
+ *  card bends there and catches the light, the white core shows), colours pulled a little toward pastel paper. */
+function paperPatch(s: any) {
+  const F = fibre(); s.uniforms.uFibP = {value: F.map}; s.uniforms.uCrP = {value: creaseTex()};
+  s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vONp; varying vec3 vPWp;')
+    .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvONp = normal; vPWp = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+  s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vONp; varying vec3 vPWp; uniform sampler2D uFibP; uniform sampler2D uCrP;')
+    .replace('#include <color_fragment>', `#include <color_fragment>
+      { float lum = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(lum), 0.12) * 0.94 + 0.05;   // paper, not plastic
+        vec3 q = vPWp * 1.6; vec3 fb = texture2D(uFibP, q.xz + q.y * 0.37).rgb * texture2D(uFibP, q.zy * 0.93 + 0.3).rgb; diffuseColor.rgb *= 0.55 + 0.47 * fb;   // fibre
+        float cr = texture2D(uCrP, (vPWp.xy + vPWp.zy) * 0.6).r; diffuseColor.rgb *= 0.86 + 0.28 * cr;   // soft creases
+        vec3 a = abs(normalize(vONp)); float mx = max(a.x, max(a.y, a.z)), mn = min(a.x, min(a.y, a.z)), md = a.x + a.y + a.z - mx - mn;
+        float edge = smoothstep(0.18, 0.42, md); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.97, 0.95, 0.9), edge * 0.7); }`)
+    .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = max(roughnessFactor, 0.93);');
+}
+const PAPERED = new Map<string, THREE.Material>();
+/** swap every body material of a rig for its paper version (shared between rigs: one paper copy per source material) */
+function paperRig(rig: Rig) {
+  rig.root.traverse((o: any) => { if (!o.isMesh || o.name === 'face' || o.name === 'crease') return;
+    const swap = (m: THREE.Material) => { if (m.transparent) return m; let c = PAPERED.get(m.uuid);
+      if (!c) { const n = (m as THREE.MeshStandardMaterial).clone(); n.bumpMap = null; n.normalMap = null; n.metalness = 0; n.roughness = 0.95;
+        n.onBeforeCompile = paperPatch; n.customProgramCacheKey = () => 'paperskin' + (n.map ? 'm' : ''); n.userData.paper = true; PAPERED.set(m.uuid, n); c = n; }
+      return c; };
+    o.material = Array.isArray(o.material) ? o.material.map(swap) : swap(o.material); });
+}
 /** clone a rig's materials so ink can be laid on this one person; uInk shared by all of this rig's materials */
 function inkRig(rig: Rig, u: {value: number}, wet: {value: number}) {
   const tile = {value: handTile()}, done = new Map<string, THREE.Material>();
   rig.root.traverse((o: any) => { if (!o.isMesh || o.name === 'face' || o.name === 'crease') return;
     const swap = (m: THREE.Material) => { if (done.has(m.uuid)) return done.get(m.uuid)!; const c = (m as THREE.MeshStandardMaterial).clone();
-      c.onBeforeCompile = (s) => { s.uniforms.uInk = u; s.uniforms.uHand = tile; s.uniforms.uWetP = wet;
+      c.onBeforeCompile = (s) => { if (m.userData.paper) paperPatch(s); s.uniforms.uInk = u; s.uniforms.uHand = tile; s.uniforms.uWetP = wet;
         s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vPWi;').replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvPWi = (modelMatrix * vec4(transformed, 1.0)).xyz;');
         s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vPWi; uniform float uInk; uniform float uWetP; uniform sampler2D uHand;')
           .replace('#include <color_fragment>', `#include <color_fragment>
             diffuseColor.rgb *= mix(1.0, 0.7, uWetP);
             if (uInk > 0.0) { vec4 hw = texture2D(uHand, vec2(vPWi.x, -vPWi.z) * 0.55); diffuseColor.rgb = mix(diffuseColor.rgb, mix(diffuseColor.rgb, vec3(0.94, 0.91, 0.84), 0.35), uInk);
               diffuseColor.rgb = mix(diffuseColor.rgb, hw.rgb, hw.a * uInk * 0.95); }`); };
-      c.customProgramCacheKey = () => 'inked' + m.type; done.set(m.uuid, c); return c; };
+      c.customProgramCacheKey = () => 'inked' + m.type + (m.userData.paper ? 'p' : ''); done.set(m.uuid, c); return c; };
     o.material = Array.isArray(o.material) ? o.material.map(swap) : swap(o.material); });
 }
 // ------------------------------------------------------------------ Ivy's wrist: a crease with ink under it
@@ -63,10 +89,11 @@ export type PaperP = {c: RobloxP; lie?: number; flat?: number; ink?: number; glo
 export const PaperPerson: React.FC<PaperP> = ({c, lie = 0, flat = 0, ink = 0, gloves = null, gloveWet = 0, wrist = 0, wet = 0, inkable = false}) => {
   const o = useMemo(() => {
     const rig = buildRoblox(c.who, c.expr ?? 'smile');
+    paperRig(rig);
     for (let i = 0; i < 2; i++) { addCrease(rig.fore[i], -0.06); addCrease(rig.shin[i], -0.06); }
     const u = {value: 0}, w = {value: 0}; if (inkable || gloves) inkRig(rig, u, w);
     let gm: THREE.MeshStandardMaterial | null = null;
-    if (gloves) { gm = new THREE.MeshStandardMaterial({color: gloves, roughness: 0.85, metalness: 0}); for (let i = 0; i < 2; i++) rig.hand[i].traverse((q: any) => { if (q.isMesh && q.name !== 'crease') q.material = gm; }); }
+    if (gloves) { gm = new THREE.MeshStandardMaterial({color: gloves, roughness: 0.9, metalness: 0}); gm.onBeforeCompile = paperPatch; gm.customProgramCacheKey = () => 'paperglove'; for (let i = 0; i < 2; i++) rig.hand[i].traverse((q: any) => { if (q.isMesh && q.name !== 'crease') q.material = gm; }); }
     const wr = new THREE.Mesh(new THREE.PlaneGeometry(1, 0.5), new THREE.MeshStandardMaterial({map: wristTex(), transparent: true, roughness: 0.8, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4}));
     rig.fore[1].add(wr); wr.visible = false; wr.name = 'crease';
     return {rig, u, w, gm, wr}; }, [c.who, c.expr, gloves, inkable]);
