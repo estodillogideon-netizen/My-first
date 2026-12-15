@@ -12,6 +12,9 @@ TEMPO, PITCH, GAP, TAIL = 1.25, 1.15, 0.13, float(os.environ.get('TAIL', 5.4))  
 PV = 1.19   # v1 Glass Town narrator (ElevenLabs Jarnathan, eleven v4): whole-file median F0 146 Hz -> x1.19 = 174 Hz (Snowmen voice_v1 173 Hz, Lights Out 173.9)
 # v2 (2026-12-13, user: "change the voice use this alex"): ElevenLabs Alex (eleven v4), median F0 155.3 Hz -> x1.12 = 173.9 Hz (= Snowmen 173.9 Hz)
 PV = 1.12 if (len(__import__('sys').argv) > 1 and __import__('sys').argv[1] == 'v2') else PV
+# Paper Town (2026-12-15, user: "the voice pitch its same to the snowman"): this Alex take (Upbeat, eleven v4) is 180.3 Hz raw; Snowmen voice_v1 = 178.3 Hz
+# (same f0.py measure) -> x0.989. Speed stays 1.25 (atempo = TEMPO / PV), so every word time is unchanged.
+PV = float(__import__('os').environ.get('PV', 0.960))   # 0.989 measured 183.6 Hz after processing -> 0.960
 import sys
 V = sys.argv[1] if len(sys.argv) > 1 else 'v1'
 AF = f'aresample=48000,asetrate={48000 * PV:.0f},aresample=48000,atempo={TEMPO / PV:.6f}' if V != 'plain' else f'aresample=48000,atempo={TEMPO}'
