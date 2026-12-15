@@ -27,7 +27,7 @@ export const lip = (t: number): {talk: number; mouthShape?: 'o' | 'e' | 'm'} => 
 const World: React.FC<{t: number; cam: THREE.Vector3; tod: Tod; rect?: RectP; sign?: number}> = ({t, cam, tod, rect, sign = 2000}) => {
   const night = tod === 'rcnight' || tod === 'rcroom' || tod === 'rcblue', morn = tod === 'rcmorn';
   return <><MapleGround /><MapleTown lit={night ? 1.2 : morn ? 0.5 : 0.35} lamps={night ? 1 : 0} /><Canopies /><Pines /><Hills /><MapleSky mode={skyOf(tod)} cam={cam} />
-    <PopSign n={sign} />{night && <LampLights cam={cam} />}{rect && <Rectangle {...rect} />}</>;
+    <PopSign n={sign} />{night && <LampLights cam={cam} />}{rect && <Rectangle t={t} {...rect} />}</>;
 };
 /** townsfolk on the Main Street sidewalks near the camera */
 const Folk: React.FC<{t: number; cam: THREE.Vector3; near?: number; skip?: (x: number, z: number) => boolean}> = ({t, cam, near = 70, skip}) => <>{Q.WALKERS.map((w) => {

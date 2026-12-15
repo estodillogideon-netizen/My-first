@@ -1,0 +1,97 @@
+Detected differing memory amounts:
+Memory reported by CGroup: 8796093020318.07 MB
+Memory reported by /proc/meminfo MemAvailable: 15517.90 MB
+You might have inadvertently set the --memory flag of `docker run` to a value that is higher than the global Docker memory limit.
+Using the lower amount of memory for calculation.
+Bundling 6%
+Bundling 15%
+Bundling 43%
+Bundling 62%
+Bundling 69%
+Bundling 74%
+Bundling 80%
+Bundling 85%
+Bundling 90%
+Bundling 95%
+Bundling 100%
+Getting composition
+Detected differing memory amounts:
+Memory reported by CGroup: 8796093019156.50 MB
+Memory reported by /proc/meminfo MemAvailable: 14374.45 MB
+You might have inadvertently set the --memory flag of `docker run` to a value that is higher than the global Docker memory limit.
+Using the lower amount of memory for calculation.
+Composition          Preview
+Codec                h264
+Output               /home/user/My-first/rectangle/out/rc_10s_v1_chunks/c00000.mp4.part.mp4
+Concurrency          1x
+Rendered 0/105
+Detected differing memory amounts:
+Memory reported by CGroup: 8796093019061.14 MB
+Memory reported by /proc/meminfo MemAvailable: 14322.73 MB
+You might have inadvertently set the --memory flag of `docker run` to a value that is higher than the global Docker memory limit.
+Using the lower amount of memory for calculation.
+[Tab 0, node_modules/three/build/three.core.js:2014] THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.
+Rendered 1/105, time remaining: 20m 41s
+Rendered 2/105, time remaining: 12m 3s
+Rendered 3/105, time remaining: 8m 57s
+Rendered 4/105, time remaining: 7m 28s
+Rendered 5/105, time remaining: 6m 33s
+Rendered 6/105, time remaining: 5m 51s
+Rendered 7/105, time remaining: 5m 21s
+Rendered 8/105, time remaining: 5m 4s
+Rendered 9/105, time remaining: 4m 46s
+Rendered 10/105, time remaining: 4m 33s
+Rendered 11/105, time remaining: 4m 25s
+Rendered 12/105, time remaining: 4m 15s
+Rendered 13/105, time remaining: 4m 10s
+Rendered 14/105, time remaining: 4m 4s
+Rendered 15/105, time remaining: 3m 57s
+Rendered 16/105, time remaining: 3m 51s
+Rendered 17/105, time remaining: 3m 47s
+Rendered 18/105, time remaining: 3m 41s
+Rendered 19/105, time remaining: 3m 34s
+Rendered 20/105, time remaining: 3m 28s
+Rendered 21/105, time remaining: 3m 22s
+Rendered 22/105, time remaining: 3m 17s
+Rendered 23/105, time remaining: 3m 12s
+Rendered 24/105, time remaining: 3m 8s
+Rendered 25/105, time remaining: 3m 5s
+Rendered 26/105, time remaining: 3m 1s
+Rendered 27/105, time remaining: 2m 58s
+Rendered 28/105, time remaining: 2m 55s
+Rendered 29/105, time remaining: 2m 51s
+Rendered 30/105, time remaining: 2m 48s
+Rendered 31/105, time remaining: 2m 44s
+Rendered 32/105, time remaining: 2m 40s
+Rendered 33/105, time remaining: 2m 36s
+Rendered 34/105, time remaining: 2m 33s
+Rendered 35/105, time remaining: 2m 29s
+Rendered 36/105, time remaining: 2m 26s
+Rendered 37/105, time remaining: 2m 23s
+Rendered 38/105, time remaining: 2m 20s
+Rendered 39/105, time remaining: 2m 17s
+Rendered 40/105, time remaining: 2m 16s
+Rendered 41/105, time remaining: 2m 14s
+Rendered 42/105, time remaining: 2m 11s
+Rendered 43/105, time remaining: 2m 15s
+Rendered 44/105, time remaining: 2m 12s
+Rendered 45/105, time remaining: 2m 10s
+Rendered 46/105, time remaining: 2m 7s
+Rendered 47/105, time remaining: 2m 5s
+Rendered 48/105, time remaining: 2m 2s
+Rendered 49/105, time remaining: 1m 59s
+Rendered 50/105, time remaining: 1m 57s
+Rendered 51/105, time remaining: 1m 54s
+Rendered 52/105, time remaining: 1m 52s
+Rendered 53/105, time remaining: 1m 49s
+Rendered 54/105, time remaining: 1m 46s
+Rendered 55/105, time remaining: 1m 43s
+Rendered 56/105, time remaining: 1m 40s
+Rendered 57/105, time remaining: 1m 37s
+The browser crashed while rendering frame 57, retrying 1 more times. Learn more about this error under https://www.remotion.dev/docs/target-closed
+Killed previous browser and making new one
+Detected differing memory amounts:
+Memory reported by CGroup: 8796093020087.66 MB
+Memory reported by /proc/meminfo MemAvailable: 15415.85 MB
+You might have inadvertently set the --memory flag of `docker run` to a value that is higher than the global Docker memory limit.
+Using the lower amount of memory for calculation.
