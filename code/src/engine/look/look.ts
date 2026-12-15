@@ -19,7 +19,7 @@ export const V5 = V4 || X('v5');
 
 /** time of day / light setup per story beat (todAt): day street, golden-hour street (later beats), practical-lit workshop interior */
 /** indoor (ENGINE v1.1): daylight interior (the grocery) - day rig, calmer colour so teal/blue tiles and shelves do not clip */
-export type Tod = 'day' | 'golden' | 'workshop' | 'indoor' | 'roblox' | 'rbxsoft' | 'rbxnight' | 'rbxkitchen' | 'rbxdayin' | 'rbxday' | 'rbxhouse' | 'rbxdark' | 'rbxdusk' | 'rbxdawn' | 'rbxvoid' | 'rbxautumn' | 'rbxsky' | 'rbxsunny' | 'rbxcloud' | 'rbxmoon' | 'rbxhome' | 'rbxeve' | 'rbxfog' | 'rbxwood' | 'rbxlamp' | 'rbxsleep' | 'rbxmill' | 'rbxwalk' | 'rbxbus' | 'rbxbusin' | 'rbxfly' | 'rbxhill' | 'rbxmorn' | 'rbxsnow' | 'rbxroom' | 'rbxsnownight' | 'rbxsnowfar' | 'rbxoffice' | 'hrday' | 'hrdawn' | 'hrdusk' | 'hrnight' | 'hrroom' | 'gtday' | 'gtroom' | 'ptday' | 'ptdusk' | 'ptnight' | 'ptstorm' | 'ptroom' | 'ptmorn';
+export type Tod = 'day' | 'golden' | 'workshop' | 'indoor' | 'roblox' | 'rbxsoft' | 'rbxnight' | 'rbxkitchen' | 'rbxdayin' | 'rbxday' | 'rbxhouse' | 'rbxdark' | 'rbxdusk' | 'rbxdawn' | 'rbxvoid' | 'rbxautumn' | 'rbxsky' | 'rbxsunny' | 'rbxcloud' | 'rbxmoon' | 'rbxhome' | 'rbxeve' | 'rbxfog' | 'rbxwood' | 'rbxlamp' | 'rbxsleep' | 'rbxmill' | 'rbxwalk' | 'rbxbus' | 'rbxbusin' | 'rbxfly' | 'rbxhill' | 'rbxmorn' | 'rbxsnow' | 'rbxroom' | 'rbxsnownight' | 'rbxsnowfar' | 'rbxoffice' | 'hrday' | 'hrdawn' | 'hrdusk' | 'hrnight' | 'hrroom' | 'gtday' | 'gtroom' | 'ptday' | 'ptdusk' | 'ptnight' | 'ptstorm' | 'ptroom' | 'ptmorn' | 'rcnight' | 'rcmorn' | 'rcday' | 'rcroom' | 'rcblue';
 
 /** soft 5-step toon ramp (linear filtered): deep, slightly cool core shadow -> clean white. Replaces v3 `ramp` (0.47/0.75/1.0 nearest). */
 export const LOOK_RAMP = (() => {
@@ -665,3 +665,19 @@ PT('ptroom', {sun: '#9ab0d8', sunI: XV('prsun', 0.7), sunOff: [3, 9, -6] as [num
   rim: '#9ab0d8', rimI: 0.5, bounce: '#ffb070', bounceI: 0.3, shadowRadius: 5}, ['#1a1a22', 60, 260], '#1a1a22', '#fff2e4', PTG(0.26), {ink: false, noise: 0.01, bloomI: 0.6, bloomT: 0.75, dof: 1});
 PT('ptmorn', {sun: '#ffdcae', sunI: XV('pmsun', 3.6), sunOff: [11, 5.5, -4] as [number, number, number], skyFill: '#a8c4e8', groundFill: '#e8d2b4', hemiI: XV('pmhemi', 1.2), amb: '#f4e8dc', ambI: 0.3,
   rim: '#fff0d4', rimI: 0.8, bounce: '#ffe0c0', bounceI: 0.45, shadowRadius: 7}, ['#f0e2d4', 220, 1500], '#f0e2d4', '#fff6ea', PTG(0.16, 1.06), {ink: false, noise: 0.004, bloomI: 0.5, bloomT: 0.82, dof: 1});
+
+// ---- 18_rectangle (2026-12-15) MAPLE FALLS in late October. The key light at night comes from the south sky, where the RECTANGLE hangs
+// (the Rectangle adds its own blue-white light when it is on: this is the cool moon/sky base). No lens blur anywhere (dof 0).
+// 'rcnight' night street (warm windows + lamps against the cold sky), 'rcmorn' breakfast (low gold sun, cool shade), 'rcday' the wedding
+// (clear autumn afternoon), 'rcroom' interiors (warm lamps), 'rcblue' the dinner room when it turns blue (screen-light key).
+const RCG = (vig: number, sat = 1.04, cool = 0): any => ({ky: [0.0, 0.055, 0.19, 0.45, 0.72, 0.9, 0.99], sat: [sat, sat + 0.05, 1.0], tintS: [cool * 0.02, 0.004 - cool * 0.006], tintM: [0.002, 0.0], tintH: [-0.004, 0.004], vig: [vig, 0.46]});
+PT('rcnight', {sun: '#9ab4ff', sunI: XV('rnsun', 1.5), sunOff: [0, 6, -11] as [number, number, number], skyFill: '#3a4c84', groundFill: '#2a2e3a', hemiI: XV('rnhemi', 1.0), amb: '#4a5a8c', ambI: 0.26,
+  rim: '#9ab8ff', rimI: 0.9, bounce: '#ffb070', bounceI: 0.18, shadowRadius: 7}, ['#141c30', 70, 520], '#0c1224', '#e6ecff', RCG(0.24, 1.05, 1), {ink: false, noise: 0.01, bloomI: 0.9, bloomT: 0.7, dof: 0});
+PT('rcmorn', {sun: '#ffd6a0', sunI: XV('rmsun', 3.4), sunOff: [10, 4.2, 6] as [number, number, number], skyFill: '#a8c0e0', groundFill: '#b8a888', hemiI: XV('rmhemi', 1.15), amb: '#e8e0d4', ambI: 0.3,
+  rim: '#ffe0b8', rimI: 0.8, bounce: '#e8c8a0', bounceI: 0.4, shadowRadius: 7}, ['#d8dce4', 160, 1200], '#d8dce4', '#fff6ec', RCG(0.16, 1.06), {ink: false, noise: 0.004, bloomI: 0.45, bloomT: 0.84, dof: 0});
+PT('rcday', {sun: '#fff0d8', sunI: XV('rdsun', 3.6), sunOff: [-6, 10, 5] as [number, number, number], skyFill: '#a8c4ea', groundFill: '#a8a07a', hemiI: XV('rdhemi', 1.25), amb: '#f0ece4', ambI: 0.3,
+  rim: '#fff0dc', rimI: 0.6, bounce: '#e8d8b0', bounceI: 0.4, shadowRadius: 6}, ['#c8d8e8', 220, 1600], '#c8d8e8', '#fffaf2', RCG(0.14, 1.08), {ink: false, noise: 0.004, bloomI: 0.35, bloomT: 0.86, dof: 0});
+PT('rcroom', {sun: '#9ab0d8', sunI: XV('rrsun', 0.6), sunOff: [3, 9, -6] as [number, number, number], skyFill: '#c8a888', groundFill: '#4a3424', hemiI: XV('rrhemi', 0.7), amb: '#8a7464', ambI: 0.3,
+  rim: '#ffd8a8', rimI: 0.7, bounce: '#6a4a30', bounceI: 0.3, shadowRadius: 5}, ['#1a1820', 60, 260], '#1a1820', '#fff2e4', RCG(0.24), {ink: false, noise: 0.01, bloomI: 0.6, bloomT: 0.75, dof: 0});
+PT('rcblue', {sun: '#a8c8ff', sunI: XV('rbsun', 2.4), sunOff: [0, 8, -6] as [number, number, number], skyFill: '#5a78c0', groundFill: '#1a2238', hemiI: XV('rbhemi', 0.8), amb: '#4a64a8', ambI: 0.3,
+  rim: '#c8dcff', rimI: 1.0, bounce: '#3a4a7a', bounceI: 0.25, shadowRadius: 5}, ['#101830', 60, 260], '#101830', '#dce8ff', RCG(0.26, 1.0, 1), {ink: false, noise: 0.01, bloomI: 0.8, bloomT: 0.7, dof: 0});
