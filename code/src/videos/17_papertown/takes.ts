@@ -25,7 +25,7 @@ export const FLIGHTS: Key[][] = [
   // over the roofs to the black clouds rolling over the hills
   fl('a_rain', [[0, [34, 2.4, -1.6], [-6, 3.2, 3.5], 48, 0], [0.4, [28, 3.6, -1.2], [-12, 9, 22], 50, 0], [1, [22, 6.5, -0.6], [-40, 80, 320], 54, 0]]),
   // b_houses "The houses are folded," - a slow truck along the north row at eye height: the card edges, the layered windows, the shutters
-  fl('b_houses', [[0, [1.0, 3.2, -2.6], [-11.0, 3.6, 8.4], 42, 0], [1, [-4.0, 3.0, -2.4], [-16.0, 3.6, 8.4], 42, 0]]),
+  fl('b_houses', [[0, [4.0, 4.2, -5.0], [-12.0, 3.4, 8.4], 40, 0], [1, [-1.5, 4.0, -4.8], [-17.5, 3.4, 8.4], 40, 0]]),
   // b_trees "the trees are folded," - low across the road to the pleated paper trees on the south side
   fl('b_trees', [[0, [-23.6, 2.3, 3.2], [-29.6, 2.4, -9.4], 40, 0], [1, [-26.4, 2.2, 3.0], [-31.4, 2.4, -9.4], 40, 0]]),
   // b_people "and even the people are folded," - tracking alongside three townsfolk on the north sidewalk (they walk -x)
