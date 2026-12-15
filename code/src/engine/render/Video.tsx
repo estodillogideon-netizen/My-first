@@ -209,7 +209,7 @@ const Inner: React.FC<{f: number; rt: number; width: number; height: number}> = 
       {voice && AUDIO.voice && <Audio src={staticFile(AUDIO.voice)} />}
       {AUDIO.bed && <Audio src={staticFile(AUDIO.bed)} />}
       <div style={{position: 'absolute', inset: 0, filter: cc.blur > 0.5 ? `blur(${cc.blur}px)` : undefined, transform: cc.blur > 0.5 ? `scale(${1 + cc.blur * 0.004})` : undefined}}>
-      <ThreeCanvas width={width} height={height} dpr={SSAA[shotAt(f).name] ?? 1} shadows="percentage" gl={{antialias: false}} camera={{fov: 38, near: 0.05, far: (INTERIOR as any)?.far ?? 450}}>
+      <ThreeCanvas width={width} height={height} dpr={SSAA[shotAt(f).name] ?? 1} shadows="percentage" gl={{antialias: false}} camera={{fov: 38, near: (INTERIOR as any)?.near ?? 0.05, far: (INTERIOR as any)?.far ?? 450}}>
         <color attach="background" args={[bg]} />
         {!X('nofog') && <fog attach="fog" args={[fogC, FG.near, FG.far]} />}
         <Rig c={cc} />

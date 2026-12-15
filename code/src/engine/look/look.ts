@@ -19,7 +19,7 @@ export const V5 = V4 || X('v5');
 
 /** time of day / light setup per story beat (todAt): day street, golden-hour street (later beats), practical-lit workshop interior */
 /** indoor (ENGINE v1.1): daylight interior (the grocery) - day rig, calmer colour so teal/blue tiles and shelves do not clip */
-export type Tod = 'day' | 'golden' | 'workshop' | 'indoor' | 'roblox' | 'rbxsoft' | 'rbxnight' | 'rbxkitchen' | 'rbxdayin' | 'rbxday' | 'rbxhouse' | 'rbxdark' | 'rbxdusk' | 'rbxdawn' | 'rbxvoid' | 'rbxautumn' | 'rbxsky' | 'rbxsunny' | 'rbxcloud' | 'rbxmoon' | 'rbxhome' | 'rbxeve' | 'rbxfog' | 'rbxwood' | 'rbxlamp' | 'rbxsleep' | 'rbxmill' | 'rbxwalk' | 'rbxbus' | 'rbxbusin' | 'rbxfly' | 'rbxhill' | 'rbxmorn' | 'rbxsnow' | 'rbxroom' | 'rbxsnownight' | 'rbxsnowfar' | 'rbxoffice' | 'hrday' | 'hrdawn' | 'hrdusk' | 'hrnight' | 'hrroom' | 'gtday' | 'gtroom' | 'ptday' | 'ptdusk' | 'ptnight' | 'ptstorm' | 'ptroom' | 'ptmorn' | 'rcnight' | 'rcmorn' | 'rcday' | 'rcroom' | 'rcblue';
+export type Tod = 'day' | 'golden' | 'workshop' | 'indoor' | 'roblox' | 'rbxsoft' | 'rbxnight' | 'rbxkitchen' | 'rbxdayin' | 'rbxday' | 'rbxhouse' | 'rbxdark' | 'rbxdusk' | 'rbxdawn' | 'rbxvoid' | 'rbxautumn' | 'rbxsky' | 'rbxsunny' | 'rbxcloud' | 'rbxmoon' | 'rbxhome' | 'rbxeve' | 'rbxfog' | 'rbxwood' | 'rbxlamp' | 'rbxsleep' | 'rbxmill' | 'rbxwalk' | 'rbxbus' | 'rbxbusin' | 'rbxfly' | 'rbxhill' | 'rbxmorn' | 'rbxsnow' | 'rbxroom' | 'rbxsnownight' | 'rbxsnowfar' | 'rbxoffice' | 'hrday' | 'hrdawn' | 'hrdusk' | 'hrnight' | 'hrroom' | 'gtday' | 'gtroom' | 'ptday' | 'ptdusk' | 'ptnight' | 'ptstorm' | 'ptroom' | 'ptmorn' | 'rcnight' | 'rcmorn' | 'rcday' | 'rcroom' | 'rcblue' | 'tuday' | 'tumorn' | 'tuin' | 'tunight' | 'tustorm';
 
 /** soft 5-step toon ramp (linear filtered): deep, slightly cool core shadow -> clean white. Replaces v3 `ramp` (0.47/0.75/1.0 nearest). */
 export const LOOK_RAMP = (() => {
@@ -681,3 +681,17 @@ PT('rcroom', {sun: '#9ab0d8', sunI: XV('rrsun', 0.6), sunOff: [3, 9, -6] as [num
   rim: '#ffd8a8', rimI: 0.7, bounce: '#6a4a30', bounceI: 0.3, shadowRadius: 5}, ['#1a1820', 60, 260], '#1a1820', '#fff2e4', RCG(0.24), {ink: false, noise: 0.01, bloomI: 0.6, bloomT: 0.75, dof: 0});
 PT('rcblue', {sun: '#a8c8ff', sunI: XV('rbsun', 2.4), sunOff: [0, 8, -6] as [number, number, number], skyFill: '#5a78c0', groundFill: '#1a2238', hemiI: XV('rbhemi', 0.8), amb: '#4a64a8', ambI: 0.3,
   rim: '#c8dcff', rimI: 1.0, bounce: '#3a4a7a', bounceI: 0.25, shadowRadius: 5}, ['#101830', 60, 260], '#101830', '#dce8ff', RCG(0.26, 1.0, 1), {ink: false, noise: 0.01, bloomI: 0.8, bloomT: 0.7, dof: 0});
+
+// ---- 19_tuesday (2026-12-15) SOL VISTA: a bright, warm, sunny seaside comedy. No lens blur (dof 0). 'tuday' plaza/beach midday sun,
+// 'tumorn' golden morning (the calendar, the dog), 'tuin' interiors (warm daylight through windows), 'tunight' blue night, 'tustorm' Wednesday's mistakes cloud.
+const TUG = (vig: number, sat = 1.08): any => ({ky: [0.0, 0.05, 0.19, 0.46, 0.74, 0.91, 0.99], sat: [sat, sat + 0.06, 1.0], tintS: [0.0, 0.004], tintM: [0.002, 0.0], tintH: [-0.003, 0.003], vig: [vig, 0.46]});
+PT('tuday', {sun: '#fff2dc', sunI: XV('tdsun', 3.8), sunOff: [-7, 11, 9] as [number, number, number], skyFill: '#9cc4f0', groundFill: '#d8c8a4', hemiI: XV('tdhemi', 1.3), amb: '#f4efe6', ambI: 0.3,
+  rim: '#fff4e0', rimI: 0.7, bounce: '#f0d8b0', bounceI: 0.45, shadowRadius: 5}, ['#cfe2f4', 160, 1300], '#cfe2f4', '#fffaf2', TUG(0.13, 1.1), {ink: false, noise: 0.003, bloomI: 0.35, bloomT: 0.86, dof: 0});
+PT('tumorn', {sun: '#ffd8a8', sunI: XV('tmsun', 3.5), sunOff: [-10, 5, 8] as [number, number, number], skyFill: '#a8c4e8', groundFill: '#e8d2b0', hemiI: XV('tmhemi', 1.2), amb: '#f6eadc', ambI: 0.3,
+  rim: '#ffe4bc', rimI: 0.9, bounce: '#f0d0a8', bounceI: 0.45, shadowRadius: 6}, ['#e8dccc', 140, 1100], '#e8dccc', '#fff6ea', TUG(0.15, 1.08), {ink: false, noise: 0.004, bloomI: 0.45, bloomT: 0.84, dof: 0});
+PT('tuin', {sun: '#fff0d8', sunI: XV('tisun', 1.6), sunOff: [-4, 7, 6] as [number, number, number], skyFill: '#d8d0c0', groundFill: '#b89878', hemiI: XV('tihemi', 1.05), amb: '#f4e8d8', ambI: 0.38,
+  rim: '#fff0d8', rimI: 0.6, bounce: '#e8c8a0', bounceI: 0.45, shadowRadius: 5}, ['#e8e0d4', 60, 300], '#e8e0d4', '#fff6ec', TUG(0.16, 1.08), {ink: false, noise: 0.004, bloomI: 0.4, bloomT: 0.84, dof: 0});
+PT('tunight', {sun: '#a8bcff', sunI: XV('tnsun', 1.4), sunOff: [5, 10, -8] as [number, number, number], skyFill: '#3c4c84', groundFill: '#3a3440', hemiI: XV('tnhemi', 0.8), amb: '#4c5c8c', ambI: 0.3,
+  rim: '#8aa8ff', rimI: 0.9, bounce: '#ffb070', bounceI: 0.2, shadowRadius: 6}, ['#141c34', 60, 900], '#141c34', '#e8ecff', TUG(0.22, 1.04), {ink: false, noise: 0.008, bloomI: 0.85, bloomT: 0.7, dof: 0});
+PT('tustorm', {sun: '#c8c0d8', sunI: XV('tssun', 1.8), sunOff: [4, 12, -6] as [number, number, number], skyFill: '#6a6a88', groundFill: '#4a4450', hemiI: XV('tshemi', 1.0), amb: '#7a7890', ambI: 0.34,
+  rim: '#c8b8ff', rimI: 0.8, bounce: '#e0a070', bounceI: 0.2, shadowRadius: 8}, ['#4a4a60', 80, 900], '#4a4a60', '#eeeaff', TUG(0.22, 1.02), {ink: false, noise: 0.008, bloomI: 0.6, bloomT: 0.74, dof: 0});
