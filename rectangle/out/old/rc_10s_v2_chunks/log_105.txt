@@ -1,0 +1,144 @@
+Detected differing memory amounts:
+Memory reported by CGroup: 8796093020135.23 MB
+Memory reported by /proc/meminfo MemAvailable: 15554.80 MB
+You might have inadvertently set the --memory flag of `docker run` to a value that is higher than the global Docker memory limit.
+Using the lower amount of memory for calculation.
+Bundling 6%
+Bundling 25%
+Bundling 48%
+Bundling 65%
+Bundling 71%
+Bundling 76%
+Bundling 81%
+Bundling 87%
+Bundling 92%
+Bundling 98%
+Bundling 100%
+Getting composition
+Detected differing memory amounts:
+Memory reported by CGroup: 8796093019687.88 MB
+Memory reported by /proc/meminfo MemAvailable: 14855.77 MB
+You might have inadvertently set the --memory flag of `docker run` to a value that is higher than the global Docker memory limit.
+Using the lower amount of memory for calculation.
+Composition          Preview
+Codec                h264
+Output               ../rectangle/out/rc_10s_v2_chunks/c00105.mp4.part.mp4
+Concurrency          1x
+Rendered 0/105
+Detected differing memory amounts:
+Memory reported by CGroup: 8796093019612.65 MB
+Memory reported by /proc/meminfo MemAvailable: 14803.37 MB
+You might have inadvertently set the --memory flag of `docker run` to a value that is higher than the global Docker memory limit.
+Using the lower amount of memory for calculation.
+[Tab 0, node_modules/three/build/three.core.js:2014] THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.
+Rendered 1/105, time remaining: 22m 21s
+Rendered 2/105, time remaining: 12m 17s
+Rendered 3/105, time remaining: 9m 13s
+Rendered 4/105, time remaining: 7m 41s
+Rendered 5/105, time remaining: 6m 39s
+Rendered 6/105, time remaining: 5m 54s
+Rendered 7/105, time remaining: 5m 26s
+Rendered 8/105, time remaining: 5m 15s
+Rendered 9/105, time remaining: 5m 11s
+Rendered 10/105, time remaining: 4m 53s
+Rendered 11/105, time remaining: 4m 36s
+Rendered 12/105, time remaining: 4m 22s
+Rendered 13/105, time remaining: 4m 11s
+Rendered 14/105, time remaining: 4m 1s
+Rendered 15/105, time remaining: 3m 54s
+Rendered 16/105, time remaining: 3m 45s
+Rendered 17/105, time remaining: 3m 38s
+Rendered 18/105, time remaining: 3m 31s
+Rendered 19/105, time remaining: 3m 26s
+Rendered 20/105, time remaining: 3m 20s
+Rendered 21/105, time remaining: 3m 14s
+Rendered 22/105, time remaining: 3m 8s
+Rendered 23/105, time remaining: 3m 3s
+Rendered 24/105, time remaining: 2m 59s
+Rendered 25/105, time remaining: 2m 56s
+Rendered 26/105, time remaining: 2m 52s
+Rendered 27/105, time remaining: 2m 49s
+Rendered 28/105, time remaining: 2m 46s
+Rendered 29/105, time remaining: 2m 42s
+Rendered 30/105, time remaining: 2m 38s
+Rendered 31/105, time remaining: 2m 34s
+Rendered 32/105, time remaining: 2m 32s
+Rendered 33/105, time remaining: 2m 29s
+Rendered 34/105, time remaining: 2m 26s
+Rendered 35/105, time remaining: 2m 24s
+Rendered 36/105, time remaining: 2m 22s
+Rendered 37/105, time remaining: 2m 19s
+Rendered 38/105, time remaining: 2m 16s
+Rendered 39/105, time remaining: 2m 13s
+Rendered 40/105, time remaining: 2m 10s
+Rendered 41/105, time remaining: 2m 8s
+Rendered 42/105, time remaining: 2m 6s
+Rendered 43/105, time remaining: 2m 4s
+Rendered 44/105, time remaining: 2m 2s
+Rendered 45/105, time remaining: 2m 0s
+Rendered 46/105, time remaining: 1m 57s
+Rendered 47/105, time remaining: 1m 54s
+Rendered 48/105, time remaining: 1m 52s
+Rendered 49/105, time remaining: 1m 50s
+Rendered 50/105, time remaining: 1m 47s
+Rendered 51/105, time remaining: 1m 49s
+Rendered 52/105, time remaining: 1m 46s
+Rendered 53/105, time remaining: 1m 44s
+Rendered 54/105, time remaining: 1m 42s
+Rendered 55/105, time remaining: 1m 40s
+Rendered 56/105, time remaining: 1m 38s
+Rendered 57/105, time remaining: 1m 36s
+Rendered 58/105, time remaining: 1m 34s
+Rendered 59/105, time remaining: 1m 31s
+Rendered 60/105, time remaining: 1m 30s
+Rendered 61/105, time remaining: 1m 28s
+Rendered 62/105, time remaining: 1m 25s
+Rendered 63/105, time remaining: 1m 23s
+Rendered 64/105, time remaining: 1m 21s
+Rendered 65/105, time remaining: 1m 19s
+Rendered 66/105, time remaining: 1m 17s
+Rendered 67/105, time remaining: 1m 15s
+Rendered 68/105, time remaining: 1m 12s
+Rendered 69/105, time remaining: 1m 10s
+Rendered 70/105, time remaining: 1m 8s
+Rendered 71/105, time remaining: 1m 6s
+Rendered 72/105, time remaining: 1m 4s
+Rendered 73/105, time remaining: 1m 1s
+Rendered 74/105, time remaining: 59s
+Rendered 75/105, time remaining: 57s
+Rendered 76/105, time remaining: 55s
+Rendered 77/105, time remaining: 53s
+Rendered 78/105, time remaining: 51s
+Rendered 79/105, time remaining: 49s
+Rendered 80/105, time remaining: 47s
+Rendered 81/105, time remaining: 45s
+Rendered 82/105, time remaining: 43s
+Rendered 83/105, time remaining: 41s
+Rendered 84/105, time remaining: 39s
+Rendered 85/105, time remaining: 37s
+Rendered 86/105, time remaining: 35s
+Rendered 87/105, time remaining: 33s
+Rendered 88/105, time remaining: 31s
+Rendered 89/105, time remaining: 29s
+Rendered 90/105, time remaining: 27s
+Rendered 91/105, time remaining: 25s
+Rendered 92/105, time remaining: 24s
+Rendered 93/105, time remaining: 22s
+Rendered 94/105, time remaining: 20s
+Rendered 95/105, time remaining: 18s
+Rendered 96/105, time remaining: 16s
+Rendered 97/105, time remaining: 14s
+Rendered 98/105, time remaining: 12s
+Rendered 99/105, time remaining: 10s
+Rendered 100/105, time remaining: 9s
+Rendered 101/105, time remaining: 7s
+Rendered 102/105, time remaining: 5s
+Rendered 103/105, time remaining: 3s
+Rendered 104/105, time remaining: 1s
+Rendered 105/105
+Encoded 9/105
+Encoded 33/105
+Encoded 57/105
+Encoded 84/105
+Encoded 105/105
++                    ../rectangle/out/rc_10s_v2_chunks/c00105.mp4.part.mp4 3.4 MB
