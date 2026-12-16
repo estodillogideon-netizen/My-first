@@ -693,5 +693,5 @@ PT('tuin', {sun: '#fff0d8', sunI: XV('tisun', 1.6), sunOff: [-4, 7, 6] as [numbe
   rim: '#fff0d8', rimI: 0.6, bounce: '#e8c8a0', bounceI: 0.45, shadowRadius: 5}, ['#e8e0d4', 60, 300], '#e8e0d4', '#fff6ec', TUG(0.16, 1.08), {ink: false, noise: 0.004, bloomI: 0.4, bloomT: 0.84, dof: 0});
 PT('tunight', {sun: '#a8bcff', sunI: XV('tnsun', 1.4), sunOff: [5, 10, -8] as [number, number, number], skyFill: '#3c4c84', groundFill: '#3a3440', hemiI: XV('tnhemi', 0.8), amb: '#4c5c8c', ambI: 0.3,
   rim: '#8aa8ff', rimI: 0.9, bounce: '#ffb070', bounceI: 0.2, shadowRadius: 6}, ['#141c34', 60, 900], '#141c34', '#e8ecff', TUG(0.22, 1.04), {ink: false, noise: 0.008, bloomI: 0.85, bloomT: 0.7, dof: 0});
-PT('tustorm', {sun: '#c8c0d8', sunI: XV('tssun', 1.8), sunOff: [4, 12, -6] as [number, number, number], skyFill: '#6a6a88', groundFill: '#4a4450', hemiI: XV('tshemi', 1.0), amb: '#7a7890', ambI: 0.34,
+PT('tustorm', {sun: '#d0c8dc', sunI: XV('tssun', 1.9), sunOff: [8, 16, 3] as [number, number, number], skyFill: '#74748e', groundFill: '#4a4450', hemiI: XV('tshemi', 1.2), amb: '#7a7890', ambI: 0.4,
   rim: '#c8b8ff', rimI: 0.8, bounce: '#e0a070', bounceI: 0.2, shadowRadius: 8}, ['#4a4a60', 80, 900], '#4a4a60', '#eeeaff', TUG(0.22, 1.02), {ink: false, noise: 0.008, bloomI: 0.6, bloomT: 0.74, dof: 0});

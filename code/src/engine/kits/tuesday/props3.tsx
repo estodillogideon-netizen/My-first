@@ -147,22 +147,29 @@ const itemGeo = (k: number): THREE.BufferGeometry => { switch (k) {
   default: return new THREE.BoxGeometry(0.6, 0.02, 0.8); } };
 const itemMat = (k: number) => [std('#2a1a10', 0.8), std('#3a6ad8', 0.25), std('#f4f2ec', 0.3), std('#ffffff', 0.3), std('#f4a8c8', 0.5), std('#3a2414', 0.9), glowM('#9ad84a', 0.25), std('#3a8a2a', 0.8), paperM()][k];
 /** the bubble at c with radius r; strain 0..1 makes it wobble and bulge; k fades it in */
-export const MistakeBubble: React.FC<{c: V3; r: number; t: number; k?: number; strain?: number; light?: number}> = ({c, r, t, k = 1, strain = 0, light = 1}) => {
+/** burst = seconds since it popped (< 0 = whole): the skin flashes away, everything inside flies out and falls on the town */
+export const MistakeBubble: React.FC<{c: V3; r: number; t: number; k?: number; strain?: number; light?: number; burst?: number}> = ({c, r, t, k = 1, strain = 0, light = 1, burst = -1}) => {
+  const fl = useMemo(() => new THREE.SpriteMaterial({map: haloTex(), color: '#cfeeff', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, fog: false}), []);
   const sh = useMemo(() => new THREE.ShaderMaterial({vertexShader: BUB_V, fragmentShader: BUB_F, uniforms: {col: {value: new THREE.Color(UNDO_COL)}, k: {value: 1}, t: {value: 0}}, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.FrontSide}), []);
   const inner = useMemo(() => new THREE.MeshBasicMaterial({color: '#0a2a5a', transparent: true, opacity: 0.25, depthWrite: false, side: THREE.BackSide}), []);
   const meshes = useMemo(() => { const it = items(); return Array.from({length: KINDS}, (_, kind) => { const n = it.filter((q) => q.kind === kind).length, m = new THREE.InstancedMesh(itemGeo(kind), itemMat(kind), n);
     m.frustumCulled = false; m.castShadow = false; return m; }); }, []);
   // the contents swirl slowly round the vertical axis, each item tumbling on its own axis
   const it = items(), cnt = new Array(KINDS).fill(0), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), P = new THREE.Vector3(), A = new THREE.Vector3();
+  const b = Math.max(0, burst), out = burst >= 0;
   for (const q of it) { const sw = t * 0.12 * (0.6 + 0.4 * q.sp), x = q.p[0] * Math.cos(sw) - q.p[2] * Math.sin(sw), z = q.p[0] * Math.sin(sw) + q.p[2] * Math.cos(sw), bob = Math.sin(t * 0.7 + q.a0) * 0.03;
-    P.set(x * r, (q.p[1] + bob) * r, z * r); A.set(...q.ax); Q.setFromAxisAngle(A, q.a0 + t * q.sp); const sc = q.s * r * 0.13; S.set(sc, sc, sc); M.compose(P, Q, S); meshes[q.kind].setMatrixAt(cnt[q.kind]++, M); }
+    P.set(x * r, (q.p[1] + bob) * r, z * r);
+    if (out) { const L = Math.hypot(x, q.p[1] + 0.25, z) || 1, v = r * (0.55 + 0.35 * q.sp / 1.8); P.x += x / L * v * b; P.y += (q.p[1] + 0.25) / L * v * b - 4.9 * b * b * r / 34 * 3; P.z += z / L * v * b; }
+    A.set(...q.ax); Q.setFromAxisAngle(A, q.a0 + t * q.sp + (out ? b * q.sp * 4 : 0)); const sc = q.s * r * 0.13; S.set(sc, sc, sc); M.compose(P, Q, S); meshes[q.kind].setMatrixAt(cnt[q.kind]++, M); }
   meshes.forEach((m) => { m.instanceMatrix.needsUpdate = true; });
-  sh.uniforms.k.value = k; sh.uniforms.t.value = t; inner.opacity = 0.25 * k;
+  const skin = out ? 1 - sm(b / 0.16) : 1, grow = out ? 1 + 0.3 * sm(b / 0.16) : 1, pop = out ? Math.sin(Math.min(1, b / 0.9) * PI) * (1 - sm((b - 0.2) / 0.7)) : 0;
+  sh.uniforms.k.value = k * skin; sh.uniforms.t.value = t; inner.opacity = 0.25 * k * skin; fl.opacity = Math.min(1, pop * 1.4);
   // strain: the skin wobbles (each axis out of phase) and bulges downward
   const w = strain * 0.045, sx = 1 + Math.sin(t * 7.1) * w, sy = 1 + Math.sin(t * 8.3 + 1.7) * w * 1.3 - strain * 0.03, sz = 1 + Math.sin(t * 6.4 + 3.1) * w;
   if (k <= 0.01) return null;
   return <group position={c}>
-    <group scale={[sx, sy, sz]}><mesh material={sh}><sphereGeometry args={[r, 96, 64]} /></mesh><mesh material={inner}><sphereGeometry args={[r * 0.995, 64, 48]} /></mesh>
+    <group scale={[sx, sy, sz]}>{skin > 0.005 && <group scale={grow}><mesh material={sh}><sphereGeometry args={[r, 96, 64]} /></mesh><mesh material={inner}><sphereGeometry args={[r * 0.995, 64, 48]} /></mesh></group>}
       {k > 0.3 && meshes.map((m, i) => <primitive key={i} object={m} />)}</group>
-    <pointLight position={[0, -r * 0.6, 0]} intensity={900 * light * k} distance={r * 6} decay={1.6} color={UNDO_COL} />
+    {pop > 0.002 && <sprite material={fl} scale={[r * 5.5, r * 5.5, 1]} />}
+    <pointLight position={[0, -r * 0.6, 0]} intensity={900 * light * k * (out ? Math.max(0.15 * (1 - sm(b / 1.5)), skin) + pop * 3 : 1)} distance={r * 6} decay={1.6} color={UNDO_COL} />
   </group>; };

@@ -18,6 +18,8 @@ import {Sneeze, Sister, Sorry, SISTER_PRESS, SORRY_PRESS} from './beats_b';
 import {PlazaLeo, awesomeT, MathClass, BroccoliB, Line, Ride, coasterU, Threw, Problem, DentistB, Party, FWD_PRESSES} from './beats_c';
 import {CalendarK, PaperK, WeatherDog, NightTown, nightFlip, nightHours, Except, exceptT, GrayClass, ThirtyClass, Eighty, Dinner, darkK, BubbleScene, E_UNDO, E_FWD} from './beats_e';
 import {Dim} from '../../engine/kits/tuesday/props3';
+import {Flash} from '../../engine/kits/tuesday/props4';
+import {H, H_FWD, OldLeo, Crowd, Bubble, Aftermath, DogFlood} from './beats_h';
 export {lip};
 
 export const AUDIO: {voice: string | null; bed: string | null} = {voice: 'tuesday/voice_v1.wav', bed: null};
@@ -162,11 +164,25 @@ export const SetBefore: React.FC<P> = ({f, cam, tod}) => {
     case 'f_eighty': case 'f_lunch': return <Eighty t={t} cam={cam} />;
     case 'g_ask': case 'g_quiet': case 'g_curtains': case 'g_teeth': case 'g_battery': return <Dinner t={t} cam={cam} />;
     case 'g_out': case 'g_waiting': return <><World t={t} cam={cam} tod={tod} hours={0.05} /><BubbleScene t={t} cam={cam} /></>;
+    // ---- H-I: Wednesday
+    case 'h_stupid': case 'h_point': return <><World t={t} cam={cam} tod={tod} hours={0.1} /><Bubble t={t} /><OldLeo t={t} cam={cam} /></>;
+    case 'h_wed': return <><World t={t} cam={cam} tod={tod} flip={sm((t - H.flip0) / 0.4)} hours={0.1 + 7.9 * sm((t - 84.67) / 0.45)} /><Bubble t={t} /></>;
+    case 'h_back': return <><World t={t} cam={cam} tod={tod} flip={1} hours={8} /><Bubble t={t} /></>;
+    case 'h_beep': return <><World t={t} cam={cam} tod={tod} flip={1} hours={8} /><Crowd t={t} cam={cam} remotes /><OldLeo t={t} cam={cam} /></>;
+    case 'h_vases': return <><World t={t} cam={cam} tod={tod} flip={1} hours={8} /><Terrace t={t} scare={sm((t - H.vpop - 0.1) / 0.3)} /><Aftermath t={t} /></>;
+    case 'h_dog': return <><World t={t} cam={cam} tod={tod} flip={1} hours={8} /><Aftermath t={t} /><DogFlood t={t} /></>;
+    case 'h_pancakes': case 'h_haircut': case 'h_teethfly': case 'h_president': case 'h_sorry': case 'i_look': case 'i_smile': case 'i_skip':
+      return <><World t={t} cam={cam} tod={tod} flip={1} hours={8} /><Terrace t={t} scare={1} /><Crowd t={t} cam={cam} /><Aftermath t={t} /><OldLeo t={t} cam={cam} /></>;
+    case 'i_click': { if (t < H.swap) return <><World t={t} cam={cam} tod={tod} flip={1} hours={8} /><Crowd t={t} cam={cam} /><Aftermath t={t} /><OldLeo t={t} cam={cam} /></>;
+      // under the white flash: back to the very first shot of the film (it loops)
+      const ta = t - 119.18; return <><World t={ta} cam={cam} tod={tod} /><PlazaFolk t={ta} cam={cam} near={200} /><Terrace t={ta} /></>; }
     default: return <World t={t} cam={cam} tod={tod} />;
   }
 };
 /** the screen tint of every press (blue undo / orange forward) */
 const PRESSES: [number, 'undo' | 'fwd'][] = [[Q.U.cafe, 'undo'], [Q.U.pancake, 'undo'], [Q.U.teeth, 'undo'], ...Q.U.sneeze.map((x) => [x, 'undo'] as [number, 'undo']), ...SISTER_PRESS.map((x) => [x, 'undo'] as [number, 'undo']), ...SORRY_PRESS.map((x) => [x, 'undo'] as [number, 'undo']), ...E_UNDO.map((x) => [x, 'undo'] as [number, 'undo'])];
 export const SetAfter: React.FC<P> = ({f, cam, tod}) => { const t = f / 30, inside = INSIDE.has(shotAt(f).name), night = tod === 'tunight';
-  const k = Math.max(0, ...PRESSES.map(([x]) => tintK(t, x))), kf = Math.max(0, ...[...FWD_PRESSES, ...E_FWD].map((x) => tintK(t, x, 0.7))), n = shotAt(f).name, dk = n.startsWith('g_') && INSIDE.has(n) ? darkK(t) : 0;
-  return <><CamFill cam={cam} k={inside ? 0.45 : 0.5} />{!night && <Motes t={t} cam={cam} n={inside ? 90 : 150} op={inside ? 0.35 : 0.5} r={inside ? 3.5 : 7} />}<ScreenTint cam={cam} k={k} /><ScreenTint cam={cam} k={kf} col={FWD_COL} /><Dim cam={cam} k={dk} /></>; };
+  const k = Math.max(0, ...PRESSES.map(([x]) => tintK(t, x))), kf = Math.max(0, ...[...FWD_PRESSES, ...E_FWD, ...H_FWD].map((x) => tintK(t, x, 0.7))), n = shotAt(f).name, dk = n.startsWith('g_') && INSIDE.has(n) ? darkK(t) : 0;
+  return <><CamFill cam={cam} k={inside ? 0.45 : tod === 'tustorm' ? 1.0 : 0.5} />{!night && <Motes t={t} cam={cam} n={inside ? 90 : 150} op={inside ? 0.35 : 0.5} r={inside ? 3.5 : 7} />}<ScreenTint cam={cam} k={k} /><ScreenTint cam={cam} k={kf} col={FWD_COL} /><Dim cam={cam} k={dk} /><Flash cam={cam} k={clickFlash(t)} /></>; };
+/** i_click: white-out on the click, the film cuts back to its first shot underneath, then the white fades */
+const clickFlash = (t: number) => t < H.click || t > 118.95 ? 0 : t < 118.3 ? sm((t - H.click) / 0.12) : 1 - sm((t - 118.3) / 0.6);

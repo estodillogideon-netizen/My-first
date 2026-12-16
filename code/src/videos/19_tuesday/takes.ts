@@ -32,9 +32,13 @@ const EXC = (t: number): [V3, V3] => { const z = exceptZ(t); return [[-9.25, 1.2
 const RIDE_KEYS = (): Key[] => { const t0 = R.c_coaster, t1 = endOf('c_coaster'), o: Key[] = [];
   for (let t = t0; t <= t1 + 1e-6; t += 0.1) { const c = carAt(coasterU(t)), tg = c.tg; o.push({t, p: [c.p[0] + tg[0] * 3.4, c.p[1] + tg[1] * 3.4 + 1.6, c.p[2] + tg[2] * 3.4], l: [c.p[0] - tg[0] * 1.2, c.p[1] + 0.7 - tg[1] * 1.2, c.p[2] - tg[2] * 1.2], fov: 54, roll: 0}); }
   return o; };   // kitchen (kits/tuesday/rooms TROOMS.kitchen)
+/** the opening flight's first key and its speed there (a_town keys 0 and 1): the loop-in arrives at it with the same velocity */
+const LOOP_IN = (): Key[] => { const A = FLIGHTS_A0, k0 = A[0], k1 = A[1], h = k1.t - k0.t, T = 119.18 - 118.1, mv = (a: V3, b: V3): V3 => [a[0] - (b[0] - a[0]) / h * T, a[1] - (b[1] - a[1]) / h * T, a[2] - (b[2] - a[2]) / h * T];
+  return [{t: 118.1, p: mv(k0.p, k1.p), l: mv(k0.l, k1.l), fov: k0.fov - (k1.fov - k0.fov) / h * T, roll: 0}, {t: 119.18, p: k0.p, l: k0.l, fov: k0.fov, roll: 0}]; };
+const FLIGHTS_A0: Key[] = fl('a_town', [[0, [46, 58, 205], [4, 8, 10], 50, 0], [0.45, [24, 36, 92], [2, 12, -12], 48, 0], [1, [4, 19.5, 2], [0, 16.6, -23.4], 44, 0]]);
 export const FLIGHTS: Key[][] = [
   // a_town "In this town, it's been Tuesday for forty years." - in from the sea over the beach and the plaza, up to the clock tower and its day board: TUESDAY
-  fl('a_town', [[0, [46, 58, 205], [4, 8, 10], 50, 0], [0.45, [24, 36, 92], [2, 12, -12], 48, 0], [1, [4, 19.5, 2], [0, 16.6, -23.4], 44, 0]]),
+  FLIGHTS_A0,
   // a_notice + a_button "Nobody notices. Because everyone here has an undo button." - low across the plaza to the cafe terrace;
   // the waiter trips, the coffee lands on the lady in white; she holds up her remote: undo. The camera ends close on the remote.
   fl2('a_notice', 'a_button', [[0, [-1.5, 1.9, 29.5], [-11, 1.3, 17.5], 46, 0], [0.3, [-6.0, 1.6, 24.8], [-11.6, 1.05, 18.8], 44, 0], [0.45, [-8.6, 1.55, 23.4], [-12.2, 1.0, 19.0], 46, 0],
@@ -111,6 +115,39 @@ export const FLIGHTS: Key[][] = [
   fl('g_out', [[0, [0.6, 1.9, 18.5], [0, 40, -40], 60, 0], [0.5, [6, 10, 40], [0, 52, -42], 55, 0], [1, [10, 22, 70], [0, 55, -45], 52, 0]]),
   // g_waiting "Waiting." - close under the straining bubble
   fl('g_waiting', [[0, [14, 42, -18], [0, 58, -45], 46, 0], [1, [11, 45, -24], [0, 60, -45], 42, 0]]),
+  // ---- H-I: Wednesday (old Leo on the stage at (0, 0.8, -12.4) facing the plaza; the crowd in pairs z -9.8 .. -3.5)
+  // h_stupid "And that's when I did something stupid." - low in front of old Leo on the stage; he looks up at the bubble, then grins at his button
+  fl('h_stupid', [[0, [0.75, 1.75, -9.1], [0, 2.6, -12.6], 46, 0], [1, [0.6, 1.72, -9.5], [0, 2.6, -12.6], 44, 0]]),
+  // h_point "I pointed my button at the whole town... and pressed forward." - over his shoulder at the night town; the orange shockwave runs out
+  fl('h_point', [[0, [0.9, 3.3, -15.6], [-0.4, 0.6, 4], 50, 0], [1, [1.3, 4.4, -16.2], [-0.4, 0.3, 6], 54, 0]]),
+  // h_wed "Wednesday." - the clock spins to morning, the day board flips to WEDNESDAY under the storm sky
+  fl('h_wed', [[0, [2.6, 17.4, -9.5], [0, 17.6, -23], 42, 0], [1, [1.8, 17.2, -12.0], [0, 17.6, -23], 40, 0]]),
+  // h_beep "Every undo button in town went beep... beep... dead." - low along the front row: remotes up at the sky, red LEDs, dead
+  fl('h_beep', [[0, [-3.6, 1.25, -0.95], [-3.2, 1.8, -3.5], 56, 0], [1, [2.4, 1.25, -1.05], [2.8, 1.8, -3.5], 56, 0]]),
+  // h_back "And everything came back. All at once." - from the plaza up at the straining bubble: it bursts
+  fl('h_back', [[0, [4, 2, 12], [0, 60, -40], 60, 0], [1, [3.4, 2.4, 13.5], [0, 58, -42], 62, 0]]),
+  // h_pancakes "Ten thousand burnt pancakes fell from the sky." - low in the crowd looking up into the rain
+  fl('h_pancakes', [[0, [9.6, 1.7, -1.6], [0, 2.4, -6.6], 58, 0], [1, [9.0, 1.9, -1.0], [0, 2.6, -6.6], 58, 0]]),
+  // h_vases "Every vase since 1985 broke again." - the cafe terrace: vases pop back everywhere, then all break at once
+  fl('h_vases', [[0, [-6.5, 2.6, 24.5], [-12.5, 0.4, 17.5], 50, 0], [1, [-7.2, 2.4, 23.9], [-12.8, 0.4, 17.6], 48, 0]]),
+  // h_dog "That dog peed on that tree. Forty years of it. In one second." - the dog and the tree; the torrent; the flood surges and we pull back
+  fl('h_dog', [[0, [6.2, 1.1, 18.6], [3.4, 0.5, 17.3], 48, 0], [0.8, [6.6, 1.5, 19.3], [3.6, 0.45, 17.3], 50, 0], [1, [8.5, 3.6, 21.5], [3.6, 0.2, 16.8], 58, 0]]),
+  // h_haircut "The mayor's worst haircut came back. Twice." - the mayor in the front row: the afro, then a second one on top
+  fl('h_haircut', [[0, [-4.0, 1.8, -1.2], [-4.25, 1.75, -3.5], 42, 0], [0.6, [-4.05, 1.85, -1.0], [-4.25, 1.8, -3.5], 42, 0], [1, [-4.1, 2.05, -0.6], [-4.25, 2.0, -3.5], 46, 0]]),
+  // h_teethfly "Grandma's teeth flew everywhere. Every time they ever fell." - teeth pour out of Grandma at us
+  fl('h_teethfly', [[0, [4.0, 1.35, -1.6], [4.25, 1.2, -3.5], 46, 0], [1, [4.1, 1.5, -0.6], [4.25, 1.0, -3.5], 52, 0]]),
+  // h_president "And the president? He's still wiping his face." - close on the president, snot and handkerchief
+  fl('h_president', [[0, [-1.65, 2.45, -1.0], [-2.95, 2.1, -3.5], 50, 0], [1, [-1.8, 2.42, -1.25], [-2.95, 2.1, -3.5], 48, 0]]),
+  // h_sorry "For the first time in forty years... the whole town said sorry." - craning up over the crowd as they bow to each other
+  fl('h_sorry', [[0, [6.5, 1.7, -0.6], [-1.0, 1.0, -6.5], 52, 0], [1, [9.0, 7.0, 4.5], [-0.5, 0.4, -6.0], 50, 0]]),
+  // i_look "Then everyone turned and looked at me." - over old Leo's shoulder: the whole crowd turns to stare at us
+  fl('i_look', [[0, [0.6, 3.2, -14.6], [-0.2, 1.2, -4.0], 46, 0], [1, [0.55, 3.1, -14.25], [-0.2, 1.2, -4.0], 45, 0]]),
+  // i_smile "I smiled... and held up my button." - in front of him
+  fl('i_smile', [[0, [0.3, 2.3, -9.8], [0.05, 2.0, -12.4], 42, 0], [1, [0.22, 2.28, -10.2], [0.05, 2.02, -12.4], 40, 0]]),
+  // i_skip "Don't worry. I'll skip this part." - close
+  fl('i_skip', [[0, [-0.08, 2.22, -10.75], [0.12, 2.1, -12.4], 44, 0], [1, [-0.1, 2.2, -10.95], [0.12, 2.1, -12.4], 42, 0]]),
+  // i_click "Click." - the i_skip move runs on to 118.1 (white-out); then under the white we are already flying in from the sea exactly as the film begins (same line, same speed: it loops)
+  LOOP_IN(),
 ];
 const herm = (a: number[], b: number[], ma: number[], mb: number[], u: number, h: number) => {
   const u2 = u * u, u3 = u2 * u, h00 = 2 * u3 - 3 * u2 + 1, h10 = u3 - 2 * u2 + u, h01 = -2 * u3 + 3 * u2, h11 = u3 - u2;

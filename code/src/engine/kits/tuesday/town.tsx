@@ -95,7 +95,12 @@ function skyTex(mode: SkyMode) { const W = 2048, H = 1024, [c, g] = cv(W, H), r 
   // night: stars (a few bright ones), then only a few thin dark clouds
   if (mode === 'night') for (let k = 0; k < 900; k++) { const x = r() * W, y = r() * H * 0.45, b = r(), a = 0.25 + 0.75 * b * b; g.fillStyle = `rgba(235,240,255,${a.toFixed(2)})`; g.beginPath(); g.arc(x, y, b > 0.96 ? 2.2 : 1.1, 0, 7); g.fill(); }
   // fluffy cumulus: clusters of soft blobs, bright tops, grey-blue bellies
-  for (let k = 0; k < (mode === 'storm' ? 60 : mode === 'night' ? 7 : 26); k++) { const cx = r() * W, cy = H * (0.18 + r() * 0.26), sc = 0.5 + r() * 1.1;
+  // storm: a low, even overcast - many wide flat soft streaks (no round blobs), darker bellies near the top
+  if (mode === 'storm') for (let k = 0; k < 1700; k++) { const x = r() * W, y = H * (0.02 + Math.pow(r(), 0.8) * 0.5), s = 40 + r() * 170, d = r(), lt = y / (H * 0.5);
+    const v = Math.round(78 + lt * 46 + d * 40), a = 0.1 + r() * 0.16; const sy = 0.2 + r() * 0.14;
+    for (const o of [-W, 0, W]) { if (x + o + s < 0 || x + o - s > W) continue; g.save(); g.translate(x + o, y); g.scale(1, sy); const gg = g.createRadialGradient(0, 0, 0, 0, 0, s);
+      gg.addColorStop(0, `rgba(${v},${v - 4},${v + 10},${a.toFixed(3)})`); gg.addColorStop(1, `rgba(${v},${v - 4},${v + 10},0)`); g.fillStyle = gg; g.beginPath(); g.arc(0, 0, s, 0, 7); g.fill(); g.restore(); } }
+  for (let k = 0; k < (mode === 'storm' ? 0 : mode === 'night' ? 7 : 26); k++) { const cx = r() * W, cy = H * (0.18 + r() * 0.26), sc = 0.5 + r() * 1.1;
     for (let i = 0; i < 26; i++) { const x = cx + (r() - 0.5) * 220 * sc, y = cy + (r() - 0.6) * 50 * sc, s = (20 + r() * 46) * sc;
       const gg = g.createRadialGradient(x, y - s * 0.3, s * 0.1, x, y, s); const top = mode === 'storm' ? '120,116,130' : mode === 'dusk' ? '250,200,190' : mode === 'night' ? '44,56,92' : '255,255,255', bel = mode === 'storm' ? '70,66,80' : mode === 'dusk' ? '150,110,140' : mode === 'night' ? '22,30,58' : '196,210,232';
       gg.addColorStop(0, `rgba(${top},0.95)`); gg.addColorStop(0.6, `rgba(${bel},0.7)`); gg.addColorStop(1, `rgba(${bel},0)`); g.fillStyle = gg; g.beginPath(); g.arc(x, y, s, 0, 7); g.fill(); } }

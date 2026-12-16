@@ -38,12 +38,13 @@ export const CafeTable: React.FC<{p: V3; i: number; umb?: boolean}> = ({p, i, um
     <mesh position={[0, 2.25, 0]} castShadow><coneGeometry args={[1.25, 0.5, 8, 1, true]} /><meshStandardMaterial color={UMB[i % UMB.length]} roughness={0.8} side={THREE.DoubleSide} /></mesh></>}
 </group>;
 /** the cafe terrace: tables, chairs, people sitting and chatting. skip = seat keys "table:seat" left empty (story people sit there) */
-export const Terrace: React.FC<{t: number; skip?: string[]; noUmb?: number[]}> = ({t, skip = [], noUmb = []}) => <>{Q.CAFE.map((c, i) => <group key={i}><CafeTable p={c.p} i={i} umb={!noUmb.includes(i)} />
+export const Terrace: React.FC<{t: number; skip?: string[]; noUmb?: number[]; scare?: number}> = ({t, skip = [], noUmb = [], scare = 0}) => <>{Q.CAFE.map((c, i) => <group key={i}><CafeTable p={c.p} i={i} umb={!noUmb.includes(i)} />
   {c.seats.map(([x, z], k) => { const ry = z < c.p[2] ? 0 : Math.PI, who = FOLK[(i * 2 + k + 5) % FOLK.length];
     if (skip.includes(`!${i}:${k}`)) return null;
     return <group key={k}><RChair p={[x, 0.08, z + (z < c.p[2] ? -0.12 : 0.12)]} ry={ry} col="#3a3a3a" />
-      {!skip.includes(`${i}:${k}`) && <Roblox c={{who, p: [x, 0.08 + 0.485 - sitHeight(who), z + (z < c.p[2] ? -0.12 : 0.12)], ry, t: t + i * 2 + k, sit: 1, sitFix: true, blink: true, expr: (i + k) % 2 ? 'laugh' : 'smile',
-        talk: chat(t, i * 2 + k), look: Math.sin(t * 0.4 + i + k) * 0.25, hands: {l: [0.12, 0.8, 0.3], r: [-0.14, 0.82, 0.32], k: 0.8, space: 'local'}}} />}</group>; })}</group>)}</>;
+      {!skip.includes(`${i}:${k}`) && <Roblox c={{who, p: [x, 0.08 + 0.485 - sitHeight(who), z + (z < c.p[2] ? -0.12 : 0.12)], ry, t: t + i * 2 + k, sit: 1, sitFix: true, blink: true, expr: scare > 0.5 ? ((i + k) % 2 ? 'scared' : 'wow') : (i + k) % 2 ? 'laugh' : 'smile',
+        talk: scare > 0.5 ? 0 : chat(t, i * 2 + k), look: Math.sin(t * 0.4 + i + k) * 0.25 * (1 - scare), nod: -0.2 * scare, lean: -0.12 * scare,
+        hands: scare > 0 ? {l: [0.12 + 0.08 * scare, 0.8 + 0.42 * scare, 0.3 - 0.12 * scare], r: [-0.14 - 0.08 * scare, 0.82 + 0.4 * scare, 0.32 - 0.12 * scare], k: 1, space: 'local'} : {l: [0.12, 0.8, 0.3], r: [-0.14, 0.82, 0.32], k: 0.8, space: 'local'}}} />}</group>; })}</group>)}</>;
 type V3 = [number, number, number];
 
 // ---- remotes in hands (used by every beat)
