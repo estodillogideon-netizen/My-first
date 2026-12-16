@@ -30,7 +30,7 @@ const held = (c: RobloxP, cam: THREE.Vector3, side: 'handL' | 'handR' = 'handR')
 // flies (real gravity) onto the lady in white - her dress, her lap, the tablecloth, drips off the edge. She jolts, looks down, glares; undo: it all flies back.
 const C = {TRIP: 1.55, C0: 1.65, HIT: 1.85, torsoZ: 18.94, lapY: 0.668, top: 0.837};
 const waiterPose = (lt: number, t: number, after: boolean): RobloxP => { const S = Q.SPILL, walkU = Math.min(1, lt / C.TRIP);
-  const lunge = 0.22 * sm((lt - C.TRIP) / 0.25), wx = S.waiter0[0] + (S.waiter1[0] - S.waiter0[0]) * (walkU < 0.8 ? walkU / 0.9 : 0.8 / 0.9 + (1 - 0.8 / 0.9) * sm((walkU - 0.8) / 0.2)) + lunge;
+  const lunge = 0.1 * sm((lt - C.TRIP) / 0.25), wx = S.waiter0[0] + (S.waiter1[0] - S.waiter0[0]) * (walkU < 0.8 ? walkU / 0.9 : 0.8 / 0.9 + (1 - 0.8 / 0.9) * sm((walkU - 0.8) / 0.2)) + lunge;
   const trip = sm((lt - C.TRIP) / 0.15), rec = sm((lt - C.TRIP - 0.35) / 0.4), shock = sm((lt - C.HIT) / 0.2);
   return {who: WAITER, p: [wx, 0.08, S.waiter1[2]], ry: PI / 2, t, walk: (wx - S.waiter0[0]) / 0.56, stepLen: 0.56, stride: lt < C.TRIP ? 1 - sm((walkU - 0.85) / 0.15) : 0, blink: true,
     expr: trip > 0.3 && !after ? 'scared' : 'smile', lean: trip * (0.5 - 0.3 * rec), nod: trip * 0.25, look: after ? -0.3 : shock * -0.5,
@@ -50,12 +50,12 @@ const cupAt = (lt: number, live: V3): {p: V3; tip: number; ry: number} => { cons
 type Drop = import('../../engine/kits/tuesday/props').Drop;
 let _drops: {torso: Drop[]; lap: Drop[]; table: Drop[]; ground: Drop[]} | null = null;
 const spillDrops = () => _drops ??= (() => { let k = 0; const r = () => Q.rnd(k++ * 1.7 + 3);
-  const mk = (n: number, land: () => V3, t0: number, t1: number): Drop[] => Array.from({length: n}, () => { const te = C.C0 + 0.03 + r() * 0.13, cp = cupAt(te, launchP()).p, arr = t0 + r() * (t1 - t0);
-    return {te, p0: [cp[0] + (r() - 0.5) * 0.03, cp[1] + 0.02, cp[2] + (r() - 0.5) * 0.03], L: land(), T: Math.max(0.06, arr - te), s: 0.011 + r() * 0.015, seed: k}; });
-  const torso = mk(28, () => [-12 + (r() - 0.5) * 0.3, 0.8 + r() * 0.32, C.torsoZ], C.HIT - 0.02, C.HIT + 0.12);
-  const lap = mk(14, () => [-12 + (r() - 0.5) * 0.28, C.lapY, 18.86 + r() * 0.16], C.HIT, C.HIT + 0.14);
-  const table = mk(18, () => [-12.24 + r() * 0.3, C.top, 19.22 + r() * 0.2], C.HIT - 0.05, C.HIT + 0.08);
-  const ground = mk(8, () => [-12.5 + r() * 0.3, 0.083, 19.0 + r() * 0.25], C.HIT + 0.02, C.HIT + 0.16);
+  const mk = (n: number, land: () => V3, t0: number, t1: number): Drop[] => Array.from({length: n}, () => { const te = C.C0 + 0.025 + r() * r() * 0.12, cp = cupAt(te, launchP()).p, arr = t0 + r() * (t1 - t0);
+    return {te, p0: [cp[0] + (r() - 0.5) * 0.03, cp[1] + 0.02, cp[2] + (r() - 0.5) * 0.03], L: land(), T: Math.max(0.06, arr - te), s: 0.008 + r() * 0.012, seed: k}; });
+  const torso = mk(44, () => [-12 + (r() - 0.5) * 0.3, 0.8 + r() * 0.32, C.torsoZ], C.HIT - 0.02, C.HIT + 0.12);
+  const lap = mk(20, () => [-12 + (r() - 0.5) * 0.28, C.lapY, 18.86 + r() * 0.16], C.HIT, C.HIT + 0.14);
+  const table = mk(26, () => [-12.24 + r() * 0.3, C.top, 19.22 + r() * 0.2], C.HIT - 0.05, C.HIT + 0.08);
+  const ground = mk(12, () => [-12.5 + r() * 0.3, 0.083, 19.0 + r() * 0.25], C.HIT + 0.02, C.HIT + 0.16);
   // drips off the table edge onto her lap
   for (let i = 0; i < 5; i++) { const x = -12.08 + i * 0.04; lap.push({te: C.HIT + 0.3 + i * 0.14, p0: [x, C.top - 0.01, 19.09], L: [x, C.lapY + 0.002, 19.01], T: 0.18, s: 0.009, seed: 900 + i}); }
   return {torso, lap, table, ground}; })();
@@ -66,8 +66,8 @@ const cafe = (t: number, cam: THREE.Vector3) => {
   const lady: RobloxP = {who: CUSTOMER, p: [S.lady[0], 0.08 + 0.485 - sitHeight(CUSTOMER), S.lady[2]], ry: 0, t, sit: 1, sitFix: true, blink: jolt < 0.1,
     expr: after ? 'smile' : glare > 0.5 ? 'angry' : jolt > 0.3 ? 'wow' : 'smile', lean: -0.24 * jolt * (1 - down * 0.6) + down * 0.12 * (1 - glare), nod: down * 0.28 * (1 - glare) + (after ? 0 : -0.05 * glare),
     look: after ? 0.25 : glare * -0.55 + (1 - jolt) * -0.3, mouthShape: jolt > 0.3 && glare < 0.5 && !after ? 'o' : undefined, talk: jolt > 0.3 && glare < 0.5 && !after ? 0.7 : 0,
-    hands: {r: held0 ? [-0.26, 0.9, 0.34] : jolt > 0.01 && !after ? [-0.15 - 0.3 * jolt, 0.82 + 0.2 * jolt - 0.08 * down, 0.3 - 0.12 * jolt] : [-0.15, 0.82, 0.3],
-      l: jolt > 0.01 && !after ? [0.13 + 0.32 * jolt, 0.8 + 0.2 * jolt - 0.08 * down, 0.3 - 0.12 * jolt] : [0.13, 0.8, 0.3], k: 1, space: 'local'}};
+    hands: {r: held0 ? [-0.26, 0.9, 0.34] : jolt > 0.01 && !after ? [-0.15 - 0.14 * jolt, 0.82 + 0.3 * jolt - 0.1 * down, 0.3 - 0.1 * jolt] : [-0.15, 0.82, 0.3],
+      l: jolt > 0.01 && !after ? [0.13 + 0.14 * jolt, 0.8 + 0.3 * jolt - 0.1 * down, 0.3 - 0.1 * jolt] : [0.13, 0.8, 0.3], k: 1, space: 'local'}};
   const tray = robloxPoint(waiter, 'handR'), trayP: V3 = [tray[0], tray[1] + 0.03, tray[2]], cup = cupAt(lt, [trayP[0], trayP[1] + 0.015, trayP[2]]), D = spillDrops();
   const R1 = held(lady, cam), raise = sm((t - (tu - 0.42)) / 0.3), wet = (d: Drop[]) => after ? 0 : landed(d, lt);
   return <>

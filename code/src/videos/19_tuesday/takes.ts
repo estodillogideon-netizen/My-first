@@ -26,8 +26,8 @@ export const FLIGHTS: Key[][] = [
   fl('a_town', [[0, [46, 58, 205], [4, 8, 10], 50, 0], [0.45, [24, 36, 92], [2, 12, -12], 48, 0], [1, [4, 19.5, 2], [0, 16.6, -23.4], 44, 0]]),
   // a_notice + a_button "Nobody notices. Because everyone here has an undo button." - low across the plaza to the cafe terrace;
   // the waiter trips, the coffee lands on the lady in white; she holds up her remote: undo. The camera ends close on the remote.
-  fl2('a_notice', 'a_button', [[0, [-1.5, 1.9, 29.5], [-11, 1.3, 17.5], 46, 0], [0.3, [-6.0, 1.6, 24.8], [-11.6, 1.05, 18.8], 44, 0], [0.45, [-8.2, 1.45, 22.4], [-12.0, 1.0, 18.95], 42, 0],
-    [0.62, [-9.4, 1.3, 21.6], [-11.85, 1.0, 18.9], 42, 0], [1, [-10.35, 1.3, 20.45], [-12.05, 1.02, 18.85], 40, 0]]),
+  fl2('a_notice', 'a_button', [[0, [-1.5, 1.9, 29.5], [-11, 1.3, 17.5], 46, 0], [0.3, [-6.0, 1.6, 24.8], [-11.6, 1.05, 18.8], 44, 0], [0.45, [-8.6, 1.55, 23.4], [-12.2, 1.0, 19.0], 46, 0],
+    [0.62, [-9.9, 1.55, 22.8], [-12.4, 1.0, 18.95], 48, 0], [1, [-10.9, 1.55, 22.3], [-12.5, 1.0, 18.95], 50, 0]]),
   // b_pancake "Dad burns the pancakes? Undo." - over the island: Dad flips it, it is charcoal, smoke; undo
   fl('b_pancake', [[0, K3(1.0, 2.0, 2.0), K3(-0.6, 1.3, -1.4), 50, 0], [0.6, K3(0.55, 1.85, 1.25), K3(-0.6, 1.3, -1.4), 48, 0], [1, K3(0.35, 1.8, 1.0), K3(-0.6, 1.32, -1.45), 48, 0]]),
   // b_teeth "Grandma's teeth fall in the soup? Undo." - across the dinner table at Grandma: the teeth arc into the soup; undo: they fly back

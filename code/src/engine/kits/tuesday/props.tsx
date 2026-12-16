@@ -172,13 +172,16 @@ const G = -9.8;
 const _q = new THREE.Quaternion(), _z = new THREE.Vector3(0, 0, 1), _v = new THREE.Vector3();
 /** the liquid in flight + the splash droplets, all from the beat clock lt (a rewind flies it all back) */
 export const Liquid: React.FC<{drops: Drop[]; lt: number; col?: string}> = ({drops, lt, col = '#3e2210'}) => {
-  const m = mat(`liq:${col}`, () => new THREE.MeshStandardMaterial({color: col, roughness: 0.08, metalness: 0.05}));
+  const m = mat(`liq:${col}`, () => new THREE.MeshPhysicalMaterial({color: col, roughness: 0.06, clearcoat: 1, clearcoatRoughness: 0.05}));
   const out: React.ReactNode[] = [];
   for (const d of drops) { const age = lt - d.te; if (age <= 0) continue;
     if (age < d.T) { const v = [0, 1, 2].map((k) => (d.L[k] - d.p0[k] - (k === 1 ? 0.5 * G * d.T * d.T : 0)) / d.T);
-      const p: V3 = [d.p0[0] + v[0] * age, d.p0[1] + v[1] * age + 0.5 * G * age * age, d.p0[2] + v[2] * age], vel = _v.set(v[0], v[1] + G * age, v[2]), sp = vel.length();
-      _q.setFromUnitVectors(_z, vel.normalize()); const st = 1 + Math.min(3.5, sp * 0.55);
-      out.push(<mesh key={'d' + d.seed} position={p} quaternion={_q.clone()} scale={[d.s, d.s, d.s * st]} material={m}><sphereGeometry args={[1, 10, 8]} /></mesh>); continue; }
+      // a drop plus a tapering tail along its own path: neighbouring drops' tails overlap into one ribbon of liquid that breaks up
+      for (let j = 0; j < 5; j++) { const a = age - j * 0.011; if (a < 0) break;
+        const p: V3 = [d.p0[0] + v[0] * a, d.p0[1] + v[1] * a + 0.5 * G * a * a, d.p0[2] + v[2] * a], vel = _v.set(v[0], v[1] + G * a, v[2]), sp = vel.length();
+        _q.setFromUnitVectors(_z, vel.normalize()); const st = 1 + Math.min(3.0, sp * 0.5), sz = d.s * (1 - j * 0.16);
+        out.push(<mesh key={'d' + d.seed + ':' + j} position={p} quaternion={_q.clone()} scale={[sz, sz, sz * st]} material={m}><sphereGeometry args={[1, 10, 8]} /></mesh>); }
+      continue; }
     // splash: two or three droplets thrown up and out from the landing point, falling back (0.32 s)
     const a = age - d.T; if (a > 0.32) continue;
     for (let k = 0; k < 3; k++) { const ang = d.seed * 2.4 + k * 2.1, sp = 0.35 + ((d.seed * 7 + k * 3) % 5) * 0.12, up = 0.5 + ((d.seed + k) % 4) * 0.2;
