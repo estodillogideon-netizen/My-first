@@ -117,10 +117,12 @@ export const Shell: React.FC<{w: number; d: number; h: number; wall: M; floor: M
   const winAt = (W: Win): {p: (u: number, y: number, o: number) => V3; ry: number} => {
     const o = (W.wall === 'n' ? {p: (u: number, y: number, k: number) => [u, y, -d / 2 - k] as V3, ry: 0} : W.wall === 's' ? {p: (u: number, y: number, k: number) => [-u, y, d / 2 + k] as V3, ry: PI}
       : W.wall === 'w' ? {p: (u: number, y: number, k: number) => [-w / 2 - k, y, -u] as V3, ry: PI / 2} : {p: (u: number, y: number, k: number) => [w / 2 + k, y, u] as V3, ry: -PI / 2}); return o; };
+  // floor / ceiling / walls are tessellated (~40 cm cells): one giant 2-triangle quad with a corner near the camera plane
+  // projects wrong for a frame in the software GL (Tuesday d_party, 2026-12-16)
   return <>
-    <mesh rotation-x={-PI / 2} material={floor} receiveShadow><planeGeometry args={[w, d]} /></mesh>
-    {!noCeil && <mesh rotation-x={PI / 2} position={[0, h, 0]} material={ceil ?? std('#ece8de', 0.95)}><planeGeometry args={[w, d]} /></mesh>}
-    {walls.map((q, i) => q.w > 0.001 && q.h > 0.001 && <mesh key={i} position={q.p} rotation-y={q.ry} material={wall} receiveShadow><planeGeometry args={[q.w, q.h]} /></mesh>)}
+    <mesh rotation-x={-PI / 2} material={floor} receiveShadow><planeGeometry args={[w, d, Math.ceil(w / 0.4), Math.ceil(d / 0.4)]} /></mesh>
+    {!noCeil && <mesh rotation-x={PI / 2} position={[0, h, 0]} material={ceil ?? std('#ece8de', 0.95)}><planeGeometry args={[w, d, Math.ceil(w / 0.4), Math.ceil(d / 0.4)]} /></mesh>}
+    {walls.map((q, i) => q.w > 0.001 && q.h > 0.001 && <mesh key={i} position={q.p} rotation-y={q.ry} material={wall} receiveShadow><planeGeometry args={[q.w, q.h, Math.ceil(q.w / 0.4), Math.ceil(q.h / 0.4)]} /></mesh>)}
     {/* outside skin: each wall also has a back face 8 cm out so light can't leak, invisible to a camera inside */}
     {[[0, -d / 2 - 0.08, 0, w], [0, d / 2 + 0.08, PI, w], [-w / 2 - 0.08, 0, PI / 2, d], [w / 2 + 0.08, 0, -PI / 2, d]].map(([x, z, ry, L], i) =>
       <mesh key={'o' + i} position={[x, h / 2, z]} rotation-y={ry + PI} castShadow><planeGeometry args={[L, h]} /><meshBasicMaterial colorWrite={false} depthWrite={false} side={THREE.DoubleSide} /></mesh>)}
