@@ -52,7 +52,7 @@ export const GlowDuck: React.FC<{p: V3; ry?: number; rx?: number; s?: number; gl
 
 // ------------------------------------------------------------------ dog
 /** blocky Roblox dog (~0.55 m tall at s 1), walk = phase in steps, wag = seconds, collar glow colour + amount */
-export const RDog: React.FC<{p: V3; ry?: number; s?: number; walk?: number; wag?: number; collar?: string; glow?: number; fur?: string; look?: number}> = ({p, ry = 0, s = 1, walk = 0, wag = 0, collar = '#5cff9a', glow = 1, fur = '#c8894a', look = 0}) => {
+export const RDog: React.FC<{p: V3; ry?: number; s?: number; walk?: number; wag?: number; collar?: string; glow?: number; fur?: string; look?: number; lift?: number}> = ({p, ry = 0, s = 1, walk = 0, wag = 0, collar = '#5cff9a', glow = 1, fur = '#c8894a', look = 0, lift = 0}) => {
   const rig = useMemo(() => {
     const furM = std({color: fur, roughness: 0.85}), furD = std({color: new THREE.Color(fur).offsetHSL(0, 0, -0.12).getStyle(), roughness: 0.85}), white = std({color: '#f4efe6', roughness: 0.85});
     const dark = std({color: '#1a1614', roughness: 0.3}), col = std({color: collar, emissive: collar, emissiveIntensity: 2, roughness: 0.3});
@@ -73,7 +73,7 @@ export const RDog: React.FC<{p: V3; ry?: number; s?: number; walk?: number; wag?
     return {g, legs, head, tail, col};
   }, [fur, collar]);
   const ph = walk * Math.PI;
-  rig.legs.forEach((L, i) => { L.rotation.x = walk ? Math.sin(ph + (i === 0 || i === 3 ? 0 : Math.PI)) * 0.5 : 0; });
+  rig.legs.forEach((L, i) => { L.rotation.x = walk ? Math.sin(ph + (i === 0 || i === 3 ? 0 : Math.PI)) * 0.5 : 0; L.rotation.z = i === 3 ? lift * 1.25 : 0; });   // lift: the rear leg (local +x side) up, sideways
   rig.g.position.y = walk ? Math.abs(Math.sin(ph)) * 0.02 : 0;
   rig.tail.rotation.set(-0.7, Math.sin(wag * 14) * 0.6, 0); rig.head.rotation.set(walk ? Math.sin(ph * 2) * 0.04 : 0, look, 0);
   rig.col.emissiveIntensity = 0.2 + 2.6 * glow;

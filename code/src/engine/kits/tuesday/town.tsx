@@ -86,16 +86,18 @@ function bougTex() { const S = 256, [c, g] = cv(S, S), r = R(93); g.fillStyle = 
   for (let i = 0; i < 1400; i++) { const v = r(); g.fillStyle = v < 0.62 ? `rgb(${210 + r() * 40},${40 + r() * 50},${130 + r() * 50})` : v < 0.8 ? `rgb(${60 + r() * 30},${110 + r() * 30},${40})` : `rgb(${240},${120 + r() * 60},${180})`;
     g.beginPath(); g.ellipse(r() * S, r() * S, 3 + r() * 5, 2 + r() * 4, r() * 3, 0, 7); g.fill(); }
   return ctex(c); }
-type SkyMode = 'day' | 'gold' | 'dusk' | 'storm';
+type SkyMode = 'day' | 'gold' | 'dusk' | 'storm' | 'night';
 export type {SkyMode};
 function skyTex(mode: SkyMode) { const W = 2048, H = 1024, [c, g] = cv(W, H), r = R(41), grd = g.createLinearGradient(0, 0, 0, H / 2);
   const C: Record<SkyMode, [number, string][]> = {day: [[0, '#2f6fc0'], [0.55, '#74a8e0'], [0.92, '#c4dcf2'], [1, '#e2eef8']], gold: [[0, '#4a7cc0'], [0.6, '#a8c0dc'], [0.9, '#f4d8b0'], [1, '#fae6c8']],
-    dusk: [[0, '#2a2a5a'], [0.5, '#6a4a7a'], [0.85, '#e08a6a'], [1, '#f6b47a']], storm: [[0, '#2a2a3a'], [0.6, '#4a4658'], [1, '#6a6474']]};
+    dusk: [[0, '#2a2a5a'], [0.5, '#6a4a7a'], [0.85, '#e08a6a'], [1, '#f6b47a']], night: [[0, '#04071a'], [0.5, '#0e1838'], [0.86, '#22345e'], [1, '#34466e']], storm: [[0, '#2a2a3a'], [0.6, '#4a4658'], [1, '#6a6474']]};
   for (const [k, col] of C[mode]) grd.addColorStop(k, col); g.fillStyle = grd; g.fillRect(0, 0, W, H / 2); g.fillStyle = C[mode][C[mode].length - 1][1]; g.fillRect(0, H / 2, W, H / 2);
+  // night: stars (a few bright ones), then only a few thin dark clouds
+  if (mode === 'night') for (let k = 0; k < 900; k++) { const x = r() * W, y = r() * H * 0.45, b = r(), a = 0.25 + 0.75 * b * b; g.fillStyle = `rgba(235,240,255,${a.toFixed(2)})`; g.beginPath(); g.arc(x, y, b > 0.96 ? 2.2 : 1.1, 0, 7); g.fill(); }
   // fluffy cumulus: clusters of soft blobs, bright tops, grey-blue bellies
-  for (let k = 0; k < (mode === 'storm' ? 60 : 26); k++) { const cx = r() * W, cy = H * (0.18 + r() * 0.26), sc = 0.5 + r() * 1.1;
+  for (let k = 0; k < (mode === 'storm' ? 60 : mode === 'night' ? 7 : 26); k++) { const cx = r() * W, cy = H * (0.18 + r() * 0.26), sc = 0.5 + r() * 1.1;
     for (let i = 0; i < 26; i++) { const x = cx + (r() - 0.5) * 220 * sc, y = cy + (r() - 0.6) * 50 * sc, s = (20 + r() * 46) * sc;
-      const gg = g.createRadialGradient(x, y - s * 0.3, s * 0.1, x, y, s); const top = mode === 'storm' ? '120,116,130' : mode === 'dusk' ? '250,200,190' : '255,255,255', bel = mode === 'storm' ? '70,66,80' : mode === 'dusk' ? '150,110,140' : '196,210,232';
+      const gg = g.createRadialGradient(x, y - s * 0.3, s * 0.1, x, y, s); const top = mode === 'storm' ? '120,116,130' : mode === 'dusk' ? '250,200,190' : mode === 'night' ? '44,56,92' : '255,255,255', bel = mode === 'storm' ? '70,66,80' : mode === 'dusk' ? '150,110,140' : mode === 'night' ? '22,30,58' : '196,210,232';
       gg.addColorStop(0, `rgba(${top},0.95)`); gg.addColorStop(0.6, `rgba(${bel},0.7)`); gg.addColorStop(1, `rgba(${bel},0)`); g.fillStyle = gg; g.beginPath(); g.arc(x, y, s, 0, 7); g.fill(); } }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.mapping = THREE.EquirectangularReflectionMapping; return t; }
 /** shop / sign text on a band */
@@ -460,7 +462,8 @@ export const SVSky: React.FC<{mode: SkyMode; cam: THREE.Vector3; sun?: V3}> = ({
   const m = useMemo(() => new THREE.MeshBasicMaterial({map: skyTex(mode), side: THREE.BackSide, fog: false, depthWrite: false, toneMapped: false}), [mode]);
   const gm = useMemo(() => new THREE.SpriteMaterial({map: GLOW(), color: '#fff6e0', fog: false, depthWrite: false, toneMapped: false, opacity: 0.85}), []);
   return <group position={[cam.x, cam.y, cam.z]}><mesh material={m} renderOrder={-10}><sphereGeometry args={[1500, 48, 24]} /></mesh>
-    {mode !== 'storm' && <sprite position={sun} scale={[300, 300, 1]} material={gm} />}</group>;
+    {mode !== 'storm' && mode !== 'night' && <sprite position={sun} scale={[300, 300, 1]} material={gm} />}
+    {mode === 'night' && <><mesh position={[-420, 520, -900]}><circleGeometry args={[34, 40]} /><meshBasicMaterial color="#f4f0dc" fog={false} toneMapped={false} /></mesh><sprite position={[-420, 520, -899]} scale={[140, 140, 1]} material={gm} /></>}</group>;
 };
 /** the DAY BOARD under the clock: TUESDAY -> WEDNESDAY. flip 0..1 = the split-flap turning over (top half falls) */
 const DAY_TX = new Map<string, THREE.Texture>();

@@ -16,6 +16,8 @@ import {World, CamFill, PlazaFolk, Terrace, lip} from './common';
 import {INSIDE} from './look';
 import {Sneeze, Sister, Sorry, SISTER_PRESS, SORRY_PRESS} from './beats_b';
 import {PlazaLeo, awesomeT, MathClass, BroccoliB, Line, Ride, coasterU, Threw, Problem, DentistB, Party, FWD_PRESSES} from './beats_c';
+import {CalendarK, PaperK, WeatherDog, NightTown, nightFlip, nightHours, Except, exceptT, GrayClass, ThirtyClass, Eighty, Dinner, darkK, BubbleScene, E_UNDO, E_FWD} from './beats_e';
+import {Dim} from '../../engine/kits/tuesday/props3';
 export {lip};
 
 export const AUDIO: {voice: string | null; bed: string | null} = {voice: 'tuesday/voice_v1.wav', bed: null};
@@ -150,11 +152,21 @@ export const SetBefore: React.FC<P> = ({f, cam, tod}) => {
     case 'd_problem': case 'd_back': return <><World t={t} cam={cam} tod={tod} /><Problem t={t} cam={cam} /></>;
     case 'd_dentist': return <DentistB t={t} cam={cam} />;
     case 'd_party': case 'd_mom': case 'd_cant': return <Party t={t} cam={cam} />;
+    case 'e_weird': case 'e_calendar': return <CalendarK t={t} cam={cam} />;
+    case 'e_paper': return <PaperK t={t} cam={cam} />;
+    case 'e_weather': case 'e_dog': return <><World t={t} cam={cam} tod={tod} /><PlazaFolk t={t} cam={cam} skip={(x, z) => x > -1.5 && x < 7 && z > 13 && z < 21} /><Terrace t={t} /><WeatherDog t={t} cam={cam} /></>;
+    case 'e_never': return <><World t={t} cam={cam} tod={tod} flip={nightFlip(t)} hours={nightHours(t)} /><NightTown t={t} cam={cam} /></>;
+    case 'e_except': { const tr = exceptT(t); return <><World t={tr} cam={cam} tod={tod} /><Terrace t={tr} /><Except t={t} cam={cam} /></>; }
+    case 'f_gray': return <GrayClass t={t} cam={cam} />;
+    case 'f_thirty': return <ThirtyClass t={t} cam={cam} />;
+    case 'f_eighty': case 'f_lunch': return <Eighty t={t} cam={cam} />;
+    case 'g_ask': case 'g_quiet': case 'g_curtains': case 'g_teeth': case 'g_battery': return <Dinner t={t} cam={cam} />;
+    case 'g_out': case 'g_waiting': return <><World t={t} cam={cam} tod={tod} hours={0.05} /><BubbleScene t={t} cam={cam} /></>;
     default: return <World t={t} cam={cam} tod={tod} />;
   }
 };
 /** the screen tint of every press (blue undo / orange forward) */
-const PRESSES: [number, 'undo' | 'fwd'][] = [[Q.U.cafe, 'undo'], [Q.U.pancake, 'undo'], [Q.U.teeth, 'undo'], ...Q.U.sneeze.map((x) => [x, 'undo'] as [number, 'undo']), ...SISTER_PRESS.map((x) => [x, 'undo'] as [number, 'undo']), ...SORRY_PRESS.map((x) => [x, 'undo'] as [number, 'undo'])];
-export const SetAfter: React.FC<P> = ({f, cam}) => { const t = f / 30, inside = INSIDE.has(shotAt(f).name);
-  const k = Math.max(0, ...PRESSES.map(([x]) => tintK(t, x))), kf = Math.max(0, ...FWD_PRESSES.map((x) => tintK(t, x, 0.7)));
-  return <><CamFill cam={cam} k={inside ? 0.45 : 0.5} /><Motes t={t} cam={cam} n={inside ? 90 : 150} op={inside ? 0.35 : 0.5} r={inside ? 3.5 : 7} /><ScreenTint cam={cam} k={k} /><ScreenTint cam={cam} k={kf} col={FWD_COL} /></>; };
+const PRESSES: [number, 'undo' | 'fwd'][] = [[Q.U.cafe, 'undo'], [Q.U.pancake, 'undo'], [Q.U.teeth, 'undo'], ...Q.U.sneeze.map((x) => [x, 'undo'] as [number, 'undo']), ...SISTER_PRESS.map((x) => [x, 'undo'] as [number, 'undo']), ...SORRY_PRESS.map((x) => [x, 'undo'] as [number, 'undo']), ...E_UNDO.map((x) => [x, 'undo'] as [number, 'undo'])];
+export const SetAfter: React.FC<P> = ({f, cam, tod}) => { const t = f / 30, inside = INSIDE.has(shotAt(f).name), night = tod === 'tunight';
+  const k = Math.max(0, ...PRESSES.map(([x]) => tintK(t, x))), kf = Math.max(0, ...[...FWD_PRESSES, ...E_FWD].map((x) => tintK(t, x, 0.7))), n = shotAt(f).name, dk = n.startsWith('g_') && INSIDE.has(n) ? darkK(t) : 0;
+  return <><CamFill cam={cam} k={inside ? 0.45 : 0.5} />{!night && <Motes t={t} cam={cam} n={inside ? 90 : 150} op={inside ? 0.35 : 0.5} r={inside ? 3.5 : 7} />}<ScreenTint cam={cam} k={k} /><ScreenTint cam={cam} k={kf} col={FWD_COL} /><Dim cam={cam} k={dk} /></>; };

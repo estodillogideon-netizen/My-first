@@ -51,3 +51,6 @@ export const DENTIST = L('dentist_tu', {body: 'man', skin: '#c98e68', face: {bro
   top: {kind: 'blazer', col: '#f4f8fa', col2: '#8ad0e8', col3: '#e8f0f4'}, pants: {col: '#8ad0e8', weave: 'cotton'}, shoes: {col: '#f4f2ec'}});
 export const BARBER = L('barber_tu', {body: 'man', skin: '#8a5a3a', face: {brow: '#1a1008', beard: '#1a1008'}, hair: {color: '#1a1008', style: 'buzz'},
   top: {kind: 'apron', col: '#2a2a30', col2: '#f4f2ec', col3: '#1a1a20'}, pants: {col: '#2a2a30', weave: 'twill'}, shoes: {col: '#101010'}});
+/** f_thirty: a very young teacher (Leo at 30 is older than her) */
+export const TEACH_Y = L('teachy_tu', {body: 'teen', skin: '#f0d0b0', face: {lashes: true, blush: true, brow: '#a8742a'}, hair: {color: '#a8742a', style: 'ponytail'}, glasses: '#3a3a8a',
+  top: {kind: 'cardigan', col: '#f2c230', col2: '#ffffff', col3: '#d8a820'}, pants: {col: '#2a3a5a', weave: 'twill'}, shoes: {col: '#e84a4a'}});
