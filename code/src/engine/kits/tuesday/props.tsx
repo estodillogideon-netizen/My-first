@@ -164,3 +164,42 @@ export const Motes: React.FC<{t: number; cam: THREE.Vector3; n?: number; r?: num
     const s = (0.035 + h(6) * 0.05) * sm((d - 0.5) / 0.6) * (1 - sm((edge - 0.7 * r) / (0.28 * r))); if (s <= 0.0005) return null;
     return <sprite key={i} position={[x, y, z]} scale={[s, s, 1]} material={m} />; })}</>;
 };
+
+// ------------------------------------------------------------------ realistic spills (2026-12-16)
+/** one drop of a spill: leaves p0 at lt te, flies ballistically (real gravity) and lands on L at te + T; then splashes */
+export type Drop = {te: number; p0: V3; L: V3; T: number; s: number; seed: number};
+const G = -9.8;
+const _q = new THREE.Quaternion(), _z = new THREE.Vector3(0, 0, 1), _v = new THREE.Vector3();
+/** the liquid in flight + the splash droplets, all from the beat clock lt (a rewind flies it all back) */
+export const Liquid: React.FC<{drops: Drop[]; lt: number; col?: string}> = ({drops, lt, col = '#3e2210'}) => {
+  const m = mat(`liq:${col}`, () => new THREE.MeshStandardMaterial({color: col, roughness: 0.08, metalness: 0.05}));
+  const out: React.ReactNode[] = [];
+  for (const d of drops) { const age = lt - d.te; if (age <= 0) continue;
+    if (age < d.T) { const v = [0, 1, 2].map((k) => (d.L[k] - d.p0[k] - (k === 1 ? 0.5 * G * d.T * d.T : 0)) / d.T);
+      const p: V3 = [d.p0[0] + v[0] * age, d.p0[1] + v[1] * age + 0.5 * G * age * age, d.p0[2] + v[2] * age], vel = _v.set(v[0], v[1] + G * age, v[2]), sp = vel.length();
+      _q.setFromUnitVectors(_z, vel.normalize()); const st = 1 + Math.min(3.5, sp * 0.55);
+      out.push(<mesh key={'d' + d.seed} position={p} quaternion={_q.clone()} scale={[d.s, d.s, d.s * st]} material={m}><sphereGeometry args={[1, 10, 8]} /></mesh>); continue; }
+    // splash: two or three droplets thrown up and out from the landing point, falling back (0.32 s)
+    const a = age - d.T; if (a > 0.32) continue;
+    for (let k = 0; k < 3; k++) { const ang = d.seed * 2.4 + k * 2.1, sp = 0.35 + ((d.seed * 7 + k * 3) % 5) * 0.12, up = 0.5 + ((d.seed + k) % 4) * 0.2;
+      const y = Math.max(d.L[1], d.L[1] + up * a + 0.5 * G * a * a), sz = d.s * 0.55 * (1 - a / 0.32);
+      if (sz > 0.001) out.push(<mesh key={'s' + d.seed + k} position={[d.L[0] + Math.cos(ang) * sp * a, y, d.L[2] + Math.sin(ang) * sp * a]} scale={sz} material={m}><sphereGeometry args={[1, 8, 6]} /></mesh>); } }
+  return <>{out}</>;
+};
+/** how much of a group of drops has landed by lt (0..1, smooth) */
+export const landed = (drops: Drop[], lt: number) => { if (!drops.length) return 0; let n = 0; for (const d of drops) n += sm((lt - d.te - d.T) / 0.08); return n / drops.length; };
+/** wet coffee stain: an uneven blotch with a darker rim and a few runs downward (alpha texture) */
+const stainTex = (seed: number, runs: boolean) => tex(`stain:${seed}:${runs}`, () => { const S = 256, [c, g] = cv(S, S); let s = seed * 97 + 13; const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  const blob = (col: string, grow: number) => { g.fillStyle = col; for (let k = 0; k < 14; k++) { const a = r() * PI * 2, d = r() * 60, rr = (22 + r() * 34) * grow; g.beginPath(); g.ellipse(128 + Math.cos(a) * d, 120 + Math.sin(a) * d * 0.8, rr, rr * (0.6 + r() * 0.5), r() * PI, 0, 7); g.fill(); } };
+  s = seed * 97 + 13; blob('rgba(58,30,12,0.95)', 1.0); s = seed * 97 + 13; g.globalCompositeOperation = 'source-atop'; blob('rgba(92,52,24,0.9)', 0.82); g.globalCompositeOperation = 'source-over';
+  for (let k = 0; k < 18; k++) { g.fillStyle = 'rgba(58,30,12,0.9)'; g.beginPath(); g.arc(30 + r() * 196, 30 + r() * 196, 2 + r() * 6, 0, 7); g.fill(); }
+  if (runs) for (let k = 0; k < 4; k++) { const x = 80 + r() * 96, y = 150 + r() * 20, L = 40 + r() * 60; g.fillStyle = 'rgba(64,34,14,0.9)'; g.fillRect(x - 4, y, 8, L); g.beginPath(); g.arc(x, y + L, 6, 0, 7); g.fill(); }
+  return c; });
+export const WetStain: React.FC<{p: V3; rot?: [number, number, number]; k: number; w: number; h?: number; seed?: number; runs?: boolean}> = ({p, rot = [0, 0, 0], k, w, h, seed = 1, runs = false}) => {
+  const m = mat(`wet:${seed}:${runs}`, () => new THREE.MeshStandardMaterial({map: stainTex(seed, runs), transparent: true, roughness: 0.12, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4}));
+  if (k <= 0.01) return null; const e = Math.min(1, k); return <mesh position={p} rotation={rot} scale={[w * (0.35 + 0.65 * e), (h ?? w) * (0.25 + 0.75 * e), 1]} material={m} renderOrder={5}><planeGeometry args={[1, 1]} /></mesh>;
+};
+/** steam over a hot cup: soft wisps rising and fading (t = real seconds, loops) */
+export const Steam: React.FC<{p: V3; t: number; k?: number}> = ({p, t, k = 1}) => { if (k <= 0.01) return null;
+  return <group position={p}>{Array.from({length: 6}, (_, i) => { const ph = ((t * 0.9 + i / 6) % 1), mm = smokeM('#ffffff', 100 + i); mm.opacity = Math.sin(ph * PI) * 0.35 * k;
+    const sc = 0.04 + ph * 0.1; return <sprite key={i} position={[Math.sin(ph * 6 + i) * 0.02, 0.02 + ph * 0.22, Math.cos(ph * 5 + i) * 0.015]} scale={[sc, sc * 1.4, 1]} material={mm} />; })}</group>; };

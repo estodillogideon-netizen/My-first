@@ -38,7 +38,7 @@ export const CafeTable: React.FC<{p: V3; i: number; umb?: boolean}> = ({p, i, um
     <mesh position={[0, 2.25, 0]} castShadow><coneGeometry args={[1.25, 0.5, 8, 1, true]} /><meshStandardMaterial color={UMB[i % UMB.length]} roughness={0.8} side={THREE.DoubleSide} /></mesh></>}
 </group>;
 /** the cafe terrace: tables, chairs, people sitting and chatting. skip = seat keys "table:seat" left empty (story people sit there) */
-export const Terrace: React.FC<{t: number; skip?: string[]}> = ({t, skip = []}) => <>{Q.CAFE.map((c, i) => <group key={i}><CafeTable p={c.p} i={i} />
+export const Terrace: React.FC<{t: number; skip?: string[]; noUmb?: number[]}> = ({t, skip = [], noUmb = []}) => <>{Q.CAFE.map((c, i) => <group key={i}><CafeTable p={c.p} i={i} umb={!noUmb.includes(i)} />
   {c.seats.map(([x, z], k) => { const ry = z < c.p[2] ? 0 : Math.PI, who = FOLK[(i * 2 + k + 5) % FOLK.length];
     if (skip.includes(`!${i}:${k}`)) return null;
     return <group key={k}><RChair p={[x, 0.08, z + (z < c.p[2] ? -0.12 : 0.12)]} ry={ry} col="#3a3a3a" />

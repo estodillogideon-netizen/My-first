@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import type {Tod} from '../../engine/look/look';
 import {shotAt} from '../../engine/core/clock';
 import {Roblox, robloxPoint, sitHeight, type RobloxP} from '../../engine/chars/roblox';
-import {Remote, PressFx, ScreenTint, tintK, fxU, undoClock, Pan, Smoke, Dentures, SoupBowl, Cup, Pour, Stain, Motes, sm} from '../../engine/kits/tuesday/props';
+import {Remote, PressFx, ScreenTint, tintK, fxU, undoClock, Pan, Smoke, Dentures, SoupBowl, Cup, Motes, Liquid, landed, WetStain, Steam, sm} from '../../engine/kits/tuesday/props';
 import {Kitchen, KIT, tAt} from '../../engine/kits/tuesday/rooms';
 import type {Stage} from './stage';
 import {DAD, GRANDMA, WAITER, CUSTOMER, LEO, MOM} from './cast';
@@ -26,28 +26,62 @@ const add = (a: V3, b: V3): V3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 /** a remote held in a hand: at the grip, turned to face the camera, tilted back a little */
 const held = (c: RobloxP, cam: THREE.Vector3, side: 'handL' | 'handR' = 'handR') => { const h = robloxPoint(c, side); return {p: [h[0], h[1] + 0.06, h[2]] as V3, rot: [-0.25, Math.atan2(cam.x - h[0], cam.z - h[2]), 0] as [number, number, number]}; };
 
-// ---- a_notice + a_button: the cafe. The waiter brings a coffee, trips, it lands on the lady in white; she presses undo; it all runs back.
+// ---- a_notice + a_button: the cafe. The waiter brings a hot coffee, catches his foot, the tray tips: the cup tumbles onto the table and the coffee
+// flies (real gravity) onto the lady in white - her dress, her lap, the tablecloth, drips off the edge. She jolts, looks down, glares; undo: it all flies back.
+const C = {TRIP: 1.55, C0: 1.65, HIT: 1.85, torsoZ: 18.94, lapY: 0.668, top: 0.837};
+const waiterPose = (lt: number, t: number, after: boolean): RobloxP => { const S = Q.SPILL, walkU = Math.min(1, lt / C.TRIP);
+  const lunge = 0.22 * sm((lt - C.TRIP) / 0.25), wx = S.waiter0[0] + (S.waiter1[0] - S.waiter0[0]) * (walkU < 0.8 ? walkU / 0.9 : 0.8 / 0.9 + (1 - 0.8 / 0.9) * sm((walkU - 0.8) / 0.2)) + lunge;
+  const trip = sm((lt - C.TRIP) / 0.15), rec = sm((lt - C.TRIP - 0.35) / 0.4), shock = sm((lt - C.HIT) / 0.2);
+  return {who: WAITER, p: [wx, 0.08, S.waiter1[2]], ry: PI / 2, t, walk: (wx - S.waiter0[0]) / 0.56, stepLen: 0.56, stride: lt < C.TRIP ? 1 - sm((walkU - 0.85) / 0.15) : 0, blink: true,
+    expr: trip > 0.3 && !after ? 'scared' : 'smile', lean: trip * (0.5 - 0.3 * rec), nod: trip * 0.25, look: after ? -0.3 : shock * -0.5,
+    hands: shock > 0.5 && !after ? {l: [0.16, 1.5, 0.22], r: [-0.16, 1.5, 0.22], k: shock, space: 'local'}
+      : {r: [-0.14, 1.3 - 0.15 * trip, 0.3 + 0.28 * trip], l: trip > 0.05 ? [0.35, 1.3 + 0.25 * trip, 0.3] : undefined, k: 1, space: 'local'}};
+};
+/** the cup leaves the tray at C0 from here (the tray as it is at that moment) */
+let _launch: V3 | null = null;
+const launchP = (): V3 => _launch ??= (() => { const h = robloxPoint(waiterPose(C.C0, 0, false), 'handR'); return [h[0], h[1] + 0.045, h[2]] as V3; })();
+const CUP_L: V3 = [-12.2, C.top + 0.034, 19.24], CUP_T = 0.3;
+const cupAt = (lt: number, live: V3): {p: V3; tip: number; ry: number} => { const P0 = launchP(), ry = Math.atan2(CUP_L[0] - P0[0], CUP_L[2] - P0[2]);
+  if (lt < C.C0) return {p: live, tip: 0, ry};
+  const a = Math.min(lt - C.C0, CUP_T), v = [0, 1, 2].map((k) => (CUP_L[k] - P0[k] - (k === 1 ? -4.9 * CUP_T * CUP_T : 0)) / CUP_T);
+  if (lt - C.C0 < CUP_T) return {p: [P0[0] + v[0] * a, P0[1] + v[1] * a - 4.9 * a * a, P0[2] + v[2] * a], tip: (a / CUP_T) * (2 * PI + 1.6) / 1.6, ry};
+  const b = lt - C.C0 - CUP_T; return {p: [CUP_L[0] + 0.03 * sm(b / 0.3), CUP_L[1], CUP_L[2] - 0.02 * sm(b / 0.3)], tip: (2 * PI + 1.6 + 0.18 * Math.sin(b * 22) * Math.exp(-b * 7)) / 1.6, ry}; };
+/** every drop of the coffee: from the tumbling cup's mouth to her dress front, her lap, the tablecloth, the ground; then drips off the table edge */
+type Drop = import('../../engine/kits/tuesday/props').Drop;
+let _drops: {torso: Drop[]; lap: Drop[]; table: Drop[]; ground: Drop[]} | null = null;
+const spillDrops = () => _drops ??= (() => { let k = 0; const r = () => Q.rnd(k++ * 1.7 + 3);
+  const mk = (n: number, land: () => V3, t0: number, t1: number): Drop[] => Array.from({length: n}, () => { const te = C.C0 + 0.03 + r() * 0.13, cp = cupAt(te, launchP()).p, arr = t0 + r() * (t1 - t0);
+    return {te, p0: [cp[0] + (r() - 0.5) * 0.03, cp[1] + 0.02, cp[2] + (r() - 0.5) * 0.03], L: land(), T: Math.max(0.06, arr - te), s: 0.011 + r() * 0.015, seed: k}; });
+  const torso = mk(28, () => [-12 + (r() - 0.5) * 0.3, 0.8 + r() * 0.32, C.torsoZ], C.HIT - 0.02, C.HIT + 0.12);
+  const lap = mk(14, () => [-12 + (r() - 0.5) * 0.28, C.lapY, 18.86 + r() * 0.16], C.HIT, C.HIT + 0.14);
+  const table = mk(18, () => [-12.24 + r() * 0.3, C.top, 19.22 + r() * 0.2], C.HIT - 0.05, C.HIT + 0.08);
+  const ground = mk(8, () => [-12.5 + r() * 0.3, 0.083, 19.0 + r() * 0.25], C.HIT + 0.02, C.HIT + 0.16);
+  // drips off the table edge onto her lap
+  for (let i = 0; i < 5; i++) { const x = -12.08 + i * 0.04; lap.push({te: C.HIT + 0.3 + i * 0.14, p0: [x, C.top - 0.01, 19.09], L: [x, C.lapY + 0.002, 19.01], T: 0.18, s: 0.009, seed: 900 + i}); }
+  return {torso, lap, table, ground}; })();
 const cafe = (t: number, cam: THREE.Vector3) => {
-  const S = Q.SPILL, tu = Q.U.cafe, TRIP = 1.55, lt = undoClock(t, S.t0 - 1.6, tu, 0.55, TRIP - 0.12);
-  const walkU = Math.min(1, lt / TRIP), wx = S.waiter0[0] + (S.waiter1[0] - S.waiter0[0]) * (walkU < 0.8 ? walkU / 0.9 : 0.8 / 0.9 + (1 - 0.8 / 0.9) * sm((walkU - 0.8) / 0.2));
-  const trip = sm((lt - TRIP) / 0.18) * (1 - sm((lt - TRIP - 0.5) / 0.4) * 0.6), spilt = sm((lt - TRIP - 0.32) / 0.15), after = t > tu + 0.55;
-  const waiter: RobloxP = {who: WAITER, p: [wx, 0.08, S.waiter1[2]], ry: PI / 2, t, walk: (wx - S.waiter0[0]) / 0.56, stepLen: 0.56, stride: lt < TRIP ? 1 - sm((walkU - 0.85) / 0.15) : 0, blink: true,
-    expr: trip > 0.3 && !after ? 'scared' : 'smile', lean: trip * 0.42, nod: trip * 0.2, look: after ? -0.3 : 0,
-    hands: {r: [-0.14 - trip * 0.05, 1.3 - trip * 0.12, 0.3 + trip * 0.25], l: trip > 0.2 ? [0.3, 1.25, 0.42] : undefined, k: 1, space: 'local'}};
-  const lady: RobloxP = {who: CUSTOMER, p: [S.lady[0], 0.08 + 0.485 - sitHeight(CUSTOMER), S.lady[2]], ry: 0, t, sit: 1, sitFix: true, blink: true,
-    expr: after ? 'smile' : spilt > 0.5 ? (lt > TRIP + 0.55 ? 'angry' : 'wow') : 'smile', lean: -spilt * 0.12, look: after ? 0.25 : -0.35 * (1 - spilt),
-    hands: {r: t > tu - 0.45 ? [-0.26, 0.9, 0.34] : [-0.15, 0.82, 0.3], l: spilt > 0.5 && !after ? [0.18, 0.95, 0.25] : [0.13, 0.8, 0.3], k: 1, space: 'local'}};
-  const tray = robloxPoint(waiter, 'handR'), trayP: V3 = [tray[0], tray[1] + 0.03, tray[2]], chest = robloxPoint(lady, 'chest');
-  const cupFly = sm((lt - TRIP - 0.05) / 0.3), cupP: V3 = [trayP[0] + (chest[0] - 0.05 - trayP[0]) * cupFly, trayP[1] + 0.02 + Math.sin(cupFly * PI) * 0.25 - (trayP[1] - 0.82) * cupFly * cupFly, trayP[2] + (S.table[2] - 0.25 - trayP[2]) * cupFly];
-  const R1 = held(lady, cam), raise = sm((t - (tu - 0.42)) / 0.3);
+  const S = Q.SPILL, tu = Q.U.cafe, lt = undoClock(t, S.t0 - 1.6, tu, 0.6, C.TRIP - 0.12), after = t > tu + 0.6;
+  const waiter = waiterPose(lt, t, after), trip = sm((lt - C.TRIP) / 0.15) * (1 - sm((lt - C.TRIP - 0.35) / 0.4) * 0.7);
+  const jolt = sm((lt - C.HIT) / 0.1), down = sm((lt - C.HIT - 0.18) / 0.15), glare = sm((lt - C.HIT - 0.4) / 0.15), held0 = t > tu - 0.45;
+  const lady: RobloxP = {who: CUSTOMER, p: [S.lady[0], 0.08 + 0.485 - sitHeight(CUSTOMER), S.lady[2]], ry: 0, t, sit: 1, sitFix: true, blink: jolt < 0.1,
+    expr: after ? 'smile' : glare > 0.5 ? 'angry' : jolt > 0.3 ? 'wow' : 'smile', lean: -0.24 * jolt * (1 - down * 0.6) + down * 0.12 * (1 - glare), nod: down * 0.28 * (1 - glare) + (after ? 0 : -0.05 * glare),
+    look: after ? 0.25 : glare * -0.55 + (1 - jolt) * -0.3, mouthShape: jolt > 0.3 && glare < 0.5 && !after ? 'o' : undefined, talk: jolt > 0.3 && glare < 0.5 && !after ? 0.7 : 0,
+    hands: {r: held0 ? [-0.26, 0.9, 0.34] : jolt > 0.01 && !after ? [-0.15 - 0.3 * jolt, 0.82 + 0.2 * jolt - 0.08 * down, 0.3 - 0.12 * jolt] : [-0.15, 0.82, 0.3],
+      l: jolt > 0.01 && !after ? [0.13 + 0.32 * jolt, 0.8 + 0.2 * jolt - 0.08 * down, 0.3 - 0.12 * jolt] : [0.13, 0.8, 0.3], k: 1, space: 'local'}};
+  const tray = robloxPoint(waiter, 'handR'), trayP: V3 = [tray[0], tray[1] + 0.03, tray[2]], cup = cupAt(lt, [trayP[0], trayP[1] + 0.015, trayP[2]]), D = spillDrops();
+  const R1 = held(lady, cam), raise = sm((t - (tu - 0.42)) / 0.3), wet = (d: Drop[]) => after ? 0 : landed(d, lt);
   return <>
-    <Terrace t={t} skip={['3:0', '!3:1']} />
+    <Terrace t={t} skip={['3:0', '!3:1']} noUmb={[3]} />
     <Roblox c={waiter} /><Roblox c={lady} />
-    <group position={trayP} rotation={[-trip * 0.5, 0, 0]}><mesh><cylinderGeometry args={[0.2, 0.2, 0.015, 24]} /><meshStandardMaterial color="#c8ccd0" roughness={0.3} metalness={0.8} /></mesh></group>
-    <Cup p={cupFly > 0 ? cupP : [trayP[0], trayP[1] + 0.01, trayP[2]]} tip={cupFly} saucer={cupFly <= 0} />
-    {lt > TRIP + 0.08 && lt < TRIP + 0.7 && <Pour a={add(trayP, [0, 0.08, 0])} b={[S.lady[0], 0.08 + 0.485 + 0.18, S.lady[2] + 0.22]} u={sm((lt - TRIP - 0.08) / 0.25) * (1 - sm((lt - TRIP - 0.45) / 0.25))} />}
-    <Stain p={[S.lady[0], 0.08 + 0.485 + 0.155, S.lady[2] + 0.22]} rot={[-PI / 2, 0, 0.4]} k={spilt * (after ? 0 : 1)} w={0.42} />
-    <Stain p={[chest[0] + 0.05, chest[1] - 0.2, chest[2] + 0.2]} rot={[0, 0.3, 0]} k={spilt * (after ? 0 : 1)} w={0.26} />
+    <group position={trayP} rotation={[0, 0, -0.55 * trip]}><mesh><cylinderGeometry args={[0.2, 0.2, 0.012, 28]} /><meshStandardMaterial color="#c8ccd0" roughness={0.25} metalness={0.85} /></mesh>
+      <mesh position={[0.02 * trip, 0.01, 0]}><cylinderGeometry args={[0.07, 0.06, 0.008, 24]} /><meshStandardMaterial color="#ffffff" roughness={0.25} /></mesh></group>
+    <Cup p={cup.p} ry={cup.ry} tip={cup.tip} saucer={false} />
+    <Steam p={[cup.p[0], cup.p[1] + 0.08, cup.p[2]]} t={t} k={1 - sm((lt - C.C0) / 0.1)} />
+    {!after && <><Liquid drops={D.torso} lt={lt} /><Liquid drops={D.lap} lt={lt} /><Liquid drops={D.table} lt={lt} /><Liquid drops={D.ground} lt={lt} /></>}
+    <WetStain p={[-12, 0.96, C.torsoZ + 0.004]} k={wet(D.torso)} w={0.32} h={0.4} seed={3} runs />
+    <WetStain p={[-12, C.lapY + 0.003, 18.95]} rot={[-PI / 2, 0, 0.3]} k={wet(D.lap)} w={0.3} h={0.24} seed={5} />
+    <WetStain p={[-12.09, C.top + 0.002, 19.32]} rot={[-PI / 2, 0, 0.8]} k={wet(D.table)} w={0.38} h={0.3} seed={7} />
+    <WetStain p={[-12.35, 0.083, 19.12]} rot={[-PI / 2, 0, 1.4]} k={wet(D.ground)} w={0.28} h={0.22} seed={9} />
     {raise > 0 && <Remote {...R1} press={sm((t - tu + 0.05) / 0.05) * (1 - sm((t - tu - 0.15) / 0.1))} glow={1 - sm((t - tu - 0.4) / 0.4)} s={1.3} />}
     <PressFx p={add(R1.p, [0, 0.05, 0])} u={fxU(t, tu)} cam={cam} s={0.9} />
   </>;

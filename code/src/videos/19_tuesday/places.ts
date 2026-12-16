@@ -32,4 +32,4 @@ export const pwAt = (w: PW, t: number): {p: V3; ry: number; walk: number; stride
 // ---- the cafe terrace (west side of the plaza, in front of the flank shops): tables with umbrellas, people sitting
 export const CAFE: {p: V3; seats: [number, number][]}[] = [[-16, 15.5], [-12, 15.5], [-16, 19.5], [-12, 19.5]].map(([x, z]) => ({p: [x, 0.08, z] as V3, seats: [[x, z - 0.75], [x, z + 0.75]] as [number, number][]}));
 /** a_button: the waiter spills coffee on the lady in white at the front table (her seat faces +z, toward the camera) */
-export const SPILL = {table: [-12, 0.08, 19.5] as V3, lady: [-12, 0.08, 18.75] as V3, waiter0: [-16.2, 0.08, 19.35] as V3, waiter1: [-12.78, 0.08, 19.35] as V3, t0: R.a_button + 0.53};   // the trip lands on "everyone here" (4.25 s)
+export const SPILL = {table: [-12, 0.08, 19.5] as V3, lady: [-12, 0.08, 18.75] as V3, waiter0: [-16.2, 0.08, 19.35] as V3, waiter1: [-12.78, 0.08, 19.35] as V3, t0: R.a_button + 0.33};   // the trip on "everyone" (4.05 s), the coffee lands at 4.35 s
