@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import type {Tod} from '../../engine/look/look';
 import {shotAt} from '../../engine/core/clock';
 import {Roblox, robloxPoint, sitHeight, type RobloxP} from '../../engine/chars/roblox';
-import {Remote, PressFx, ScreenTint, tintK, fxU, undoClock, Pan, Smoke, Dentures, SoupBowl, Cup, Motes, Liquid, landed, WetStain, Steam, sm} from '../../engine/kits/tuesday/props';
+import {Remote, PressFx, ScreenTint, tintK, FWD_COL, fxU, undoClock, Pan, Smoke, Dentures, SoupBowl, Cup, Motes, Liquid, landed, WetStain, Steam, sm} from '../../engine/kits/tuesday/props';
 import {Kitchen, KIT, tAt} from '../../engine/kits/tuesday/rooms';
 import type {Stage} from './stage';
 import {DAD, GRANDMA, WAITER, CUSTOMER, LEO, MOM} from './cast';
@@ -15,6 +15,7 @@ import * as Q from './places';
 import {World, CamFill, PlazaFolk, Terrace, lip} from './common';
 import {INSIDE} from './look';
 import {Sneeze, Sister, Sorry, SISTER_PRESS, SORRY_PRESS} from './beats_b';
+import {PlazaLeo, awesomeT, MathClass, BroccoliB, Line, Ride, coasterU, Threw, Problem, DentistB, Party, FWD_PRESSES} from './beats_c';
 export {lip};
 
 export const AUDIO: {voice: string | null; bed: string | null} = {voice: 'tuesday/voice_v1.wav', bed: null};
@@ -139,11 +140,21 @@ export const SetBefore: React.FC<P> = ({f, cam, tod}) => {
     case 'b_sneeze': case 'b_undo2': case 'b_undo3': return <><World t={t} cam={cam} tod={tod} /><PlazaFolk t={t} cam={cam} skip={(x, z) => z < -6 && Math.abs(x) < 9} /><Sneeze t={t} cam={cam} /></>;
     case 'b_sister': return <Sister t={t} cam={cam} />;
     case 'b_sorry': return <><World t={t} cam={cam} tod={tod} /><PlazaFolk t={t} cam={cam} skip={(x, z) => z > 6.5 && z < 19 && Math.abs(x) < 7} /><Terrace t={t} /><Sorry t={t} cam={cam} /></>;
+    case 'c_me': case 'c_born': case 'c_forward': return <><World t={t} cam={cam} tod={tod} /><PlazaFolk t={t} cam={cam} skip={(x, z) => z > 7 && z < 17 && Math.abs(x) < 5} /><Terrace t={t} /><PlazaLeo t={t} cam={cam} n={n} /></>;
+    case 'c_awesome': { const ta = awesomeT(t); return <><World t={ta} cam={cam} tod={tod} /><PlazaFolk t={ta} cam={cam} skip={(x, z) => z > 7 && z < 17 && Math.abs(x) < 5} /><Terrace t={ta} /><PlazaLeo t={t} cam={cam} n={n} /></>; }
+    case 'c_math': return <MathClass t={t} cam={cam} />;
+    case 'c_broccoli': return <BroccoliB t={t} cam={cam} />;
+    case 'c_line': return <><World t={t} cam={cam} tod={tod} coaster={coasterU(30.6)} /><Line t={t} cam={cam} /></>;
+    case 'c_coaster': return <><World t={t} cam={cam} tod={tod} coaster={coasterU(t)} /><Ride t={t} /></>;
+    case 'c_threw': return <><World t={t} cam={cam} tod={tod} /><Threw t={t} cam={cam} /></>;
+    case 'd_problem': case 'd_back': return <><World t={t} cam={cam} tod={tod} /><Problem t={t} cam={cam} /></>;
+    case 'd_dentist': return <DentistB t={t} cam={cam} />;
+    case 'd_party': case 'd_mom': case 'd_cant': return <Party t={t} cam={cam} />;
     default: return <World t={t} cam={cam} tod={tod} />;
   }
 };
 /** the screen tint of every press (blue undo / orange forward) */
 const PRESSES: [number, 'undo' | 'fwd'][] = [[Q.U.cafe, 'undo'], [Q.U.pancake, 'undo'], [Q.U.teeth, 'undo'], ...Q.U.sneeze.map((x) => [x, 'undo'] as [number, 'undo']), ...SISTER_PRESS.map((x) => [x, 'undo'] as [number, 'undo']), ...SORRY_PRESS.map((x) => [x, 'undo'] as [number, 'undo'])];
 export const SetAfter: React.FC<P> = ({f, cam}) => { const t = f / 30, inside = INSIDE.has(shotAt(f).name);
-  const k = Math.max(0, ...PRESSES.map(([x]) => tintK(t, x)));
-  return <><CamFill cam={cam} k={inside ? 0.45 : 0.5} /><Motes t={t} cam={cam} n={inside ? 90 : 150} op={inside ? 0.35 : 0.5} r={inside ? 3.5 : 7} /><ScreenTint cam={cam} k={k} /></>; };
+  const k = Math.max(0, ...PRESSES.map(([x]) => tintK(t, x))), kf = Math.max(0, ...FWD_PRESSES.map((x) => tintK(t, x, 0.7)));
+  return <><CamFill cam={cam} k={inside ? 0.45 : 0.5} /><Motes t={t} cam={cam} n={inside ? 90 : 150} op={inside ? 0.35 : 0.5} r={inside ? 3.5 : 7} /><ScreenTint cam={cam} k={k} /><ScreenTint cam={cam} k={kf} col={FWD_COL} /></>; };

@@ -85,3 +85,57 @@ export const Ball: React.FC<{p: V3; spin?: number; r?: number}> = ({p, spin = 0,
     C.forEach((col, i) => { g.fillStyle = col; g.fillRect(i * 256 / 6, 0, 256 / 6 + 1, 128); }); return c; })}));
   return <mesh position={p} rotation={[spin, spin * 0.6, 0]} material={m} castShadow><sphereGeometry args={[r, 20, 14]} /></mesh>;
 };
+
+// ---- Leo's skips
+/** a plate of broccoli: n florets left (0..8) */
+export const Broccoli: React.FC<{p: V3; n?: number}> = ({p, n = 8}) => { const g = std('#3a8a2a', 0.8), g2 = std('#4aa03a', 0.8), st = std('#8ac06a', 0.7);
+  return <group position={p}><mesh position={[0, 0.008, 0]} material={std('#f8f6f0', 0.3)} receiveShadow><cylinderGeometry args={[0.14, 0.11, 0.016, 28]} /></mesh>
+    {Array.from({length: 8}, (_, i) => { if (i >= Math.round(n)) return null; const a = i * 2.4, r = 0.03 + (i % 3) * 0.028, x = Math.cos(a) * r, z = Math.sin(a) * r;
+      return <group key={i} position={[x, 0.016, z]} rotation={[Math.sin(a) * 0.4, a, Math.cos(a) * 0.4]}><mesh position={[0, 0.02, 0]} material={st}><cylinderGeometry args={[0.009, 0.012, 0.04, 6]} /></mesh>
+        {[[0, 0.05, 0], [0.018, 0.045, 0.008], [-0.016, 0.046, -0.01], [0.004, 0.048, -0.019]].map(([a1, b, c], k) => <mesh key={k} position={[a1, b, c]} material={k % 2 ? g : g2}><sphereGeometry args={[0.016, 8, 6]} /></mesh>)}</group>; })}</group>; };
+/** a fork (lying or held), along local +z */
+export const Fork: React.FC<{p: V3; rot?: [number, number, number]}> = ({p, rot = [0, 0, 0]}) => <group position={p} rotation={rot}>
+  <mesh material={std('#d8dce0', 0.25, 0.9)}><boxGeometry args={[0.012, 0.005, 0.15]} /></mesh>
+  {[-0.009, -0.003, 0.003, 0.009].map((x) => <mesh key={x} position={[x, 0, 0.09]} material={std('#d8dce0', 0.25, 0.9)}><boxGeometry args={[0.003, 0.004, 0.04]} /></mesh>)}</group>;
+/** the queue barrier: posts with a red rope along a polyline (y = ground) */
+export const QueueRope: React.FC<{pts: V3[]}> = ({pts}) => { const post = std('#d8b850', 0.3, 0.8), rope = std('#c8283a', 0.7);
+  return <>{pts.map((p, i) => <group key={i} position={p}><mesh position={[0, 0.5, 0]} material={post} castShadow><cylinderGeometry args={[0.03, 0.03, 1.0, 8]} /></mesh><mesh position={[0, 0.02, 0]} material={post}><cylinderGeometry args={[0.14, 0.16, 0.04, 14]} /></mesh></group>)}
+    {pts.slice(1).map((b, i) => { const a = pts[i], m: V3 = [(a[0] + b[0]) / 2, a[1] + 0.86, (a[2] + b[2]) / 2], L = Math.hypot(b[0] - a[0], b[2] - a[2]);
+      return <mesh key={'r' + i} position={m} rotation={[0, Math.atan2(b[0] - a[0], b[2] - a[2]), 0]} material={rope}><boxGeometry args={[0.03, 0.03, L]} /></mesh>; })}</>; };
+/** a sign on a post (two lines) */
+export const PostSign: React.FC<{p: V3; lines: string[]; ry?: number; bg?: string; fg?: string; w?: number}> = ({p, lines, ry = 0, bg = '#f2c230', fg = '#1a1a1a', w = 0.9}) =>
+  <group position={p} rotation-y={ry}><mesh position={[0, 0.9, 0]} material={std('#3a3a3a', 0.5)}><cylinderGeometry args={[0.035, 0.035, 1.8, 8]} /></mesh>
+    <mesh position={[0, 1.9, 0.04]} material={mat('ps:' + lines.join('|') + bg, () => new THREE.MeshStandardMaterial({roughness: 0.7, map: tex('ps:' + lines.join('|') + bg, () => { const [c, g] = cv(512, 300); g.fillStyle = bg; g.fillRect(0, 0, 512, 300);
+      g.strokeStyle = fg; g.lineWidth = 12; g.strokeRect(10, 10, 492, 280); g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle';
+      lines.forEach((l, i) => { g.font = `bold ${i === 0 ? 64 : 96}px Arial`; g.fillText(l, 256, lines.length === 1 ? 150 : 90 + i * 120); }); return c; })}))}><planeGeometry args={[w, w * 300 / 512]} /></mesh></group>;
+/** a street bin */
+export const Bin: React.FC<{p: V3}> = ({p}) => <group position={p}><mesh position={[0, 0.45, 0]} material={std('#2a6a3a', 0.5)} castShadow><cylinderGeometry args={[0.28, 0.24, 0.9, 18, 1, true]} /></mesh>
+  <mesh position={[0, 0.9, 0]} rotation-x={PI / 2} material={std('#1a4a2a', 0.5)}><torusGeometry args={[0.28, 0.025, 6, 24]} /></mesh><mesh position={[0, 0.02, 0]} material={std('#1a3a20', 0.6)}><cylinderGeometry args={[0.24, 0.24, 0.04, 18]} /></mesh></group>;
+/** braces on Leo's teeth: a steel wire with square brackets, in front of the mouth (p = mouth centre, ry = his facing) */
+export const Braces: React.FC<{p: V3; ry: number; s?: number; k?: number}> = ({p, ry, s = 1, k = 1}) => k <= 0.01 ? null : <group position={p} rotation-y={ry} scale={s * k}>
+  <mesh material={std('#e8eef2', 0.15, 1)}><boxGeometry args={[0.2, 0.008, 0.006]} /></mesh>
+  {Array.from({length: 7}, (_, i) => <mesh key={i} position={[-0.09 + i * 0.03, 0, 0.003]} material={std('#f4f8fa', 0.1, 1)}><boxGeometry args={[0.016, 0.016, 0.008]} /></mesh>)}
+  <mesh position={[0, -0.002, -0.004]} material={std('#ffffff', 0.3)}><boxGeometry args={[0.22, 0.03, 0.004]} /></mesh></group>;
+/** the dentist's drill (a handpiece on a cable) */
+export const Drill: React.FC<{p: V3; rot?: [number, number, number]; spin?: number}> = ({p, rot = [0, 0, 0], spin = 0}) => <group position={p} rotation={rot}>
+  <mesh material={std('#f4f8f8', 0.3)}><cylinderGeometry args={[0.014, 0.018, 0.17, 10]} /></mesh>
+  <mesh position={[0, 0.095, 0.012]} rotation-x={0.4} material={std('#d8dce0', 0.2, 0.9)}><cylinderGeometry args={[0.01, 0.012, 0.04, 8]} /></mesh>
+  <mesh position={[0, 0.115, 0.03]} rotation-y={spin} material={std('#c8ccd0', 0.2, 1)}><cylinderGeometry args={[0.002, 0.002, 0.03, 4]} /></mesh></group>;
+/** the birthday party aftermath (k 0 = nothing, 1 = all): banner, balloons on the floor and drooping, the cake with one slice left, hats, confetti */
+export const PartyMess: React.FC<{p: V3; k: number; table: V3; name?: string}> = ({p, k, table, name = 'LEO'}) => { if (k <= 0.01) return null; const cols = ['#e84a8a', '#3a8ac8', '#f2c230', '#3aa87a', '#a86ad8', '#f08a24'];
+  return <group>
+    <Banner p={[p[0], p[1], p[2]]} w={2.4} h={0.45} lines={[`HAPPY BIRTHDAY ${name}!`]} />
+    {Array.from({length: 9}, (_, i) => { const x = table[0] - 1.6 + (i % 5) * 0.75 + ((i * 37) % 10) / 30, z = table[2] - 1.0 + Math.floor(i / 5) * 2.1 + ((i * 13) % 10) / 25, low = i % 3 !== 0;
+      return <group key={i} position={[x, low ? 0.16 : 0.5 + (i % 2) * 0.3, z]} scale={k}><mesh scale={[1, low ? 0.75 : 1.15, 1]} material={std(cols[i % cols.length], 0.25)} castShadow><sphereGeometry args={[0.16, 14, 10]} /></mesh>
+        {!low && <mesh position={[0, -0.45, 0]} material={std('#f4f2ec', 0.6)}><cylinderGeometry args={[0.003, 0.003, 0.6, 4]} /></mesh>}</group>; })}
+    {/* the cake: one slice left, a candle still smoking */}
+    <group position={[table[0] - 0.2, table[1] + 0.79, table[2] + 0.05]} scale={k}><mesh position={[0, 0.005, 0]} material={std('#f8f6f0', 0.3)}><cylinderGeometry args={[0.2, 0.18, 0.012, 28]} /></mesh>
+      <mesh position={[0.02, 0.06, 0.02]} rotation-y={0.4} material={std('#f4e0c8', 0.6)}><cylinderGeometry args={[0.16, 0.16, 0.1, 28, 1, false, 0, 0.7]} /></mesh>
+      <mesh position={[0.02, 0.112, 0.02]} rotation-y={0.4} material={std('#e84a8a', 0.5)}><cylinderGeometry args={[0.162, 0.162, 0.012, 28, 1, false, 0, 0.7]} /></mesh>
+      <mesh position={[0.08, 0.15, 0.08]} material={std('#3a8ac8', 0.5)}><cylinderGeometry args={[0.006, 0.006, 0.07, 6]} /></mesh></group>
+    {/* party hats + plates */}
+    {[[-0.6, -0.25], [0.3, 0.3], [0.55, -0.3]].map(([x, z], i) => <mesh key={i} position={[table[0] + x, table[1] + 0.86, table[2] + z]} rotation-z={i === 1 ? 1.4 : 0.1} scale={k} material={std(cols[(i + 2) % 6], 0.6)} castShadow><coneGeometry args={[0.06, 0.16, 14]} /></mesh>)}
+    {/* confetti on the floor */}
+    {Array.from({length: 60}, (_, i) => { const x = table[0] - 2 + ((i * 53) % 100) / 25, z = table[2] - 1.6 + ((i * 31) % 100) / 30;
+      return <mesh key={'c' + i} position={[x, 0.004, z]} rotation={[-PI / 2, 0, i]} material={std(cols[i % 6], 0.6)}><planeGeometry args={[0.03 * k, 0.018 * k]} /></mesh>; })}
+  </group>; };

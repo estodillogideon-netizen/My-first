@@ -135,3 +135,59 @@ export const Salon: React.FC = () => {
     <pointLight position={[0, 2.4, 0.6]} intensity={7} distance={7} decay={1.3} color="#fff0e8" />
   </group>;
 };
+
+// ---- the school classroom (c_math, f_gray, f_thirty): green chalkboard on the north wall, a wall clock, rows of small desks facing it, windows east.
+// The camera usually looks from the front corner at Leo's desk (front row, middle).
+function board(lines: string[]) { const [c, g] = cv(1024, 384); g.fillStyle = '#2a4a3a'; g.fillRect(0, 0, 1024, 384); g.fillStyle = 'rgba(255,255,255,0.05)'; const r = R(4); for (let i = 0; i < 40; i++) g.fillRect(r() * 1024, r() * 384, 120, 8);
+  g.fillStyle = '#f0f0e8'; g.font = 'bold 58px "Comic Sans MS", Arial'; lines.forEach((l, i) => g.fillText(l, 50, 80 + i * 72)); return c; }
+export const SCHOOL = {w: 8, d: 7, h: 3.1, board: [0, 1.6, -3.47] as V3, clock: [2.6, 2.45, -3.47] as V3, desks: [[-1.6, 0], [0, 0], [1.6, 0], [-1.6, 1.4], [0, 1.4], [1.6, 1.4], [-1.6, 2.6], [0, 2.6], [1.6, 2.6]] as [number, number][],
+  teacher: [-0.4, 0, -2.6] as V3, door: [-3.6, 0, -2.4] as V3};
+/** the classroom. board = chalkboard lines; clock = hours on the wall clock (spins in a skip) */
+export const School: React.FC<{board?: string[]; clock?: number}> = ({board: lines = ['7x + 3 = 24', 'x = ?'], clock = 9.1}) => {
+  const bm = mat('board:' + lines.join('|'), () => { const t = new THREE.CanvasTexture(board(lines)); t.colorSpace = THREE.SRGBColorSpace; return new THREE.MeshStandardMaterial({map: t, roughness: 0.9}); });
+  const floor = useMemo(() => texM('schf', () => { const S = 256, [c, g] = cv(S, S); for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) { g.fillStyle = (x + y) % 2 ? '#c8c0b0' : '#d8d0c0'; g.fillRect(x * 64, y * 64, 64, 64); } return c; }, 8, 7, 0.5), []);
+  const {w, d, h} = SCHOOL, hA = -(clock % 12) / 12 * 2 * PI, mA = -(clock % 1) * 2 * PI;
+  return <group position={TROOMS.school as unknown as V3}>
+    <Shell w={w} d={d} h={h} wall={std('#f2e8c8', 0.95)} floor={floor} wins={[{wall: 'e', c: -1.4, y0: 0.9, y1: 2.5, w: 1.8, view: 'day', frame: '#3a6a8a'}, {wall: 'e', c: 1.4, y0: 0.9, y1: 2.5, w: 1.8, view: 'day', frame: '#3a6a8a'}]} base="#3a6a8a" trim="#f4f2ec" />
+    <Bx s={[4.6, 1.5, 0.05]} p={[0, 1.6, -d / 2 + 0.03]} m={std('#6a4428', 0.6)} cast={false} />
+    <mesh position={SCHOOL.board} material={bm}><planeGeometry args={[4.4, 1.32]} /></mesh>
+    <Bx s={[4.4, 0.05, 0.1]} p={[0, 0.85, -d / 2 + 0.08]} m={std('#6a4428', 0.6)} />
+    {/* the wall clock */}
+    <group position={SCHOOL.clock}><mesh material={std('#ffffff', 0.4)}><circleGeometry args={[0.26, 32]} /></mesh><mesh position={[0, 0, -0.005]} material={std('#2a2a2a', 0.4)}><circleGeometry args={[0.29, 32]} /></mesh>
+      <group rotation-z={hA}><mesh position={[0, 0.07, 0.006]} material={std('#1a1a1a')}><planeGeometry args={[0.025, 0.15]} /></mesh></group>
+      <group rotation-z={mA}><mesh position={[0, 0.1, 0.008]} material={std('#c82a2a')}><planeGeometry args={[0.015, 0.21]} /></mesh></group></group>
+    {/* the teacher's desk + the pupils' desks (small, the chair behind each, facing the board) */}
+    <Table p={[-0.4, 0, -2.2]} w={1.4} d={0.7} top="#8a5a32" />
+    {SCHOOL.desks.map(([x, z], i) => <group key={i}><Table p={[x, 0, z]} w={0.9} d={0.55} h={0.62} top="#c8a070" leg="#6a6a6a" /><Chair p={[x, 0, z + 0.48]} ry={PI} col="#3a6a8a" /></group>)}
+    {/* posters, an alphabet strip, the door */}
+    {Array.from({length: 8}, (_, i) => <mesh key={i} position={[-3.8 + i * 1.08, 2.62, -d / 2 + 0.02]} material={std(['#e84a4a', '#f2c230', '#3a8ac8', '#3aa87a'][i % 4], 0.8)}><planeGeometry args={[0.9, 0.28]} /></mesh>)}
+    <Bx s={[0.06, 2.1, 1.0]} p={[-w / 2 + 0.03, 1.05, -2.4]} m={std('#8a5a32', 0.6)} cast={false} />
+    {[[-2.2, 1.2], [2.2, 1.2], [0, -0.5]].map(([x, z], i) => <pointLight key={i} position={[x, h - 0.3, z]} intensity={4.5} distance={7} decay={1.4} color="#f8f4ec" />)}
+  </group>;
+};
+
+// ---- the dentist (d_dentist): mint walls, the reclining chair facing +z (toward the camera), the big lamp on its arm, a tray of tools
+export const DENT = {chair: [0, 0, 0] as V3, w: 5, d: 4.6, h: 2.8};
+export const Dentist: React.FC<{lamp?: number}> = ({lamp = 1}) => {
+  const mint = std('#bfe8dc', 0.9), white = std('#f4f8f8', 0.35), chrome = std('#d8dce0', 0.2, 0.9), seat = std('#3aa8c8', 0.4);
+  return <group position={TROOMS.dentist as unknown as V3}>
+    <Shell w={DENT.w} d={DENT.d} h={DENT.h} wall={mint} floor={std('#e8ece8', 0.4)} wins={[{wall: 'w', c: -0.6, y0: 1.0, y1: 2.3, w: 1.3, view: 'day', frame: '#f4f2ec'}]} base="#f4f8f8" trim="#f4f8f8" />
+    {/* the chair: base, seat, back reclined, head rest; Leo lies on it */}
+    <Bx s={[0.6, 0.35, 0.9]} p={[0, 0.17, 0]} m={white} /><Bx s={[0.66, 0.14, 0.9]} p={[0, 0.48, 0.2]} m={seat} />
+    <mesh position={[0, 0.78, -0.42]} rotation-x={-0.95} material={seat} castShadow><boxGeometry args={[0.62, 0.12, 0.85]} /></mesh>
+    <Bx s={[0.66, 0.1, 0.5]} p={[0, 0.44, 0.85]} m={seat} />
+    {/* the lamp arm over the chair + the light */}
+    <Cy r={0.05} h={2.4} p={[0.8, 1.2, -0.9]} m={chrome} /><mesh position={[0.4, 2.35, -0.6]} rotation-z={1.2} material={chrome}><cylinderGeometry args={[0.035, 0.035, 0.9, 10]} /></mesh>
+    <mesh position={[0.05, 2.05, -0.35]} rotation-x={0.6} material={white}><cylinderGeometry args={[0.18, 0.24, 0.12, 20]} /></mesh>
+    <mesh position={[0.05, 1.99, -0.31]} rotation-x={0.6 + PI / 2} material={glowM('#fffbe8', 2 * lamp)}><circleGeometry args={[0.17, 20]} /></mesh>
+    <spotLight position={[0.05, 1.98, -0.3]} target-position={[0, 0.9, 0.1]} angle={0.6} penumbra={0.6} intensity={18 * lamp} distance={5} decay={1.2} color="#fffbe8" />
+    {/* tray of tools + a sink + cabinets */}
+    <Bx s={[0.5, 0.03, 0.35]} p={[-0.75, 1.0, -0.2]} m={chrome} /><Cy r={0.03} h={1.0} p={[-0.75, 0.5, -0.2]} m={chrome} />
+    {[-0.9, -0.82, -0.74, -0.66].map((x) => <Bx key={x} s={[0.012, 0.012, 0.2]} p={[x, 1.03, -0.2]} m={chrome} cast={false} />)}
+    <Bx s={[2.4, 0.9, 0.55]} p={[0.6, 0.45, -DENT.d / 2 + 0.28]} m={white} /><Bx s={[2.5, 0.04, 0.6]} p={[0.6, 0.92, -DENT.d / 2 + 0.3]} m={std('#2a8a9a', 0.3)} />
+    <mesh position={[-0.9, 1.7, -DENT.d / 2 + 0.02]} material={std('#ffffff', 0.6)}><planeGeometry args={[0.7, 0.9]} /></mesh>
+    <mesh position={[-0.9, 1.75, -DENT.d / 2 + 0.03]} material={std('#e8f0f4', 0.6)}><circleGeometry args={[0.22, 3]} /></mesh>
+    <pointLight position={[0, 2.5, 1.0]} intensity={6} distance={7} decay={1.3} color="#f4fbff" />
+  </group>;
+};
+const glowM = (col: string, k = 1) => mat(`gl:${col}:${k}`, () => new THREE.MeshStandardMaterial({color: col, emissive: col, emissiveIntensity: k, roughness: 0.4}));
