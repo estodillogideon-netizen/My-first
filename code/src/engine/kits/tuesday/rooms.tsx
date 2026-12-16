@@ -9,7 +9,7 @@ import {Shell, Table, Chair} from '../rectangle/rooms';
 
 export type V3 = [number, number, number];
 const PI = Math.PI;
-export const TROOMS = {kitchen: [3000, 0, 0]} as const;
+export const TROOMS = {kitchen: [3000, 0, 0], salon: [3100, 0, 0], school: [3200, 0, 0], dentist: [3300, 0, 0]} as const;
 export type TRoom = keyof typeof TROOMS;
 export const tAt = (r: TRoom, x: number, y: number, z: number): V3 => [TROOMS[r][0] + x, y, TROOMS[r][2] + z];
 
@@ -112,5 +112,26 @@ export const Kitchen: React.FC<{curtains?: number; cal?: string; calN?: number; 
     {/* plants */}
     <Cy r={0.2} r2={0.15} h={0.4} p={[3.4, 0.2, 2.4]} m={std('#c8582a', 0.8)} />
     {Array.from({length: 9}, (_, i) => { const a = i / 9 * PI * 2; return <mesh key={i} position={[3.4 + Math.cos(a) * 0.16, 0.75, 2.4 + Math.sin(a) * 0.16]} rotation={[Math.sin(a) * 0.5, 0, Math.cos(a) * 0.5]} material={std('#3a7a3a', 0.7)} castShadow><boxGeometry args={[0.1, 0.7, 0.02]} /></mesh>; })}
+  </group>;
+};
+
+// ---- the salon (Sofi's 900 haircuts): pink walls, black-and-white floor, hairstyle posters, the chair facing the mirror (= the camera, +z)
+function checker(a: string, b: string) { const S = 256, [c, g] = cv(S, S); for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) { g.fillStyle = (x + y) % 2 ? a : b; g.fillRect(x * 64, y * 64, 64, 64); } return c; }
+function hairPoster(i: number) { const [c, g] = cv(256, 340); g.fillStyle = ['#f8e8ee', '#e8f4f8', '#fff4d8'][i % 3]; g.fillRect(0, 0, 256, 340); g.fillStyle = '#e2ae88'; g.beginPath(); g.ellipse(128, 170, 62, 76, 0, 0, 7); g.fill();
+  g.fillStyle = ['#2a1a10', '#d8a848', '#8a3a1a'][i % 3]; g.beginPath(); if (i % 3 === 0) g.ellipse(128, 130, 74, 56, 0, PI, 0); else if (i % 3 === 1) { g.ellipse(128, 120, 70, 44, 0, PI, 0); g.fillRect(58, 120, 26, 120); g.fillRect(172, 120, 26, 120); } else g.ellipse(128, 118, 66, 70, 0, PI * 0.95, PI * 0.05); g.fill();
+  g.fillStyle = '#1a1a1a'; g.beginPath(); g.arc(104, 176, 6, 0, 7); g.arc(152, 176, 6, 0, 7); g.fill(); g.fillStyle = '#c84a6a'; g.fillRect(110, 214, 36, 6);
+  g.fillStyle = '#2a2a2a'; g.font = 'bold 30px Georgia'; g.textAlign = 'center'; g.fillText(['LA BOB', 'SOL', 'MAR'][i % 3], 128, 320); return c; }
+export const SALON = {chair: [0, 0, 0] as V3, w: 5, d: 4.4, h: 2.8};
+export const Salon: React.FC = () => {
+  const wall = std('#f4c8d4', 0.9), floor = useMemo(() => texM('salonf', () => checker('#1a1a1a', '#f4f2ec'), 6, 6, 0.35), []);
+  return <group position={TROOMS.salon as unknown as V3}>
+    <Shell w={SALON.w} d={SALON.d} h={SALON.h} wall={wall} floor={floor} wins={[{wall: 'e', c: -0.6, y0: 0.9, y1: 2.3, w: 1.4, view: 'day', frame: '#f4f2ec'}]} base="#f4f2ec" trim="#f4f2ec" />
+    {[0, 1, 2].map((i) => <group key={i} position={[-1.3 + i * 1.3, 1.75, -SALON.d / 2 + 0.02]}><mesh material={mat('hp' + i, () => new THREE.MeshStandardMaterial({map: new THREE.CanvasTexture(hairPoster(i)), roughness: 0.8}))}><planeGeometry args={[0.6, 0.8]} /></mesh>
+      <mesh position={[0, 0, -0.008]} material={std('#2a2a2a', 0.5)}><planeGeometry args={[0.66, 0.86]} /></mesh></group>)}
+    {/* back counter with bottles, a hair dryer hood, a plant */}
+    <Bx s={[3.6, 0.9, 0.5]} p={[0, 0.45, -SALON.d / 2 + 0.25]} m={std('#f4f2ec', 0.4)} /><Bx s={[3.7, 0.05, 0.56]} p={[0, 0.925, -SALON.d / 2 + 0.28]} m={std('#2a2a2a', 0.3)} />
+    {[-1.5, -1.3, -1.1, 0.9, 1.1, 1.4].map((x, i) => <Cy key={x} r={0.04} h={0.2 + (i % 3) * 0.05} p={[x, 1.05 + (i % 3) * 0.025, -SALON.d / 2 + 0.25]} m={std(['#e84a8a', '#3aa8a0', '#f2c230'][i % 3], 0.25)} />)}
+    <Cy r={0.06} h={1.4} p={[-2.1, 0.7, -1.2]} m={std('#d8dce0', 0.2, 0.9)} /><mesh position={[-2.1, 1.5, -1.1]} rotation-x={0.5} material={std('#f4f2ec', 0.4)}><sphereGeometry args={[0.3, 20, 12, 0, PI * 2, 0, PI / 2]} /></mesh>
+    <pointLight position={[0, 2.4, 0.6]} intensity={7} distance={7} decay={1.3} color="#fff0e8" />
   </group>;
 };

@@ -20,7 +20,8 @@ const endOf = (n: string) => { const i = ORDER.indexOf(n); return i + 1 < ORDER.
 const fl = (n: string, ks: [number, V3, V3, number, number][]): Key[] => ks.map(([u, p, l, fov, roll]) => ({t: R[n] + u * (endOf(n) - R[n]), p, l, fov, roll}));
 /** a flight over a span of shots: keys at fractions u of [R[a], end of b] */
 const fl2 = (a: string, b: string, ks: [number, V3, V3, number, number][]): Key[] => ks.map(([u, p, l, fov, roll]) => ({t: R[a] + u * (endOf(b) - R[a]), p, l, fov, roll}));
-const K3 = (x: number, y: number, z: number): V3 => [3000 + x, y, z];   // kitchen (kits/tuesday/rooms TROOMS.kitchen)
+const K3 = (x: number, y: number, z: number): V3 => [3000 + x, y, z];
+const S3 = (x: number, y: number, z: number): V3 => [3100 + x, y, z];   // salon   // kitchen (kits/tuesday/rooms TROOMS.kitchen)
 export const FLIGHTS: Key[][] = [
   // a_town "In this town, it's been Tuesday for forty years." - in from the sea over the beach and the plaza, up to the clock tower and its day board: TUESDAY
   fl('a_town', [[0, [46, 58, 205], [4, 8, 10], 50, 0], [0.45, [24, 36, 92], [2, 12, -12], 48, 0], [1, [4, 19.5, 2], [0, 16.6, -23.4], 44, 0]]),
@@ -32,6 +33,12 @@ export const FLIGHTS: Key[][] = [
   fl('b_pancake', [[0, K3(1.0, 2.0, 2.0), K3(-0.6, 1.3, -1.4), 50, 0], [0.6, K3(0.55, 1.85, 1.25), K3(-0.6, 1.3, -1.4), 48, 0], [1, K3(0.35, 1.8, 1.0), K3(-0.6, 1.32, -1.45), 48, 0]]),
   // b_teeth "Grandma's teeth fall in the soup? Undo." - across the dinner table at Grandma: the teeth arc into the soup; undo: they fly back
   fl('b_teeth', [[0, K3(2.35, 1.7, 2.95), K3(1.3, 1.05, 0.55), 48, 0], [0.5, K3(2.05, 1.6, 2.55), K3(1.25, 1.05, 0.55), 47, 0], [1, K3(1.8, 1.55, 2.35), K3(1.2, 1.05, 0.5), 46, 0]]),
+  // b_sneeze..b_undo3 "The mayor sneezes on the president? Undo. Undo. UNDO." - the welcome stage in front of the town hall, a slow push in on the two
+  fl2('b_sneeze', 'b_undo3', [[0, [1.6, 2.3, -5.4], [0, 2.45, -13.1], 46, 0], [0.5, [0.8, 2.4, -7.1], [0.02, 2.45, -13.1], 45, 0], [1, [0.3, 2.45, -8.5], [0.05, 2.45, -13.1], 44, 0]]),
+  // b_sister "My sister has undone the same haircut nine hundred times." - the salon, from the mirror
+  fl('b_sister', [[0, S3(0.65, 1.5, 1.95), S3(-0.35, 1.1, -1.05), 46, 0], [1, S3(0.3, 1.45, 1.6), S3(-0.35, 1.1, -1.05), 44, 0]]),
+  // b_sorry "Nobody in this town has ever said sorry. Not once." - low across the plaza: the bump, the ice cream; the ball by the fountain
+  fl('b_sorry', [[0, [1.0, 1.35, 16.3], [0, 1.05, 11.4], 44, 0], [1, [0.6, 1.4, 15.5], [-0.05, 1.05, 11.2], 42, 0]]),
 ];
 const herm = (a: number[], b: number[], ma: number[], mb: number[], u: number, h: number) => {
   const u2 = u * u, u3 = u2 * u, h00 = 2 * u3 - 3 * u2 + 1, h10 = u3 - 2 * u2 + u, h01 = -2 * u3 + 3 * u2, h11 = u3 - u2;

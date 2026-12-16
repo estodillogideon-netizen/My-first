@@ -2,7 +2,7 @@
 import type {Tod} from '../../engine/look/look';
 import {SHOT_START} from './timeline';
 /** the shots inside rooms (kits/tuesday/rooms) */
-export const INSIDE = new Set(['b_pancake', 'b_teeth']);
+export const INSIDE = new Set(['b_pancake', 'b_teeth', 'b_sister']);
 export const DAY: Record<string, Tod> = Object.fromEntries([...INSIDE].map((k) => [k, 'tuin' as Tod]));
 export const todOf = (n: string): Tod => DAY[n] ?? 'tuday';
 /** the sky for a tod (kits/tuesday/town SVSky) */

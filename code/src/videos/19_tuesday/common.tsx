@@ -45,3 +45,16 @@ export const Terrace: React.FC<{t: number; skip?: string[]; noUmb?: number[]}> =
       {!skip.includes(`${i}:${k}`) && <Roblox c={{who, p: [x, 0.08 + 0.485 - sitHeight(who), z + (z < c.p[2] ? -0.12 : 0.12)], ry, t: t + i * 2 + k, sit: 1, sitFix: true, blink: true, expr: (i + k) % 2 ? 'laugh' : 'smile',
         talk: chat(t, i * 2 + k), look: Math.sin(t * 0.4 + i + k) * 0.25, hands: {l: [0.12, 0.8, 0.3], r: [-0.14, 0.82, 0.32], k: 0.8, space: 'local'}}} />}</group>; })}</group>)}</>;
 type V3 = [number, number, number];
+
+// ---- remotes in hands (used by every beat)
+import {Remote, PressFx, sm} from '../../engine/kits/tuesday/props';
+import type {RobloxP} from '../../engine/chars/roblox';
+export const add = (a: V3, b: V3): V3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+/** a remote held in a hand: at the grip, turned to face the camera, tilted back a little */
+export const held = (c: RobloxP, cam: THREE.Vector3, side: 'handL' | 'handR' = 'handR') => { const h = robloxPoint(c, side); return {p: [h[0], h[1] + 0.06, h[2]] as V3, rot: [-0.25, Math.atan2(cam.x - h[0], cam.z - h[2]), 0] as [number, number, number]}; };
+export const pressV = (t: number, tu: number) => sm((t - tu + 0.05) / 0.05) * (1 - sm((t - tu - 0.15) / 0.1));
+/** the remote in c's hand + its burst at tu. show = draw the remote at all */
+export const HeldRemote: React.FC<{c: RobloxP; t: number; cam: THREE.Vector3; tu: number; kind?: 'undo' | 'fwd'; side?: 'handL' | 'handR'; s?: number; fx?: number; show?: boolean; dead?: number}> =
+  ({c, t, cam, tu, kind = 'undo', side = 'handR', s = 1.3, fx = 0.8, show = true, dead = 0}) => { const R1 = held(c, cam, side);
+    return <>{show && <Remote {...R1} kind={kind} press={pressV(t, tu)} glow={dead > 0 ? 0 : 1 - sm((t - tu - 0.4) / 0.4)} s={s} dead={dead} />}
+      <PressFx p={add(R1.p, [0, 0.05, 0])} u={(t - tu) / 0.7} cam={cam} s={fx} kind={kind} /></>; };

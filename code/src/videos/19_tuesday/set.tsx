@@ -14,6 +14,7 @@ import {SHOT_REAL as R} from './timeline';
 import * as Q from './places';
 import {World, CamFill, PlazaFolk, Terrace, lip} from './common';
 import {INSIDE} from './look';
+import {Sneeze, Sister, Sorry, SISTER_PRESS, SORRY_PRESS} from './beats_b';
 export {lip};
 
 export const AUDIO: {voice: string | null; bed: string | null} = {voice: 'tuesday/voice_v1.wav', bed: null};
@@ -135,11 +136,14 @@ export const SetBefore: React.FC<P> = ({f, cam, tod}) => {
     case 'a_notice': case 'a_button': return <><World t={t} cam={cam} tod={tod} /><PlazaFolk t={t} cam={cam} skip={(x, z) => x < -8 && x > -20 && z > 13 && z < 22} />{cafe(t, cam)}</>;
     case 'b_pancake': return pancake(t, cam);
     case 'b_teeth': return teeth(t, cam);
+    case 'b_sneeze': case 'b_undo2': case 'b_undo3': return <><World t={t} cam={cam} tod={tod} /><PlazaFolk t={t} cam={cam} skip={(x, z) => z < -6 && Math.abs(x) < 9} /><Sneeze t={t} cam={cam} /></>;
+    case 'b_sister': return <Sister t={t} cam={cam} />;
+    case 'b_sorry': return <><World t={t} cam={cam} tod={tod} /><PlazaFolk t={t} cam={cam} skip={(x, z) => z > 6.5 && z < 19 && Math.abs(x) < 7} /><Terrace t={t} /><Sorry t={t} cam={cam} /></>;
     default: return <World t={t} cam={cam} tod={tod} />;
   }
 };
 /** the screen tint of every press (blue undo / orange forward) */
-const PRESSES: [number, 'undo' | 'fwd'][] = [[Q.U.cafe, 'undo'], [Q.U.pancake, 'undo'], [Q.U.teeth, 'undo'], ...Q.U.sneeze.map((x) => [x, 'undo'] as [number, 'undo'])];
+const PRESSES: [number, 'undo' | 'fwd'][] = [[Q.U.cafe, 'undo'], [Q.U.pancake, 'undo'], [Q.U.teeth, 'undo'], ...Q.U.sneeze.map((x) => [x, 'undo'] as [number, 'undo']), ...SISTER_PRESS.map((x) => [x, 'undo'] as [number, 'undo']), ...SORRY_PRESS.map((x) => [x, 'undo'] as [number, 'undo'])];
 export const SetAfter: React.FC<P> = ({f, cam}) => { const t = f / 30, inside = INSIDE.has(shotAt(f).name);
   const k = Math.max(0, ...PRESSES.map(([x]) => tintK(t, x)));
   return <><CamFill cam={cam} k={inside ? 0.45 : 0.5} /><Motes t={t} cam={cam} n={inside ? 90 : 150} op={inside ? 0.35 : 0.5} r={inside ? 3.5 : 7} /><ScreenTint cam={cam} k={k} /></>; };

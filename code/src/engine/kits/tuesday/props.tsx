@@ -13,6 +13,8 @@ const PI = Math.PI;
 export const sm = (x: number) => { const u = Math.min(1, Math.max(0, x)); return u * u * (3 - 2 * u); };
 export const smr = (x: number) => { const u = Math.min(1, Math.max(0, x)); return u * u * u * (u * (u * 6 - 15) + 10); };
 /** the clock of an undoable beat: lt = t - t0 until the press at tu, then it runs back to 0 over `back` s (smooth, fast in the middle) */
+/** the clock of a forward skip: lt = t - t0 until the press at tp, then it jumps ahead by `jump` s over `dur` s (smooth), then runs on */
+export const fwdClock = (t: number, t0: number, tp: number, jump: number, dur = 0.4) => t < tp ? Math.max(0, t - t0) : tp - t0 + jump * smr((t - tp) / dur) + Math.max(0, t - tp - dur);
 export const undoClock = (t: number, t0: number, tu: number, back = 0.55, to = 0) => { const span = Math.max(0, tu - t0);
   if (t < tu) return Math.max(0, t - t0); const e = smr((t - tu) / back); return span * (1 - e) + Math.min(to, span) * e; };
 /** 0..1 progress of the burst after a press at tu */
@@ -113,7 +115,7 @@ const puffTex = () => _puff ??= (() => { const S = 128, [c, g] = cv(S, S); let s
   for (let k = 0; k < 9; k++) { const x = 34 + r() * 60, y = 34 + r() * 60, rr = 18 + r() * 22, gr = g.createRadialGradient(x, y, 0, x, y, rr), v = Math.round(200 + (64 - y) * 0.6 + r() * 30);
     gr.addColorStop(0, `rgba(${v},${v},${v},0.95)`); gr.addColorStop(0.65, `rgba(${v},${v},${v},0.7)`); gr.addColorStop(1, `rgba(${v},${v},${v},0)`); g.fillStyle = gr; g.beginPath(); g.arc(x, y, rr, 0, 7); g.fill(); }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
-const smokeM = (col: string, i: number) => { const k = col + i; if (!SM_M.has(k)) SM_M.set(k, new THREE.SpriteMaterial({map: puffTex(), color: col, transparent: true, depthWrite: false, rotation: i * 1.3})); return SM_M.get(k)!; };
+export const smokeM = (col: string, i: number) => { const k = col + i; if (!SM_M.has(k)) SM_M.set(k, new THREE.SpriteMaterial({map: puffTex(), color: col, transparent: true, depthWrite: false, rotation: i * 1.3})); return SM_M.get(k)!; };
 
 /** dentures (upper + lower), mouth opening along local +z. chatter adds a clack */
 export const Dentures: React.FC<{p: V3; rot?: [number, number, number]; s?: number; open?: number}> = ({p, rot = [0, 0, 0], s = 1, open = 0.15}) => {
@@ -192,14 +194,15 @@ export const Liquid: React.FC<{drops: Drop[]; lt: number; col?: string}> = ({dro
 /** how much of a group of drops has landed by lt (0..1, smooth) */
 export const landed = (drops: Drop[], lt: number) => { if (!drops.length) return 0; let n = 0; for (const d of drops) n += sm((lt - d.te - d.T) / 0.08); return n / drops.length; };
 /** wet coffee stain: an uneven blotch with a darker rim and a few runs downward (alpha texture) */
-const stainTex = (seed: number, runs: boolean) => tex(`stain:${seed}:${runs}`, () => { const S = 256, [c, g] = cv(S, S); let s = seed * 97 + 13; const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+const PAL: Record<string, [string, string, string]> = {coffee: ['rgba(58,30,12,0.95)', 'rgba(92,52,24,0.9)', 'rgba(64,34,14,0.9)'], snot: ['rgba(170,205,120,0.9)', 'rgba(215,235,175,0.85)', 'rgba(185,215,140,0.9)'], pee: ['rgba(230,200,60,0.8)', 'rgba(245,225,120,0.7)', 'rgba(230,200,60,0.8)']};
+const stainTex = (seed: number, runs: boolean, pal = 'coffee') => tex(`stain:${seed}:${runs}:${pal}`, () => { const [P0, P1, P2] = PAL[pal]; const S = 256, [c, g] = cv(S, S); let s = seed * 97 + 13; const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
   const blob = (col: string, grow: number) => { g.fillStyle = col; for (let k = 0; k < 14; k++) { const a = r() * PI * 2, d = r() * 60, rr = (22 + r() * 34) * grow; g.beginPath(); g.ellipse(128 + Math.cos(a) * d, 120 + Math.sin(a) * d * 0.8, rr, rr * (0.6 + r() * 0.5), r() * PI, 0, 7); g.fill(); } };
-  s = seed * 97 + 13; blob('rgba(58,30,12,0.95)', 1.0); s = seed * 97 + 13; g.globalCompositeOperation = 'source-atop'; blob('rgba(92,52,24,0.9)', 0.82); g.globalCompositeOperation = 'source-over';
-  for (let k = 0; k < 18; k++) { g.fillStyle = 'rgba(58,30,12,0.9)'; g.beginPath(); g.arc(30 + r() * 196, 30 + r() * 196, 2 + r() * 6, 0, 7); g.fill(); }
-  if (runs) for (let k = 0; k < 4; k++) { const x = 80 + r() * 96, y = 150 + r() * 20, L = 40 + r() * 60; g.fillStyle = 'rgba(64,34,14,0.9)'; g.fillRect(x - 4, y, 8, L); g.beginPath(); g.arc(x, y + L, 6, 0, 7); g.fill(); }
+  s = seed * 97 + 13; blob(P0, 1.0); s = seed * 97 + 13; g.globalCompositeOperation = 'source-atop'; blob(P1, 0.82); g.globalCompositeOperation = 'source-over';
+  for (let k = 0; k < 18; k++) { g.fillStyle = P0; g.beginPath(); g.arc(30 + r() * 196, 30 + r() * 196, 2 + r() * 6, 0, 7); g.fill(); }
+  if (runs) for (let k = 0; k < 4; k++) { const x = 80 + r() * 96, y = 150 + r() * 20, L = 40 + r() * 60; g.fillStyle = P2; g.fillRect(x - 4, y, 8, L); g.beginPath(); g.arc(x, y + L, 6, 0, 7); g.fill(); }
   return c; });
-export const WetStain: React.FC<{p: V3; rot?: [number, number, number]; k: number; w: number; h?: number; seed?: number; runs?: boolean}> = ({p, rot = [0, 0, 0], k, w, h, seed = 1, runs = false}) => {
-  const m = mat(`wet:${seed}:${runs}`, () => new THREE.MeshStandardMaterial({map: stainTex(seed, runs), transparent: true, roughness: 0.12, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4}));
+export const WetStain: React.FC<{p: V3; rot?: [number, number, number]; k: number; w: number; h?: number; seed?: number; runs?: boolean; pal?: string}> = ({p, rot = [0, 0, 0], k, w, h, seed = 1, runs = false, pal = 'coffee'}) => {
+  const m = mat(`wet:${seed}:${runs}:${pal}`, () => new THREE.MeshStandardMaterial({map: stainTex(seed, runs, pal), transparent: true, roughness: 0.12, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4}));
   if (k <= 0.01) return null; const e = Math.min(1, k); return <mesh position={p} rotation={rot} scale={[w * (0.35 + 0.65 * e), (h ?? w) * (0.25 + 0.75 * e), 1]} material={m} renderOrder={5}><planeGeometry args={[1, 1]} /></mesh>;
 };
 /** steam over a hot cup: soft wisps rising and fading (t = real seconds, loops) */
