@@ -1,17 +1,18 @@
-# 18 THE RECTANGLE score v1 (2026-12-15). No-wobble rules (the user: "no wawang sound"): no detune, no vibrato, no tremolo, no slides,
+# 19 TUESDAY score v1 (2026-12-16). No-wobble rules (the user: "no wawang sound"): no detune, no vibrato, no tremolo, no slides,
 # no risers - every note holds one fixed pitch; swells are volume only.
-# Maple Falls is a music box: a small celesta tune in A minor (my own melody), soft warm pads, a plucked bass. The rectangle hums one
-# steady cold chord. A disappearing is a soft bright shimmer (a fixed high chord, volume swell) + a low thump. DING is a clean two-note
-# chime. Comedy beats get single dry notes. The end: the music thins out; "Please... swipe." - silence; the phone - one last ding.
-# Writes code/public/rectangle/bed_v1.wav (ducked under the voice), bed_v1_free.wav and code/out/rect_audio/mix_v1.wav (voice + bed).
+# Sol Vista is sunny: a bright marimba tune in C major (my own melody), plucked bass, soft pads, a light shaker. An UNDO is a quick falling
+# three-note chime + air; a FORWARD is a rising chime. The same tune comes back every Tuesday (the joke). Old Leo and the dinner go quiet;
+# the bubble is one low steady chord. Wednesday: a bell; beep, beep, dead; the burst; then the tune fast with comedy hits for everything
+# that comes back; sorry is soft; the stare is silence; Click - white - and the tune's pickup leads straight back into the start (it loops).
+# Writes code/public/tuesday/bed_v1.wav (ducked), bed_v1_free.wav and code/out/tu_audio/mix_v1.wav (voice + bed).
 import os, json, re
 import numpy as np
 from scipy.signal import butter, sosfilt, fftconvolve
 from scipy.io import wavfile
-ROOT = '/home/user/My-first'; PUB = f'{ROOT}/code/public/rectangle'
-WJ = json.load(open(f'{ROOT}/rectangle/words.json')); WORDS = WJ['words']; END = WJ['end']
-TL = open(f'{ROOT}/code/src/videos/18_rectangle/timeline.ts').read(); R = json.loads(re.search(r'SHOT_REAL[^=]*= (\{.*?\})', TL).group(1))
-SR = 48000; DUR = END + 0.05; N = int(DUR * SR); rng = np.random.default_rng(18)
+ROOT = '/home/user/My-first'; PUB = f'{ROOT}/code/public/tuesday'
+WJ = json.load(open(f'{ROOT}/tuesday/words.json')); WORDS = WJ['words']; END = WJ['end']
+TL = open(f'{ROOT}/code/src/videos/19_tuesday/timeline.ts').read(); R = json.loads(re.search(r'SHOT_REAL[^=]*= (\{.*?\})', TL).group(1))
+SR = 48000; DUR = END + 0.05; N = int(DUR * SR); rng = np.random.default_rng(19)
 mf = lambda m: 440.0 * 2 ** ((m - 69) / 12)
 lp = lambda x, f, o=2: sosfilt(butter(o, f, 'low', fs=SR, output='sos'), x)
 hp = lambda x, f, o=2: sosfilt(butter(o, f, 'high', fs=SR, output='sos'), x)
@@ -64,112 +65,123 @@ def crash(level=1.0):   # the car crash (f_most): a muffled thump + broken-glass
         i = rng.integers(int(0.05 * SR), int(0.9 * SR)); L = rng.integers(100, 500); y[i:i + L] += rng.uniform(0.1, 0.4) * hp(rng.normal(0, 1, L), 4000) * np.exp(-np.arange(L) / (L * 0.2))
     return level * y / np.abs(y).max()
 
+
 mel = np.zeros(N); pad = np.zeros(N); fx = np.zeros(N)
-def chord(ms, t0, t1, att=1.0, rel=1.5, cut=800, level=1.0): put(pad, level * padtone(ms, max(0.2, t1 - t0) + rel, att, rel, cut), t0)
-# ---------------------------------------------------------------- the Maple Falls tune (A minor, music box) - my own
-BEAT = 60 / 100
-TUNE = [(76, 1), (72, 0.5), (74, 0.5), (76, 1), (79, 1), (77, 1.5), (76, 0.5), (74, 2), (72, 1), (74, 0.5), (76, 0.5), (77, 1), (74, 1), (76, 3), (None, 1),
-        (81, 1), (79, 0.5), (77, 0.5), (76, 1), (72, 1), (74, 1), (71, 1), (69, 2), (72, 1), (71, 0.5), (69, 0.5), (68, 1), (71, 1), (69, 3), (None, 1)]
-BASS = [45, 45, 41, 41, 48, 48, 40, 40]
-def tune(t0, t1, level=1.0, beat=BEAT, bass=True, start=0, oct_=0):
-    t = t0; i = start; b = 0; nb = 0.0
-    while t < t1 - 0.1:
+def chord(ms, t0, t1, att=1.0, rel=1.5, cut=900, level=1.0): put(pad, level * padtone(ms, max(0.2, t1 - t0) + rel, att, rel, cut), t0)
+def marimba(m, level=1.0, d=0.45):   # wooden bar: fundamental + 4th partial, short
+    n = int((d + 0.25) * SR); t = np.arange(n) / SR; f = mf(m)
+    y = np.sin(2 * np.pi * f * t) * np.exp(-t / d) + 0.4 * np.sin(2 * np.pi * f * 3.93 * t) * np.exp(-t / (d * 0.12)) + 0.15 * np.sin(2 * np.pi * f * 2 * t) * np.exp(-t / (d * 0.4))
+    return level * y * env(n, 0.002, 1e9, 1, 0.05)
+def shaker(level=1.0):
+    n = int(0.09 * SR); t = np.arange(n) / SR; return level * bp(rng.normal(0, 1, n), 5000, 11000) * np.exp(-t / 0.02) * env(n, 0.008, 1e9, 1, 0.02)
+def undo_fx(t0, level=1.0):   # falling chime (three fixed notes) + a soft air swell
+    for k, m in enumerate([91, 86, 79]): put(fx, celesta(m, 0.45 * level, 0.6), t0 + k * 0.06)
+    put(fx, shimmer(0.25 * level, 0.6), t0 - 0.1)
+def fwd_fx(t0, level=1.0):    # rising chime
+    for k, m in enumerate([79, 84, 91]): put(fx, celesta(m, 0.45 * level, 0.6), t0 + k * 0.06)
+    put(fx, shimmer(0.25 * level, 0.6), t0 - 0.05)
+def beep(t0, m=93, d=0.12, level=0.5):
+    n = int(d * SR); t = np.arange(n) / SR; put(fx, level * np.sin(2 * np.pi * mf(m) * t) * env(n, 0.003, 1e9, 1, 0.01), t0)
+def pop(t0, level=0.6):       # a cartoon pop (short noise burst + a fixed low knock)
+    n = int(0.25 * SR); t = np.arange(n) / SR; put(fx, level * (0.6 * bp(rng.normal(0, 1, n), 600, 4000) * np.exp(-t / 0.015) + np.sin(2 * np.pi * 180 * t) * np.exp(-t / 0.05)), t0)
+def smash(t0, level=0.8):     # many vases at once: a thump + a shower of glass ticks
+    n = int(1.6 * SR); t = np.arange(n) / SR; y = 0.6 * lp(rng.normal(0, 1, n), 900) * np.exp(-t / 0.12) + 0.6 * np.sin(2 * np.pi * 60 * t) * np.exp(-t / 0.2)
+    for _ in range(140):
+        i = rng.integers(0, int(1.1 * SR)); L = rng.integers(80, 400); y[i:i + L] += rng.uniform(0.05, 0.3) * hp(rng.normal(0, 1, L), 5000) * np.exp(-np.arange(L) / (L * 0.2)) * np.exp(-i / SR / 0.5)
+    put(fx, level * y / np.abs(y).max(), t0)
+def hiss(t0, t1, level=0.4, lo=900, hi=5000, att=0.15, rel=0.2):   # running liquid (filtered noise, volume swell only)
+    n = int((t1 - t0) * SR); put(fx, level * bp(rng.normal(0, 1, n), lo, hi) * env(n, att, 1e9, 1, rel), t0)
+
+BEAT = 60 / 116
+C, AMI, F, G = [48, 55, 60, 64], [45, 52, 57, 60], [41, 48, 53, 57], [43, 50, 55, 59]
+TUNE = [(72, 0.5), (76, 0.5), (79, 1), (81, 0.5), (79, 0.5), (76, 1), (74, 0.5), (76, 0.5), (77, 1), (76, 0.5), (74, 0.5), (72, 1),
+        (72, 0.5), (76, 0.5), (79, 1), (84, 1), (83, 0.5), (81, 0.5), (79, 1), (77, 0.5), (76, 0.5), (74, 1), (72, 1.5), (None, 0.5)]
+BASS = [36, 33, 29, 31]
+def tune(t0, t1, level=1.0, beat=BEAT, bass=True, shake=True, oct_=0, inst=marimba, start=0):
+    t = t0; i = start; nb = 0.0
+    while t < t1 - 0.08:
         m, d = TUNE[i % len(TUNE)]
-        if m: put(mel, celesta(m + oct_, level * (0.9 + 0.1 * rng.uniform())), t)
-        if bass and nb % 2 == 0: put(mel, pluck(BASS[b % len(BASS)] - 12, level * 0.5), t); b += 1
+        if m: put(mel, inst(m + oct_, level * (0.9 + 0.1 * rng.uniform())), t)
+        if bass and abs(nb % 2) < 1e-6: put(mel, pluck(BASS[int(nb // 2) % 4], level * 0.55), t)
+        if shake: put(fx, shaker(0.08 * level), t + d * beat * 0.5)
         t += d * beat; i += 1; nb += d
-AM, FM, CM, EM = [57, 64, 69, 72], [53, 60, 65, 69], [48, 55, 60, 64], [52, 59, 64, 68]
-def chords(t0, t1, seq, level=0.55, each=2.4):
+def chords(t0, t1, seq, level=0.5, each=BEAT * 4, cut=900):
     t = t0; k = 0
-    while t < t1 - 0.2: chord(seq[k % len(seq)], t, min(t1, t + each), 0.6, 0.8, 900, level); t += each; k += 1
-VANISH = [5.15, R['a_breakfast'] + 0.05, R['a_midnight'] + 0.12, W(r'wedding', 9.9) - 0.15]
-# a: the hook - the hum swells with the rectangle; the tune starts once it is there; each disappearing: shimmer + thump
-RON = W(r'glowing', 1.0)
-put(fx, hum(R['b_ready'] - RON + 0.5, 0.55), RON)
-tune(RON + 0.3, R['b_ready'] - 0.1, 0.55, bass=False)
-chords(0.0, R['b_ready'], [AM, FM, CM, EM], 0.45)
-for tv in VANISH: put(fx, shimmer(0.6, 1.1), tv - 0.35); put(fx, thud(0.45, 1.2), tv + 0.05)
-# b: so we're ready - the tune with bass, light and dry; comedy hits get a tick
-tune(R['b_ready'] + 0.05, R['b_tarp2'] - 0.1, 0.7)
-chords(R['b_ready'], R['b_tarp2'], [AM, FM, CM, EM], 0.5)
-for rx, t0 in [(r'indoors', 13), (r'rectangle', 16.8), (r'carpet', 20.8), (r'years', 23.5), (r'sky', 26.5), (r'town', 29.1)]: put(fx, tick(0.5), W(rx, t0) + 0.1)
-# "The rectangle came anyway. The mayor didn't." - the tune stops; the hum; shimmer + thump
-put(fx, hum(R['b_kevin'] - R['b_tarp2'] + 0.4, 0.6), R['b_tarp2']); chord([45, 52, 57], R['b_tarp2'], R['b_kevin'], 0.3, 0.5, 500, 0.6)
-MG = W(r"didn't", 31) - 0.12; put(fx, shimmer(0.65, 1.1), MG - 0.35); put(fx, thud(0.5, 1.2), MG + 0.05)
-# Kevin: a few plucked low notes (tension, comedy), a bat crack at each swing; "Kevin's gone": one high note
-for k, m in enumerate([45, 45, 48, 47]): put(mel, pluck(m, 0.6), R['b_kevin'] + 0.15 + k * 0.6)
-for sw in [W(r'fight', 32.4), W(r'baseball', 33.3)]: put(fx, tick(0.35), sw + 0.2)
-put(mel, celesta(88, 0.35, 2.5), W(r"Kevin's", 34.3) + 0.3); chord([45, 52, 57, 60], R['b_bat'], R['c_weird'] + 0.2, 0.6, 0.6, 700, 0.55)
-# c: weird stuff - the tune back, lighter (one octave up, no bass); the thumb: a soft swipe of air; the heart: three bright notes; "first": two notes
-tune(R['c_weird'] + 0.05, R['c_ding'] - 0.1, 0.5, bass=False, oct_=0)
-chords(R['c_weird'], R['c_ding'], [FM, CM, AM, EM], 0.45)
-th = W(r'thumb', 38.5); n = int(1.2 * SR); put(fx, 0.25 * bp(rng.normal(0, 1, n), 800, 4000) * np.sin(np.pi * np.arange(n) / n) ** 2, th - 0.2)
-for k, m in enumerate([84, 88, 91]): put(mel, celesta(m, 0.4, 1.2), W(r'heart', 40.5) + k * 0.18)
-for k, m in enumerate([88, 84]): put(mel, celesta(m, 0.4, 1.4), W(r'"?first', 44) + k * 0.25)
-# "And sometimes... DING." - the music stops dead before it, then DING; the town ducks: a low thump
-DG = W(r'DING', 47); fade = int(0.35 * SR)
-put(fx, ding(1.0), DG); put(fx, thud(0.4, 1.0), W(r'ducks', 48.5))
-# the rule: a quiet low chord, the hum, a slow celesta line
-put(fx, hum(R['d_leo'] - R['c_rule'] + 0.3, 0.5), R['c_rule']); chord([45, 52, 57, 60], R['c_rule'], R['d_leo'], 0.8, 0.6, 600, 0.6)
-for k, m in enumerate([76, 74, 72, 71]): put(mel, celesta(m, 0.35, 2.0), R['c_rule'] + 0.4 + k * 0.85)
-# d: Leo - the tune, warm, with bass (he's a kid who counts things: ticks on the numbers)
-tune(R['d_leo'] + 0.05, R['d_grandma'] - 0.1, 0.6)
-chords(R['d_leo'], R['d_grandma'], [AM, FM, CM, EM], 0.5)
-for rx, t0 in [(r'thousand', 57.9), (r'twelve', 60.5)]: put(fx, tick(0.45), W(rx, t0) + 0.15)
-# Grandma / Grandpa: slower, tender; the old TV: a soft low hum
-tune(R['d_grandma'] + 0.1, R['d_tv'] - 0.1, 0.45, beat=60 / 80, bass=False)
-chords(R['d_grandma'], R['e_dinner'], [FM, CM, AM, AM], 0.5, 3.0)
-put(fx, hum(R['e_dinner'] - R['d_tv'], 0.3), R['d_tv'])
-# e: dinner - the tune, then the blue: everything thins to the hum; "Dad looked up": silence; DING; empty chair: a lone high note over a low chord
-tune(R['e_dinner'] + 0.1, W(r'turned', 72) - 0.1, 0.55)
-chord(AM, R['e_dinner'], W(r'turned', 72), 0.6, 0.6, 800, 0.5)
-put(fx, hum(R['e_ding'] - W(r'turned', 72) + 0.3, 0.7), W(r'turned', 72) - 0.2)
-DD = W(r'DING', 74.8); put(fx, ding(1.1), DD); put(fx, shimmer(0.55, 1.0), DD - 0.25); put(fx, thud(0.5, 1.4), DD + 0.1)
-chord([45, 52, 57, 60], R['e_empty'], R['f_find'], 1.0, 1.0, 500, 0.6)
-for k, m in enumerate([88, 84, 81]): put(mel, celesta(m, 0.3, 2.5), R['e_empty'] + 0.6 + k * 0.9)
-# f: watching it - a pulse (ticks at a steady 100 bpm, counting), low chords; laughed/cried: major then minor; the crash; 400: fast ticks; the sign drops: thumps
-for t0 in np.arange(R['f_find'] + 0.1, R['f_most'], BEAT): put(fx, tick(0.22), t0)
-chord(AM, R['f_find'], R['f_laughed'], 0.6, 0.6, 700, 0.55)
-chord([48, 55, 60, 64], R['f_laughed'], W(r'It', 83.2), 0.2, 0.4, 900, 0.55); chord([45, 52, 57, 60], W(r'It', 83.2), R['f_most'], 0.2, 0.4, 700, 0.55)
-put(fx, crash(0.7), R['f_most'] + 0.05); chord([41, 48, 53, 56], R['f_most'], R['f_400'], 0.1, 0.6, 600, 0.65)
-put(fx, hum(R['g_basement'] - R['f_most'], 0.55), R['f_most'])
-for t0 in np.arange(R['f_400'] + 0.1, R['f_sign'] - 0.1, BEAT / 4): put(fx, tick(0.2), t0)
-chord([45, 51, 57], R['f_400'], R['f_sign'], 0.3, 0.6, 600, 0.6)
-for rx, t0 in [(r'eleven', 91.2), (r'hundred', 92.5), (r'hundred', 93.4)]: put(fx, thud(0.45, 1.0), W(rx, t0) + 0.2)
-chord([45, 52, 57], R['f_sign'], R['g_basement'], 0.6, 0.8, 500, 0.6)
-# g: the basement - quiet; celesta alone, slow; "It came anyway": the hum grows; her face: a high held chord; flicker: soft shimmers
-for k, m in enumerate([76, 72, 74, 71, 72, 69]): put(mel, celesta(m, 0.35, 2.2), R['g_basement'] + 0.3 + k * 0.55)
-chord([45, 52, 57], R['g_basement'], R['g_anyway'], 0.8, 0.6, 500, 0.5)
-put(fx, hum(R['h_never'] - R['g_anyway'] + 0.5, 0.85), R['g_anyway'] + 0.1); chord([45, 51, 57, 60], R['g_anyway'], R['h_grandma'], 0.6, 0.6, 700, 0.6)
-for k in range(3): put(fx, shimmer(0.3, 0.8), W(r'flicker', 101.2) - 0.4 + k * 0.35)
-# h: remembering Grandma - her tune, slow and warm; "someone is watching": it stops; "It's you.": only the hum; "Please... swipe.": silence
-tune(R['h_grandma'] + 0.2, R['h_someone'] + 0.6, 0.4, beat=60 / 72, bass=False)
-chords(R['h_grandma'], R['h_someone'] + 0.5, [FM, CM], 0.45, 1.8)
-put(fx, hum(R['h_swipe'] - R['h_someone'] + 0.2, 0.6), R['h_someone'])
-chord([45, 52, 57, 60, 64], R['h_someone'] + 0.3, R['h_swipe'], 0.8, 0.8, 600, 0.55)
-# the end: the phone in the sky - one soft notification ding, then a last low chord
-put(fx, ding(0.55), R['h_gone'] + 1.6); chord([45, 52, 57, 64], R['h_gone'] + 0.4, END - 0.2, 0.6, 1.4, 600, 0.55)
+    while t < t1 - 0.2: chord(seq[k % len(seq)], t, min(t1, t + each), 0.25, 0.6, cut, level); t += each; k += 1
+
+UNDO = [5.16, 7.344, 9.432, 11.72, 12.42, 13.112, 14.92, 15.72, 16.27, 16.66, 18.72, 53.15, 54.45]
+FWD = [25.56, 27.692, 28.884, 30.69, 32.34, 35.922, 38.498, 56.81]
+H = dict(fwd=83.76, wed=W(r'Wednesday', 84.5), beep1=87.25, beep2=87.81, dead=88.33, burst=89.77, vbreak=95.49, peed=97.17, forty=98.46, sec=99.96,
+         hair1=101.39, hair2=102.43, flew=103.9, sorry=111.68, smile=114.35, click=117.88)
+for tu in UNDO: undo_fx(tu)
+for tf in FWD: fwd_fx(tf)
+# a-b: the sunny town and the undos
+tune(0.0, R['c_me'] - 0.05, 0.7); chords(0.0, R['c_me'], [C, AMI, F, G], 0.45)
+# c: Leo's forward button - the tune again, a little brighter (an octave up, celesta)
+tune(R['c_me'], R['d_problem'] - 0.05, 0.6, oct_=12, inst=celesta); chords(R['c_me'], R['d_problem'], [F, G, C, AMI], 0.45)
+# d: the problem - minor, slower, no shaker; "I CAN'T" - a held low chord
+tune(R['d_problem'], R['d_cant'] - 0.1, 0.5, beat=60 / 92, shake=False); chords(R['d_problem'], R['d_cant'], [AMI, F, AMI, G], 0.5, 60 / 92 * 4)
+chord([33, 45, 52, 57], R['d_cant'], R['e_weird'], 0.2, 0.4, 600, 0.6)
+# e: the same Tuesday again (the very same tune, the joke); the night: a soft pad and the clock
+tune(R['e_weird'], R['e_never'] - 0.05, 0.6); chords(R['e_weird'], R['e_never'], [C, AMI, F, G], 0.45)
+for t0 in np.arange(R['e_never'] + 0.1, R['e_except'], BEAT): put(fx, tick(0.18), t0)
+chord([45, 52, 57, 64], R['e_never'], R['e_except'], 0.8, 0.5, 700, 0.5)
+# e_except / f: Leo walks on while the town runs back; he grows old - the tune slow on celesta, tender
+tune(R['e_except'], R['g_ask'] - 0.1, 0.45, beat=60 / 84, bass=True, shake=False, inst=celesta); chords(R['e_except'], R['g_ask'], [F, C, AMI, G], 0.45, 60 / 84 * 4)
+# g: the dinner question - a few notes; the quiet: silence (hole below); curtains, teeth: low plucks; batteries: a thud and a low chord; the bubble: one steady chord
+for k, m in enumerate([76, 74, 72]): put(mel, celesta(m, 0.35, 1.6), R['g_ask'] + 0.3 + k * 0.8)
+chord([45, 52, 57], R['g_ask'], R['g_quiet'], 0.6, 0.3, 600, 0.45)
+for k, tt in enumerate([R['g_curtains'] + 0.3, R['g_teeth'] + 0.3]): put(mel, pluck(40 - k * 2, 0.6), tt)
+chord([40, 47, 52], R['g_curtains'], R['g_battery'], 0.4, 0.4, 500, 0.45)
+put(fx, thud(0.5, 1.3), W(r'die', 73.5) + 0.05)
+put(fx, hum(R['h_stupid'] - R['g_battery'] + 0.6, 0.6), R['g_battery'] + 0.3); chord([45, 52, 57, 64], R['g_out'], R['h_stupid'], 1.2, 0.6, 700, 0.5)
+# h: "something stupid" - a steady pulse, a chord swelling (volume only) up to the press
+for t0 in np.arange(R['h_stupid'] + 0.05, H['fwd'] - 0.05, BEAT / 2): put(fx, tick(0.16 + 0.12 * (t0 - R['h_stupid']) / (H['fwd'] - R['h_stupid'])), t0)
+n = int((H['fwd'] - R['h_stupid']) * SR); sw = np.linspace(0, 1, n) ** 2; put(pad, 0.7 * padtone([43, 50, 55, 59, 62], n / SR + 0.3, 0.3, 0.3, 900)[:n] * sw, R['h_stupid'])
+# the press: forward chime + a big hit; Wednesday: a bell
+fwd_fx(H['fwd'], 1.4); put(fx, thud(0.8, 1.6), H['fwd']); chord([36, 48, 55, 60, 64], H['fwd'], R['h_wed'] + 0.4, 0.02, 0.8, 1400, 0.7)
+put(fx, ding(0.9), H['wed'])
+# beep... beep... dead (the music holds a low chord, then stops)
+chord([41, 48, 53], R['h_beep'], H['dead'], 0.3, 0.2, 600, 0.4)
+beep(H['beep1']); beep(H['beep2']); beep(H['dead'], 81, 0.18, 0.5); beep(H['dead'] + 0.2, 76, 0.45, 0.45)
+# everything comes back: the bubble pops; then the tune fast and loud with every mistake landing
+put(fx, thud(1.0, 2.0), H['burst']); smash(H['burst'] + 0.02, 0.6); put(fx, shimmer(0.7, 1.4), H['burst'] - 0.3)
+chord([36, 43, 48, 55], H['burst'], R['h_pancakes'], 0.02, 0.6, 1200, 0.6)
+tune(R['h_pancakes'], R['h_sorry'] - 0.05, 0.75, beat=60 / 138); chords(R['h_pancakes'], R['h_sorry'], [C, F, G, C], 0.5, 60 / 138 * 4)
+for k in range(46): put(fx, thud(0.12, 0.35), 91.2 + k * 0.053 + rng.uniform(0, 0.04))   # pancakes landing
+for k in range(30): put(fx, celesta(84 + (k % 5) * 2, 0.06, 0.2), 93.95 + k * 0.02)   # vases popping back (tiny ticks)
+smash(H['vbreak'], 0.9)
+hiss(H['peed'] + 0.05, H['forty'], 0.06); hiss(H['forty'], H['sec'], 0.18, 600, 4500, 0.4, 0.1); hiss(H['sec'], 100.5, 0.4, 300, 3500, 0.05, 0.25); put(fx, thud(0.6, 1.2), H['sec'])
+pop(H['hair1'], 0.7); pop(H['hair2'], 0.8)
+for k in range(70): put(fx, tick(0.12), H['flew'] + k * 0.028)   # teeth chattering
+for k in range(8): put(fx, celesta(96, 0.05, 0.1), 106.6 + k * 0.33)   # the wipe squeak
+# sorry: soft and warm; the stare: silence; the smile: three cheeky notes; the button up: one chime; Click: the forward chime, then the white
+chords(R['h_sorry'], R['i_look'], [F, C], 0.5, 1.8, 700)
+for k, m in enumerate([72, 76, 79]): put(mel, marimba(m, 0.5), H['smile'] + k * 0.16)
+put(mel, celesta(84, 0.4, 1.2), 115.1)
+chord([48, 55, 60], R['i_skip'], H['click'], 0.4, 0.2, 700, 0.35)
+fwd_fx(H['click'], 1.5); put(fx, shimmer(0.8, 1.0), H['click'] - 0.05)
+# the pickup back into bar one (the film loops into its own start)
+for k, (m, d) in enumerate([(67, 0.5), (69, 0.5)]): put(mel, marimba(m, 0.65), END - 2 * BEAT * 0.5 + k * BEAT * 0.5)
 mix = 0.55 * mel + 0.4 * pad + 0.85 * fx
-ir = rng.normal(0, 1, int(1.8 * SR)) * np.exp(-np.arange(int(1.8 * SR)) / SR / 0.45); ir = lp(ir, 4200); ir /= np.abs(ir).sum() ** 0.5 * 6
-mix = hp(mix + 0.55 * fftconvolve(mix, ir)[:N], 28)
-# holes: the music stops right before each DING; "Dad looked up" holds its breath; "Please... swipe." to "You're still here" is silence
+ir = rng.normal(0, 1, int(1.6 * SR)) * np.exp(-np.arange(int(1.6 * SR)) / SR / 0.35); ir = lp(ir, 4500); ir /= np.abs(ir).sum() ** 0.5 * 6
+mix = hp(mix + 0.45 * fftconvolve(mix, ir)[:N], 30)
 def hole(a, b, floor=0.0, ramp=0.12):
     i0, i1 = int(a * SR), int(b * SR); r = int(ramp * SR); g = np.ones(N); g[i0:i1] = floor
     g[max(0, i0 - r):i0] = np.linspace(1, floor, i0 - max(0, i0 - r)); g[i1:i1 + r] = np.linspace(floor, 1, len(g[i1:i1 + r])); return g
-mix_pre = mix.copy()
-mix *= hole(DG - 0.5, DG - 0.02, 0.0, 0.3); mix *= hole(W(r'looked', 73.4) - 0.1, DD - 0.02, 0.15, 0.25)
-mix *= hole(W(r'Please', 109.2) - 0.3, R['h_gone'] + 1.5, 0.0, 0.5)
-# put the dings back on top (they were cut by the holes' edges)
-for tt, lv in [(DG, 1.0), (DD, 1.1)]: put(mix, 0.85 * ding(lv), tt)
+mix *= hole(R['g_quiet'] + 0.1, R['g_curtains'] - 0.05, 0.05, 0.3)       # the kitchen went quiet
+mix *= hole(H['dead'] + 0.7, H['burst'] - 0.35, 0.0, 0.2)                # dead... silence before it all comes back
+mix *= hole(R['i_look'] + 0.2, H['smile'] - 0.05, 0.0, 0.4)              # everyone stares
+mix *= hole(H['click'] + 0.5, END - 0.6, 0.0, 0.25)                      # the white
 vsr, v = wavfile.read(f'{PUB}/voice_v1.wav'); v = v.astype(float) / 32768.0; v = v if v.ndim == 1 else v.mean(1)
 if vsr != SR: v = np.interp(np.arange(int(len(v) * SR / vsr)) / SR, np.arange(len(v)) / vsr, v)
 v = np.pad(v, (0, max(0, N - len(v))))[:N]; e = lp(np.abs(v), 6); g = np.ones(N); thr = 0.02; a1 = np.exp(-1 / (0.3 * SR)); a2 = np.exp(-1 / (2.0 * SR)); s = 0.0
 for i in range(0, N, 48):
     tgt = 1.0 if e[i] > thr else 0.0; s = a1 * s + (1 - a1) * tgt if tgt > s else a2 * s + (1 - a2) * tgt; g[i:i + 48] = s
-duck = 10 ** (-4 * g / 20)
+duck = 10 ** (-5 * g / 20)
 free = mix / (np.abs(mix).max() + 1e-9) * 0.5
 wavfile.write(f'{PUB}/bed_v1_free.wav', SR, (np.stack([free, free], 1) * 32767).astype(np.int16))
 bed = free * duck; wavfile.write(f'{PUB}/bed_v1.wav', SR, (np.stack([bed, bed], 1) * 32767).astype(np.int16))
 vo = v / (np.abs(v).max() + 1e-9) * 0.89; m2 = vo + 0.42 * bed; m2 /= max(1.0, np.abs(m2).max() / 0.97)
-os.makedirs(f'{ROOT}/code/out/rect_audio', exist_ok=True); wavfile.write(f'{ROOT}/code/out/rect_audio/mix_v1.wav', SR, (np.stack([m2, m2], 1) * 32767).astype(np.int16))
+os.makedirs(f'{ROOT}/code/out/tu_audio', exist_ok=True); wavfile.write(f'{ROOT}/code/out/tu_audio/mix_v1.wav', SR, (np.stack([m2, m2], 1) * 32767).astype(np.int16))
 print('bed', round(DUR, 2), 'peak bed', round(float(np.abs(bed).max()), 3), 'mix peak', round(float(np.abs(m2).max()), 3))

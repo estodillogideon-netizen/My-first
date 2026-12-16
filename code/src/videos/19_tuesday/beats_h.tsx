@@ -117,7 +117,7 @@ const VasePops: React.FC<{t: number}> = ({t}) => <>{VASES().map((v, i) => { cons
 
 // the dog, the tree, forty years in one second
 const DOG_Z = 16.92, DOG_X = 3.72, POT: V3 = [4, 0, 16];
-const dogAt = (t: number) => { const walk = 1 - (1 - Math.min(1, Math.max(0, (t - 96.45) / 0.75))) ** 1.6, push = 0.75 * sm((t - 98.55) / 1.3) + 0.5 * sm((t - H.sec) / 0.4);
+const dogAt = (t: number) => { const walk = 1 - (1 - Math.min(1, Math.max(0, (t - 96.45) / 0.75))) ** 1.6, push = 0.35 * sm((t - H.peed - 0.1) / 0.5) + 0.55 * sm((t - H.forty) / 0.6) + 0.45 * sm((t - H.sec) / 0.4);
   return {x: 0.9 + (DOG_X - 0.9) * walk, z: DOG_Z + push, walking: t < 97.15, lift: sm((t - H.peed + 0.1) / 0.15)}; };
 const streamW = (t: number) => t < H.peed + 0.05 ? 0 : 0.012 + 0.04 * sm((t - H.forty) / 0.35) + 0.06 * sm((t - 99.7) / 0.28) + 0.05 * sm((t - H.sec) / 0.2);
 export const floodR = (t: number) => 0.3 * sm((t - H.peed - 0.15) / 0.8) + 0.9 * sm((t - H.forty) / 1.1) + 1.4 * sm((t - 99.4) / 0.6) + 8.4 * sm((t - H.sec) / 0.55);
