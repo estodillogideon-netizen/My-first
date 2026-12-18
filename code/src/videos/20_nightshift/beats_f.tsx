@@ -60,7 +60,7 @@ export const OfficeF: React.FC<{t: number; shot: string}> = ({t, shot}) => {
   const hr = robloxPoint(c, 'handR'), torchP: V3 = shot === 'f_gma' ? add(robloxPoint(c, 'handR'), [0, -0.05, 0.12]) : hr;
   return <><Office hi={hi} glow={hi === 4 ? 1.2 : 0.55} />
     <Roblox c={c} />
-    <Torch p={torchP} to={aim} reach={shot === 'f_gma' ? 0.6 : shot === 'f_card' ? 0.35 : 2.6} />
+    <Torch p={torchP} to={aim} on={shot === 'f_gma' ? 0.1 : 1} reach={shot === 'f_gma' ? 0.6 : shot === 'f_card' ? 0.35 : 2.6} />   {/* f_gma: the torch 40 cm under his chin - 10% power (full power burnt his face white) */}
     {shot === 'f_card' && card && <pointLight position={add(card.p, [0, 0.15, 0.35])} intensity={1.6} distance={1.2} decay={1.5} color="#fff2d0" />}
     {card && <RenterCard p={card.p} rot={card.rot} s={1.7} />}
     {hi === 4 && <Glow p={add(ROW, [0.2, 0, 0.1])} s={1.6} col="#ffc83c" op={0.35} />}
