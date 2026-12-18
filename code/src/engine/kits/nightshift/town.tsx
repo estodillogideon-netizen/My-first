@@ -333,3 +333,23 @@ export const OfficeSign: React.FC<{k?: number; flick?: number}> = ({k = 1, flick
     <pointLight position={q} intensity={10 * k * (1 - 0.7 * flick)} distance={12} decay={1.6} color="#b870ff" /></>; };
 /** a slow drift on the water (the normal map) */
 export const CanalWater: React.FC<{t: number}> = ({t}) => { const m = slMats()('water') as THREE.MeshStandardMaterial; if (m.normalMap) m.normalMap.offset.set(t * 0.01, t * 0.004); return null; };
+
+// ------------------------------------------------------------------ the sky (seamless: clouds wrap round the seam)
+function slSkyTex(day: boolean) { const W = 2048, H = 1024, [c, g] = cv(W, H), r = R(day ? 43 : 42), grd = g.createLinearGradient(0, 0, 0, H / 2);
+  const C: [number, string][] = day ? [[0, '#2f6fc0'], [0.55, '#74a8e0'], [0.92, '#c4dcf2'], [1, '#e2eef8']] : [[0, '#050a1e'], [0.5, '#0e1a3c'], [0.85, '#24365e'], [1, '#33466c']];
+  for (const [k, col] of C) grd.addColorStop(k, col); g.fillStyle = grd; g.fillRect(0, 0, W, H / 2); g.fillStyle = C[C.length - 1][1]; g.fillRect(0, H / 2, W, H / 2);
+  if (!day) for (let k = 0; k < 1100; k++) { const x = r() * W, y = r() * H * 0.46, b = r(), a = 0.25 + 0.75 * b * b; g.fillStyle = `rgba(235,240,255,${a.toFixed(2)})`; g.beginPath(); g.arc(x, y, b > 0.97 ? 2.2 : 1.1, 0, 7); g.fill(); }
+  const top = day ? '255,255,255' : '60,74,112', bel = day ? '196,210,232' : '26,36,66';
+  for (let k = 0; k < (day ? 26 : 9); k++) { const cx = r() * W, cy = H * (0.2 + r() * 0.24), sc = 0.5 + r() * 1.1;
+    for (let i = 0; i < 26; i++) { const x = cx + (r() - 0.5) * 220 * sc, y = cy + (r() - 0.6) * 50 * sc, s = (20 + r() * 46) * sc;
+      for (const o of [-W, 0, W]) { if (x + o + s < 0 || x + o - s > W) continue; const gg = g.createRadialGradient(x + o, y - s * 0.3, s * 0.1, x + o, y, s);
+        gg.addColorStop(0, `rgba(${top},${day ? 0.95 : 0.55})`); gg.addColorStop(0.6, `rgba(${bel},${day ? 0.7 : 0.4})`); gg.addColorStop(1, `rgba(${bel},0)`); g.fillStyle = gg; g.beginPath(); g.arc(x + o, y, s, 0, 7); g.fill(); } } }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+/** the sky dome (follows the camera): night = stars + a big moon with a halo; day = blue + cumulus + the sun's glow */
+export const SlSky: React.FC<{cam: THREE.Vector3; day?: boolean}> = ({cam, day = false}) => {
+  const m = useMemo(() => new THREE.MeshBasicMaterial({map: slSkyTex(day), side: THREE.BackSide, fog: false, depthWrite: false, toneMapped: false}), [day]);
+  return <group position={[cam.x, cam.y, cam.z]}><mesh material={m} renderOrder={-10}><sphereGeometry args={[1500, 48, 24]} /></mesh>
+    {day ? <sprite position={[-500, 420, 900]} scale={[300, 300, 1]} material={glowM('#fff6e0', 0.85)} />
+      : <><mesh position={[-380, 470, -1000]} rotation-y={0.36}><circleGeometry args={[40, 48]} /><meshBasicMaterial color="#f6f2e0" fog={false} toneMapped={false} /></mesh>
+        <sprite position={[-380, 470, -999]} scale={[260, 260, 1]} material={glowM('#c8d8ff', 0.55)} /></>}</group>;
+};

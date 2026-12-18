@@ -2,10 +2,8 @@
 import React from 'react';
 import * as THREE from 'three';
 import type {Tod} from '../../engine/look/look';
-import {SVSky} from '../../engine/kits/tuesday/town';
-import {Slumberg, LampGlow, SlClock, OfficeSign, CanalWater} from '../../engine/kits/nightshift/town';
+import {Slumberg, LampGlow, SlClock, OfficeSign, CanalWater, SlSky} from '../../engine/kits/nightshift/town';
 import {ENV, SHP} from './lips';
-import {skyOf} from './look';
 import {Roblox, robloxPoint, sitHeight, type RobloxP, type RExpr} from '../../engine/chars/roblox';
 export {robloxPoint, sitHeight};
 type V3 = [number, number, number];
@@ -20,7 +18,7 @@ export const chat = (t: number, seed: number) => { const s = Math.sin(t * 1.3 + 
 
 /** the whole town (SLUMBERG): sky, the canal town, lamp halos + their streaks on the water, the clock, the rental office's neon */
 export const World: React.FC<{t: number; cam: THREE.Vector3; tod: Tod; hours?: number}> = ({t, cam, tod, hours = 3}) => { const night = tod === 'tunight';
-  return <><SVSky mode={skyOf(tod)} cam={cam} /><Slumberg /><CanalWater t={t} /><SlClock hours={hours} />{night && <LampGlow cam={cam} />}<OfficeSign k={night ? 1 : 0.3} /></>; };
+  return <><SlSky cam={cam} day={!night} /><Slumberg /><CanalWater t={t} /><SlClock hours={hours} />{night && <LampGlow cam={cam} />}<OfficeSign k={night ? 1 : 0.3} /></>; };
 export const CamFill: React.FC<{cam: THREE.Vector3; k?: number; col?: string}> = ({cam, k = 1, col = '#f2f0ea'}) => <pointLight position={[cam.x, cam.y + 2.5, cam.z]} intensity={2.2 * k} distance={14} decay={1.2} color={col} />;
 
 /** lying on the back in a bed whose head is toward -z (room ry 0): `up` 0 = flat .. 1 = sitting bolt upright (legs stay on the mattress) */
