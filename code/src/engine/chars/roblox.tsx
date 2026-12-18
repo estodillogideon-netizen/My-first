@@ -835,7 +835,7 @@ function lookSpec(L: Look): Spec {
       let sleeve: THREE.Material = main, cuff: THREE.Material | undefined = accent, cuffH = 0.18;
       // ---- torso base
       const open = k === 'jacket' || k === 'cardigan' || k === 'suit' || k === 'blazer';
-      chest.add(mesh(rb(W, upH + 0.1, open ? D * 0.96 : D, 0.1), open ? under : main, 0, upH / 2 - 0.05, 0));   // open tops: the shirt 2% behind the hip block's front (2026-12-18: seated, they z-fought)
+      chest.add(mesh(rb(open ? W * 0.96 : W, upH + 0.1, open ? D * 0.96 : D, 0.1), open ? under : main, 0, upH / 2 - 0.05, 0));   // open tops: the shirt inside the layer on every side (2026-12-18: its side walls were flush with the cardigan's and z-fought)
       hips.add(mesh(rb(W * 1.012, s.lowH + 0.08, D * 1.02, 0.07), k === 'overalls' ? fab(T.col, 'denim', 2, 0.015) : main, 0, s.lowH / 2 - 0.02, 0));
       if (!['dress', 'nightie', 'robe', 'longcoat'].includes(k)) hips.add(mesh(rb(W * 0.99, 0.32, D * 0.97, 0.06), pantsM, 0, -0.12, 0));
       const collarCrew = () => chest.add(mesh(rb(W * 0.5, 0.1, D * 0.6, 0.04), accent, 0, upH, 0.02));
