@@ -2,7 +2,8 @@
 import React from 'react';
 import * as THREE from 'three';
 import type {Tod} from '../../engine/look/look';
-import {SolVista, SVGround, Sea, Palms, SVHills, SVSky, TowerClock, FountainWater, Wheel, svMats} from '../../engine/kits/tuesday/town';
+import {SVSky} from '../../engine/kits/tuesday/town';
+import {Slumberg, LampGlow, SlClock, OfficeSign, CanalWater} from '../../engine/kits/nightshift/town';
 import {ENV, SHP} from './lips';
 import {skyOf} from './look';
 import {Roblox, robloxPoint, sitHeight, type RobloxP, type RExpr} from '../../engine/chars/roblox';
@@ -17,11 +18,9 @@ export const lipIn = (t: number, t0: number, t1: number) => (t >= t0 && t <= t1 
 /** a chatting mouth for extras (not the voice): bursts of talk */
 export const chat = (t: number, seed: number) => { const s = Math.sin(t * 1.3 + seed * 2.1) > 0.15 ? 1 : 0; return s * (0.25 + 0.3 * Math.abs(Math.sin(t * 11 + seed))); };
 
-/** night: a fifth of the town's windows glow warm (the kit's 'insideLit'); by day they are only faintly warm */
-const setNight = (night: boolean) => { const m = svMats()('insideLit') as THREE.MeshStandardMaterial; m.emissiveIntensity = night ? 3.2 : 0.25; m.emissive.set(night ? '#ffc880' : '#ffd8a0'); };
-/** the whole town: sky, sea, hills, palms, the plaza, the clock tower */
-export const World: React.FC<{t: number; cam: THREE.Vector3; tod: Tod; hours?: number}> = ({t, cam, tod, hours = 3}) => { setNight(tod === 'tunight');
-  return <><SVSky mode={skyOf(tod)} cam={cam} /><SVGround /><Sea t={t} /><SVHills /><SolVista /><Palms /><FountainWater t={t} /><TowerClock hours={hours} /><Wheel t={t} /></>; };
+/** the whole town (SLUMBERG): sky, the canal town, lamp halos + their streaks on the water, the clock, the rental office's neon */
+export const World: React.FC<{t: number; cam: THREE.Vector3; tod: Tod; hours?: number}> = ({t, cam, tod, hours = 3}) => { const night = tod === 'tunight';
+  return <><SVSky mode={skyOf(tod)} cam={cam} /><Slumberg /><CanalWater t={t} /><SlClock hours={hours} />{night && <LampGlow cam={cam} />}<OfficeSign k={night ? 1 : 0.3} /></>; };
 export const CamFill: React.FC<{cam: THREE.Vector3; k?: number; col?: string}> = ({cam, k = 1, col = '#f2f0ea'}) => <pointLight position={[cam.x, cam.y + 2.5, cam.z]} intensity={2.2 * k} distance={14} decay={1.2} color={col} />;
 
 /** lying on the back in a bed whose head is toward -z (room ry 0): `up` 0 = flat .. 1 = sitting bolt upright (legs stay on the mattress) */

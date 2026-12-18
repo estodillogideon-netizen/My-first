@@ -19,7 +19,7 @@ const lerp = (a: number, b: number, u: number) => a + (b - a) * u;
 export const Spirits: React.FC<{t: number}> = ({t}) => <>{Q.SPIRITS.map((s) => { const a = Q.spiritAt(s, t); if (a.k <= 0) return null;
   const c: RobloxP = {who: FOLK[(s.i * 7 + 2) % FOLK.length], p: [a.p[0], a.p[1] - 0.9, a.p[2]], ry: a.ry, t: t + s.i, expr: 'smile', idle: 0,
     lean: 0.5 * a.dive, arms: {flex: 2.6 * a.dive, abd: 0.25, elbow: 0.1, k: 1}, legs: {l: [-0.25, 0, 0.5], r: [-0.1, 0, 0.3], k: 1}};
-  return <Ghost key={s.i} c={c} k={a.k} op={0.55} halo={1.5} />; })}</>;
+  return <Ghost key={s.i} c={c} k={a.k} op={0.5} halo={0.7} />; })}</>;
 
 // ================================================================ the town bedroom
 /** a_pay "Everyone does it. It pays great." - morning: he sits up, finds the stack of cash on the nightstand, fans it out, grins */

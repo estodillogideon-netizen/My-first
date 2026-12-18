@@ -24,7 +24,7 @@ const TW = (x: number, y: number, z: number): V3 => [4120 + x, y, z];   // the t
 const K3 = (x: number, y: number, z: number): V3 => [3000 + x, y, z];   // the kitchen
 export const FLIGHTS: Key[][] = [
   // a_town "In this town, you can rent out your body while you sleep." - in over the night roofs of Calle Sol, glowing renters drifting down into the windows
-  fl('a_town', [[0, [-112, 26, 2], [-150, 18, -70], 54, 0], [0.5, [-128, 16, -24], [-147, 11, -64], 50, 0], [1, [-140, 8.5, -40], [-144, 5.5, -57], 46, 0]]),
+  fl('a_town', [[0, [34, 26, -3], [-30, 6, 4], 52, 0], [0.5, [6, 13, 0.5], [-40, 6, 6], 50, 0], [1, [-24, 6.5, 2.5], [-36, 8.5, 12], 46, 0]]),
   // a_pay "Everyone does it. It pays great." - morning: he sits up, the cash on the nightstand, he fans it out
   fl('a_pay', [[0, TW(1.75, 1.85, 2.05), TW(-1.0, 0.85, -1.2), 60, 0], [1, TW(1.2, 1.65, 1.5), TW(-0.95, 0.95, -1.1), 56, 0]]),
   // a_bed + a_out "You go to bed, someone else takes your body out for the night," - down from the ceiling corner onto the bed: the renter sinks in
