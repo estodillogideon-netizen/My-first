@@ -287,7 +287,7 @@ function build() {
   for (let k = 0; k < 4; k++) { const a = k * PI / 2, cx = tx + Math.sin(a) * (tw / 2 + 0.04), cz = tz + Math.cos(a) * (tw / 2 + 0.04);
     bag.add('clockF', new THREE.CircleGeometry(2.1, 40).rotateY(a), cx, CLOCK[1], cz); bag.add('gold', new THREE.TorusGeometry(2.15, 0.1, 6, 40).rotateY(a), cx, CLOCK[1], cz); }
   // the rental office: a lit cyan shop front (the neon sign is <OfficeSign>)
-  const O = officeLot(), op = frame(bag, O.x, 0, O.z, O.ry), og = new THREE.PlaneGeometry(O.w - 1.2, 2.5); og.rotateY(PI); op('officeIn', og, 0.3, 1.5, -O.d / 2 - 0.02);
+  const O = officeLot(), op = frame(bag, O.x, 0, O.z, O.ry), og = new THREE.PlaneGeometry(O.w - 1.2, 2.5); og.rotateY(PI); op('officeIn', og, 0.3, 1.5, -O.d / 2 - 0.01);   // 1 cm behind the ground-floor window glass (both at -0.02 z-fought: the window flickered)
   // ground beyond the town, hills, windmills
   bag.add('grass', wbox(900, 0.1, 400), 0, -0.07, -SL.row3 - 200); bag.add('grass', wbox(900, 0.1, 400), 0, -0.07, SL.row3 + 200);
   const rh = R(71); for (let k = 0; k < 26; k++) { const a = (k / 26) * 2 * PI, d = 330 + rh() * 80, s = 60 + rh() * 70; bag.add(k % 2 ? 'hill' : 'hill2', new THREE.SphereGeometry(1, 16, 10).scale(s * 1.8, s * 0.42, s), Math.cos(a) * d * 1.3, -4, Math.sin(a) * d); }

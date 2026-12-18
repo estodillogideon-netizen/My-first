@@ -105,10 +105,11 @@ export const GranG: React.FC<{t: number; shot: string}> = ({t, shot}) => {
       hands: {l: [0.42, 1.05 + 0.08 * why, 0.3], r: [-0.42, 1.05 + 0.08 * why, 0.3], k: why, space: 'local'}, lean: 0.05};
     g = {...g, look: 0.25, expr: 'smile'}; }
   else if (shot === 'g_knees') { const lt = t - R.g_knees, pat = Math.max(0, Math.sin((t - 60.1) * 14)) * sm((t - 60.05) / 0.1) * (1 - sm((t - 60.75) / 0.1)), lean = sm((lt - 0.6) / 0.4);
-    const sh = sm((t - 61.0) / 0.2) * (1 - sm((t - 61.9) / 0.2));
+    const sh = sm((t - 61.0) / 0.2) * (1 - sm((t - 61.9) / 0.2)), kn = sm((t - 59.95) / 0.15) * (1 - sm((t - 60.75) / 0.15));
+    const hk = (d: number): V3 => { const rest: V3 = [0.12 * d, 0.72, 0.32], knee: V3 = [0.13 * d, 0.58 + 0.06 * pat, 0.36], up: V3 = [0.34 * d, 0.95 + 0.12 * sh, 0.25];
+      return [0, 1, 2].map((i) => mix(mix(rest[i], knee[i], kn), up[i], sh)) as V3; };
     g = {...g, ...lipIn(t, 59.45, 61.98), expr: t > 61.9 ? 'laugh' : 'smile', look: 0.3, nod: 0.08, lean: 0.18 * lean, tilt: 0.12 * Math.sin(t * 2),
-      hands: t > 60.0 && t < 60.85 ? {l: [0.13, 0.58 + 0.06 * pat, 0.36], r: [-0.13, 0.58 + 0.06 * pat, 0.36], k: 1, space: 'local'}
-        : sh > 0.01 ? {l: [0.34, 0.95 + 0.12 * sh, 0.25], r: [-0.34, 0.95 + 0.12 * sh, 0.25], k: 1, space: 'local'} : g.hands};
+      hands: {l: hk(1), r: hk(-1), k: 1, space: 'local'}};   // blended (the knee pat and the shrug used to snap the hands in one frame: a double image)
     leo = {who: LEO_DAY, p: LEO_GR, ry: toG, t, blink: true, expr: 'neutral', hands: {l: [0.15, 0.95, 0.15], r: [-0.15, 0.95, 0.15], k: 0.6, space: 'local'}}; }
   else if (shot === 'g_mad') { const lt = t - R.g_mad, sigh = sm(lt / 0.4) * (1 - sm((lt - 0.7) / 0.3)), smile = sm((lt - 0.75) / 0.25), pinch = sm((lt - 0.95) / 0.3);
     leo = {who: LEO_DAY, p: add(LEO_GR, [-0.32 * pinch, 0, -0.3 * pinch]), ry: toG, t, blink: true, expr: smile > 0.5 ? 'laugh' : 'sad', nod: 0.2 * sigh - 0.05 * smile, lean: 0.25 * pinch,
