@@ -14,7 +14,7 @@ import {RoundedBoxGeometry} from 'three-stdlib';
 // v5 (2026-11-29): character DATABASE — 9 characters (leo, kid, maya, sam, nina, dad, ollie, mom, mrsgreen) + 5 base expressions for everyone
 // (neutral, smile, scared, angry, sad). kid / dad / mom unchanged apart from the laugh/grin mouth outline fix.
 export type RWho = 'kid' | 'dad' | 'mom' | 'leo' | 'maya' | 'sam' | 'nina' | 'ollie' | 'mrsgreen' | 'icecream';
-export type RExpr = 'laugh' | 'smile' | 'grin' | 'wow' | 'neutral' | 'scared' | 'angry' | 'sad' | 'sleep' | 'blank' | 'worried' | 'trance';   // blank = no face (2026-11-29)   // sleep (2026-11-29): closed eyes
+export type RExpr = 'laugh' | 'smile' | 'grin' | 'wow' | 'neutral' | 'scared' | 'angry' | 'sad' | 'sleep' | 'blank' | 'worried' | 'trance' | 'wink';   // wink (2026-12-18, 20_nightshift): left eye open, right eye shut, smirk   // blank = no face (2026-11-29)   // sleep (2026-11-29): closed eyes
 export const RWHO: RWho[] = ['leo', 'kid', 'maya', 'sam', 'nina', 'dad', 'ollie', 'mom', 'mrsgreen', 'icecream'];
 export const REXPR_BASE: RExpr[] = ['neutral', 'smile', 'scared', 'angry', 'sad'];
 export type RobloxP = {ikWalk?: boolean; who: RWho | (string & {}); p: [number, number, number]; ry: number;
@@ -43,6 +43,10 @@ export type RobloxP = {ikWalk?: boolean; who: RWho | (string & {}); p: [number, 
   noShadow?: boolean;  // 2026-12-04 (5 Rules): casts no shadow (a ghost)
   tilt?: number;       // head roll (rad, + = toward the character's left shoulder)
   legacyWalk?: boolean; // v4 straight-leg walk (feet skate) kept for old shots
+  /** 20_nightshift (2026-12-18) dance FK: thigh [flex (+ = forward), abd (+ = outward), knee bend] per leg, blended by k over the gait */
+  legs?: {l?: [number, number, number]; r?: [number, number, number]; k?: number};
+  /** 20_nightshift: the whole body turned about a pivot (default: the hip joint height) and moved (metres): flips, the worm, falls */
+  body?: {rx?: number; ry?: number; rz?: number; x?: number; y?: number; z?: number; py?: number};
   sitFix?: boolean;    // v6: metric-correct sitting drop (hip joint lands at sitHeight()). Off = v5 drop (studs used as metres: sits ~0.5 m too low)
 };
 type V3 = [number, number, number];
@@ -127,6 +131,7 @@ function faceTex(expr: RExpr, o: FaceO) {
     if (o.closed && expr !== 'grin') for (const x of ex) {   // v6 blink: closed lids (brows + mouth of the expression stay)
       g.strokeStyle = ink; g.lineWidth = 6; g.beginPath(); g.moveTo(x - 15 * ek, ey + 2); g.quadraticCurveTo(x, ey + 9, x + 15 * ek, ey + 2); g.stroke(); lashes(x, ey + 8);
     }
+    else if (expr === 'wink') { dot(ex[0], ey, 13 * ek, 19 * ek); lashes(ex[0], ey); g.strokeStyle = ink; g.lineWidth = 8; g.beginPath(); g.arc(ex[1], ey + 12, 16, Math.PI * 1.15, Math.PI * 1.85); g.stroke(); }
     else if (expr === 'grin') { g.strokeStyle = ink; g.lineWidth = 9; for (const x of ex) { g.beginPath(); g.arc(x, ey + 12, 17, Math.PI * 1.15, Math.PI * 1.85); g.stroke(); } }
     else if (expr === 'trance') for (const x of ex) {   // judge v2 (2026-11-30): hypnotised = spiral eyes
       g.fillStyle = '#fbf8f2'; g.beginPath(); g.ellipse(x, ey, 22 * ek, 24 * ek, 0, 0, 7); g.fill(); g.strokeStyle = ink; g.lineWidth = 3; g.stroke();
@@ -158,7 +163,7 @@ function faceTex(expr: RExpr, o: FaceO) {
     for (const x of ex) { const s = x < 256 ? -1 : 1;
       if (OLD) { const lift = expr === 'wow' ? -10 : 0; g.save(); g.translate(x + s * 2, ey - 44 + lift); g.rotate(s * -0.12);
         g.beginPath(); g.moveTo(-20, 4); g.quadraticCurveTo(0, -9, 20, 2); g.quadraticCurveTo(0, -2, -20, 4); g.lineWidth = 6.5 * (o.browW ?? 1); g.strokeStyle = o.brow || ink; g.stroke(); g.restore(); continue; }
-      const P: Record<string, [number, number, number]> = {worried: [-10, 0.36, 6.5], trance: [-6, 0.1, 5.5], sleep: [4, 0.02, 6], neutral: [0, -0.05, 6.5], scared: [-14, 0.34, 6.5], angry: [8, -0.5, 9], sad: [-4, 0.4, 6.5]};
+      const P: Record<string, [number, number, number]> = {wink: [2, -0.08, 6.5], worried: [-10, 0.36, 6.5], trance: [-6, 0.1, 5.5], sleep: [4, 0.02, 6], neutral: [0, -0.05, 6.5], scared: [-14, 0.34, 6.5], angry: [8, -0.5, 9], sad: [-4, 0.4, 6.5]};
       const [lift, tilt, lw] = P[expr]; g.save(); g.translate(x + s * (expr === 'angry' ? -2 : 2), ey - 44 + lift); g.rotate(s * tilt);
       g.beginPath(); if (expr === 'angry') { g.moveTo(-22, 2); g.quadraticCurveTo(0, -5, 22, 2); } else { g.moveTo(-20, 4); g.quadraticCurveTo(0, -7, 20, 3); }
       g.lineWidth = lw * (o.browW ?? 1); g.strokeStyle = o.brow || ink; g.stroke(); g.restore(); }
@@ -179,6 +184,7 @@ function faceTex(expr: RExpr, o: FaceO) {
       if (expr === 'laugh') { g.fillStyle = '#e06a70'; g.beginPath(); g.ellipse(256, my + hgt * 1.08, 24, 13, 0, 0, 7); g.fill(); }
       g.restore(); path(); g.strokeStyle = ink; g.lineWidth = 3; g.stroke();   // v5: outline the mouth (v4 stroked the tongue ellipse by mistake)
     } else if (expr === 'wow') { g.fillStyle = '#5a1a1a'; g.beginPath(); g.ellipse(256, my + 4, 14, 18, 0, 0, 7); g.fill(); g.fillStyle = '#e06a70'; g.beginPath(); g.ellipse(256, my + 14, 9, 6, 0, 0, 7); g.fill(); }
+    else if (expr === 'wink') { g.strokeStyle = o.lip || ink; g.lineWidth = 6; g.beginPath(); g.moveTo(228, my + 2); g.quadraticCurveTo(262, my + 14, 292, my - 10); g.stroke(); }
     else if (expr === 'smile') { g.strokeStyle = o.lip || ink; g.lineWidth = 6; g.beginPath(); g.moveTo(222, my - 4); g.quadraticCurveTo(256, my + 20, 290, my - 4); g.stroke(); }
     else if (expr === 'worried') { g.strokeStyle = o.lip || ink; g.lineWidth = 6; g.beginPath(); g.moveTo(230, my + 10); g.quadraticCurveTo(256, my - 4, 282, my + 10); g.stroke(); }
     else if (expr === 'trance') { g.fillStyle = '#4a1414'; g.beginPath(); g.ellipse(256, my + 6, 11, 8, 0, 0, 7); g.fill(); }
@@ -377,13 +383,14 @@ function facePt(s: Spec, px: number, py: number, dz = 0): [number, number, numbe
   const [tx, ty] = FACE_T(px, py), x = (tx / 512 - 0.5) * s.headW * 1.02, y = (0.5 - ty / 512) * s.headH * 1.02 - 0.02, rx = s.headW / 2, rz = s.headD / 2;
   return [x, y, rz * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(x) / rx, 2.7)), 1 / 2.7) + dz];
 }
-function glasses(hb: HeadB, col: string, r: number) {
+function glasses(hb: HeadB, col: string, r: number, dark = false) {
   const {s, head} = hb, m = mat(col, 0.3); m.metalness = 0.6;
   const ring = cached('gl' + r, () => new THREE.TorusGeometry(r, 0.02, 10, 40));
   const P = [facePt(s, 182, 238, 0.06), facePt(s, 330, 238, 0.06)];
   for (const p of P) head.add(mesh(ring, m, p[0], p[1], p[2]));
-  const lens = new THREE.MeshStandardMaterial({color: '#dfeeff', transparent: true, opacity: 0.12, roughness: 0.05, metalness: 0.2, depthWrite: false});
-  for (const p of P) head.add(mesh(cached('lens' + r, () => new THREE.CircleGeometry(r, 32)), lens, p[0], p[1], p[2]));
+  const lens = dark ? new THREE.MeshStandardMaterial({color: '#0c0f14', roughness: 0.08, metalness: 0.7})
+    : new THREE.MeshStandardMaterial({color: '#dfeeff', transparent: true, opacity: 0.12, roughness: 0.05, metalness: 0.2, depthWrite: false});
+  for (const p of P) head.add(mesh(cached('lens' + r, () => new THREE.CircleGeometry(r, 32)), lens, p[0], p[1], p[2] + (dark ? 0.004 : 0)));
   head.add(mesh(cached('glb' + r, () => new THREE.TorusGeometry(Math.abs(P[0][0]) - r, 0.016, 8, 16, Math.PI)), m, 0, P[0][1] + 0.0, P[0][2] - 0.01));   // bridge
   const ax = Math.abs(P[0][0]) + r, sxw = s.headW / 2 - 0.03, z0 = P[0][2], len = z0 + 0.05;
   for (const sx of [-1, 1]) {
@@ -700,6 +707,8 @@ export type Look = {body: LookBody; skin: string; face?: FaceO;
   hair: {color: string; style: 'short' | 'spiky' | 'bob' | 'long' | 'pigtails' | 'ponytail' | 'bun' | 'bald' | 'curly' | 'buzz' | 'side'; tie?: string};
   top: LookTop; pants?: {col: string; weave?: Weave; shorts?: boolean}; shoes?: {col: string; sole?: string; toe?: string; laces?: string; boots?: boolean; slippers?: boolean};
   hat?: {kind: 'beanie' | 'cap' | 'souwester' | 'brim' | 'bucket' | 'beret' | 'sailor'; col: string; col2?: string}; scarf?: string; glasses?: string; tie?: string;
+  /** 20_nightshift (2026-12-18): sunglasses (frame colour; dark lenses) and a pearl necklace */
+  shades?: string; pearls?: boolean;
   /** 09 (2026-12-08): gauze bandages round both knees; rip = that knee's bandage torn off and the knee bleeding (red) */
   bandage?: {col?: string; rip?: 'l' | 'r'}};
 const BODY: Record<LookBody, Omit<Spec, 'skin' | 'face' | 'hair' | 'build' | 'head'>> = {
@@ -812,6 +821,7 @@ function lookSpec(L: Look): Spec {
         if (H.kind === 'beret') { const g = new THREE.Group(); g.position.set(0.05, Hh - 0.05, -0.02); g.rotation.z = -0.25; head.add(g);
           g.add(blob(fab(H.col, 'knit', 2, 0.02), 0, 0.05, 0, rx + 0.08, 0.16, rz + 0.06)); g.add(blob(mat(H.col, 0.7), 0, 0.2, 0, 0.04, 0.08, 0.04)); } }
       if (L.glasses) glasses(hb, L.glasses, 0.12);
+      if (L.shades) glasses(hb, L.shades, 0.13, true);
     },
     build: (b) => {
       const {chest, hips, s} = b, W = s.torsoW, D = s.depth, upH = s.torsoH - s.lowH, k = T.kind;
@@ -902,6 +912,9 @@ function lookSpec(L: Look): Spec {
         cuff = fab(shade(c2, -0.08), 'rib', 2, 0.02); }
       if (k === 'apron') { collarCrew(); hips.add(mesh(rb(W * 0.9, 1.1, 0.05, 0.03), fab(c2, 'twill', 2, 0.008), 0, s.lowH - 0.55, D / 2 + 0.04));
         chest.add(mesh(rb(W * 0.7, upH * 0.6, 0.05, 0.03), fab(c2, 'twill', 2, 0.008), 0, upH * 0.35, D / 2 + 0.03)); }
+      if (L.pearls) { const pm = new THREE.MeshStandardMaterial({color: '#f6f0e6', roughness: 0.18, metalness: 0.15}), pg = cached('pearl', () => new THREE.SphereGeometry(0.055, 12, 10));
+        for (let i = 0; i < 22; i++) { const a = (i / 21 - 0.5) * Math.PI * 1.25, rx = W * 0.27, rz = D * 0.52;   // a U over the collar, lowest at the front
+          chest.add(mesh(pg, pm, Math.sin(a) * rx, upH - 0.06 - 0.22 * Math.cos(a) ** 3, Math.cos(a) * rz + 0.02)); } }
       if (L.scarf) { const sc = fab(L.scarf, 'knit', 2, 0.03);
         chest.add(mesh(cached('wscarf' + W, () => new THREE.TorusGeometry(W * 0.3, 0.13, 10, 28)), sc, 0, upH + 0.05, 0, Math.PI / 2));
         chest.add(mesh(rb(0.3, 0.8, 0.1, 0.05), sc, W * 0.18, upH - 0.4, D / 2 + 0.08, 0.05, 0, 0.08));
@@ -1119,6 +1132,12 @@ export function poseRoblox(rig: Rig, c: RobloxP) {
     for (let i = 0; i < 2; i++) { rig.thigh[i].quaternion.slerp(_q.setFromAxisAngle(X, -1.57), q); rig.shin[i].quaternion.slerp(_q.setFromAxisAngle(X, 1.57), q); rig.foot[i].quaternion.slerp(_q.identity(), q); }
     const drop = (hipStand - (L.S + L.ankle)) * (c.sitFix ? k : 1);
     rig.body.position.y = lerpN(rig.body.position.y, -drop, q); rig.body.position.x *= 1 - q; rig.hips.rotation.set(rig.hips.rotation.x, rig.hips.rotation.y * (1 - q), rig.hips.rotation.z * (1 - q)); }
+  // ---- dance FK legs + whole-body turn (20_nightshift)
+  if (c.legs) { const q = c.legs.k ?? 1, X = new THREE.Vector3(1, 0, 0);
+    for (let i = 0; i < 2; i++) { const v = i === 0 ? c.legs.l : c.legs.r; if (!v) continue; const d = i === 0 ? 1 : -1;
+      rig.thigh[i].quaternion.slerp(_q.setFromEuler(E.set(-v[0], 0, d * v[1])), q); rig.shin[i].quaternion.slerp(_q.setFromAxisAngle(X, v[2]), q); rig.foot[i].quaternion.slerp(_q.identity(), q); } }
+  if (c.body) { const B = c.body, piv = new THREE.Vector3(0, B.py ?? hipStand * k, 0), e = new THREE.Euler(B.rx ?? 0, B.ry ?? 0, B.rz ?? 0, 'YXZ');
+    const off = piv.clone().negate().applyEuler(e).add(piv); rig.body.position.add(off).add(new THREE.Vector3(B.x ?? 0, B.y ?? 0, B.z ?? 0)); rig.body.rotation.copy(e); }
   // skirt follows the thighs
   const sk = rig.hips.getObjectByName('skirt') as THREE.Mesh | undefined;
   if (sk) { const base = sk.userData.base as Float32Array, pos = sk.geometry.attributes.position as THREE.BufferAttribute, len = sk.userData.len as number;
