@@ -59,11 +59,11 @@ export const leoNoon = (t: number, shot: string): RobloxP => {
       return u < 1 ? {...b, ...backflip(u, 1.1, 0.2), expr: 'grin', blink: false} : {...b, ...splits(sp), p: [ON2[0], ON2[1], ON2[2] - 0.2], expr: 'grin', blink: false}; }
     case 'i_crack': case 'i_hers': { const ck = sm((t - 82.3) / 0.05) * (1 - sm((t - 82.62) / 0.25));
       return {...b, ...splits(1, ck * Math.sin(t * 60)), p: [ON2[0], ON2[1], ON2[2] - 0.2], expr: 'grin', blink: false, nod: -0.05 * ck}; }
-    case 'i_won': { const get = sm((lt('i_won') - 0.1) / 0.3), up = sm((lt('i_won') - 0.4) / 0.3);
-      return {...b, expr: 'laugh', mouthShape: 'o', talk: 0.5, blink: false, ry: 0.5 * (1 - up),
-        hands: {l: [0.2, mix(1.05, 2.05, up), mix(0.3 + 0.05 * get, 0.05, up)], r: [-0.2, mix(1.05, 2.05, up), mix(0.3, 0.05, up)], k: 1, space: 'local'}}; }
+    case 'i_won': { const get = sm((lt('i_won') - 0.1) / 0.3), up = sm((lt('i_won') - 0.4) / 0.16), sx = 0.42 * (1 - up);   // the cup held off to his side (his face stays clear), then a quick lift overhead
+      return {...b, expr: 'grin', blink: false, ry: 0.5 * (1 - up),   // grin, not laugh+talk (that face drew a black bar over his mouth)
+        hands: {l: [0.2 + sx, mix(1.05, 2.05, up), mix(0.3 + 0.05 * get, 0.05, up)], r: [-0.2 + sx, mix(1.05, 2.05, up), mix(0.3, 0.05, up)], k: 1, space: 'local'}}; }
     case 'i_cheer': { const j = Math.max(0, Math.sin((t - R.i_cheer) * 9)) * 0.12;
-      return {...b, p: [ON2[0], ON2[1] + j, ON2[2]], expr: 'laugh', mouthShape: 'o', talk: 0.5, blink: false, hands: {l: [0.2, 2.05, 0.05], r: [-0.2, 2.05, 0.05], k: 1, space: 'local'}}; }
+      return {...b, p: [ON2[0], ON2[1] + j, ON2[2]], expr: 'grin', blink: false, hands: {l: [0.2, 2.05, 0.05], r: [-0.2, 2.05, 0.05], k: 1, space: 'local'}}; }
     default: { // j_turn, j_wink, j_sky (the face part): the cup at the chest, she turns his head (then him) to us; winks; says it
       const turn = sm((t - 87.55) / 1.2), wink = t > 89.5 && t < 90.15, talk = lipIn(t, 90.45, 92.25);
       return {...b, ry: 0.35 * turn, look: 0.25 * turn + 0.05 * Math.sin(t * 0.8), expr: wink ? 'wink' : 'grin', blink: false, nod: -0.04, ...talk,
@@ -73,7 +73,8 @@ export const leoNoon = (t: number, shot: string): RobloxP => {
 /** the cup in his hands (i_won on) */
 const cupAt = (c: RobloxP, t: number): V3 | null => { if (t < R.i_won + 0.1) return null; const hl = robloxPoint(c, 'handL'), hr = robloxPoint(c, 'handR');
   if (t >= R.j_turn) return [hr[0], hr[1] - 0.22, hr[2]];
-  return [(hl[0] + hr[0]) / 2, (hl[1] + hr[1]) / 2 - 0.08, (hl[2] + hr[2]) / 2]; };
+  const up = sm((t - R.i_won - 0.4) / 0.16);   // raised: the base sits on his hands, clear of his hair
+  return [(hl[0] + hr[0]) / 2, (hl[1] + hr[1]) / 2 - 0.08 + 0.14 * up, (hl[2] + hr[2]) / 2]; };
 
 /** the mayor: announces at the mic (h_final), hands over the cup (i_won) */
 const mayorAt = (t: number, shot: string): RobloxP | null => {

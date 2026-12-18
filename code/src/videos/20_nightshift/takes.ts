@@ -79,7 +79,7 @@ export const FLIGHTS: Key[][] = [
   // f_sneak "So I snuck into the rental office," - early morning, the office shut: low behind him as he tiptoes to its door
   fl('f_sneak', [[0, [42.0, 1.5, -7.4], [43.6, 1.1, -10.1], 52, 0], [1, [43.0, 1.55, -7.7], [46.8, 1.3, -11.2], 48, 0]]),
   // f_list + f_renter "found my name on the list, and saw the renter." - over his shoulder: the flashlight across the board, then in to row 4
-  fl2('f_list', 'f_renter', [[0, OF(1.25, 1.75, -0.45), OF(-0.2, 1.7, -2.95), 54, 0], [0.5, OF(1.15, 1.8, -0.9), OF(0.1, 1.65, -2.95), 48, 0], [1, OF(1.3, 1.85, -1.35), OF(0.6, 1.6, -2.95), 40, 0]]),
+  fl2('f_list', 'f_renter', [[0, OF(1.25, 1.75, -0.45), OF(-0.2, 1.7, -2.95), 54, 0], [0.5, OF(1.15, 1.8, -0.9), OF(0.1, 1.65, -2.95), 48, 0], [1, OF(1.4, 1.85, -1.35), OF(0.95, 1.6, -2.95), 40, 0]]),   // aimed right: MARGARET fits whole, with the punch-in
   // f_card "Margaret. Age 92." - between him and the board, down onto the renter card in the beam
   fl('f_card', [[0, OF(0.42, 1.5, -0.55), OF(0.33, 1.18, -1.62), 48, 0], [1, OF(0.38, 1.45, -0.75), OF(0.33, 1.18, -1.62), 42, 0]]),
   // f_gma "Grandma." - his face lit from below, jaw on the floor
@@ -145,10 +145,22 @@ const vec = (k: Key) => [...k.p, ...k.l, k.fov, k.roll];
 const tan = (K: Key[], i: number) => { const a = K[Math.max(0, i - 1)], b = K[Math.min(K.length - 1, i + 1)], va = vec(a), vb = vec(b);
   return va.map((x, j) => (vb[j] - x) / Math.max(1e-3, b.t - a.t)); };
 const PT_DOF = 0;   // no lens blur: the user wants everything sharp
-export const CAMPATH = (t: number) => {
+/** PUNCH-INS (the user: "you can add jumps on camera but make it smooth"): on a big word the drone jumps 15% of the way to what it
+ * looks at and zooms 10% in 0.2 s, on a smootherstep (C2: no snap, no shake). It holds to the cut; when the next shot is the same
+ * flight (no cut) it eases back out in 0.4 s before that shot starts, so there is never a hidden jump. Times = the word (staging s). */
+const PUNCH: [string, number][] = [['b_neighbor', 12.70], ['f_renter', 49.70], ['h_fall', 72.51], ['i_won', 84.57], ['j_wink', 89.55]];   // c_worm, i_crack: tried, the punch lost the face
+const PK = 0.15, PZ = 0.9, PIN = 0.2, POUT = 0.4;
+const S5 = (x: number) => { x = Math.min(1, Math.max(0, x)); return x * x * x * (x * (x * 6 - 15) + 10); };
+const shotEnd = (n: string) => { const i = ORDER.indexOf(n); return i + 1 < ORDER.length ? R[ORDER[i + 1]] : TOTAL / 30; };
+const punchAt = (t: number) => { for (const [n, tp] of PUNCH) { const end = shotEnd(n); if (t < tp || t >= end) continue;
+  const shared = end < TOTAL / 30 && !FLIGHTS.some((k) => Math.abs(k[0].t - end) < 1e-6);
+  return S5((t - tp) / PIN) * (shared ? 1 - S5((t - (end - POUT)) / POUT) : 1); } return 0; };
+const pathAt = (t: number) => {
   let fi = 0; while (fi + 1 < FLIGHTS.length && FLIGHTS[fi + 1][0].t <= t) fi++;
   const K = FLIGHTS[fi]; t = Math.min(Math.max(t, K[0].t), K[K.length - 1].t);
   let i = 0; while (i + 1 < K.length - 1 && K[i + 1].t <= t) i++;
   const A = K[i], B = K[i + 1], h = B.t - A.t, v = herm(vec(A), vec(B), tan(K, i), tan(K, i + 1), (t - A.t) / h, h);
   return {p: [v[0], v[1], v[2]] as V3, l: [v[3], v[4], v[5]] as V3, fov: v[6], roll: v[7], dof: PT_DOF};
 };
+export const CAMPATH = (t: number) => { const c = pathAt(t), e = punchAt(t); if (!e) return c;
+  return {...c, p: c.p.map((x, i) => x + PK * e * (c.l[i] - x)) as V3, fov: c.fov * (1 - (1 - PZ) * e)}; };
