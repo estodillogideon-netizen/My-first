@@ -100,7 +100,7 @@ const Pl: React.FC<{w: number; h: number; p: V3; m: M; ry?: number; rx?: number}
 const texM = (key: string, f: () => THREE.Texture, rough = 0.85, extra: Partial<THREE.MeshStandardMaterialParameters> = {}) => mat('t:' + key, () => new THREE.MeshStandardMaterial({map: cached(key, f), roughness: rough, ...extra}));
 const basicM = (key: string, f: () => THREE.Texture) => mat('b:' + key, () => new THREE.MeshBasicMaterial({map: cached(key, f), fog: false, toneMapped: true}));
 
-export type Win = {wall: 'n' | 's' | 'e' | 'w'; c: number; y0: number; y1: number; w: number; view?: 'night' | 'day' | 'nightRect'; blinds?: number; curtain?: string; shut?: number; frame?: string};
+export type Win = {wall: 'n' | 's' | 'e' | 'w'; c: number; y0: number; y1: number; w: number; view?: 'night' | 'day' | 'nightRect'; blinds?: number; curtain?: string; shut?: number; frame?: string; bars?: boolean};   // bars false (20_nightshift): no sash cross (an opening casement is drawn by the caller)
 /** the shell: floor, ceiling, four walls (planes facing in) with window holes, baseboards, window frames, the painted views */
 export const Shell: React.FC<{w: number; d: number; h: number; wall: M; floor: M; ceil?: M; wins?: Win[]; base?: string; noCeil?: boolean; trim?: string}> = ({w, d, h, wall, floor, ceil, wins = [], base = '#f2eee4', noCeil = false, trim = '#f2eee4'}) => {
   const walls = useMemo(() => {
@@ -138,7 +138,7 @@ export const Shell: React.FC<{w: number; d: number; h: number; wall: M; floor: M
         {[-1, 1].map((s) => <Bx key={'c' + s} s={[0.08, hh + 0.16, 0.03]} p={A.p(W.c + s * (W.w / 2 + 0.04), cy, -0.015)} ry={A.ry} m={fr} cast={false} />)}
         <Bx s={[W.w + 0.24, 0.08, 0.03]} p={A.p(W.c, W.y1 + 0.04, -0.015)} ry={A.ry} m={fr} cast={false} />
         {/* sash bars */}
-        <Bx s={[W.w, 0.04, 0.04]} p={A.p(W.c, cy, 0.1)} ry={A.ry} m={fr} cast={false} /><Bx s={[0.04, hh, 0.04]} p={A.p(W.c, cy, 0.1)} ry={A.ry} m={fr} cast={false} />
+        {W.bars !== false && <><Bx s={[W.w, 0.04, 0.04]} p={A.p(W.c, cy, 0.1)} ry={A.ry} m={fr} cast={false} /><Bx s={[0.04, hh, 0.04]} p={A.p(W.c, cy, 0.1)} ry={A.ry} m={fr} cast={false} /></>}
         {/* the view */}
         <Pl w={W.w * 2.4} h={hh * 2.0} p={A.p(W.c, cy, 1.4)} ry={A.ry} m={basicM('view:' + (W.view ?? 'night'), () => viewTex(W.view ?? 'night'))} />
         {/* blinds: slats across the top part */}
