@@ -67,11 +67,12 @@ export const leoNoon = (t: number, shot: string): RobloxP => {
     default: { // j_turn, j_wink, j_sky (the face part): the cup at the chest, she turns his head (then him) to us; winks; says it
       const turn = sm((t - 87.55) / 1.2), wink = t > 89.5 && t < 90.15, talk = lipIn(t, 90.45, 92.25);
       return {...b, ry: 0.35 * turn, look: 0.25 * turn + 0.05 * Math.sin(t * 0.8), expr: wink ? 'wink' : 'grin', blink: false, nod: -0.04, ...talk,
-        hands: {l: [0.12, 1.02, 0.3], r: [-0.12, 1.0, 0.3], k: 1, space: 'local'}}; }
+        hands: {l: [0.22, 0.95, 0.12], r: [-0.4, 0.68, 0.06], k: 1, space: 'local'}}; }   // the cup down at his right side: the face stays clear
   }
 };
 /** the cup in his hands (i_won on) */
 const cupAt = (c: RobloxP, t: number): V3 | null => { if (t < R.i_won + 0.1) return null; const hl = robloxPoint(c, 'handL'), hr = robloxPoint(c, 'handR');
+  if (t >= R.j_turn) return [hr[0], hr[1] - 0.22, hr[2]];
   return [(hl[0] + hr[0]) / 2, (hl[1] + hr[1]) / 2 - 0.08, (hl[2] + hr[2]) / 2]; };
 
 /** the mayor: announces at the mic (h_final), hands over the cup (i_won) */

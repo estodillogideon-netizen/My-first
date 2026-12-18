@@ -36,14 +36,14 @@ export const SchoolD: React.FC<{t: number}> = ({t}) => {
     const c: RobloxP = {who: KIDS[i], p: q.p, ry: q.ry + d * turn * 0.6, t: t + i, blink: true,
       expr: n > 0.5 ? 'wow' : i % 3 ? 'laugh' : 'grin', talk: n > 0.5 ? 0.45 : chat(t, i) * 1.1, mouthShape: n > 0.5 ? 'o' : undefined, lean: i ? 0.32 * (1 - n) : 0.1,
       nod: i ? 0.4 * (1 - n) : 0.5, look: i ? d * turn * 0.4 : 0};
-    if (i === 0) c.hands = {l: [0.06, 1.08, 0.36], r: [-0.06, 1.08, 0.36], k: 1, space: 'local'};
+    if (i === 0) c.hands = {l: [0.06, 1.0, 0.46], r: [-0.06, 1.0, 0.46], k: 1, space: 'local'};
     return c; });
   const ph = kids[0], hl = robloxPoint(ph, 'handL'), hr = robloxPoint(ph, 'handR'), pm: V3 = [(hl[0] + hr[0]) / 2, (hl[1] + hr[1]) / 2 + 0.06, (hl[2] + hr[2]) / 2 + 0.02];
   const leo: RobloxP = {who: LEO_DAY, p: lp, ry: 1.2, t, blink: true, expr: n > 0.5 ? 'grin' : 'neutral', look: -0.1, wave: sm((t - R.d_like - 0.55) / 0.25) * 0.8, waveT: t,
     talk: 0, nod: 0.05};
   return <><School board={['NIGHT LEO??', '3:00 AM']} clock={8.7} />
     {kids.map((c, i) => <Roblox key={i} c={c} />)}
-    <Phone p={pm} rot={[0.55, PI, 0]} s={1.5} />
+    <Phone p={pm} rot={[1.2, PI, 0]} s={1.5} />
     {t > R.d_school + 1.2 && <Roblox c={leo} />}
     <pointLight position={SC(0, 2.6, 1.0)} intensity={4} distance={6} decay={1.3} color="#fff4e4" />
   </>; };

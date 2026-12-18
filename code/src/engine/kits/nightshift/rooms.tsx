@@ -147,7 +147,9 @@ export const GranRoom: React.FC<{rock?: number; shine?: number; day?: number}> =
     <Rug p={[-0.3, 0, 0.2]} w={2.4} d={1.8} col="#e8d8b0" col2="#c8a070" />
     {/* the trophy cabinet against the east wall: 42 cups behind glass */}
     <group position={cs} rotation-y={-PI / 2}>
-      <Bx s={[2.6, 2.2, 0.42]} p={[0, 1.1, -0.21 + 0.21]} m={std('#5a3a22', 0.5)} />
+      {/* open-fronted: back panel, two sides, top and plinth (a solid box hid the cups) */}
+      <Bx s={[2.6, 2.2, 0.04]} p={[0, 1.1, -0.19]} m={std('#5a3a22', 0.5)} /><Bx s={[2.66, 0.08, 0.66]} p={[0, 2.2, 0.12]} m={std('#5a3a22', 0.5)} /><Bx s={[2.66, 0.14, 0.66]} p={[0, 0.07, 0.12]} m={std('#5a3a22', 0.5)} />
+      {[-1, 1].map((k) => <Bx key={k} s={[0.06, 2.2, 0.66]} p={[k * 1.3, 1.1, 0.12]} m={std('#5a3a22', 0.5)} />)}
       {Array.from({length: 6}, (_, r) => <Bx key={r} s={[2.5, 0.025, 0.36]} p={[0, 0.3 + r * 0.32, 0.03]} m={std('#6a4a2a', 0.5)} cast={false} />)}
     </group>
     {cups.map((c, i) => <Trophy key={i} p={[cs[0] - 0.12, c.p[1], cs[2] + c.p[2]]} s={c.s} col={c.col} ry={-PI / 2} />)}

@@ -35,10 +35,10 @@ export const Torch: React.FC<{p: V3; to: V3; on?: number; reach?: number}> = ({p
     {on > 0 && <spotLight position={add(p, [d.x * 0.1, d.y * 0.1, d.z * 0.1])} target={tg} angle={0.3} penumbra={0.55} intensity={30 * on} distance={8} decay={1.3} color="#fff2d0" />}</>; };
 
 // ================================================================ f_sneak: early morning, the office is shut; he tiptoes along the quay to its door
-const DOOR: V3 = [47.27, 0.05, -11.0];
+const DOOR: V3 = [47.27, 0.05, -11.0], SN0 = [43.4, -10.2];   // from the west, along the fronts (the linden at x 49 stays out of it)
 export const Sneak: React.FC<{t: number}> = ({t}) => {
-  const lt = t - R.f_sneak, u = sm(lt / 1.4), x = mix(51.6, DOOR[0] + 0.2, u), z = mix(-9.6, DOOR[2], u);
-  const c: RobloxP = {who: LEO_DAY, p: [x, 0.05, z], ry: Math.atan2(DOOR[0] - 51.6, DOOR[2] + 9.6) + 0.1, t, walk: (51.6 - x) / 0.34, stride: 0.7, blink: true, expr: 'worried',
+  const lt = t - R.f_sneak, u = sm(lt / 1.4), x = mix(SN0[0], DOOR[0] - 0.2, u), z = mix(SN0[1], DOOR[2], u);
+  const c: RobloxP = {who: LEO_DAY, p: [x, 0.05, z], ry: Math.atan2(DOOR[0] - SN0[0], DOOR[2] - SN0[1]) - 0.1, t, walk: Math.hypot(x - SN0[0], z - SN0[1]) / 0.34, stride: 0.7, blink: true, expr: 'worried',
     lean: 0.35, body: {y: -0.07}, look: 0.6 * Math.sin(lt * 3.2), nod: 0.1, hands: {l: [0.2, 1.0, 0.3], r: [-0.2, 1.05, 0.3], k: 0.8, space: 'local'}};
   return <Roblox c={c} />; };
 
@@ -54,7 +54,7 @@ export const OfficeF: React.FC<{t: number; shot: string}> = ({t, shot}) => {
       hands: {r: [-0.16, 1.2, 0.42], k: 1, space: 'local'}}; }
   else { const lt = t - R.f_card, gma = shot === 'f_gma', lift = sm((lt + 0.1) / 0.4), drop = gma ? sm((t - R.f_gma) / 0.2) : 0;
     c = {who: LEO_DAY, p: LEO_OF, ry: 0.0, t, blink: !gma, expr: gma ? 'scared' : 'worried', mouthShape: gma ? 'o' : undefined, talk: gma ? 0.85 : 0, nod: gma ? -0.05 : 0.3, lean: gma ? -0.1 : 0.08,
-      hands: {l: [0.1, mix(1.12 + 0.04 * lift, 0.92, drop), 0.34], r: gma ? [-0.14, 1.02, 0.3] : [-0.2, 1.3, 0.42], k: 1, space: 'local'}};
+      hands: {l: [0.1, mix(0.93 + 0.04 * lift, 0.78, drop), 0.34], r: gma ? [-0.14, 1.02, 0.3] : [-0.2, 1.12, 0.42], k: 1, space: 'local'}};
     const hl = robloxPoint(c, 'handL'); card = {p: add(hl, [-0.1, 0.08, 0.03]), rot: [-0.15 - 0.8 * drop, 0, 0.05]};
     aim = gma ? add(robloxPoint(c, 'head'), [0, 0.05, 0.05]) : add(card.p, [0, 0, 0]); }
   const hr = robloxPoint(c, 'handR'), torchP: V3 = shot === 'f_gma' ? add(robloxPoint(c, 'handR'), [0, -0.05, 0.12]) : hr;

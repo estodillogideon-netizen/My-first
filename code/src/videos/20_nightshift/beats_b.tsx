@@ -89,8 +89,8 @@ export const Legs: React.FC<{t: number}> = ({t}) => {
 /** c_worm: a PERFECT worm across the rug, then he looks up at us, amazed at himself */
 export const WormC: React.FC<{t: number}> = ({t}) => {
   const lt = t - R.c_worm, u = Math.min(lt, 1.45), w = worm(u, 1, 2.0), done = sm((lt - 1.45) / 0.25);
-  const c: RobloxP = {who: LEO, p: LR(-1.3, 0, 0.05), ry: PI / 2, t, idle: 0, blink: true, expr: done > 0.5 ? 'wow' : 'grin', ...w,
-    nod: mix(-0.5, -0.95, done), look: -0.9 * done, mouthShape: done > 0.5 ? 'o' : undefined, talk: 0.4 * done};
+  const c: RobloxP = {who: LEO, p: LR(0.3, 0, -1.4), ry: 0, t, idle: 0, blink: true, expr: done > 0.5 ? 'wow' : 'grin', ...w,
+    nod: mix(-0.5, -0.95, done), look: 0, mouthShape: done > 0.5 ? 'o' : undefined, talk: 0.4 * done};
   return <><LeoRoom day={1} lamp={0} back={1} /><Roblox c={c} /></>; };
 /** c_dance + c_clap: the boombox thumps (120 bpm); he flails, then claps - never once on the beat */
 export const BEAT = (t: number) => { const ph = ((t - R.c_dance) * 2) % 1; return Math.max(0, 1 - ph * 4); };

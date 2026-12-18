@@ -96,7 +96,7 @@ export function slMats() {
     water: () => { const n = waterNormal(); n.repeat.set(1 / 5, 1 / 5); return std({color: '#10203a', roughness: 0.1, metalness: 0.3, normalMap: n, normalScale: new THREE.Vector2(0.25, 0.25), transparent: true, opacity: 0.5}); },
     lampG: () => std({color: '#fff0c8', emissive: '#ffcf78', emissiveIntensity: 3.2, roughness: 0.3}), bulb: () => std({color: '#fff4d8', emissive: '#ffd890', emissiveIntensity: 3.5, roughness: 0.4}),
     clockF: () => std({color: '#f4ecd8', emissive: '#ffe8b8', emissiveIntensity: 0.9, roughness: 0.5}), gold: () => std({color: '#d8a84a', roughness: 0.3, metalness: 0.85}),
-    stageT: () => std({color: '#1a1a1e', roughness: 0.35, metalness: 0.2}), truss: () => std({color: '#b8bcc0', roughness: 0.35, metalness: 0.8}), speaker: () => std({color: '#141416', roughness: 0.6}),
+    stageT: () => std({color: '#5a4230', roughness: 0.55, metalness: 0.05}), truss: () => std({color: '#b8bcc0', roughness: 0.35, metalness: 0.8}), speaker: () => std({color: '#141416', roughness: 0.6}),
     shopIn: () => std({color: '#4a3a2a', emissive: '#ffd8a0', emissiveIntensity: 0.8, roughness: 0.9}), officeIn: () => std({color: '#1a2a3a', emissive: '#7fd8ff', emissiveIntensity: 0.9, roughness: 0.9}),
   };
   for (let k = 0; k < 5; k++) X['win' + k] = () => std({map: winTex(k), emissiveMap: winTex(k), emissive: '#ffffff', emissiveIntensity: k === 4 ? 0.05 : 1.1, roughness: 0.15, metalness: 0.1});

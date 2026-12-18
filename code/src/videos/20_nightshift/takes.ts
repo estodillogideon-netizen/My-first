@@ -51,13 +51,13 @@ export const FLIGHTS: Key[][] = [
   // c_legs "My legs hurt." - tracking beside him as he limps
   fl('c_legs', [[0, LR(0.35, 1.2, 2.05), LR(-0.75, 0.72, 0.35), 64, 0], [1, LR(0.65, 1.15, 2.0), LR(-0.3, 0.72, 0.35), 64, 0]]),
   // c_worm "And I can do the worm. Perfectly." - low along the rug beside the worm
-  fl('c_worm', [[0, LR(-0.55, 0.7, 2.08), LR(-0.6, 0.3, 0.05), 64, 0], [0.75, LR(0.25, 0.68, 2.05), LR(0.25, 0.3, 0.05), 62, 0], [1, LR(0.45, 0.62, 1.95), LR(0.45, 0.35, 0.05), 58, 0]]),
+  fl('c_worm', [[0, LR(0.55, 1.25, 2.1), LR(0.3, 0.3, -0.9), 56, 0], [0.75, LR(0.6, 1.15, 2.05), LR(0.3, 0.3, -0.1), 54, 0], [1, LR(0.6, 1.1, 2.0), LR(0.3, 0.4, 0.3), 52, 0]]),
   // c_dance + c_clap "I can't dance. I can't even clap on the beat." - in front of him, slowly closer
   fl2('c_dance', 'c_clap', [[0, LR(0.6, 1.2, 2.12), LR(0.3, 0.82, 0.4), 66, 0], [1, LR(0.5, 1.2, 2.05), LR(0.3, 0.9, 0.4), 58, 0]]),
   // d_school "But at school, everyone was talking about a legend." - over the desks to the kids crowding a phone
   fl('d_school', [[0, SC(0.4, 2.2, 2.6), SC(2.2, 1.0, -1.4), 54, 0], [0.5, SC(1.3, 1.9, 1.5), SC(2.2, 1.05, -1.4), 50, 0], [1, SC(1.9, 1.7, 0.55), SC(2.2, 1.1, -1.45), 48, 0]]),
   // d_legend "Night Leo." - over the holder's shoulder down into the clip on the phone
-  fl('d_legend', [[0, SC(2.75, 1.85, -1.75), SC(2.2, 1.1, -1.0), 44, 0], [1, SC(2.52, 1.52, -1.27), SC(2.2, 1.12, -0.98), 34, 0]]),
+  fl('d_legend', [[0, SC(2.32, 2.3, -0.94), SC(2.22, 1.06, -0.88), 34, 0], [1, SC(2.28, 1.9, -0.90), SC(2.22, 1.06, -0.87), 24, 0]]),
   // d_battle "He shows up at 3 A.M., wins every dance battle in town," - the night plaza: down over the crowd to the stage
   fl('d_battle', [[0, [9, 12, -16], [0, 2, -41], 50, 0], [0.5, [4.2, 5.8, -27.5], [0.3, 2.0, -40.8], 46, 0], [1, [1.8, 2.7, -34.2], [0, 1.9, -40.4], 44, 0]]),
   // d_vanish "and vanishes before sunrise." - dawn: from the crowd, he bows, snaps - gone; the shades drop to the stage
@@ -77,11 +77,11 @@ export const FLIGHTS: Key[][] = [
   // e_stairs "I've never done a backflip. I'm scared of stairs." - from down the stairs up at him, clinging to the rail
   fl('e_stairs', [[0, ST(0.05, -1.1, 2.35), ST(0.05, 0.85, -0.3), 54, 0], [1, ST(0.0, -0.7, 1.6), ST(0.05, 0.9, -0.3), 48, 0]]),
   // f_sneak "So I snuck into the rental office," - early morning, the office shut: low behind him as he tiptoes to its door
-  fl('f_sneak', [[0, [51.2, 1.5, -6.2], [51.0, 1.15, -9.8], 52, 0], [1, [48.9, 1.6, -6.6], [47.6, 1.35, -11.0], 50, 0]]),
+  fl('f_sneak', [[0, [42.0, 1.5, -7.4], [43.6, 1.1, -10.1], 52, 0], [1, [43.0, 1.55, -7.7], [46.8, 1.3, -11.2], 48, 0]]),
   // f_list + f_renter "found my name on the list, and saw the renter." - over his shoulder: the flashlight across the board, then in to row 4
-  fl2('f_list', 'f_renter', [[0, OF(1.25, 1.75, -0.45), OF(-0.2, 1.7, -2.95), 54, 0], [0.5, OF(0.95, 1.65, -0.95), OF(-0.15, 1.6, -2.95), 48, 0], [1, OF(1.05, 1.6, -1.65), OF(-0.1, 1.47, -2.95), 42, 0]]),
+  fl2('f_list', 'f_renter', [[0, OF(1.25, 1.75, -0.45), OF(-0.2, 1.7, -2.95), 54, 0], [0.5, OF(1.15, 1.8, -0.9), OF(0.1, 1.65, -2.95), 48, 0], [1, OF(1.3, 1.85, -1.35), OF(0.6, 1.6, -2.95), 40, 0]]),
   // f_card "Margaret. Age 92." - between him and the board, down onto the renter card in the beam
-  fl('f_card', [[0, OF(0.42, 1.32, -0.9), OF(0.3, 1.2, -1.62), 52, 0], [1, OF(0.36, 1.24, -1.12), OF(0.28, 1.2, -1.62), 46, 0]]),
+  fl('f_card', [[0, OF(0.42, 1.5, -0.55), OF(0.33, 1.18, -1.62), 48, 0], [1, OF(0.38, 1.45, -0.75), OF(0.33, 1.18, -1.62), 42, 0]]),
   // f_gma "Grandma." - his face lit from below, jaw on the floor
   fl('f_gma', [[0, OF(0.4, 1.4, -0.95), OF(0.35, 1.28, -1.95), 46, 0], [1, OF(0.38, 1.36, -1.2), OF(0.35, 1.3, -1.95), 42, 0]]),
   // g_year "She's been wearing me every night for a year." - behind her glowing spirit as it swoops over the canal into his window
@@ -97,7 +97,7 @@ export const FLIGHTS: Key[][] = [
   // g_knees "She said, 'Sweetie, my knees stopped working in 1999.'" - in to Grandma in the rocker
   fl('g_knees', [[0, GR(1.05, 1.35, 0.5), GR(-0.5, 1.0, -0.2), 50, 0], [1, GR(0.6, 1.25, 0.22), GR(-0.5, 1.05, -0.2), 42, 0]]),
   // g_mad "And honestly... I couldn't be mad." - the two of them, side on: she pinches his cheek
-  fl('g_mad', [[0, GR(1.45, 1.4, -1.0), GR(-0.05, 1.05, 0.3), 54, 0], [1, GR(1.25, 1.35, -0.8), GR(-0.05, 1.08, 0.3), 50, 0]]),
+  fl('g_mad', [[0, GR(-1.75, 1.45, 1.95), GR(0.0, 1.18, 0.38), 54, 0], [1, GR(-1.6, 1.42, 1.8), GR(-0.1, 1.18, 0.3), 50, 0]]),
   // h_final "Then the town announced the big dance final." - noon: down over the square to the stage, the banner, the mayor at the mic
   fl('h_final', [[0, [0, 17, -4], [0, 4, -42], 50, 0], [0.5, [1.5, 10, -16], [0.5, 3.2, -42], 48, 0], [1, [3.2, 4.6, -28.5], [1.2, 3.0, -41.5], 46, 0]]),
   // h_noon "At noon. In the daytime." - up the tower to the clock at twelve
@@ -107,13 +107,13 @@ export const FLIGHTS: Key[][] = [
   // h_crowd "Everyone came to see Night Leo." - behind him on the stage: the whole town, the signs
   fl('h_crowd', [[0, [-1.2, 3.0, -42.6], [0.5, 1.6, -26], 54, 0], [1, [1.0, 4.6, -43.4], [0, 1.4, -26], 54, 0]]),
   // h_music "The music started." - the speaker thumping, over to Leo
-  fl('h_music', [[0, [9.4, 1.9, -35.0], [7.2, 1.3, -38.4], 46, 0], [1, [6.8, 2.6, -34.5], [0.5, 2.0, -40.2], 46, 0]]),
+  fl('h_music', [[0, [5.0, 3.0, -35.0], [0.5, 2.0, -40.2], 50, 0], [1, [3.4, 2.8, -35.6], [0.3, 1.9, -40.2], 44, 0]]),
   // h_move + h_fall "I did one move. I fell over."
   fl2('h_move', 'h_fall', [[0, [2.3, 2.6, -35.9], [0, 1.9, -40.2], 46, 0], [0.6, [1.6, 2.3, -36.6], [-0.3, 1.6, -40.2], 46, 0], [1, [1.0, 2.0, -37.4], [-0.6, 1.25, -40.2], 46, 0]]),
   // h_laugh "The whole town laughed." - from behind him on the floor out to the laughing crowd
   fl('h_laugh', [[0, [1.4, 1.9, -42.0], [-0.3, 1.5, -32], 52, 0], [1, [1.0, 2.4, -41.6], [-0.3, 1.5, -32], 50, 0]]),
   // h_idea "So I did the only thing I could." - his face on the floor, the idea
-  fl('h_idea', [[0, [-1.2, 1.5, -38.8], [-1.25, 1.2, -40.2], 46, 0], [1, [-1.2, 1.4, -39.2], [-1.25, 1.2, -40.2], 42, 0]]),
+  fl('h_idea', [[0, [-0.3, 1.75, -37.9], [-0.9, 1.2, -40.2], 44, 0], [1, [-0.5, 1.65, -38.3], [-1.0, 1.2, -40.2], 42, 0]]),
   // h_lay "I lay down on the stage..." - from above the front of the stage
   fl('h_lay', [[0, [0.8, 4.4, -36.2], [0, 1.1, -40.6], 50, 0], [1, [0.4, 3.8, -37.2], [0, 1.1, -40.7], 46, 0]]),
   // h_asleep "and fell asleep." - down onto his face
