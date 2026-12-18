@@ -5,7 +5,7 @@
 # Leo's claps land off the beat on purpose (the CLAPS of beats_b). The hidden camera is a low tense pulse; the office a tiptoe pluck;
 # Grandma's year a fast happy groove; the knees a soft celesta; the fall: the music stops dead; the sleep: a music box; Grandma comes
 # in: a shimmer and the big groove; the crack: silence + one snap; we won: crowd roar; the wink: a sparkle; skydive: wind and the tune.
-# Writes code/public/nightshift/bed_v1.wav (ducked), bed_v1_free.wav and code/out/ns_audio/mix_v1.wav (voice + bed).
+# Writes code/public/nightshift/bed_<VER>.wav (ducked), bed_<VER>_free.wav and code/out/ns_audio/mix_<VER>.wav (voice + bed). VER = v2 (levelled, louder).
 import os, json, re
 import numpy as np
 from scipy.signal import butter, sosfilt, fftconvolve
@@ -261,6 +261,12 @@ mix = hp(mix + 0.45 * fftconvolve(mix - dry_drm, ir)[:N], 30)
 def hole(a, b, floor=0.0, ramp=0.12):
     i0, i1 = int(a * SR), int(b * SR); r = int(ramp * SR); g = np.ones(N); g[i0:i1] = floor
     g[max(0, i0 - r):i0] = np.linspace(1, floor, i0 - max(0, i0 - r)); g[i1:i1 + r] = np.linspace(floor, 1, len(g[i1:i1 + r])); return g
+# v2 (the user could not hear the music): level it first - a slow (3 s) loudness rider, so every section sits at the same level
+# (v1 swung 13 dB: the quiet sections vanished under the voice). Clamped -6..+12 dB; then the holes.
+VER = 'v2'
+env = np.sqrt(np.convolve(mix ** 2, np.ones(int(3 * SR)) / int(3 * SR), mode='same')) + 1e-6
+ride = np.clip(np.median(env[env > 1e-4]) / env, 10 ** (-6 / 20), 10 ** (12 / 20)); ride = np.convolve(ride, np.ones(int(0.5 * SR)) / int(0.5 * SR), mode='same')
+mix = mix * ride
 mix *= hole(T['window'] + 0.45, T['flips'] - 0.03, 0.08, 0.15)       # the held breath before the flip off the roof
 mix *= hole(T['fell'] + 0.1, T['laughed'] - 0.25, 0.15, 0.05)         # the music stops dead when he falls
 mix *= hole(T['cracked'] + 0.35, T['hers'] - 0.15, 0.1, 0.08)         # silence after the crack
@@ -270,10 +276,13 @@ if vsr != SR: v = np.interp(np.arange(int(len(v) * SR / vsr)) / SR, np.arange(le
 v = np.pad(v, (0, max(0, N - len(v))))[:N]; e = lp(np.abs(v), 6); g = np.ones(N); thr = 0.02; a1 = np.exp(-1 / (0.3 * SR)); a2 = np.exp(-1 / (2.0 * SR)); s = 0.0
 for i in range(0, N, 48):
     tgt = 1.0 if e[i] > thr else 0.0; s = a1 * s + (1 - a1) * tgt if tgt > s else a2 * s + (1 - a2) * tgt; g[i:i + 48] = s
-duck = 10 ** (-5 * g / 20)
+duck = 10 ** (-2 * g / 20)   # v2: -2 dB under the voice (v1 -5: the voice never stops, so the music was always down)
 free = mix / (np.abs(mix).max() + 1e-9) * 0.5
-wavfile.write(f'{PUB}/bed_v1_free.wav', SR, (np.stack([free, free], 1) * 32767).astype(np.int16))
-bed = free * duck; wavfile.write(f'{PUB}/bed_v1.wav', SR, (np.stack([bed, bed], 1) * 32767).astype(np.int16))
-vo = v / (np.abs(v).max() + 1e-9) * 0.89; m2 = vo + 0.42 * bed; m2 /= max(1.0, np.abs(m2).max() / 0.97)
-os.makedirs(f'{ROOT}/code/out/ns_audio', exist_ok=True); wavfile.write(f'{ROOT}/code/out/ns_audio/mix_v1.wav', SR, (np.stack([m2, m2], 1) * 32767).astype(np.int16))
+wavfile.write(f'{PUB}/bed_{VER}_free.wav', SR, (np.stack([free, free], 1) * 32767).astype(np.int16))
+bed = free * duck; wavfile.write(f'{PUB}/bed_{VER}.wav', SR, (np.stack([bed, bed], 1) * 32767).astype(np.int16))
+vo = v / (np.abs(v).max() + 1e-9) * 0.89
+rms = lambda x: np.sqrt(np.mean(x[np.abs(x) > 1e-4] ** 2))
+BED_DB = -6.5   # v2: the music 6.5 dB under the voice (RMS while playing); v1 was ~10-13 dB under in the middle
+m2 = vo + bed * (rms(vo) / rms(bed) * 10 ** (BED_DB / 20)); m2 /= max(1.0, np.abs(m2).max() / 0.97)
+os.makedirs(f'{ROOT}/code/out/ns_audio', exist_ok=True); wavfile.write(f'{ROOT}/code/out/ns_audio/mix_{VER}.wav', SR, (np.stack([m2, m2], 1) * 32767).astype(np.int16))
 print('bed', round(DUR, 2), 'peak bed', round(float(np.abs(bed).max()), 3), 'mix peak', round(float(np.abs(m2).max()), 3))
