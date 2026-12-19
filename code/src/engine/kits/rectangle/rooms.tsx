@@ -179,10 +179,10 @@ export const Lamp: React.FC<{p: V3; on?: number; h?: number; col?: string}> = ({
   <Cy r={0.14} r2={0.22} h={0.28} p={[0, h, 0]} m={on > 0 ? glowM(col, 0.9 * on) : std(col, 0.9)} />
   {on > 0 && <pointLight position={[0, h - 0.1, 0]} intensity={4.5 * on} distance={7} decay={1.5} color="#ffcf8a" />}</group>;
 export const Shelf: React.FC<{p: V3; ry: number; w?: number; h?: number; books?: boolean; jars?: boolean}> = ({p, ry, w = 1.2, h = 1.9, books = true, jars = false}) => {
-  const r = R(Math.round(p[0] * 7 + p[2] * 3) + 5), items: React.ReactNode[] = [];
+  const r = R(Math.abs(Math.round(p[0] * 7 + p[2] * 3)) + 5), items: React.ReactNode[] = [];
   for (let s = 0; s < 4; s++) { const y = 0.12 + s * (h - 0.1) / 4; let x = -w / 2 + 0.06;
-    while (x < w / 2 - 0.12) { if (jars) { const rr = 0.04 + r() * 0.03, hh = 0.1 + r() * 0.12; items.push(<Cy key={items.length} r={rr} h={hh} p={[x + rr, y + hh / 2, 0]} m={std(['#c8a050', '#8a3a2a', '#e8dcc0', '#5a7a3a', '#b8b8c0'][Math.floor(r() * 5)], 0.4, 0.2)} seg={10} />); x += rr * 2 + 0.03; }
-      else if (books) { const bw = 0.03 + r() * 0.04, bh = 0.2 + r() * 0.12; items.push(<Bx key={items.length} s={[bw, bh, 0.2]} p={[x + bw / 2, y + bh / 2, 0]} m={std(['#8a2a2a', '#2a4a6a', '#3a5a3a', '#c8a050', '#5a3a6a', '#e8dcc0'][Math.floor(r() * 6)], 0.8)} />); x += bw + 0.005; } else break; } }
+    while (x < w / 2 - 0.12) { if (jars) { const rr = 0.04 + r() * 0.03, hh = 0.1 + r() * 0.12; items.push(<Cy key={items.length} r={rr} h={hh} p={[x + rr, y + hh / 2, 0]} m={std(['#c8a050', '#8a3a2a', '#e8dcc0', '#5a7a3a', '#b8b8c0'][Math.floor(Math.abs(r()) * 5) % 5], 0.4, 0.2)} seg={10} />); x += rr * 2 + 0.03; }
+      else if (books) { const bw = 0.03 + r() * 0.04, bh = 0.2 + r() * 0.12; items.push(<Bx key={items.length} s={[bw, bh, 0.2]} p={[x + bw / 2, y + bh / 2, 0]} m={std(['#8a2a2a', '#2a4a6a', '#3a5a3a', '#c8a050', '#5a3a6a', '#e8dcc0'][Math.floor(Math.abs(r()) * 6) % 6], 0.8)} />); x += bw + 0.005; } else break; } }
   return <group position={p} rotation-y={ry}><Bx s={[w, h, 0.04]} p={[0, h / 2, -0.14]} m={std('#6a4428', 0.7)} />{[-1, 1].map((s) => <Bx key={s} s={[0.04, h, 0.3]} p={[s * w / 2, h / 2, 0]} m={std('#6a4428', 0.7)} />)}
     {[0, 1, 2, 3, 4].map((s) => <Bx key={'s' + s} s={[w, 0.03, 0.3]} p={[0, 0.1 + s * (h - 0.1) / 4, 0]} m={std('#6a4428', 0.7)} />)}{items}</group>; };
 export const Rug: React.FC<{p: V3; w: number; d: number; col: string; col2: string}> = ({p, w, d, col, col2}) =>

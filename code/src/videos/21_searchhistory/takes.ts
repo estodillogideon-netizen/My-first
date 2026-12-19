@@ -1,0 +1,72 @@
+// 21 SEARCH HISTORY - the camera: drone flights. Each FLIGHT is one continuous move (Hermite through world keys);
+// a new flight starts with a hard cut on the exact cut frame. No camera shake, no lens blur (the user).
+import {K, type Take, type Kick, type Whip, type Flash, type Props, type Setup} from '../../engine/camera/takes_api';
+import {SHOT_START, OLD_TOTAL as TOTAL} from './timeline';
+const R: Record<string, number> = Object.fromEntries(Object.entries(SHOT_START).map(([k, v]) => [k, v / 30]));
+type V3 = [number, number, number];
+export const PROPS: Props = {};
+const P = (x: number, y: number, z: number, r: number) => `pos:${x.toFixed(2)},${y.toFixed(2)},${z.toFixed(2)},${r}`;
+const SM: Partial<Setup> = {settle: [0, 0.01], ease: 'io', track: 16, smooth: 8, dof: 0};
+export const TAKES: Take[] = Object.keys(R).sort((a, b) => R[a] - R[b]).map((n) => ({name: n, why: 'drone path', keys: [{...SM, ...K(R[n], [P(0, 3, 6, 6)], 'WS', 180, 6, 40, {push: 1.0})}]}));
+export const KICKS: Kick[] = [];
+export const WHIPS: Whip[] = [];
+export const FLASHES: Flash[] = [];
+
+type Key = {t: number; p: V3; l: V3; fov: number; roll: number};
+const ORDER = Object.keys(R).sort((a, b) => R[a] - R[b]);
+/** the end of a shot's flight (the next shot's start + 0.3 s overlap; the last runs to the end) */
+const endOf = (n: string) => { const i = ORDER.indexOf(n); return i + 1 < ORDER.length ? R[ORDER[i + 1]] + 0.3 : TOTAL / 30; };
+/** keys at fractions u of the shot: [u, p, l, fov, roll] */
+const fl = (n: string, ks: [number, V3, V3, number, number][]): Key[] => ks.map(([u, p, l, fov, roll]) => ({t: R[n] + u * (endOf(n) - R[n]), p, l, fov, roll}));
+/** a flight over a span of shots: keys at fractions u of [R[a], end of b] */
+const fl2 = (a: string, b: string, ks: [number, V3, V3, number, number][]): Key[] => ks.map(([u, p, l, fov, roll]) => ({t: R[a] + u * (endOf(b) - R[a]), p, l, fov, roll}));
+const B = (x: number, y: number, z: number): V3 => [5000 + x, y, z];   // the bathroom
+const DN = (x: number, y: number, z: number): V3 => [5040 + x, y, z];  // the dining room
+const LR = (x: number, y: number, z: number): V3 => [5080 + x, y, z];  // Leo's room
+/** a slow placeholder drone for shots not staged yet */
+const idle = (n: string): Key[] => fl(n, [[0, [40, 18, 30], [0, 3, -10], 50, 0], [1, [30, 15, 26], [0, 3, -10], 48, 0]]);
+const STAGED: Key[][] = [
+  // a_town + a_rule "In this town, every morning, everything you searched last night shows up on your forehead." - down out of the morning
+  // sky over Oak Lane (jogger, mower, waterers, kids at the bus stop) to the neighbour picking up his paper; his forehead lights up
+  fl2('a_town', 'a_rule', [[0, [21, 27, 40], [8, 2, -9], 52, 0], [0.3, [12.5, 14.5, 14], [7.9, 1.2, -9.4], 50, 0], [0.55, [10.5, 5.5, 1.5], [7.8, 1.0, -9.5], 46, 0],
+    [0.75, [8.6, 2.3, -5.8], [7.72, 1.55, -9.6], 42, 0], [1, [7.95, 1.82, -8.15], [7.72, 1.78, -9.6], 38, 0]]),
+  // b_dad + b_dadtext "Dad saw his and started screaming. His said, how to get out of a family dinner." - the camera is the mirror: Dad screams, then in to the text
+  fl2('b_dad', 'b_dadtext', [[0, B(0.15, 1.7, -1.5), B(0.05, 1.5, -0.17), 58, 0], [0.25, B(0.1, 1.72, -1.47), B(0.05, 1.58, -0.17), 50, 0], [0.6, B(0.06, 1.75, -1.42), B(0.05, 1.7, -0.17), 46, 0],
+    [1, B(0.04, 1.77, -1.38), B(0.05, 1.76, -0.17), 42, 0]]),
+  // b_dinner "We were at the dinner." - from behind Grandma down the table to Dad at the head; everyone turns to him
+  fl('b_dinner', [[0, DN(2.7, 2.15, 1.05), DN(-1.75, 1.2, 0), 54, 0], [1, DN(1.2, 1.72, 0.45), DN(-1.75, 1.48, 0), 34, 0]]),
+  // c_night "So at two A.M., half asleep, I searched" - 2 A.M.: across the dark room to Leo under the phone glow, then over him
+  fl('c_night', [[0, LR(-0.9, 2.05, 1.6), LR(1.4, 0.9, -1.0), 54, 0], [0.5, LR(0.6, 1.6, 0.9), LR(1.52, 1.05, -1.1), 46, 0], [1, LR(1.45, 1.38, 0.25), LR(1.55, 1.13, -1.15), 40, 0]]),
+  // c_search "how to talk to Emma without passing out" - his eyes: down at the phone screen as he types
+  fl('c_search', [[0, LR(1.55, 1.25, -0.98), LR(1.55, 1.145, -0.756), 36, 0], [1, LR(1.55, 1.245, -0.975), LR(1.55, 1.145, -0.756), 30, 0]]),
+];
+const DONE = new Set(['a_town', 'a_rule', 'b_dad', 'b_dadtext', 'b_dinner', 'c_night', 'c_search']);
+export const FLIGHTS: Key[][] = [...STAGED, ...ORDER.filter((n) => !DONE.has(n)).map(idle)].sort((a, b) => a[0].t - b[0].t);
+const herm = (a: number[], b: number[], ma: number[], mb: number[], u: number, h: number) => {
+  const u2 = u * u, u3 = u2 * u, h00 = 2 * u3 - 3 * u2 + 1, h10 = u3 - 2 * u2 + u, h01 = -2 * u3 + 3 * u2, h11 = u3 - u2;
+  return a.map((_, i) => h00 * a[i] + h10 * h * ma[i] + h01 * b[i] + h11 * h * mb[i]); };
+const vec = (k: Key) => [...k.p, ...k.l, k.fov, k.roll];
+/** tangents: Catmull-Rom (one-sided at the ends: the drone is already moving when the shot cuts in) */
+const tan = (K: Key[], i: number) => { const a = K[Math.max(0, i - 1)], b = K[Math.min(K.length - 1, i + 1)], va = vec(a), vb = vec(b);
+  return va.map((x, j) => (vb[j] - x) / Math.max(1e-3, b.t - a.t)); };
+const PT_DOF = 0;   // no lens blur: the user wants everything sharp
+/** PUNCH-INS (the user: "you can add jumps on camera but make it smooth"): on a big word the drone jumps 15% of the way to what it
+ * looks at and zooms 10% in 0.2 s, on a smootherstep (C2: no snap, no shake). It holds to the cut; when the next shot is the same
+ * flight (no cut) it eases back out in 0.4 s before that shot starts, so there is never a hidden jump. Times = the word (staging s). */
+const PUNCH: [string, number][] = [['b_dad', 4.45]];
+const PK = 0.15, PZ = 0.9, PIN = 0.2, POUT = 0.4;
+const S5 = (x: number) => { x = Math.min(1, Math.max(0, x)); return x * x * x * (x * (x * 6 - 15) + 10); };
+const shotEnd = (n: string) => { const i = ORDER.indexOf(n); return i + 1 < ORDER.length ? R[ORDER[i + 1]] : TOTAL / 30; };
+const punchAt = (t: number) => { for (const [n, tp] of PUNCH) { const end = shotEnd(n); if (t < tp || t >= end) continue;
+  const shared = end < TOTAL / 30 && !FLIGHTS.some((k) => Math.abs(k[0].t - end) < 1e-6);
+  return S5((t - tp) / PIN) * (shared ? 1 - S5((t - (end - POUT)) / POUT) : 1); } return 0; };
+const pathAt = (t: number) => {
+  let fi = 0; while (fi + 1 < FLIGHTS.length && FLIGHTS[fi + 1][0].t <= t) fi++;
+  const K = FLIGHTS[fi]; t = Math.min(Math.max(t, K[0].t), K[K.length - 1].t);
+  let i = 0; while (i + 1 < K.length - 1 && K[i + 1].t <= t) i++;
+  const A = K[i], B = K[i + 1], h = B.t - A.t, v = herm(vec(A), vec(B), tan(K, i), tan(K, i + 1), (t - A.t) / h, h);
+  return {p: [v[0], v[1], v[2]] as V3, l: [v[3], v[4], v[5]] as V3, fov: v[6], roll: v[7], dof: PT_DOF};
+};
+export const CAMPATH = (t: number) => { const c = pathAt(t), e = punchAt(t); if (!e) return c;
+  return {...c, p: c.p.map((x, i) => x + PK * e * (c.l[i] - x)) as V3, fov: c.fov * (1 - (1 - PZ) * e)}; };
+

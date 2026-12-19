@@ -10,6 +10,7 @@ import React, {useMemo} from 'react';
 import {useCurrentFrame, useVideoConfig} from 'remotion';
 import * as THREE from 'three';
 import {RoundedBoxGeometry} from 'three-stdlib';
+import {createPortal} from '@react-three/fiber';
 
 // v5 (2026-11-29): character DATABASE — 9 characters (leo, kid, maya, sam, nina, dad, ollie, mom, mrsgreen) + 5 base expressions for everyone
 // (neutral, smile, scared, angry, sad). kid / dad / mom unchanged apart from the laugh/grin mouth outline fix.
@@ -286,7 +287,7 @@ function tuft(m: THREE.Material, r: number, len: number, p: [number, number, num
 }
 
 // ---------------------------------------------------------------- specs
-type Spec = {stud: number; legH: number; torsoH: number; torsoW: number; depth: number; arm: number; headW: number; headD: number; headH: number;
+export type Spec = {stud: number; legH: number; torsoH: number; torsoW: number; depth: number; arm: number; headW: number; headD: number; headH: number;
   skin: string; stepLen: number; face: FaceO; hair: HairSpec; lowH: number; hipSway: number; ankle?: number;
   head?: (h: HeadB) => void;   // extra hair pieces / hats / glasses
   build: (b: Builder) => void};
@@ -704,7 +705,7 @@ export type LookBody = 'boy' | 'girl' | 'small' | 'teen' | 'man' | 'woman' | 'ol
 export type LookTop = {kind: 'hoodie' | 'jacket' | 'sweater' | 'raincoat' | 'peacoat' | 'pajamas' | 'nightie' | 'dress' | 'cardigan' | 'overalls' | 'robe' | 'longcoat' | 'puffer' | 'tee' | 'apron' | 'suit' | 'blazer';   // suit / blazer (2026-12-04, 06_five_rules): lapels over a shirt + tie
   col: string; col2?: string; col3?: string; print?: 'stars' | 'moons' | 'stripes' | 'checks' | 'dots' | 'anchor' | 'hearts' | 'dinos'};
 export type Look = {body: LookBody; skin: string; face?: FaceO;
-  hair: {color: string; style: 'short' | 'spiky' | 'bob' | 'long' | 'pigtails' | 'ponytail' | 'bun' | 'bald' | 'curly' | 'buzz' | 'side'; tie?: string};
+  hair: {color: string; style: 'short' | 'spiky' | 'bob' | 'long' | 'pigtails' | 'ponytail' | 'bun' | 'bald' | 'curly' | 'buzz' | 'side' | 'up' | 'back' | 'recede'; tie?: string};   // up / back / recede (2026-12-19, 21_searchhistory): high hairlines (room for forehead text)
   top: LookTop; pants?: {col: string; weave?: Weave; shorts?: boolean}; shoes?: {col: string; sole?: string; toe?: string; laces?: string; boots?: boolean; slippers?: boolean};
   hat?: {kind: 'beanie' | 'cap' | 'souwester' | 'brim' | 'bucket' | 'beret' | 'sailor'; col: string; col2?: string}; scarf?: string; glasses?: string; tie?: string;
   /** 20_nightshift (2026-12-18): sunglasses (frame colour; dark lenses) and a pearl necklace */
@@ -734,6 +735,9 @@ const HAIR: Record<Look['hair']['style'], Omit<HairSpec, 'color'>> = {
   bald: {front: 1.3, side: 1.3, back: 1.3, thick: 0.0, clumps: 1, clumpAmp: 0},
   curly: {front: 0.5, side: 0.0, back: -0.5, thick: 0.16, clumps: 50, clumpAmp: 0.06, lift: 0.1},
   buzz: {front: 0.6, side: 0.3, back: -0.4, thick: 0.015, clumps: 60, clumpAmp: 0.005},
+  up: {front: 0.86, side: 0.28, back: -0.4, thick: 0.09, clumps: 26, clumpAmp: 0.05, lift: 0.16},
+  back: {front: 0.84, side: -0.55, back: -0.9, thick: 0.1, clumps: 40, clumpAmp: 0.02, lift: 0.03, part: 0},
+  recede: {front: 0.93, side: 0.12, back: -0.4, thick: 0.05, clumps: 30, clumpAmp: 0.02, part: 0.7},
 };
 const SPH = () => cached('sph', () => new THREE.SphereGeometry(1, 20, 14));
 const blob = (m: THREE.Material, x: number, y: number, z: number, sx: number, sy = sx, sz = sx) => { const o = mesh(SPH(), m, x, y, z); o.scale.set(sx, sy, sz); return o; };
@@ -780,6 +784,9 @@ function lookSpec(L: Look): Spec {
         for (let i = 0; i < 4; i++) { const x = -0.36 + i * 0.24; head.add(tuft(hairM, 0.15, 0.24 + rnd() * 0.08, [x, Hh * 0.74, s.headD / 2 - 0.04], [x * 0.5, -1, 0.55])); } }
       if (st === 'side') head.add(mesh(cached('wside' + s.headW, () => loft(capsRings(s.headW * 0.4, 0.28, 0.2, 0.1, 0.1), 2.4, 40)), hairM, -0.1, Hh + 0.0, s.headD * 0.2, 0.35, 0, 0.12));
       if (st === 'short' && L.body !== 'small') head.add(mesh(cached('wquiff' + s.headW, () => loft(capsRings(s.headW * 0.4, 0.3, 0.2, 0.1, 0.1), 2.4, 40)), hairM, 0.06, Hh + 0.0, s.headD * 0.16, 0.3, 0, -0.06));
+      if (st === 'up') head.add(mesh(cached('wup' + s.headW, () => loft(capsRings(s.headW * 0.42, 0.3, 0.3, 0.12, 0.13), 2.4, 40)), hairM, 0.0, Hh + 0.04, s.headD * 0.1, 0.42, 0, -0.04));   // the swept-up quiff
+      if (st === 'back') { head.add(mesh(rb(s.headW + 0.1, 1.1, 0.34, 0.16), hairM, 0, Hh - 0.5, -s.headD / 2 + 0.06));   // pulled back long hair + a headband
+        head.add(mesh(cached('wband' + s.headW, () => loft(capsRings(s.headW / 2 + 0.035, s.headD / 2 + 0.035, 0.07, 0.03, 0.03), 2.7, 64)), mat(L.hair.tie ?? '#e84a8a', 0.4), 0, Hh * 0.88, -0.03, -0.32)); }
       if (st === 'bob' || st === 'long') {   // hair falling behind the head (+ to the shoulders when long), soft fringe
         const len = st === 'long' ? 1.25 : 0.6;
         head.add(mesh(rb(s.headW + 0.12, len, 0.36, 0.17), hairM, 0, Hh - len / 2 + 0.05, -s.headD / 2 + 0.06));
@@ -937,7 +944,7 @@ const XSPECS: Record<string, Spec> = {};
 const LOOKS: Record<string, Look> = {};
 export function registerLook(key: string, L: Look) { if (!XSPECS[key]) { XSPECS[key] = lookSpec(L); LOOKS[key] = L; } return key; }
 export const lookOf = (key: string) => LOOKS[key];
-function specOf(who: string): Spec { const s = (SPECS as Record<string, Spec>)[who] ?? XSPECS[who]; if (!s) throw new Error('unknown Roblox character ' + who); return s; }
+export function specOf(who: string): Spec { const s = (SPECS as Record<string, Spec>)[who] ?? XSPECS[who]; if (!s) throw new Error('unknown Roblox character ' + who); return s; }
 
 export type Rig = ReturnType<typeof buildRoblox>;
 /** builds a fresh rig in metres (feet at y = 0, facing +z) */
@@ -1357,12 +1364,12 @@ function poseLegacy(rig: Rig, c: RobloxP) {
 
 
 /** one animated character */
-export const Roblox: React.FC<{c: RobloxP}> = ({c}) => {
+export const Roblox: React.FC<{c: RobloxP; onHead?: React.ReactNode}> = ({c, onHead}) => {   // onHead (2026-12-19, 21_searchhistory): children in the head's frame (studs)
   const rig = useMemo(() => buildRoblox(c.who, c.expr ?? 'smile'), [c.who, c.expr]);
   let fr = 0, fps = 30; try { fr = useCurrentFrame(); fps = useVideoConfig().fps; } catch { fr = 0; }
   poseRoblox(rig, c.t === undefined ? {...c, t: fr / fps} : c);
   if ((rig as any)._ns !== !!c.noShadow) { (rig as any)._ns = !!c.noShadow; rig.root.traverse((o: any) => { if (o.isMesh) o.castShadow = !c.noShadow; }); }
-  return <primitive object={rig.root} position={c.p} rotation={[0, c.ry, 0]} />;
+  return <><primitive object={rig.root} position={c.p} rotation={[0, c.ry, 0]} />{onHead ? createPortal(<>{onHead}</>, rig.head) : null}</>;
 };
 
 /** height of the hip joint above the floor when sitting (metres) — put a chair seat about 0.05 below this */

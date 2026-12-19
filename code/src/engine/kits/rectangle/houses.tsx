@@ -29,22 +29,22 @@ export const lotW = (L: {x: number; z: number; ry: number}, lx: number, y: numbe
 // ------------------------------------------------------------------ frames
 /** put(key, geo, lx, ly, lz, ry, rx): rx is applied to the geometry first (pitch), then ry, then the frame */
 export type Put = (k: string, g: THREE.BufferGeometry, lx: number, ly: number, lz: number, ry?: number, rx?: number) => void;
-const frameOf = (bag: Bag, X: number, Z: number, RY: number): Put => { const cs = Math.cos(RY), sn = Math.sin(RY);
+export const frameOf = (bag: Bag, X: number, Z: number, RY: number): Put => { const cs = Math.cos(RY), sn = Math.sin(RY);
   return (k, g, lx, ly, lz, ry = 0, rx = 0) => { let gg = g; if (rx) { gg = g.clone(); gg.rotateX(rx); } bag.add(k, gg, X + lx * cs + lz * sn, ly, Z - lx * sn + lz * cs, RY + ry); }; };
 /** a sub-frame inside a frame: origin (ox, oz), turned by a */
-const sub = (put: Put, ox: number, oz: number, a: number): Put => { const cs = Math.cos(a), sn = Math.sin(a);
+export const sub = (put: Put, ox: number, oz: number, a: number): Put => { const cs = Math.cos(a), sn = Math.sin(a);
   return (k, g, lx, ly, lz, ry = 0, rx = 0) => put(k, g, ox + lx * cs + lz * sn, ly, oz - lx * sn + lz * cs, a + ry, rx); };
 
 // ------------------------------------------------------------------ parts
 /** a wall slab in the frame's x/y plane centred at depth z, thickness t, with rectangular holes [x0, x1, y0, y1] */
-function wallH(put: Put, key: string, x0: number, x1: number, y0: number, y1: number, z: number, t: number, holes: [number, number, number, number][]) {
+export function wallH(put: Put, key: string, x0: number, x1: number, y0: number, y1: number, z: number, t: number, holes: [number, number, number, number][]) {
   const ys = [...new Set([y0, y1, ...holes.flatMap((h) => [h[2], h[3]])].filter((y) => y >= y0 && y <= y1))].sort((a, b) => a - b);
   for (let i = 0; i + 1 < ys.length; i++) { const a = ys[i], b = ys[i + 1], cut = holes.filter((h) => h[2] <= a + 1e-6 && h[3] >= b - 1e-6).map((h) => [h[0], h[1]] as [number, number]).sort((p, q) => p[0] - q[0]);
     let x = x0; for (const [c0, c1] of [...cut, [x1, x1] as [number, number]]) { if (c0 - x > 0.01) put(key, wbox(c0 - x, b - a, t), (x + c0) / 2, (a + b) / 2, z); x = Math.max(x, c1); } }
 }
 export type WOpt = {lit: boolean; cur?: boolean; grid?: 'dh' | 'craft' | 'lead' | 'none' | 'store'; shut?: string | null; trim: string; deep?: number; room?: number; head?: string};
 /** one window unit in a wall whose outer face is at z = zf (outside is -z), wall thickness t. Hole = [lx - ww/2, lx + ww/2] x [y0, y0 + wh] */
-function win(put: Put, lx: number, y0: number, ww: number, wh: number, zf: number, t: number, o: WOpt) {
+export function win(put: Put, lx: number, y0: number, ww: number, wh: number, zf: number, t: number, o: WOpt) {
   const y1 = y0 + wh, ym = (y0 + y1) / 2, zi = zf + t, dz = o.deep ?? 1.5, bw = ww + 1.3, fl = y0 - (o.room ?? 0.85), ce = y1 + 0.4, key = o.lit ? 'roomLit' : 'roomDark';
   // the room behind (back, sides, floor, ceiling)
   put(key, wbox(bw, ce - fl, 0.05), lx, (fl + ce) / 2, zi + dz); for (const s of [-1, 1]) put(key, wbox(0.05, ce - fl, dz), lx + s * bw / 2, (fl + ce) / 2, zi + dz / 2);
@@ -64,7 +64,7 @@ function win(put: Put, lx: number, y0: number, ww: number, wh: number, zf: numbe
   if (o.shut) for (const s of [-1, 1]) put('shutter:' + o.shut, wbox(ww * 0.48, wh + 0.08, 0.05), lx + s * (ww / 2 + 0.13 + ww * 0.24), ym, zf - 0.05);
 }
 /** roof from a profile: points (z, y) from the ridge (z = 0) out to the eave on the +z side; mirrored to -z. Ridge along x, length len + 2 * og. */
-function roofP(put: Put, key: string, len: number, og: number, prof: [number, number][], th = 0.16, rake = 'trim', tails = false) {
+export function roofP(put: Put, key: string, len: number, og: number, prof: [number, number][], th = 0.16, rake = 'trim', tails = false) {
   for (const s of [-1, 1]) for (let i = 0; i + 1 < prof.length; i++) {
     const [z0, y0] = prof[i], [z1, y1] = prof[i + 1], dz = (z1 - z0) * s, dy = y1 - y0, L = Math.hypot(dz, dy), th0 = s > 0 ? Math.atan2(-dy, dz) : -Math.atan2(-dy, -dz);
     const n = new THREE.Vector3(0, Math.cos(th0), Math.sin(th0)), cz = (z0 + z1) / 2 * s + n.z * th / 2, cy = (y0 + y1) / 2 + n.y * th / 2;
@@ -76,7 +76,7 @@ function roofP(put: Put, key: string, len: number, og: number, prof: [number, nu
   const [, ry] = prof[0]; put(key === 'roof:#2a2a2a' ? key : 'ridge', wbox(len + 2 * og + 0.05, 0.12, 0.34), 0, ry + th + 0.03, 0);
 }
 /** the gable-end wall fill under a profile (clipped to the wall half-width zl), at x = xs (outer face), thickness t; holes [u-centre, half-width, y0, y1] */
-function gableFill(put: Put, key: string, prof: [number, number][], y0: number, xs: number, t: number, zl: number, holes: [number, number, number, number][] = []) {
+export function gableFill(put: Put, key: string, prof: [number, number][], y0: number, xs: number, t: number, zl: number, holes: [number, number, number, number][] = []) {
   const V = (x: number, y: number) => new THREE.Vector2(x, y), yAt = (z: number) => { z = Math.abs(z); for (let i = 0; i + 1 < prof.length; i++) { const [z0, a] = prof[i], [z1, b] = prof[i + 1]; if (z >= z0 - 1e-6 && z <= z1 + 1e-6) return a + (b - a) * (z - z0) / (z1 - z0); } return prof[prof.length - 1][1]; };
   const ye = yAt(zl), pts = [V(-zl, y0), V(zl, y0)]; if (ye - y0 > 1e-3) pts.push(V(zl, ye));
   for (let i = prof.length - 1; i >= 0; i--) if (prof[i][0] < zl - 1e-3) pts.push(V(prof[i][0], prof[i][1]));
@@ -87,9 +87,9 @@ function gableFill(put: Put, key: string, prof: [number, number][], y0: number, 
   put(key, g, xs - Math.sign(xs) * t / 2, 0, 0);
 }
 /** clip a profile so its eave ends at wall half-depth hd + over, starting at y = top (the wall plate) */
-const pitchProf = (hd: number, over: number, top: number, rise: number): [number, number][] => [[0, top + rise], [hd + over, top - over * rise / hd]];
+export const pitchProf = (hd: number, over: number, top: number, rise: number): [number, number][] => [[0, top + rise], [hd + over, top - over * rise / hd]];
 /** porch: deck, steps, posts (round or tapered on piers), railing, a roof (shed or gable). Frame: front wall at z = zf. */
-function porch(put: Put, o: {x0: number; x1: number; zf: number; dp: number; F: number; H: number; post: 'round' | 'craft' | 'turned'; roof: string; trim: string; gable?: boolean; rail?: boolean; stepsX?: number}) {
+export function porch(put: Put, o: {x0: number; x1: number; zf: number; dp: number; F: number; H: number; post: 'round' | 'craft' | 'turned'; roof: string; trim: string; gable?: boolean; rail?: boolean; stepsX?: number}) {
   const {x0, x1, zf, dp, F, H, trim} = o, cx = (x0 + x1) / 2, pw = x1 - x0, ze = zf - dp, sx = o.stepsX ?? cx;
   put('deck', wbox(pw, 0.12, dp), cx, F - 0.06, zf - dp / 2); put('stone', wbox(pw, F - 0.12, dp - 0.1), cx, (F - 0.12) / 2, zf - dp / 2);
   for (let k = 0; k < 3; k++) put('deck', wbox(1.7, 0.16, 0.32), sx, F - 0.14 - k * (F - 0.1) / 3, ze - 0.16 - k * 0.3);
@@ -109,7 +109,7 @@ function porch(put: Put, o: {x0: number; x1: number; zf: number; dp: number; F: 
   put('ceilP', wbox(pw, 0.03, dp), cx, F + H + 0.03, zf - dp / 2);
 }
 /** front door: frame, transom; the leaf itself is drawn by <MapleDoors> (it opens) unless `leaf` */
-function door(put: Put, lx: number, F: number, zf: number, trim: string, col: string, leaf = true, w = 1.05, side = false) {
+export function door(put: Put, lx: number, F: number, zf: number, trim: string, col: string, leaf = true, w = 1.05, side = false) {
   if (leaf) put('door:' + col, wbox(w, 2.2, 0.06), lx, F + 1.1, zf + 0.08);
   for (const s of [-1, 1]) put(trim, wbox(0.14, 2.42, 0.1), lx + s * (w / 2 + 0.07), F + 1.21, zf - 0.03); put(trim, wbox(w + 0.5, 0.2, 0.14), lx, F + 2.52, zf - 0.04);
   if (side) { for (const s of [-1, 1]) { put('wglassD', wbox(0.32, 1.9, 0.03), lx + s * (w / 2 + 0.36), F + 1.15, zf + 0.1); put(trim, wbox(0.1, 2.42, 0.1), lx + s * (w / 2 + 0.58), F + 1.21, zf - 0.03); }
@@ -117,17 +117,17 @@ function door(put: Put, lx: number, F: number, zf: number, trim: string, col: st
   put('brass', new THREE.SphereGeometry(0.035, 8, 6), lx + w * 0.38, F + 1.0, zf + 0.02);
   put('room0', wbox(w + 0.1, 2.3, 0.04), lx, F + 1.15, zf + 1.3);
 }
-const chimney = (put: Put, lx: number, lz: number, y0: number, h: number, brick = 'brick:#7a3e30') => { put(brick, wbox(0.95, h, 0.85), lx, y0 + h / 2, lz); put('stone', wbox(1.1, 0.16, 1.0), lx, y0 + h + 0.08, lz);
+export const chimney = (put: Put, lx: number, lz: number, y0: number, h: number, brick = 'brick:#7a3e30') => { put(brick, wbox(0.95, h, 0.85), lx, y0 + h / 2, lz); put('stone', wbox(1.1, 0.16, 1.0), lx, y0 + h + 0.08, lz);
   for (const s of [-1, 1]) put('clay', new THREE.CylinderGeometry(0.11, 0.13, 0.35, 10), lx + s * 0.22, y0 + h + 0.33, lz); };
 /** foundation shrubs along the front */
-function shrubs(put: Put, x0: number, x1: number, zf: number, seed: number, skip: [number, number][] = []) {
+export function shrubs(put: Put, x0: number, x1: number, zf: number, seed: number, skip: [number, number][] = []) {
   const r = R(seed); for (let x = x0 + 0.4; x < x1 - 0.3; x += 0.75 + r() * 0.35) { if (skip.some(([a, b]) => x > a && x < b)) continue; const s = 0.42 + r() * 0.25;
     const g = new THREE.IcosahedronGeometry(s, 1); g.scale(1.25, 0.85, 1); put(r() < 0.25 ? 'shrubR' : 'shrub', g, x, s * 0.6, zf - 0.55 - r() * 0.2); }
 }
 // ------------------------------------------------------------------ the designs
-type B = (put: Put, L: MLot, labels: Label[], world: (lx: number, y: number, lz: number) => V3) => void;
-const litOf = (L: MLot) => { const r = R(L.seed * 13 + 7); return () => r() < L.litP; };
-const SID = (L: MLot) => 'siding:' + L.wall;
+export type B = (put: Put, L: MLot, labels: Label[], world: (lx: number, y: number, lz: number) => V3) => void;
+export const litOf = (L: MLot) => { const r = R(L.seed * 13 + 7); return () => r() < L.litP; };
+export const SID = (L: MLot) => 'siding:' + L.wall;
 
 /** Craftsman bungalow */
 const craft: B = (put, L) => {
