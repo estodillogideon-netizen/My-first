@@ -3,8 +3,9 @@
 // Emma turns round: "how to talk to Leo without passing out". Same search. They look at each other - and both pass out.
 // The nurse's office: Emma on the next bed, her forehead loading... "he's cute when he's dumb". He jumps off the bed, screams, hugs the
 // nurse - and his forehead updates live: "what does dumb mean".
-import React from 'react';
-import {robloxPoint, type RobloxP} from '../../engine/chars/roblox';
+import React, {useMemo} from 'react';
+import * as THREE from 'three';
+import {robloxPoint, robloxPart, type RobloxP} from '../../engine/chars/roblox';
 import {std, Cy, sAt} from '../../engine/kits/searchhistory/rooms';
 import {ClassRoom, CLASS, NurseRoom, NURSE} from '../../engine/kits/searchhistory/school';
 import {LEO_DIS, LEO_HOOD, EMMA, TEACHER, NURSE as NURSE_WHO} from './cast';
@@ -24,7 +25,7 @@ const READERS = new Set(CLASSMATES.filter((c) => c.p[2] > LEO_SEAT[2] + 0.5 || (
 // ================================================================ the classroom, i_class .. j_faint
 /** Leo in class: disguised (hat) until HAT_T, then the hood/shades/mustache look with the LED band; faints at j_faint */
 export const leoI = (t: number): RobloxP => { const ac = sm((t - R.i_ac - 0.3) / 0.3), look = sm((t - R.j_turn - 0.2) / 0.4), faint = Math.min(1.2, Math.max(0, (t - 100.45) / 0.45));
-  const base = seated(t < HAT_T ? LEO_DIS : LEO_HOOD, LEO_SEAT, t, {expr: t > R.i_red ? 'scared' : t > HAT_T ? 'worried' : t > R.i_ac ? 'worried' : 'grin', nod: -0.35 * ac * (t < HAT_T ? 1 : 0) + 0.05,
+  const base = seated(t < HAT_T ? LEO_DIS : LEO_HOOD, LEO_SEAT, t, {expr: t > R.i_red ? 'scared' : t > HAT_T ? 'worried' : t > R.i_ac ? 'worried' : 'grin', nod: -0.35 * ac * (1 - sm((t - HAT_T) / 0.35)) + 0.05,
     look: t > R.j_turn ? 0 : 0.2 * Math.sin(t * 0.8), idle: t > R.i_silent && t < R.j_faint ? 0.15 : 0.6});
   if (faint <= 0) return {...base, expr: look > 0.5 ? 'wow' : base.expr};
   const tp = topple(faint); return {...base, ...tp, expr: 'sleep', sit: 1 - sm(faint), body: {...tp.body, x: 0.3 * sm(faint)}, hands: undefined}; };
@@ -37,6 +38,16 @@ export const emmaI = (t: number): RobloxP => { const turn = sm((t - R.j_turn - 0
 const Hat: React.FC<{head: V3; t: number}> = ({head, t}) => { const u = Math.max(0, t - HAT_T), y = head[1] + 0.34 + 1.6 * u - 0.9 * u * u * 0.6, z = head[2] + 1.1 * u, rx = -u * 5;
   if (u > 1.6) return null;
   return <group position={[head[0] + 0.25 * u, y, z]} rotation={[rx, u * 3, 0.3 * u]}><Cy r={0.22} r2={0.25} h={0.18} p={[0, 0, 0]} m={std('#2a4a3a', 0.9)} /><Cy r={0.36} h={0.02} p={[0, -0.08, 0]} m={std('#2a4a3a', 0.9)} /></group>; };
+/** the shades: the same meshes, taken off his face at HAT_T (where they sat that instant) and blown up and back with the hat */
+let SH0: {m: THREE.Matrix4; obj: THREE.Object3D} | null | undefined;
+const Shades: React.FC<{t: number}> = ({t}) => {
+  if (SH0 === undefined) SH0 = robloxPart(leoI(HAT_T - 1e-4), 'shades');
+  const obj = useMemo(() => { const o = SH0?.obj.clone(); if (o) o.matrixAutoUpdate = false; return o; }, []);
+  const u = t - HAT_T; if (!SH0 || !obj || u < 0 || u > 1.6) return null;
+  const c = new THREE.Vector3().setFromMatrixPosition(SH0.m), spin = new THREE.Matrix4().makeRotationX(-7 * u).multiply(new THREE.Matrix4().makeRotationZ(2.5 * u));
+  const M = new THREE.Matrix4().makeTranslation(c.x - 0.12 * u, c.y + 2.2 * u - 1.2 * u * u, c.z + 0.3 * u + 1.4 * u * u).multiply(spin).multiply(new THREE.Matrix4().makeTranslation(-c.x, -c.y, -c.z)).multiply(SH0.m);
+  obj.matrix.copy(M); obj.matrixWorldNeedsUpdate = true;
+  return <primitive object={obj} />; };
 /** reading out loud: everyone behind stands (i_pledge) with a hand on the heart, mouths in unison */
 export const ClassI: React.FC<{t: number; shot: string}> = ({t}) => {
   const leo = leoI(t), emma = emmaI(t), head = robloxPoint(leo, 'head'), pledge = sm((t - R.i_pledge - 0.1) / 0.5) * (1 - sm((t - R.i_silent - 0.6) / 0.6));
@@ -51,6 +62,7 @@ export const ClassI: React.FC<{t: number; shot: string}> = ({t}) => {
     <Who c={emma} brow={t > R.j_turn + 0.3 ? {lines: [EMMA_TXT], style: 'bar', pop: true, k: sm((t - R.j_her - 0.15) / 0.3)} : null} />
     <Who c={leo} brow={null} ring={ringT} />
     {t < HAT_T + 1.6 && <Hat head={head} t={t} />}
+    <Shades t={t} />
     <Who c={{who: TEACHER, p: sAt('cls', -1.6, 0, -2.6), ry: 0.3, t, blink: true, expr: silent ? 'wow' : 'neutral', look: t > HAT_T ? 0.5 : 0, hands: {r: [-0.12, 1.1, 0.3], k: 1, space: 'local'}}}
       brow={{lines: ['jobs for people who hate children'], style: 'bar'}} />
     {t > HAT_T && <pointLight position={[head[0], head[1] + 0.4, head[2]]} intensity={2.2} distance={2.2} decay={1.5} color="#ffe08a" />}</>; };

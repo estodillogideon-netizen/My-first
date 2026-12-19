@@ -385,7 +385,7 @@ function facePt(s: Spec, px: number, py: number, dz = 0): [number, number, numbe
   return [x, y, rz * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(x) / rx, 2.7)), 1 / 2.7) + dz];
 }
 function glasses(hb: HeadB, col: string, r: number, dark = false) {
-  const {s, head} = hb, m = mat(col, 0.3); m.metalness = 0.6;
+  const {s} = hb, m = mat(col, 0.3), head = new THREE.Group(); m.metalness = 0.6; head.name = dark ? 'shades' : 'glasses'; hb.head.add(head);   // one named group (a prop can clone it)
   const ring = cached('gl' + r, () => new THREE.TorusGeometry(r, 0.02, 10, 40));
   const P = [facePt(s, 182, 238, 0.06), facePt(s, 330, 238, 0.06)];
   for (const p of P) head.add(mesh(ring, m, p[0], p[1], p[2]));
@@ -1270,6 +1270,12 @@ export function robloxPoint(c: RobloxP, name: 'earL' | 'earR' | 'head' | 'handL'
   const v = rsPos(rig, obj).multiplyScalar(rig.s.stud); if (space === 'local') return [v.x, v.y, v.z];
   v.applyAxisAngle(new THREE.Vector3(0, 1, 0), c.ry).add(new THREE.Vector3(...c.p)); return [v.x, v.y, v.z];
 }
+/** world matrix of a named part of the posed character (e.g. 'shades'), and the part itself - for a prop that leaves the body (clone obj, apply m) */
+export function robloxPart(c: RobloxP, name: string): {m: THREE.Matrix4; obj: THREE.Object3D} | null {
+  let rig = PROBES.get(c.who); if (!rig) { rig = buildRoblox(c.who, 'blank'); PROBES.set(c.who, rig); }
+  poseRoblox(rig, c); const obj = rig.head.getObjectByName(name); if (!obj) return null;
+  const k = rig.s.stud, m = new THREE.Matrix4().makeTranslation(c.p[0], c.p[1], c.p[2]).multiply(new THREE.Matrix4().makeRotationY(c.ry)).multiply(new THREE.Matrix4().makeScale(k, k, k)).multiply(rsMatrix(rig, obj, new THREE.Matrix4()));
+  return {m, obj}; }
 /** hand targets that put this character's palms over another character's ears (picks the hand nearest each ear) */
 export function coverEars(other: RobloxP, me: RobloxP, k = 1): RHands {
   const eL = robloxPoint(other, 'earL'), eR = robloxPoint(other, 'earR'), hC = robloxPoint(other, 'head');

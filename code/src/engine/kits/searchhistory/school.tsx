@@ -122,7 +122,7 @@ export const NurseRoom: React.FC = () => { const {w, d, h} = NURSE;
   return <group position={SHR.nurse as unknown as V3}>
     <Shell w={w} d={d} h={h} wall={texM('nw', () => paint('#dff0ee', 17), 2, 1, 0.9)} floor={texM('nf', () => tiles('#eef2f2', '#dfe6e8', 6, 'rgba(120,130,140,0.25)'), 3, 3, 0.4)}
       wins={[{wall: 'e', c: 0.2, y0: 1.0, y1: 2.2, w: 1.3, view: 'day', frame: '#f6f4ee', blinds: 0.3}]} base="#8aa8a8" trim="#f6f4ee" />
-    <mesh position={[w / 2 + 1.4, 1.6, -0.2]} rotation-y={-PI / 2} material={viewM('field', fieldView)}><planeGeometry args={[4.0, 3.0]} /></mesh>
+    <mesh position={[w / 2 + 1.25, 1.6, -0.2]} rotation-y={-PI / 2} material={viewM('field', fieldView)}><planeGeometry args={[4.0, 3.0]} /></mesh>
     <Cot p={NURSE.cotL} /><Cot p={NURSE.cotR} />
     {/* curtain rail + a half-drawn curtain between the cots */}
     <Cy r={0.012} h={2.2} p={[0, 2.25, -0.9]} m={std('#c8ccd0', 0.3, 0.8)} rx={PI / 2} seg={8} />
