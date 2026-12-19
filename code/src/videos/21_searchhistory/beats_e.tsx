@@ -42,16 +42,17 @@ export const NightE: React.FC<{t: number; shot: string}> = ({t, shot}) => {
     case 'e_bury': { const lt = t - R.e_bury; c = leoBed(t, {...inBed(LEO_PJ, Q.LEO_BED, t, 0.92), expr: 'grin', nod: 0.05, tilt: 0.12 * sm(lt / 0.3)});
       ph = Q.add3(robloxPoint(c, 'head'), [0, -0.05, 0.4]); c = {...c, hands: holding(ph)}; q = ''; break; }
     case 'e_allnight': { c = leoBed(t, {expr: 'angry', nod: 0.08 + 0.04 * Math.sin(t * 7), tilt: 0.1 * w * Math.sin(t * 2)}); ph = phoneOf(c); c = {...c, hands: holding(ph)};
-      q = ['how to save puppies', 'how to be humble', 'books for smart people', 'how to help old ladies', 'how to recycle'][Math.floor((t - R.e_allnight) * 2.4) % 5]; typed = ((t - R.e_allnight) * 2.4 % 1) * 30; break; }
+      const la = Math.max(0, t - R.e_allnight);   // (a 120 fps frame can land a hair before the word: never negative)
+      q = ['how to save puppies', 'how to be humble', 'books for smart people', 'how to help old ladies', 'how to recycle'][Math.floor(la * 2.4) % 5]; typed = (la * 2.4 % 1) * 30; break; }
     case 'e_s2': { const lt = t - R.e_s2; c = leoBed(t, {expr: 'sleep', nod: -0.15, tilt: 0.1 * w, hands: {l: [0.04, 1.0, 0.25], r: [-0.25, 0.95, 0.3], k: sm(lt / 0.25), space: 'local'}}); break; }
     case 'e_s4': { const lt = t - R.e_s4; tear = sm((lt - 0.6) / 0.3); c = leoBed(t, {expr: tear > 0.3 ? 'sad' : 'worried', nod: 0.1, tilt: 0.1 * w + 0.08 * Math.sin(t * 9) * tear}); ph = phoneOf(c); c = {...c, hands: holding(ph)};
       q = SEARCHES.e_s4; break; }
     case 'e_300': { const lt = t - R.e_300, drop = sm((lt - 0.55) / 0.22); c = leoBed(t, {...inBed(LEO_PJ, Q.LEO_BED, t, 0.62 - 0.45 * drop), expr: drop > 0.5 ? 'sleep' : 'worried', nod: 0.1 * (1 - drop)});
       ph = Q.add3(robloxPoint(c, 'head'), [0, 0.2 * drop - 0.1 * (1 - drop), 0.38 * (1 - drop) + 0.05 * drop]); c = {...c, hands: drop > 0.6 ? undefined : holding(ph)};
-      q = 'how to fold a fitted sheet'; rows = HISTORY.slice(Math.floor(lt * 40) % 20, Math.floor(lt * 40) % 20 + 6); break; }
+      q = 'how to fold a fitted sheet'; const k0 = Math.floor(Math.max(0, lt) * 40) % 20; rows = HISTORY.slice(k0, k0 + 6); break; }
     default: { // e_s1 e_s3 e_s5 e_google: the phone screen (POV)
       c = leoBed(t, {expr: 'neutral', nod: 0.08}); ph = phoneOf(c); c = {...c, hands: holding(ph)};
-      const t0 = R[shot] ?? t, word = shot === 'e_google' ? SEARCHES.e_s5 : SEARCHES[shot]; q = word; typed = (t - t0 - 0.05) * 26;
+      const t0 = R[shot] ?? t, word = (shot === 'e_google' ? SEARCHES.e_s5 : SEARCHES[shot]) ?? ''; q = word; typed = Math.max(0, (t - t0 - 0.05) * 26);
       rows = shot === 'e_google' ? ['No results found.', 'Nobody knows.', 'Not even us. - Google'] : typed > word.length + 4 ? ROWS[shot] ?? [] : []; }
   }
   const head = robloxPoint(c, 'head');
