@@ -819,7 +819,7 @@ function lookSpec(L: Look): Spec {
           g.add(blob(mat(H.col2 ?? '#ffffff', 0.5), 0, h, 0, 0.07, 0.035, 0.07)); }
         if (H.kind === 'souwester' || H.kind === 'bucket' || H.kind === 'brim' || H.kind === 'sailor') {
           const tall = H.kind === 'brim', h = tall ? 0.85 : H.kind === 'sailor' ? 0.42 : 0.6, m = dsided(H.kind === 'souwester' ? mat(H.col, 0.3) : fab(H.col, H.kind === 'brim' ? 'tweed' : 'twill', 2, 0.015));
-          const g = new THREE.Group(); g.position.set(0, Hh - (tall ? 0.22 : 0.28), 0); g.rotation.x = H.kind === 'souwester' ? 0.12 : 0; head.add(g);
+          const g = new THREE.Group(); g.name = 'hat'; g.position.set(0, Hh - (tall ? 0.22 : 0.28), 0); g.rotation.x = H.kind === 'souwester' ? 0.12 : 0; head.add(g);
           g.add(mesh(hatShell('wcrown' + H.kind + s.headW, rx - 0.02, rz - 0.02, h, tall ? 0.15 : 0.35), m, 0, h / 2, 0));
           const br = H.kind === 'brim' ? 1.05 : H.kind === 'souwester' ? 0.62 : H.kind === 'sailor' ? 0.1 : 0.36;
           const brim = mesh(cached('wbrim' + H.kind + s.headW, () => new THREE.CylinderGeometry(rx + br * 0.9, rx + br, 0.05, 40)), m, 0, 0.03, H.kind === 'souwester' ? -0.12 : 0);

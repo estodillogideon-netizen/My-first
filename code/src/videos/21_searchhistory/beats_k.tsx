@@ -34,18 +34,16 @@ export const emmaI = (t: number): RobloxP => { const turn = sm((t - R.j_turn - 0
   const base = seated(EMMA, EMMA_SEAT, t, {look: -1.2 * turn, body: turn > 0.01 ? {ry: -0.9 * turn} : undefined, expr: t > R.j_same ? 'wow' : turn > 0.5 ? 'worried' : 'neutral',
     hands: turn > 0.4 ? {l: [0.12, 1.05, 0.3], r: [-0.12, 1.05, 0.3], k: sm((t - R.j_her - 0.6) / 0.3), space: 'local'} : undefined});
   if (faint <= 0) return base; const tp = topple(faint); return {...base, ...tp, body: {...tp.body, rz: -(tp.body?.rz ?? 0), ry: -0.9, x: -0.3 * sm(faint)}, expr: 'sleep', sit: 1 - sm(faint), hands: undefined}; };
-/** the bucket hat: on his head, then up and away on the AC wind (spinning) */
-const Hat: React.FC<{head: V3; t: number}> = ({head, t}) => { const u = Math.max(0, t - HAT_T), y = head[1] + 0.34 + 1.6 * u - 0.9 * u * u * 0.6, z = head[2] + 1.1 * u, rx = -u * 5;
-  if (u > 1.6) return null;
-  return <group position={[head[0] + 0.25 * u, y, z]} rotation={[rx, u * 3, 0.3 * u]}><Cy r={0.22} r2={0.25} h={0.18} p={[0, 0, 0]} m={std('#2a4a3a', 0.9)} /><Cy r={0.36} h={0.02} p={[0, -0.08, 0]} m={std('#2a4a3a', 0.9)} /></group>; };
-/** the shades: the same meshes, taken off his face at HAT_T (where they sat that instant) and blown up and back with the hat */
-let SH0: {m: THREE.Matrix4; obj: THREE.Object3D} | null | undefined;
-const Shades: React.FC<{t: number}> = ({t}) => {
-  if (SH0 === undefined) SH0 = robloxPart(leoI(HAT_T - 1e-4), 'shades');
-  const obj = useMemo(() => { const o = SH0?.obj.clone(); if (o) o.matrixAutoUpdate = false; return o; }, []);
-  const u = t - HAT_T; if (!SH0 || !obj || u < 0 || u > 1.6) return null;
-  const c = new THREE.Vector3().setFromMatrixPosition(SH0.m), spin = new THREE.Matrix4().makeRotationX(-7 * u).multiply(new THREE.Matrix4().makeRotationZ(2.5 * u));
-  const M = new THREE.Matrix4().makeTranslation(c.x - 0.12 * u, c.y + 2.2 * u - 1.2 * u * u, c.z + 0.3 * u + 1.4 * u * u).multiply(spin).multiply(new THREE.Matrix4().makeTranslation(-c.x, -c.y, -c.z)).multiply(SH0.m);
+/** the hat and the shades: the outfit's own meshes, taken off him at HAT_T exactly where they sat that instant, then blown up and back on the AC wind */
+const FLY = new Map<string, {m: THREE.Matrix4; obj: THREE.Object3D} | null>();
+const Flyer: React.FC<{t: number; part: 'hat' | 'shades'}> = ({t, part}) => {
+  if (!FLY.has(part)) FLY.set(part, robloxPart(leoI(HAT_T - 1e-4), part));
+  const s0 = FLY.get(part), obj = useMemo(() => { const o = s0?.obj.clone(); if (o) o.matrixAutoUpdate = false; return o; }, [s0]);
+  const u = t - HAT_T; if (!s0 || !obj || u < 0 || u > 1.6) return null;
+  const c = new THREE.Vector3().setFromMatrixPosition(s0.m), hat = part === 'hat';
+  const off = hat ? [0.25 * u, 1.6 * u - 0.54 * u * u, 1.1 * u] : [-0.12 * u, 2.2 * u - 1.2 * u * u, 0.3 * u + 1.4 * u * u];
+  const spin = hat ? new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(-5 * u, 3 * u, 0.3 * u)) : new THREE.Matrix4().makeRotationX(-7 * u).multiply(new THREE.Matrix4().makeRotationZ(2.5 * u));
+  const M = new THREE.Matrix4().makeTranslation(c.x + off[0], c.y + off[1], c.z + off[2]).multiply(spin).multiply(new THREE.Matrix4().makeTranslation(-c.x, -c.y, -c.z)).multiply(s0.m);
   obj.matrix.copy(M); obj.matrixWorldNeedsUpdate = true;
   return <primitive object={obj} />; };
 /** reading out loud: everyone behind stands (i_pledge) with a hand on the heart, mouths in unison */
@@ -61,8 +59,7 @@ export const ClassI: React.FC<{t: number; shot: string}> = ({t}) => {
       return <Who key={c.k} c={p} brow={{lines: [KID_TXT[c.k % KID_TXT.length]], style: 'bar'}} />; })}
     <Who c={emma} brow={t > R.j_turn + 0.3 ? {lines: [EMMA_TXT], style: 'bar', pop: true, k: sm((t - R.j_her - 0.15) / 0.3)} : null} />
     <Who c={leo} brow={null} ring={ringT} />
-    {t < HAT_T + 1.6 && <Hat head={head} t={t} />}
-    <Shades t={t} />
+    <Flyer t={t} part="hat" /><Flyer t={t} part="shades" />
     <Who c={{who: TEACHER, p: sAt('cls', -1.6, 0, -2.6), ry: 0.3, t, blink: true, expr: silent ? 'wow' : 'neutral', look: t > HAT_T ? 0.5 : 0, hands: {r: [-0.12, 1.1, 0.3], k: 1, space: 'local'}}}
       brow={{lines: ['jobs for people who hate children'], style: 'bar'}} />
     {t > HAT_T && <pointLight position={[head[0], head[1] + 0.4, head[2]]} intensity={2.2} distance={2.2} decay={1.5} color="#ffe08a" />}</>; };
