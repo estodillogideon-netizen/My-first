@@ -23,6 +23,18 @@ const fl2 = (a: string, b: string, ks: [number, V3, V3, number, number][]): Key[
 const B = (x: number, y: number, z: number): V3 => [5000 + x, y, z];   // the bathroom
 const DN = (x: number, y: number, z: number): V3 => [5040 + x, y, z];  // the dining room
 const LR = (x: number, y: number, z: number): V3 => [5080 + x, y, z];  // Leo's room
+const CL = (x: number, y: number, z: number): V3 => [5200 + x, y, z];  // the classroom
+const HL = (x: number, y: number, z: number): V3 => [5160 + x, y, z];  // the school hall
+const NR = (x: number, y: number, z: number): V3 => [5360 + x, y, z];  // the nurse's office
+const G = (x: number, y: number, z: number): V3 => [5400 + x, y, z];   // Grandma's living room (FaceTime)
+/** Leo's eyes on the phone in bed (the searches) */
+const POV: [number, V3, V3, number, number][] = [[0, LR(1.55, 1.255, -0.96), LR(1.55, 1.16, -0.74), 34, 0], [1, LR(1.55, 1.25, -0.955), LR(1.55, 1.16, -0.74), 30, 0]];
+/** f_wrap + f_times: one slow orbit round Leo's head at the mirror (the searches wrap all the way round) - from the front, round the back, to front-left */
+const OH = B(0.05, 1.37, -0.22);
+const ORBIT: [number, V3, V3, number, number][] = Array.from({length: 9}, (_, i) => { const u = i / 8, th = Math.PI - 1.85 * Math.PI * u, r = 0.86 - 0.04 * Math.sin(Math.PI * u);
+  return [u, [OH[0] + r * Math.sin(th), 1.5 + 0.1 * u, OH[2] + r * Math.cos(th)] as V3, OH, 46 - 2 * u, 0] as [number, V3, V3, number, number]; });
+/** h_grandma: Grandma's FaceTime camera (her phone, held a little low) */
+const GRANCAM: [number, V3, V3, number, number][] = [[0, G(-0.33, 1.05, 0.17), G(-0.6, 1.0, -0.9), 44, 0], [1, G(-0.37, 1.03, 0.05), G(-0.6, 1.0, -0.9), 40, 0]];
 /** a slow placeholder drone for shots not staged yet */
 const idle = (n: string): Key[] => fl(n, [[0, [40, 18, 30], [0, 3, -10], 50, 0], [1, [30, 15, 26], [0, 3, -10], 48, 0]]);
 const STAGED: Key[][] = [
@@ -39,8 +51,67 @@ const STAGED: Key[][] = [
   fl('c_night', [[0, LR(-0.9, 2.05, 1.6), LR(1.4, 0.9, -1.0), 54, 0], [0.5, LR(0.6, 1.6, 0.9), LR(1.52, 1.05, -1.1), 46, 0], [1, LR(1.45, 1.38, 0.25), LR(1.55, 1.13, -1.15), 40, 0]]),
   // c_search "how to talk to Emma without passing out" - his eyes: down at the phone screen as he types
   fl('c_search', [[0, LR(1.55, 1.25, -0.98), LR(1.55, 1.145, -0.756), 36, 0], [1, LR(1.55, 1.245, -0.975), LR(1.55, 1.145, -0.756), 30, 0]]),
+  // ---- block C: class (Emma), 2 A.M. clock
+  // c_emma "Emma sits right in front of me." - from the window side: Leo dreaming behind Emma, slow drift in
+  fl('c_emma', [[0, CL(2.55, 1.45, 2.0), CL(0.9, 0.98, 0.35), 50, 0], [1, CL(2.2, 1.25, 1.0), CL(0.9, 1.02, 0.35), 44, 0]]),
+  // c_smell "She smells like strawberries and confidence." - past Emma's shoulder to Leo sniffing the strawberries
+  fl('c_smell', [[0, CL(1.6, 1.25, -0.85), CL(0.9, 1.02, 1.0), 46, 0], [1, CL(1.4, 1.18, -0.55), CL(0.9, 1.05, 1.0), 38, 0]]),
+  // c_hi "She once said 'hi' to me," - over Leo's shoulder: Emma turns, waves
+  fl('c_hi', [[0, CL(1.25, 1.4, 1.8), CL(0.85, 1.05, -0.26), 42, 0], [1, CL(1.15, 1.34, 1.55), CL(0.85, 1.07, -0.26), 36, 0]]),
+  // c_hi2 "and I said 'you too.'" - Emma's eyes: Leo freezes, says it, face-plants
+  fl('c_hi2', [[0, CL(0.95, 1.15, 0.0), CL(0.9, 1.0, 1.0), 44, 0], [1, CL(0.93, 1.12, 0.12), CL(0.9, 0.9, 1.0), 40, 0]]),
+  // c_clock "I had eight hours until my forehead ruined my life." - on the clock, then round to Leo's face
+  fl('c_clock', [[0, LR(0.8, 0.7, -1.12), LR(0.78, 0.6, -1.5), 38, 0], [0.4, LR(0.75, 0.95, -0.85), LR(1.1, 0.85, -1.4), 44, 0], [1, LR(0.5, 1.4, -0.2), LR(1.55, 1.22, -1.1), 42, 0]]),
+  // ---- block D
+  fl('d_wash', [[0, B(0.15, 1.72, -1.5), B(0.05, 1.68, -0.17), 46, 0], [1, B(0.06, 1.76, -1.42), B(0.05, 1.72, -0.17), 40, 0]]),
+  fl('d_glow', [[0, B(0.12, 1.42, -1.5), B(0.05, 1.28, -0.05), 46, 0], [1, B(0.06, 1.4, -1.42), B(0.05, 1.3, -0.05), 38, 0]]),
+  // d_incog: along the sidewalk beside the INCOGNITO man; the neighbours back away
+  fl('d_incog', [[0, [8.6, 1.9, 2.6], [6.2, 1.35, 6.4], 46, 0], [1, [12.4, 1.8, 2.9], [10.0, 1.35, 6.6], 44, 0]]),
+  // ---- block E (night)
+  fl('e_plan', [[0, LR(1.45, 1.4, 0.4), LR(1.55, 1.25, -1.05), 46, 0], [1, LR(1.5, 1.38, 0.0), LR(1.55, 1.32, -1.0), 38, 0]]),
+  fl('e_bury', [[0, LR(1.5, 1.42, -0.3), LR(1.55, 1.36, -0.95), 36, 0], [1, LR(1.5, 1.42, -0.36), LR(1.55, 1.36, -0.95), 32, 0]]),
+  fl('e_allnight', [[0, LR(-1.3, 1.95, 1.45), LR(1.2, 0.9, -1.0), 54, 0], [1, LR(-0.5, 1.85, 1.75), LR(1.3, 0.95, -1.0), 52, 0]]),
+  fl('e_s1', POV), fl('e_s3', POV), fl('e_s5', POV), fl('e_google', POV),
+  fl('e_s2', [[0, LR(1.5, 1.36, -0.35), LR(1.55, 1.25, -1.1), 40, 0], [1, LR(1.5, 1.34, -0.45), LR(1.55, 1.25, -1.1), 36, 0]]),
+  fl('e_s4', [[0, LR(1.45, 1.38, 0.0), LR(1.55, 1.18, -1.12), 36, 0], [1, LR(1.47, 1.36, -0.15), LR(1.55, 1.2, -1.12), 32, 0]]),
+  fl('e_300', [[0, LR(0.7, 1.7, -0.4), LR(1.55, 0.95, -1.3), 44, 0], [1, LR(0.8, 1.6, -0.6), LR(1.55, 0.85, -1.35), 40, 0]]),
+  // ---- block F: the mirror, the ring (orbit round his head), Mom
+  fl('f_mirror', [[0, B(0.12, 1.45, -1.5), B(0.05, 1.22, 0.5), 52, 0], [1, B(0.05, 1.45, -1.42), B(0.05, 1.36, -0.27), 44, 0]]),
+  fl2('f_wrap', 'f_times', ORBIT),
+  fl('f_red', [[0, B(0.05, 1.46, -1.28), B(0.05, 1.42, -0.27), 40, 0], [1, B(0.05, 1.46, -1.25), B(0.05, 1.42, -0.27), 34, 0]]),
+  fl2('f_47', 'f_47b', [[0, B(0.05, 1.46, -1.22), B(0.05, 1.43, -0.27), 33, 0], [0.6, B(0.05, 1.46, -1.2), B(0.05, 1.43, -0.27), 27, 0], [1, B(0.06, 1.47, -1.22), B(0.05, 1.42, -0.27), 29, 0]]),
+  fl2('f_mom', 'f_toy', [[0, B(0.3, 1.62, -1.5), B(0.15, 1.38, 0.2), 56, 0], [0.55, B(0.25, 1.6, -1.48), B(0.2, 1.42, 0.0), 50, 0], [1, B(0.2, 1.58, -1.45), B(0.2, 1.45, -0.1), 44, 0]]),
+  // ---- block G: the front door
+  fl2('g_disguise', 'g_hostage', [[0, [-7.3, 1.5, -10.0], [-8.47, 1.3, -14.9], 46, 0], [0.4, [-7.6, 1.45, -10.3], [-8.47, 1.25, -13.4], 42, 0], [1, [-7.85, 1.42, -10.55], [-8.5, 1.3, -14.0], 40, 0]]),
+  // ---- block H: the halls
+  fl('h_halls', [[0, HL(-6.6, 1.65, 0.25), HL(2, 1.2, 0), 54, 0], [1, HL(-4.6, 1.55, 0.05), HL(2, 1.2, 0), 50, 0]]),
+  fl('h_teacher', [[0, HL(-2.6, 1.68, 0.7), HL(-3.0, 1.66, -1.25), 44, 0], [1, HL(-2.8, 1.7, 0.15), HL(-3.0, 1.72, -1.25), 36, 0]]),
+  fl('h_coach', [[0, HL(2.2, 1.66, -0.7), HL(2.5, 1.66, 1.2), 44, 0], [1, HL(2.35, 1.7, -0.15), HL(2.5, 1.72, 1.2), 36, 0]]),
+  fl('h_principal', [[0, HL(6.0, 1.62, 0.7), HL(6.4, 1.6, -1.2), 44, 0], [1, HL(6.2, 1.65, 0.15), HL(6.4, 1.66, -1.2), 36, 0]]),
+  fl('h_lunch', [[0, HL(-5.4, 1.55, -0.9), HL(-6.0, 1.25, 0.9), 46, 0], [1, HL(-5.6, 1.5, -0.4), HL(-6.0, 1.32, 0.9), 38, 0]]),
+  fl('h_grandma', GRANCAM),
+  fl('h_only', [[0, HL(-2.4, 1.35, 0.15), HL(-1.0, 1.3, 0.1), 40, 0], [1, HL(-2.2, 1.34, 0.12), HL(-1.0, 1.32, 0.1), 34, 0]]),
+  // ---- block I-J: first period
+  fl('i_class', [[0, CL(3.4, 2.3, -3.0), CL(0.6, 0.9, 0.8), 52, 0], [1, CL(2.6, 1.9, -2.0), CL(0.8, 0.95, 0.9), 46, 0]]),
+  fl('i_ac', [[0, CL(1.5, 2.15, 1.7), CL(0.9, 2.95, 0.7), 44, 0], [0.5, CL(1.6, 2.0, 1.75), CL(0.9, 2.2, 0.85), 46, 0], [1, CL(1.65, 1.8, 1.8), CL(0.9, 1.3, 1.0), 46, 0]]),
+  fl('i_hat', [[0, CL(1.7, 1.5, -0.45), CL(0.9, 1.45, 1.0), 48, 0], [1, CL(1.75, 1.55, -0.55), CL(0.95, 1.7, 1.3), 50, 0]]),
+  fl('i_read', [[0, CL(1.7, 1.65, 3.25), CL(0.9, 1.1, 1.0), 48, 0], [1, CL(1.35, 1.52, 2.95), CL(0.9, 1.1, 1.0), 44, 0]]),
+  fl('i_pledge', [[0, CL(-0.1, 1.6, -0.95), CL(0.7, 1.3, 2.0), 54, 0], [1, CL(0.1, 1.55, -0.8), CL(0.8, 1.35, 2.0), 50, 0]]),
+  fl('i_red', [[0, CL(0.97, 1.3, 2.05), CL(0.9, 1.12, 1.04), 40, 0], [1, CL(0.95, 1.28, 1.95), CL(0.9, 1.12, 1.04), 34, 0]]),
+  fl('i_silent', [[0, CL(-2.5, 2.2, 3.4), CL(0.7, 1.0, 0.5), 50, 0], [1, CL(-2.2, 2.1, 3.2), CL(0.7, 1.0, 0.5), 48, 0]]),
+  fl('j_turn', [[0, CL(1.18, 1.36, 1.65), CL(0.88, 1.05, -0.26), 40, 0], [1, CL(1.12, 1.33, 1.5), CL(0.88, 1.07, -0.26), 34, 0]]),
+  fl('j_her', [[0, CL(0.92, 1.16, 0.6), CL(0.9, 1.12, -0.22), 40, 0], [1, CL(0.91, 1.15, 0.5), CL(0.9, 1.13, -0.22), 32, 0]]),
+  fl2('j_same', 'j_look', [[0, CL(2.45, 1.25, 0.4), CL(0.9, 1.05, 0.4), 46, 0], [1, CL(2.0, 1.2, 0.4), CL(0.9, 1.07, 0.4), 34, 0]]),
+  fl('j_faint', [[0, CL(2.6, 1.6, 0.45), CL(0.9, 0.85, 0.4), 50, 0], [1, CL(2.7, 1.7, 0.5), CL(0.9, 0.75, 0.4), 52, 0]]),
+  // ---- block K: the nurse
+  fl('k_nurse', [[0, NR(1.0, 1.6, 1.7), NR(0.0, 0.7, -1.2), 50, 0], [1, NR(0.6, 1.45, 0.9), NR(0.0, 0.75, -1.2), 46, 0]]),
+  fl2('k_loading', 'k_cute', [[0, NR(-0.45, 1.25, -0.1), NR(-1.0, 1.02, -1.3), 40, 0], [0.7, NR(-0.55, 1.2, -0.3), NR(-1.0, 1.04, -1.3), 32, 0], [1, NR(-0.58, 1.19, -0.35), NR(-1.0, 1.05, -1.3), 30, 0]]),
+  fl('k_best', [[0, NR(-1.6, 1.75, 1.8), NR(1.2, 1.0, 0.0), 54, 0], [1, NR(-1.3, 1.7, 1.9), NR(1.3, 1.0, 0.4), 52, 0]]),
+  fl('k_hug', [[0, NR(0.0, 1.55, 1.95), NR(1.5, 1.1, 1.1), 48, 0], [1, NR(0.2, 1.5, 2.0), NR(1.5, 1.1, 1.1), 44, 0]]),
+  fl('k_update', [[0, NR(1.95, 1.38, 1.9), NR(1.35, 1.34, 1.0), 40, 0], [1, NR(1.85, 1.38, 1.75), NR(1.35, 1.36, 1.0), 32, 0]]),
+  fl('k_dumb', [[0, NR(1.8, 1.4, 1.75), NR(1.35, 1.38, 1.0), 32, 0], [1, NR(0.9, 1.7, 2.1), NR(0.2, 1.0, 0.0), 50, 0]]),
 ];
-const DONE = new Set(['a_town', 'a_rule', 'b_dad', 'b_dadtext', 'b_dinner', 'c_night', 'c_search']);
+const DONE = new Set(STAGED.flatMap((K) => ORDER.filter((n) => K[0].t <= R[n] + 1e-6 && K[K.length - 1].t > R[n] + 1e-3)));
 export const FLIGHTS: Key[][] = [...STAGED, ...ORDER.filter((n) => !DONE.has(n)).map(idle)].sort((a, b) => a[0].t - b[0].t);
 const herm = (a: number[], b: number[], ma: number[], mb: number[], u: number, h: number) => {
   const u2 = u * u, u3 = u2 * u, h00 = 2 * u3 - 3 * u2 + 1, h10 = u3 - 2 * u2 + u, h01 = -2 * u3 + 3 * u2, h11 = u3 - u2;

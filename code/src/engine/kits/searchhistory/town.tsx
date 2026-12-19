@@ -169,7 +169,9 @@ function build() {
     const roadLz = main ? -(PH.front - PH.walk) - hd : cul ? -hd - 11.6 : -hd - 7;   // local z of the sidewalk edge (front of the lot)
     const gx = H.kind === 'colonial' ? H.garage * (H.w / 2 - (H.w - 10) / 2) : H.kind === 'ranch' ? H.garage * (H.w / 2 - 3.2) : H.drive * (H.w / 2 + 1.8);
     const dl = Math.abs(roadLz + hd) + 0.2, dzc = (-hd + roadLz) / 2;
-    P('drive', wbox(H.kind === 'colonial' ? 5.8 : H.kind === 'ranch' ? 5.4 : 3.0, 0.05, dl + (main ? 1.4 + (PH.walk - PH.road) : 0.8)), gx, 0.03, dzc - (main ? 0.7 + (PH.walk - PH.road) / 2 : 0.4));
+    // the drive runs from under the garage door to the back of the curb (never onto the road): Oak Lane lots end at |z| = road + 0.2
+    const dwW = H.kind === 'colonial' ? 5.8 : H.kind === 'ranch' ? 5.4 : 3.0, dz0 = -hd + 0.1, dz1 = main ? -hd - (PH.front - PH.road - 0.2) : roadLz - 0.9;
+    P('drive', wbox(dwW, 0.05, dz0 - dz1), gx, 0.03, (dz0 + dz1) / 2);
     const dx = H.kind === 'colonial' ? -H.garage * (H.w - 10) / 2 : H.kind === 'ranch' ? -H.garage * 0.8 : 0;
     P('walk', wbox(1.3, 0.05, dl - 1.5), dx, 0.035, dzc - 0.75 + (H.kind === 'colonial' ? -0.85 : 0));
     if (H.car) vehicle(bag, ...(lotW(H, gx + (H.kind === 'colonial' ? -1.4 : 0), 0, -hd - 3.6).filter((_, i) => i !== 1) as [number, number]), H.ry + PI, H.car, (['suv', 'van', 'sedan'] as const)[H.idx % 3]);

@@ -1,6 +1,6 @@
 // 21 SEARCH HISTORY: where and when things happen (world metres, real seconds).
 import {SHOT_REAL as R, WORDS} from './timeline';
-import {lotById, leoLot, lotW, rnd, PH, type V3} from '../../engine/kits/searchhistory/town';
+import {lotById, leoLot, lotW, rnd, PH, doorOfLot, type V3} from '../../engine/kits/searchhistory/town';
 import {sAt, BATH, DINING, LEOR} from '../../engine/kits/searchhistory/rooms';
 export {rnd, lotW, PH, sAt, lotById};
 export const add3 = (a: V3, b: V3): V3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
@@ -37,3 +37,7 @@ export const DAD_SINK: V3 = B(BATH.sink[0] + 0.05, 0, BATH.sink[2] + 1.15);
 export const SEAT = Object.fromEntries(Object.entries(DINING.seats).map(([k, [x, , z, ry]]) => [k, {p: DN(x, 0, z), ry}])) as Record<string, {p: V3; ry: number}>;
 /** Leo lying in his bed (head north) */
 export const LEO_BED: V3 = LR(LEOR.bed[0], 0.06, LEOR.bed[2] + 0.03);
+/** Leo's nightstand (world) */
+export const LEOR_STAND: V3 = LR(LEOR.stand[0], LEOR.stand[1], LEOR.stand[2]);
+/** Leo's front door (world, on the porch side) */
+export const DOOR_LEO: V3 = doorOfLot(LEO_LOT);
