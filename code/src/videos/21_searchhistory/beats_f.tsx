@@ -21,7 +21,8 @@ export const ringK = (t: number) => sm((t - 44.55) / 1.6);
 /** the red row slides to the front and holds: from "in red" (48.3) */
 export const ringHold = (t: number) => sm((t - 48.25) / 0.9);
 /** a Leo with the ring this morning (any outfit) */
-export const ringOf = (t: number, k = ringK(t), hold = ringHold(t)) => ({t, rows: RING_ROWS, red: RED, k, hold});
+/** back: the red search parks at the back of the head (first period: the kids behind him read it) */
+export const ringOf = (t: number, k = ringK(t), hold = ringHold(t), back = false) => ({t, rows: RING_ROWS, red: RED, k, hold, back});
 
 /** Leo at the vanity, facing the mirror (-z) */
 export const LEO_SINK: V3 = Q.add3(Q.DAD_SINK, [0, 0, -0.05]);
@@ -47,10 +48,11 @@ const Cup: React.FC<{p: V3}> = ({p}) => <group position={[p[0], p[1] + 0.03, p[2
 /** Leo's front door (world) and where he stops on the walk */
 export const LEO_DOOR = Q.DOOR_LEO;
 export const Disguise: React.FC<{t: number}> = ({t}) => { const lt = t - R.g_disguise, door = LEO_DOOR, out = sm(lt / 1.2), pose = sm((lt - 1.4) / 0.4);
-  const p: V3 = [door[0], 0.05, door[2] - 1.35 + 2.4 * out];
+  // the porch floor is 0.5 m up (house front at door z - 2.0, porch edge at door z - 0.3): he steps down the front steps on the way out
+  const z = door[2] - 1.35 + 2.4 * out, y = 0.05 + 0.5 * (1 - sm((z - (door[2] - 0.3)) / 0.55)), p: V3 = [door[0], y, z];
   const leo: RobloxP = {who: LEO_DIS, p, ry: 0, t, blink: true, walk: 2.4 * out / 0.5, stride: out > 0.02 && out < 0.98 ? 1 : 0, expr: t > R.g_hostage + 0.8 ? 'sad' : 'grin',
     hands: pose > 0.01 && t < R.g_hostage ? {l: [0.32, 1.0, 0.1], r: [-0.32, 1.0, 0.1], k: pose, space: 'local'} : undefined, look: t > R.g_hostage ? -0.9 * sm((t - R.g_hostage) / 0.3) : 0};
-  const mom: RobloxP = {who: MOM, p: [door[0] - 0.2, 0.05, door[2] - 1.55], ry: 0.25, t, blink: true, expr: t > R.g_hostage ? 'worried' : 'neutral', lean: t > R.g_hostage ? 0.1 : 0,
+  const mom: RobloxP = {who: MOM, p: [door[0] + 0.7, 0.55, door[2] - 1.6], ry: -0.2, t, blink: true, expr: t > R.g_hostage ? 'worried' : 'neutral', lean: t > R.g_hostage ? 0.1 : 0,
     ...lipIn(t, R.g_hostage, R.g_hostage + 2.0), hands: {l: [0.12, 1.1, 0.3], r: [-0.12, 1.1, 0.3], k: t > R.g_hostage ? 1 : 0, space: 'local'}};
   return <><Who c={leo} brow={null} />{t > R.g_hostage - 0.6 && <Who c={mom} brow={{lines: ['how to tell my son he looks weird'], style: 'bar'}} />}</>; };
 void Bx;

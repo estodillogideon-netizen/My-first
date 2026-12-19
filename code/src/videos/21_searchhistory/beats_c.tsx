@@ -39,8 +39,8 @@ const Strawberry: React.FC<{p: V3; s?: number; r?: number}> = ({p, s = 1, r = 0}
 export const EMMA_HI = 18.19, YOU_TOO = 19.32;
 /** Emma: sits facing the board; flips her hair on "strawberries" (16.1), turns round + waves "hi" (17.9 - 18.9), turns back */
 export const emmaAt = (t: number): RobloxP => { const flip = Math.sin(PI * Math.min(1, Math.max(0, (t - 16.0) / 0.5))), turn = sm((t - 17.75) / 0.35) * (1 - sm((t - 19.0) / 0.4));
-  return seated(EMMA, EMMA_SEAT, t, {look: -0.5 * flip + 1.15 * turn, tilt: 0.25 * flip, nod: -0.1 * flip, expr: turn > 0.3 ? 'smile' : flip > 0.2 ? 'grin' : 'neutral',
-    talk: lipIn(t, 18.15, 18.45).talk, body: turn > 0.01 ? {ry: 0.55 * turn} : undefined,
+  return seated(EMMA, EMMA_SEAT, t, {look: -0.5 * flip - 1.25 * turn, tilt: 0.25 * flip, nod: -0.1 * flip, expr: turn > 0.3 ? 'smile' : flip > 0.2 ? 'grin' : 'neutral',
+    talk: lipIn(t, 18.15, 18.45).talk, body: turn > 0.01 ? {ry: -0.75 * turn} : undefined,
     wave: sm((t - 17.95) / 0.2) * (1 - sm((t - 18.85) / 0.2)), waveT: t, hands: turn > 0.3 ? undefined : {l: [0.17, 0.78, 0.36], r: [-0.17, 0.78, 0.36], k: 1, space: 'local'}}); };
 /** Leo: chin on his hands, dreaming (hearts in his eyes = 'wow'), sniffs the strawberries, freezes at "hi", says "you too", face-plants */
 export const leoClass = (t: number): RobloxP => { const sniff = sm((t - 16.2) / 0.3) * (1 - sm((t - 17.3) / 0.3)), frozen = sm((t - 18.2) / 0.12), plant = sm((t - 19.62) / 0.16);
@@ -92,13 +92,13 @@ export const INC = {x0: 6, z: 6.2, v: 1.15};
 export const Incognito: React.FC<{t: number; cam: THREE.Vector3}> = ({t}) => { const lt = t - R.d_incog, x = INC.x0 + INC.v * lt;
   const man: RobloxP = {who: FOLK[9], p: [x, 0.08, INC.z], ry: PI / 2, t, walk: INC.v * lt / 0.56, stride: 1, blink: true, expr: lt > 2.0 ? 'sad' : 'smile', wave: sm((lt - 0.4) / 0.2) * (1 - sm((lt - 1.2) / 0.2)), waveT: t};
   // bystanders on the walk: they turn to him, then step back (a mom pulls her kid, a jogger turns round, a man drops his coffee)
-  const by: {who: string; p: V3; ry: number; back: number; d: number}[] = [{who: FOLK[1], p: [x0(4.0), 0.08, 6.8], ry: -PI / 2, back: 1, d: 0.6}, {who: KIDS[2], p: [x0(4.6), 0.08, 7.3], ry: -PI / 2, back: 1, d: 0.6},
-    {who: FOLK[3], p: [x0(1.5), 0.08, 5.6], ry: -PI / 2 + 0.3, back: 1, d: 1.6}, {who: FOLK[11], p: [x0(-1.5), 0.05, 9.5], ry: PI, back: 1, d: 0.2}];
+  // on the lawns behind his path (the camera walks backwards in front of him, so they are always behind him in frame)
+  const by: {who: string; p: V3; ry: number; back: number; d: number}[] = [{who: FOLK[1], p: [7.4, 0.08, 8.2], ry: PI - 0.5, back: 1, d: 0.5}, {who: KIDS[2], p: [7.9, 0.08, 8.6], ry: PI - 0.6, back: 1, d: 0.55},
+    {who: FOLK[3], p: [6.2, 0.08, 7.4], ry: PI - 0.2, back: 1, d: 0.25}, {who: FOLK[11], p: [8.0, 0.05, 9.6], ry: PI, back: 1, d: 1.0}];
   return <><Who c={man} brow={{lines: ['INCOGNITO'], style: 'incog'}} />
     {by.map((b, i) => { const turn = sm((lt - b.d) / 0.3), back = sm((lt - b.d - 0.35) / 0.6), dir = Math.sign(b.p[0] - x) || 1;
-      const c: RobloxP = {who: b.who, p: [b.p[0] + dir * 1.1 * back, b.p[1], b.p[2] + 0.4 * back], ry: b.ry, t: t + i, blink: true, walk: back * 1.3 / 0.5, stride: back > 0.02 && back < 0.98 ? 1 : 0,
+      const c: RobloxP = {who: b.who, p: [b.p[0] + dir * 0.35 * back, b.p[1], b.p[2] + 1.0 * back], ry: b.ry, t: t + i, blink: true, walk: back * 1.3 / 0.5, stride: back > 0.02 && back < 0.98 ? 1 : 0,
         look: (Math.atan2(x - b.p[0], INC.z - b.p[2]) - b.ry) * turn * 0.7, expr: turn > 0.5 ? 'scared' : 'smile'};
       return <Who key={i} c={c} brow={{lines: [['how to make friends', 'is my kid normal', 'calories in a donut', 'best lawn mowers 2026'][i]], style: 'bar'}} />; })}</>; };
-const x0 = (dx: number) => INC.x0 + 3.2 + dx;
 void World; void Bx; void LEO; void KIDS;
 export type {RExpr};

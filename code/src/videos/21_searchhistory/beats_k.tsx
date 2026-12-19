@@ -30,9 +30,9 @@ export const leoI = (t: number): RobloxP => { const ac = sm((t - R.i_ac - 0.3) /
   const tp = topple(faint); return {...base, ...tp, expr: 'sleep', sit: 1 - sm(faint), body: {...tp.body, x: 0.3 * sm(faint)}, hands: undefined}; };
 /** Emma in class: faces the board; turns round at j_turn; faints at j_faint (the other way) */
 export const emmaI = (t: number): RobloxP => { const turn = sm((t - R.j_turn - 0.1) / 0.6), faint = Math.min(1.2, Math.max(0, (t - 100.35) / 0.45));
-  const base = seated(EMMA, EMMA_SEAT, t, {look: 1.2 * turn, body: turn > 0.01 ? {ry: 0.9 * turn} : undefined, expr: t > R.j_same ? 'wow' : turn > 0.5 ? 'worried' : 'neutral',
+  const base = seated(EMMA, EMMA_SEAT, t, {look: -1.2 * turn, body: turn > 0.01 ? {ry: -0.9 * turn} : undefined, expr: t > R.j_same ? 'wow' : turn > 0.5 ? 'worried' : 'neutral',
     hands: turn > 0.4 ? {l: [0.12, 1.05, 0.3], r: [-0.12, 1.05, 0.3], k: sm((t - R.j_her - 0.6) / 0.3), space: 'local'} : undefined});
-  if (faint <= 0) return base; const tp = topple(faint); return {...base, ...tp, body: {...tp.body, rz: -(tp.body?.rz ?? 0), ry: 0.9, x: -0.3 * sm(faint)}, expr: 'sleep', sit: 1 - sm(faint), hands: undefined}; };
+  if (faint <= 0) return base; const tp = topple(faint); return {...base, ...tp, body: {...tp.body, rz: -(tp.body?.rz ?? 0), ry: -0.9, x: -0.3 * sm(faint)}, expr: 'sleep', sit: 1 - sm(faint), hands: undefined}; };
 /** the bucket hat: on his head, then up and away on the AC wind (spinning) */
 const Hat: React.FC<{head: V3; t: number}> = ({head, t}) => { const u = Math.max(0, t - HAT_T), y = head[1] + 0.34 + 1.6 * u - 0.9 * u * u * 0.6, z = head[2] + 1.1 * u, rx = -u * 5;
   if (u > 1.6) return null;
@@ -41,7 +41,7 @@ const Hat: React.FC<{head: V3; t: number}> = ({head, t}) => { const u = Math.max
 export const ClassI: React.FC<{t: number; shot: string}> = ({t}) => {
   const leo = leoI(t), emma = emmaI(t), head = robloxPoint(leo, 'head'), pledge = sm((t - R.i_pledge - 0.1) / 0.5) * (1 - sm((t - R.i_silent - 0.6) / 0.6));
   const reading = t > R.i_read && t < R.i_silent, silent = t > R.i_silent, unison = 0.25 + 0.5 * Math.abs(Math.sin(t * 9.5));
-  const ringT = t > HAT_T ? ringOf(t, 1, sm((t - R.i_red - 0.1) / 0.7)) : null;
+  const ringT = t > HAT_T ? ringOf(t, 1, sm((t - R.i_red - 0.1) / 0.7), true) : null;
   return <><ClassRoom vent={sm((t - R.i_ac - 0.2) / 0.3)} t={t} />
     {CLASSMATES.map((c) => { const rd = READERS.has(c.k), lean = rd && reading ? 0.25 : 0, up = rd ? pledge : 0, lookL = Math.atan2(head[0] - c.p[0], head[2] - c.p[2]) - PI;
       const p: RobloxP = {...seated(c.who, c.p, t + c.k * 0.7, {look: (t > HAT_T ? 0.8 : 0.1) * Math.max(-1, Math.min(1, lookL)) + 0.1 * Math.sin(t * 0.5 + c.k), lean: lean * (1 - up),
@@ -61,15 +61,15 @@ const NR = (x: number, y: number, z: number) => sAt('nurse', x, y, z);
 const onCot = (who: string, cot: V3, t: number, up: number, extra: Partial<RobloxP> = {}): RobloxP => ({who, p: NR(cot[0], 0.12, cot[2] + 0.12), ry: 0, t, blink: true, idle: 0.4,
   body: {rx: -PI / 2 * (1 - up)}, legs: {l: [PI / 2 * up, 0.04, 0], r: [PI / 2 * up, 0.04, 0], k: 1}, ...extra});
 export const leoK = (t: number): RobloxP => { const wake = sm((t - R.k_nurse - 0.2) / 0.5), turn = sm((t - R.k_nurse - 1.5) / 0.3), jump = t - R.k_best - 0.9;
-  if (t < R.k_best + 0.9) return onCot(LEO_HOOD, NURSE.cotR, t, 0.15 + 0.55 * wake, {expr: t > R.k_cute + 0.3 ? 'wow' : wake > 0.5 ? 'neutral' : 'sleep', look: 0.9 * turn});
+  if (t < R.k_best + 0.9) return onCot(LEO_HOOD, NURSE.cotR, t, 0.15 + 0.55 * wake, {expr: t > R.k_cute + 0.3 ? 'wow' : wake > 0.5 ? 'neutral' : 'sleep', look: -0.9 * turn});
   // off the bed: a hop down, then jumping with his arms up, screaming; runs to the nurse and hugs her; then still while his forehead types
   const hop = sm(jump / 0.35), x = NURSE.cotR[0] + 0.62 * hop, hug = sm((t - R.k_hug) / 0.3), j = t < R.k_hug ? Math.abs(Math.sin((t - R.k_best) * 6.5)) * 0.22 : 0;
-  const p = NR(Q.lerp(x, 1.35, hug), 0, Q.lerp(NURSE.cotR[2] + 0.4, 1.0, hug));
-  return {who: LEO_HOOD, p: [p[0], j, p[2]], ry: Q.lerp(0.2, Math.atan2(1.75 - 1.35, 1.25 - 1.0), hug), t, blink: true,
+  const back = sm((t - R.k_update) / 0.45), p0 = NR(Q.lerp(x, 1.35, hug), 0, Q.lerp(NURSE.cotR[2] + 0.4, 1.0, hug)), p = Q.mixV(p0, NR(1.05, 0, 1.05), back);
+  return {who: LEO_HOOD, p: [p[0], j, p[2]], ry: Q.lerp(Q.lerp(0.2, Math.atan2(1.75 - 1.35, 1.25 - 1.0), hug), -0.25, back), t, blink: true,
     expr: t > R.k_update ? 'worried' : 'laugh', talk: t < R.k_hug ? 0.9 : 0, mouthShape: undefined,
     arms: t < R.k_hug ? {flex: 2.7, abd: 0.5, elbow: 0.2, k: 1} : undefined,
     hands: t >= R.k_hug && t < R.k_update ? {l: [0.25, 1.1, 0.35], r: [-0.25, 1.1, 0.35], k: hug, space: 'local'} : undefined, walk: hug * 2, stride: hug > 0.05 && hug < 0.95 ? 1 : 0}; };
-export const emmaK = (t: number): RobloxP => onCot(EMMA, NURSE.cotL, t, 0.55, {expr: t > R.k_cute ? 'smile' : 'neutral', look: -0.8, nod: 0.05});
+export const emmaK = (t: number): RobloxP => onCot(EMMA, NURSE.cotL, t, 0.55, {expr: t > R.k_cute ? 'smile' : 'neutral', look: 0.8, nod: 0.05});
 export const NurseK: React.FC<{t: number; shot: string}> = ({t}) => { const leo = leoK(t), loading = t > R.k_loading + 0.2 && t < R.k_cute;
   const typedDumb = t > R.k_update + 0.6 ? (t - R.k_update - 0.6) * 9 : 0;
   const nurse: RobloxP = {who: NURSE_WHO, p: NR(1.75, 0, 1.25), ry: Math.atan2(1.35 - 1.75, 1.0 - 1.25), t, blink: true, expr: t > R.k_hug ? 'wow' : 'neutral', hands: {r: [-0.15, 1.0, 0.35], l: [0.15, 1.0, 0.35], k: 1, space: 'local'}};

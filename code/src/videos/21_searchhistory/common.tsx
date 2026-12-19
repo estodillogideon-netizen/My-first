@@ -30,6 +30,6 @@ export const inBed = (who: string, p: V3, t: number, up: number, extra: Partial<
 };
 /** a person, optionally with a forehead (brow: the Brow props without `who`), a loading wheel, or the LED ring */
 export type Fore = Omit<BrowP, 'who'>;
-export const Who: React.FC<{c: RobloxP; brow?: Fore | null; load?: {t: number; k?: number} | null; ring?: {t: number; rows: string[][]; red?: string; k?: number; hold?: number} | null}> = ({c, brow, load, ring}) =>
-  <Roblox c={c} onHead={(brow || load || ring) ? <>{brow && <Brow who={c.who} {...brow} />}{load && <BrowLoad who={c.who} t={load.t} k={load.k} />}{ring && <BrowRing who={c.who} t={ring.t} rows={ring.rows} red={ring.red} k={ring.k} hold={ring.hold} />}</> : undefined} />;
+export const Who: React.FC<{c: RobloxP; brow?: Fore | null; load?: {t: number; k?: number} | null; ring?: {t: number; rows: string[][]; red?: string; k?: number; hold?: number; back?: boolean} | null}> = ({c, brow, load, ring}) =>
+  <Roblox c={c} onHead={(brow || load || ring) ? <>{brow && <Brow who={c.who} {...brow} />}{load && <BrowLoad who={c.who} t={load.t} k={load.k} />}{ring && <BrowRing who={c.who} t={ring.t} rows={ring.rows} red={ring.red} k={ring.k} hold={ring.hold} back={ring.back} />}</> : undefined} />;
 export type {RExpr, RobloxP};

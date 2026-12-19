@@ -111,21 +111,29 @@ export const BrowLoad: React.FC<{who: string; t: number; k?: number; s?: number}
 
 // ------------------------------------------------------------------ the Times Square band
 function ledTex(items: string[], col: string, redItem: string | undefined, bg: string) {
-  const H = 160, [, mg] = cv(10, 10); mg.font = `bold 104px ${FONT}`;
-  const sep = '   \u2022   ', txt = items.join(sep) + sep, w = Math.ceil(mg.measureText(txt).width), W = Math.min(16384, Math.max(2048, w)), [c, g] = cv(W, H);
+  const H = 160, [, mg] = cv(10, 10), sep = '   \u2022   ', BIG = `bold 104px ${FONT}`, RED = `bold 66px ${FONT}`;
+  /** the red search is set on two lines (smaller) so the whole of it fits across the front of the head */
+  const redLines = (it: string) => { const w = it.split(' '); let best = 1, bd = 1e9; for (let i = 1; i < w.length; i++) { mg.font = RED;
+    const d = Math.abs(mg.measureText(w.slice(0, i).join(' ')).width - mg.measureText(w.slice(i).join(' ')).width); if (d < bd) { bd = d; best = i; } }
+    return [w.slice(0, best).join(' '), w.slice(best).join(' ')]; };
+  const widthOf = (it: string) => { if (it === redItem) { mg.font = RED; return Math.max(...redLines(it).map((l) => mg.measureText(l).width)); } mg.font = BIG; return mg.measureText(it).width; };
+  mg.font = BIG; const sw = mg.measureText(sep).width, w = Math.ceil(items.reduce((a, it) => a + widthOf(it) + sw, 0)), W = Math.min(16384, Math.max(2048, w)), [c, g] = cv(W, H);
   g.fillStyle = bg; g.fillRect(0, 0, W, H); g.fillStyle = 'rgba(255,255,255,0.05)'; for (let y = 6; y < H; y += 12) for (let x = 6; x < W; x += 12) g.fillRect(x, y, 3, 3);
-  g.font = `bold 104px ${FONT}`; g.textBaseline = 'middle'; let x = (W - w) / 2, redX = W / 2;
-  for (const it of items) { const isRed = it === redItem, iw = g.measureText(it).width; if (isRed) redX = x + iw / 2;
-    g.shadowColor = isRed ? '#ff2a2a' : col; g.shadowBlur = 18; g.fillStyle = isRed ? '#ff3a30' : col; g.fillText(it, x, H / 2 + 4); x += iw;
-    g.shadowBlur = 0; g.fillStyle = 'rgba(255,255,255,0.5)'; g.fillText(sep, x, H / 2 + 4); x += g.measureText(sep).width; }
+  g.textBaseline = 'middle'; let x = (W - w) / 2, redX = W / 2;
+  for (const it of items) { const isRed = it === redItem, iw = widthOf(it);
+    if (isRed) { redX = x + iw / 2; g.font = RED; g.shadowColor = '#ff2a2a'; g.shadowBlur = 16; g.fillStyle = '#ff3a30'; g.textAlign = 'center';
+      const [a, b] = redLines(it); g.fillText(a, x + iw / 2, H / 2 - 33); g.fillText(b, x + iw / 2, H / 2 + 39); g.textAlign = 'left'; }
+    else { g.font = BIG; g.shadowColor = col; g.shadowBlur = 18; g.fillStyle = col; g.fillText(it, x, H / 2 + 4); }
+    x += iw; g.font = BIG; g.shadowBlur = 0; g.fillStyle = 'rgba(255,255,255,0.5)'; g.fillText(sep, x, H / 2 + 4); x += sw; }
   g.fillStyle = 'rgba(255,255,255,0.35)'; g.fillRect(0, 0, W, 5); g.fillRect(0, H - 5, W, 5);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.anisotropy = 16; return {t, W, redX};
 }
 const LED = new Map<string, {t: THREE.CanvasTexture; W: number; redX: number}>(), RG = new Map<string, {g: THREE.BufferGeometry; L: number}>();
 const RING = {out: 0.17, rowH: 0.27, step: 0.29, top: 0.97};
 /** the LED band round the head: rows of searches scrolling opposite ways (t seconds). k = how far round the head it has grown (0..1, from the
- *  front out both ways); hold 0..1 = the row holding `red` slides it to the front and stops there */
-export const BrowRing: React.FC<{who: string; t: number; rows: string[][]; red?: string; k?: number; speed?: number; hold?: number}> = ({who, t, rows, red, k = 1, speed = 0.35, hold = 0}) => {
+ *  front out both ways); hold 0..1 = the row holding `red` slides it to the front (or, with back, to the back of the head) and stops there.
+ *  The text repeats a whole number of times round the closed loop, so there is no seam at the back. */
+export const BrowRing: React.FC<{who: string; t: number; rows: string[][]; red?: string; k?: number; speed?: number; hold?: number; back?: boolean}> = ({who, t, rows, red, k = 1, speed = 0.35, hold = 0, back = false}) => {
   const d = dims(who), kq = Math.max(0.05, Math.min(1, Math.round(k * 40) / 40));
   const mats = useMemo(() => rows.map((items, i) => { const key = items.join('|') + red + i;
     if (!LED.has(key)) LED.set(key, ledTex(items, i % 2 ? '#ffd23a' : '#f4f6ff', red, '#0a0c14')); const L = LED.get(key)!, map = L.t.clone(); map.needsUpdate = true;
@@ -134,8 +142,9 @@ export const BrowRing: React.FC<{who: string; t: number; rows: string[][]; red?:
   if (k <= 0.001) return null;
   return <>{mats.map((p, i) => { const y1 = (RING.top - i * RING.step) * d.Hh, y0 = y1 - RING.rowH * d.Hh, gk = `${who}:${i}:${kq}`;
     if (!RG.has(gk)) RG.set(gk, bandGeo(d.rx, d.rz, d.Hh, PI * kq, y0, y1, RING.out, false, Math.max(8, Math.round(96 * kq)), 2));
-    const G = RG.get(gk)!, map = p.m.map!, rep = G.L / ((y1 - y0) * p.L.W / 160), dir = i % 2 ? -1 : 1;
-    const still = p.L.redX / p.L.W - 0.5 * rep, r0 = dir * t * speed * 2048 / p.L.W, dr = r0 - still, run = still + dr - Math.round(dr), hk = p.has ? Math.min(1, Math.max(0, hold)) : 0;
+    const fk = `${who}:${i}:1`; if (!RG.has(fk)) RG.set(fk, bandGeo(d.rx, d.rz, d.Hh, PI, y0, y1, RING.out, false, 96, 2));
+    const G = RG.get(gk)!, map = p.m.map!, Lf = RG.get(fk)!.L, repFull = Math.max(1, Math.round(Lf / ((y1 - y0) * p.L.W / 160))), rep = repFull * G.L / Lf, dir = i % 2 ? -1 : 1;
+    const still = p.L.redX / p.L.W - (back ? 0 : 0.5) * rep, r0 = dir * t * speed * 2048 / p.L.W, dr = r0 - still, run = still + dr - Math.round(dr), hk = p.has ? Math.min(1, Math.max(0, hold)) : 0;
     map.repeat.set(rep, 1); map.offset.x = run + (still - run) * hk; p.m.opacity = Math.min(1, k * 4);
     return <mesh key={i} geometry={G.g} material={p.m} renderOrder={5} />; })}</>;
 };

@@ -80,7 +80,7 @@ export const HallH: React.FC<{t: number; shot: string}> = ({t, shot}) => <><Hall
 export const GRAN_TXT = 'how to block my grandson on Facebook';
 export const GranCall: React.FC<{t: number}> = ({t}) => { const lt = t - R.h_grandma, rock = Math.sin(t * 1.4) * 0.5;
   const c: RobloxP = {who: GRANDMA, p: sAt('gran', -0.6, 0, -0.9), ry: 0.25, t, sit: 1, sitFix: true, blink: true, expr: lt > 1.6 ? 'grin' : 'smile', talk: chat(t, 7) * 0.6, nod: 0.06 * Math.sin(t * 2),
-    hands: {r: [-0.1, 1.05, 0.38], l: [0.1, 1.05, 0.38], k: 1, space: 'local'}, wave: sm((lt - 0.2) / 0.2) * (1 - sm((lt - 1.1) / 0.2)), waveT: t};
+    hands: {r: [-0.1, 0.78, 0.4], l: [0.1, 0.78, 0.4], k: 1, space: 'local'}, wave: sm((lt - 0.2) / 0.2) * (1 - sm((lt - 1.1) / 0.2)), waveT: t};
   return <><group position={sAt('gran', 0, 0, 0)}><GranRoom rock={rock} shine={1} day={1} /></group><Who c={c} brow={{lines: [GRAN_TXT], style: 'bar'}} /></>; };
 /** the phone call frame over the camera (FaceTime-style: name, the little self view, end-call button) */
 export const CallUI: React.FC<{cam: V3; look: V3; fov: number; t: number}> = ({cam, look, fov, t}) => {
@@ -93,8 +93,8 @@ export const CallUI: React.FC<{cam: V3; look: V3; fov: number; t: number}> = ({c
     [[W / 2 - 150, '#5a5e66'], [W / 2, '#e8302a'], [W / 2 + 150, '#5a5e66']].forEach(([x, col]) => { g.fillStyle = col as string; g.beginPath(); g.arc(x as number, H - 110, 44, 0, 7); g.fill(); });
     g.strokeStyle = '#fff'; g.lineWidth = 7; g.lineCap = 'round'; g.beginPath(); g.moveTo(W / 2 - 22, H - 104); g.quadraticCurveTo(W / 2, H - 124, W / 2 + 22, H - 104); g.stroke();
     // the self view (Leo's disguise, a little card)
-    g.fillStyle = '#2a2e36'; g.beginPath(); g.roundRect(W - 160, 150, 130, 190, 18); g.fill(); g.fillStyle = '#e8b48c'; g.fillRect(W - 128, 215, 66, 70); g.fillStyle = '#2a4a3a'; g.fillRect(W - 140, 190, 90, 30);
-    g.fillStyle = '#d8a840'; g.fillRect(W - 126, 235, 26, 12); g.fillRect(W - 92, 235, 26, 12); g.fillStyle = '#2a1a10'; g.fillRect(W - 116, 262, 46, 8); g.fillStyle = '#7a7e86'; g.fillRect(W - 150, 290, 110, 50);
+    g.fillStyle = '#2a2e36'; g.beginPath(); g.roundRect(W - 160, 520, 130, 190, 18); g.fill(); g.fillStyle = '#e8b48c'; g.fillRect(W - 128, 585, 66, 70); g.fillStyle = '#2a4a3a'; g.fillRect(W - 140, 560, 90, 30);
+    g.fillStyle = '#d8a840'; g.fillRect(W - 126, 605, 26, 12); g.fillRect(W - 92, 605, 26, 12); g.fillStyle = '#2a1a10'; g.fillRect(W - 116, 632, 46, 8); g.fillStyle = '#7a7e86'; g.fillRect(W - 150, 660, 110, 50);
     const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; return new THREE.MeshBasicMaterial({map: tx, transparent: true, depthTest: false, depthWrite: false, toneMapped: false, fog: false}); });
   void t;
   return <group position={cam} quaternion={q}><mesh position={[0, 0, -d]} material={ui} renderOrder={1002}><planeGeometry args={[w, h]} /></mesh></group>; };
