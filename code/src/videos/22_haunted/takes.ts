@@ -43,7 +43,7 @@ const STAGED: Key[][] = [
   fl('b_burn', [[0, H(-1.25, 1.55, 0.3), H(-2.3, 1.2, -1.7), 48, 0], [0.4, H(-1.65, 1.38, -0.15), H(-2.25, 1.15, -1.55), 45, 0],
     [0.7, H(-2.0, 1.18, -0.6), H(-2.2, 1.07, -1.42), 42, 0], [1, H(-2.12, 1.12, -0.72), H(-2.2, 1.06, -1.42), 40, 0]]),
   // c_roomba "Grandpa came back as the Roomba. He still drives around all day," - floor level, tracking beside him (cap, mustache, the sock)
-  fl('c_roomba', [[0, H(-0.05, 0.3, -0.38), H(0.5, 0.1, -1.0), 46, 0], [0.5, H(1.35, 0.34, -0.36), H(1.95, 0.1, -1.0), 44, 0], [1, H(2.75, 0.4, -0.34), H(3.3, 0.1, -1.0), 44, 0]]),
+  fl('c_roomba', Array.from({length: 13}, (_, i): [number, V3, V3, number, number] => { const u = i / 12, x = 0.1 + 0.9 * u * 3.428; return [u, H(x + 0.5, 0.62, -0.38), H(x + 0.08, 0.12, -1.0), 46 - 2 * u, 0]; })),
   // c_corner "still gets stuck in corners," - low, into the corner by the TV; slow push
   fl('c_corner', [[0, H(3.65, 0.6, -2.15), H(4.6, 0.1, -3.1), 46, 0], [1, H(3.95, 0.45, -2.45), H(4.6, 0.1, -3.1), 42, 0]]),
   // c_dog "still yells at the dog." - low side-on: Grandpa rolls up to Biscuit and yells; the dog scoots back
@@ -53,7 +53,7 @@ const STAGED: Key[][] = [
   // d_open "Open it after ten P.M. and she goes:" - night: Mom tiptoes in, the door opens, the light hits her
   fl('d_open', [[0, H(-2.85, 1.45, -0.55), H(-3.9, 1.0, -1.6), 46, 0], [0.6, H(-3.35, 1.35, -0.95), H(-4.45, 1.15, -2.3), 46, 0], [1, H(-3.6, 1.25, -1.2), H(-4.5, 1.25, -2.5), 46, 0]]),
   // d_again "Again, Linda? Really?" - low by Mom's shoulder looking up at Sue; punch on "Really?"
-  fl('d_again', [[0, H(-3.7, 1.05, -1.5), H(-4.5, 1.42, -2.7), 46, 0], [1, H(-3.85, 1.1, -1.7), H(-4.5, 1.45, -2.7), 42, 0]]),
+  fl('d_again', [[0, H(-3.55, 1.35, -2.25), H(-4.45, 1.42, -2.8), 46, 0], [1, H(-3.65, 1.35, -2.35), H(-4.45, 1.45, -2.8), 42, 0]]),
   // e_couch "Uncle Rick came back as the couch." - an arc over the coffee table to his sleepy face
   fl('e_couch', [[0, H(1.5, 1.15, 0.0), H(2.6, 0.75, 1.85), 46, 0], [1, H(2.4, 0.98, 0.32), H(2.6, 0.72, 1.85), 42, 0]]),
   // e_noticed "Honestly? Nobody noticed." - from the TV: Dad and Mom sitting on him; he yawns

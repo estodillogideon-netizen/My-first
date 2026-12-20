@@ -203,7 +203,7 @@ export type ToiletP = {p: V3; ry?: number; t: number; face: FaceP; lid?: number;
 /** a white porcelain toilet, front +z; the face on the tank; lid 0 down .. 1 up; flush 0..1 swirl */
 export const Toilet: React.FC<ToiletP> = ({p, ry = 0, t, face, lid = 0, flush = 0, squash = 0}) => {
   const env = useEnv();
-  const por = emat('porcelain', env, () => phys({color: '#f6f6f2', roughness: 0.18, clearcoat: 1, clearcoatRoughness: 0.04}), 0.9);
+  const por = emat('porcelain', env, () => phys({color: '#d2d0ca', roughness: 0.22, clearcoat: 0.6, clearcoatRoughness: 0.08}), 0.5);
   const chrome = emat('chrome2', env, () => new THREE.MeshStandardMaterial({color: '#f2f4f6', metalness: 1, roughness: 0.08}), 1.2);
   const water = emat('water', env, () => phys({color: '#a8d0d8', roughness: 0.02, transparent: true, opacity: 0.85, clearcoat: 1}), 1.2);
   return <group position={p} rotation-y={ry}>

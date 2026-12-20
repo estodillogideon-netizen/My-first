@@ -78,7 +78,7 @@ export const BathV: React.FC<{t: number; shot: string}> = ({t, shot}) => {
   const leo: RobloxP | null = quiet ? {who: LEO, p: bAt(0.2, 0, 1.0), ry: PI + 0.25, t, blink: false, expr: 'scared', look: -0.1} : null;
   const page = six ? Math.floor((t - 116.34) * 9) % 29 : 3, flip = six ? ((t - 116.34) * 9) % 1 : 0;
   return <>
-    <Bath t={t} light={six ? 0.55 : 0.72} morning={morning} />
+    <Bath t={t} light={six ? 0.47 : 0.6} morning={morning} />
     <Toilet p={TOILET} t={t} face={face} lid={lid} flush={flush} squash={squash} />
     {/* the wall calendar by the door (west wall): six years of mornings flying past */}
     <Calendar p={bAt(-BS.w / 2 + 0.02, 1.55, 0.7)} ry={PI / 2} page={page} flip={flip} />

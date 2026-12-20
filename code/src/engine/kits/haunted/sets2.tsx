@@ -141,7 +141,7 @@ export const Bath: React.FC<{t: number; light?: number; morning?: number}> = ({t
   const wall = useMemo(() => texM('bwall', () => paint('#a8c8d8', 4), 2, 2, 0.9), []), floor = useMemo(() => texM('bhex', hexTex, 3, 3, 0.3), []);
   const sub = useMemo(() => texM('bsub', () => tiles('#f6f6f2', '#f6f6f2', 8, 'rgba(170,170,165,0.9)'), 4, 1, 0.15), []);
   const env = useEnv();
-  const por = emat('porcelain', env, () => phys({color: '#f6f6f2', roughness: 0.18, clearcoat: 1, clearcoatRoughness: 0.04}), 0.9);
+  const por = emat('porcelain', env, () => phys({color: '#d2d0ca', roughness: 0.22, clearcoat: 0.6, clearcoatRoughness: 0.08}), 0.5);
   const chrome = emat('chrome2', env, () => new THREE.MeshStandardMaterial({color: '#f2f4f6', metalness: 1, roughness: 0.08}), 1.2);
   const mirror = emat('mirror', env, () => new THREE.MeshStandardMaterial({color: '#dfe6ea', metalness: 1, roughness: 0.03}), 1.4);
   return <group position={BATH0}>
