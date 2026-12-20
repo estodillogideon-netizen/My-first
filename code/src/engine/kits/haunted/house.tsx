@@ -9,6 +9,7 @@ import * as THREE from 'three';
 import {cv} from '../suburb/matlib';
 import {Shell, Lamp, Shelf, Rug, Frame} from '../rectangle/rooms';
 import {std, Bx, Cy, texM, tiles, boards, paint, mat} from '../searchhistory/rooms';
+import {Dishwasher} from './objects2';
 
 export type V3 = [number, number, number];
 const PI = Math.PI;
@@ -16,7 +17,7 @@ export const HOUSE0: V3 = [6000, 0, 0];
 export const hAt = (x: number, y: number, z: number): V3 => [HOUSE0[0] + x, y, HOUSE0[2] + z];
 export const HS = {w: 10, d: 7, h: 2.7,
   counterZ: -3.5 + 0.32, topY: 0.92, sinkX: -2.6, toaster: [-2.2, 0.92, -1.42] as V3, fridge: [-4.5, 0, -3.1] as V3, range: [-3.75, 0, -3.18] as V3,
-  island: [-2.4, 0, -1.3] as V3, stools: [[-3.0, -0.6], [-2.4, -0.6], [-1.8, -0.6]] as [number, number][],
+  island: [-2.4, 0, -1.3] as V3, dishX: -1.7, stools: [[-3.0, -0.6], [-2.4, -0.6], [-1.8, -0.6]] as [number, number][],
   couch: [2.6, 0, 1.75] as V3, tv: [2.6, 0, -3.3] as V3, coffee: [2.6, 0, 0.45] as V3, door: [0.4, 0, 3.5] as V3,
   win: {c: -2.6, y0: 1.1, y1: 2.15, w: 1.5}, winE: {c: -0.6, y0: 0.7, y1: 2.25, w: 2.2}};
 const R = (s: number) => () => ((s = (s * 16807 + 11) % 2147483647) / 2147483647);
@@ -57,7 +58,7 @@ const UpperRun: React.FC<{cx: number; L: number; z: number}> = ({cx, L, z}) => {
     {Array.from({length: n}, (_, i) => <mesh key={i} position={[cx - L / 2 + dw * (i + 0.5), 1.92, z + 0.172]} material={sh}><planeGeometry args={[dw - 0.012, 0.72]} /></mesh>)}</group>; };
 
 /** Leo's kitchen + living room. `flick` 0..1 lights dip (the haunting), `tvOn` the TV glow, `morning` the sun through the window */
-export const LeoHouse: React.FC<{t: number; flick?: number; tvOn?: number; morning?: number; lights?: number; hideCouch?: boolean; night?: boolean}> = ({t, flick = 0, tvOn = 0, morning = 1, lights = 1, night = false}) => {
+export const LeoHouse: React.FC<{t: number; flick?: number; tvOn?: number; morning?: number; lights?: number; hideCouch?: boolean; night?: boolean; dish?: {open: number; eyes: number}}> = ({t, flick = 0, tvOn = 0, morning = 1, lights = 1, night = false, dish}) => {
   const {w, d, h} = HS, nz = -d / 2;
   const wall = useMemo(() => texM('hhwall', () => paint('#e8dcc4', 5), 3, 2, 0.95), []), floor = useMemo(() => texM('hhfloor', () => boards('#a8784a', 22), 4, 3, 0.55), []);
   const sub = useMemo(() => texM('hhsub', () => tiles('#f4f2ec', '#f4f2ec', 8, 'rgba(180,180,175,0.9)'), 6, 1, 0.2), []);
@@ -73,7 +74,13 @@ export const LeoHouse: React.FC<{t: number; flick?: number; tvOn?: number; morni
     <mesh position={[HS.win.c, 1.6, nz - 1.0]} material={viewM('n', 3, night)}><planeGeometry args={[4.2, 2.6]} /></mesh>
     <mesh position={[w / 2 + 1.0, 1.5, HS.winE.c]} rotation-y={-PI / 2} material={viewM('e', 8, night)}><planeGeometry args={[5.2, 3.2]} /></mesh>
     {/* ---------------- KITCHEN */}
-    <BaseRun cx={-2.85} L={2.9} z={nz + 0.3} />
+    <BaseRun cx={-3.15} L={2.3} z={nz + 0.3} />
+    {/* the dishwasher at the east end of the run (under its own piece of worktop) - the last reveal */}
+    <Bx s={[0.64, 0.04, 0.64]} p={[HS.dishX, HS.topY - 0.02, nz + 0.32]} m={std('#8a8a8c', 0.25, 0.1)} />
+    <Bx s={[0.6, 0.06, 0.6]} p={[HS.dishX, HS.topY - 0.07, nz + 0.3]} m={std('#ecebe4', 0.6)} />
+    <Bx s={[0.6, 0.1, 0.02]} p={[HS.dishX, 0.05, nz + 0.57]} m={std('#3a3a3a', 0.7)} cast={false} />
+    <Bx s={[0.025, 0.86, 0.6]} p={[HS.dishX + 0.3125, 0.43, nz + 0.3]} m={std('#ecebe4', 0.6)} />
+    <Dishwasher p={[HS.dishX, 0.0, nz + 0.6]} t={t} open={dish?.open ?? 0} eyes={dish?.eyes ?? 0} />
     <mesh position={[-2.6, 1.22, nz + 0.012]} material={sub}><planeGeometry args={[3.3, 0.6]} /></mesh>
     <UpperRun cx={-3.85} L={0.9} z={nz + 0.17} /><UpperRun cx={-1.55} L={1.0} z={nz + 0.17} />
     {/* sink + faucet under the window */}

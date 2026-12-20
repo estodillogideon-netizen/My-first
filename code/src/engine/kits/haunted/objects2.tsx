@@ -229,12 +229,15 @@ export const Dishwasher: React.FC<{p: V3; ry?: number; t: number; open?: number;
   const steel = emat('dwSteel', env, () => new THREE.MeshStandardMaterial({color: '#d8dce0', metalness: 1, roughness: 0.3}), 1.1);
   const W = 0.6, H = 0.82;
   return <group position={p} rotation-y={ry}>
-    <Bx s={[W - 0.02, H - 0.02, 0.56]} p={[0, H / 2, -0.29]} m={std('#141416', 0.9)} />
+    {/* the tub: hollow (back, sides, top, floor) so the eyes inside can be seen when the door drops */}
+    <Bx s={[W - 0.02, H - 0.02, 0.02]} p={[0, H / 2, -0.56]} m={std('#1a1c20', 0.5, 0.6)} />
+    {[-1, 1].map((sx) => <Bx key={sx} s={[0.02, H - 0.02, 0.56]} p={[sx * (W / 2 - 0.02), H / 2, -0.29]} m={std('#2a2c30', 0.4, 0.7)} />)}
+    <Bx s={[W - 0.02, 0.02, 0.56]} p={[0, H - 0.02, -0.29]} m={std('#2a2c30', 0.4, 0.7)} /><Bx s={[W - 0.02, 0.02, 0.56]} p={[0, 0.02, -0.29]} m={std('#2a2c30', 0.4, 0.7)} />
     {/* inside: two racks with plates, a dim light */}
     {open > 0.02 && <group><Bx s={[W - 0.08, 0.01, 0.48]} p={[0, 0.28, -0.3]} m={std('#8a8e92', 0.4, 0.6)} cast={false} /><Bx s={[W - 0.08, 0.01, 0.48]} p={[0, 0.56, -0.3]} m={std('#8a8e92', 0.4, 0.6)} cast={false} />
       {Array.from({length: 6}, (_, i) => <mesh key={i} position={[-0.2 + i * 0.08, 0.38, -0.3]} rotation-y={PI / 2}><cylinderGeometry args={[0.11, 0.11, 0.01, 24]} /><meshStandardMaterial color="#f2f0ea" roughness={0.3} /></mesh>)}
       <pointLight position={[0, 0.5, 0.1]} intensity={0.8 * open} distance={1.6} decay={2} color="#bfd8ff" />
-      {eyes > 0.01 && [-1, 1].map((s) => <mesh key={s} position={[s * 0.07, 0.68, -0.45]}><sphereGeometry args={[0.022, 16, 12]} /><meshStandardMaterial color="#fff6c8" emissive="#ffd860" emissiveIntensity={3 * eyes} /></mesh>)}</group>}
+      {eyes > 0.01 && [-1, 1].map((s) => <mesh key={s} position={[s * 0.08, 0.67, -0.36]}><sphereGeometry args={[0.03, 16, 12]} /><meshStandardMaterial color="#fff6c8" emissive="#ffd860" emissiveIntensity={3 * eyes} /></mesh>)}</group>}
     <group position={[0, 0.02, 0]} rotation-x={open * 1.5}>
       <RBox smooth s={[W, H - 0.04, 0.05]} r={0.012} p={[0, (H - 0.04) / 2, 0.025]} m={steel} />
       <mesh position={[0, H - 0.12, 0.07]} rotation-z={PI / 2} material={emat('chrome2', env, () => new THREE.MeshStandardMaterial({color: '#f2f4f6', metalness: 1, roughness: 0.08}), 1.2)}><cylinderGeometry args={[0.012, 0.012, W - 0.1, 12]} /></mesh>

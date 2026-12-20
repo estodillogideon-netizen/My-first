@@ -510,22 +510,22 @@ export type RemoteP = {p: V3; ry?: number; rx?: number; t: number; face: FaceP; 
 export const Remote: React.FC<RemoteP> = ({p, ry = 0, rx = 0, t, face, wiggle = 0}) => {
   const env = useEnv();
   const body = emat('remoteBody', env, () => phys({color: '#18181c', roughness: 0.4, clearcoat: 0.9, clearcoatRoughness: 0.12}), 0.7);
-  const rub = std('#4a4a52', 0.75), W = 0.06, L = 0.22, H = 0.024;
+  const rub = std('#4a4a52', 0.75), W = 0.06, L = 0.22, H = 0.024, T = H + 0.01;   // T: the real top (the RBox bevel adds r = 0.01)
   const BC = ['#c83a2a', '#3a9a3a', '#e8c030', '#3a6ad8'];
   const fur = mat('hamfur', () => new THREE.MeshStandardMaterial({color: '#d8a070', roughness: 1, map: ctex('fur1', () => furTex(3))}));
   return <group position={p} rotation={[rx, ry, 0]}>
     <RBox smooth s={[W, H, L]} r={0.01} p={[0, H / 2, 0]} m={body} />
     {/* the IR window at the ear end, rubber buttons: power, colour row, number pad, the round D-pad */}
     <RBox s={[0.03, 0.01, 0.004]} r={0.002} p={[0, H * 0.55, -L / 2 - 0.0005]} m={emat('irR', env, () => phys({color: '#3a0606', roughness: 0.1, clearcoat: 1}), 1)} cast={false} />
-    <Cy r={0.006} h={0.004} p={[0.018, H + 0.001, -0.02]} m={std('#c82a2a', 0.5)} seg={16} />
-    {BC.map((c, i) => <RBox key={c} s={[0.009, 0.004, 0.006]} r={0.0015} p={[-0.018 + i * 0.012, H + 0.001, -0.005]} m={std(c, 0.6)} cast={false} />)}
-    {Array.from({length: 12}, (_, i) => <RBox key={i} s={[0.012, 0.0045, 0.008]} r={0.002} p={[-0.016 + (i % 3) * 0.016, H + 0.0012, 0.012 + Math.floor(i / 3) * 0.012]} m={rub} cast={false} />)}
-    <mesh position={[0, H, 0.078]} geometry={lathe('dpad', [[0, 0], [0.015, 0], [0.015, 0.002], [0.012, 0.004], [0, 0.0035]], 24)} material={rub} />
+    <Cy r={0.006} h={0.004} p={[0.018, T + 0.001, -0.02]} m={std('#c82a2a', 0.5)} seg={16} />
+    {BC.map((c, i) => <RBox key={c} s={[0.009, 0.004, 0.006]} r={0.0015} p={[-0.018 + i * 0.012, T + 0.001, -0.005]} m={std(c, 0.6)} cast={false} />)}
+    {Array.from({length: 12}, (_, i) => <RBox key={i} s={[0.012, 0.0045, 0.008]} r={0.002} p={[-0.016 + (i % 3) * 0.016, T + 0.0012, 0.012 + Math.floor(i / 3) * 0.012]} m={rub} cast={false} />)}
+    <mesh position={[0, T, 0.078]} geometry={lathe('dpad', [[0, 0], [0.015, 0], [0.015, 0.002], [0.012, 0.004], [0, 0.0035]], 24)} material={rub} />
     {/* hamster: fuzzy round ears with pink insides at the top end, whiskers, the face on top looking up */}
-    {[-1, 1].map((s) => <group key={s} position={[s * 0.022, H + 0.012, -L / 2 + 0.012]} rotation={[-0.3, 0, s * (0.3 + 0.12 * Math.sin(t * 9) * wiggle)]}>
+    {[-1, 1].map((s) => <group key={s} position={[s * 0.022, T + 0.012, -L / 2 + 0.012]} rotation={[-0.3, 0, s * (0.3 + 0.12 * Math.sin(t * 9) * wiggle)]}>
       <mesh scale={[1, 1, 0.55]} material={fur}><sphereGeometry args={[0.014, 16, 12]} /></mesh>
       <mesh position={[0, 0.001, 0.005]} scale={[0.7, 0.7, 0.3]} material={std('#e8a0a8', 0.8)}><sphereGeometry args={[0.014, 16, 12]} /></mesh></group>)}
-    <group position={[0, H + 0.0005, -0.065]} rotation-x={-PI / 2} rotation-z={PI}>
+    <group position={[0, T + 0.0005, -0.065]} rotation-x={-PI / 2} rotation-z={PI}>
       <Face f={{...face, teeth: 'buck', seed: face.seed ?? 13, col: face.col ?? '#fbfaf6'}} w={0.05} lidM={body} />
       {[-1, 1].map((s) => [0.15, -0.15].map((a) => <mesh key={s + ':' + a} position={[s * 0.03, -0.004, 0.002]} rotation-z={s * a + (s < 0 ? PI : 0) + Math.sin(t * 11) * 0.06 * wiggle + PI / 2} material={std('#f2f0ea', 0.6)}><cylinderGeometry args={[0.0004, 0.0004, 0.03, 4]} /></mesh>))}
       <mesh position={[0, -0.002, 0.002]} scale={[1, 0.8, 0.6]} material={std('#e86a8a', 0.4)}><sphereGeometry args={[0.004, 12, 8]} /></mesh>

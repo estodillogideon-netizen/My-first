@@ -6,7 +6,7 @@ import {SHOT_START} from './timeline';
 export const OUTSIDE = new Set(['a_town', 'g_sale', 'g_grill', 'h_hoa', 'h_lawn', 'i_alarm', 'i_park', 'j_friday', 'j_tv', 'k_furn', 'k_chair', 'k_face']);
 const NIGHT = ['d_open', 'd_again'];
 export const NIGHTS = new Set(NIGHT);
-const DUSK = ['q_thanks', 'q_family', 'r_bump', 'r_calories', 's_carve', 't_count', 't_c1', 't_c2', 't_c3', 't_c4', 't_c5', 'u_wait'];
+const DUSK = ['q_thanks', 'q_family', 'r_bump', 'r_calories', 's_carve', 't_count', 't_c1', 't_c2', 't_c3', 't_c4', 't_c5', 'u_wait', 'v_toilet', 'z_told', 'zz_dish', 'zz_dont'];
 export const INSIDE = new Set(Object.keys(SHOT_START).filter((k) => !OUTSIDE.has(k)));
 export const DAY: Record<string, Tod> = {...Object.fromEntries([...OUTSIDE].map((k) => [k, 'hhday' as Tod])), ...Object.fromEntries(DUSK.map((k) => [k, 'hhdusk' as Tod])), ...Object.fromEntries(NIGHT.map((k) => [k, 'tunight' as Tod]))};
 export const todOf = (n: string): Tod => DAY[n] ?? 'hhin';
