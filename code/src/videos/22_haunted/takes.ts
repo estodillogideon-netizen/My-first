@@ -88,6 +88,30 @@ const STAGED: Key[][] = [
   fl('k_chair', [[0, [24.3, 1.7, 6.9], [25.8, 0.9, 10.3], 46, 0], [1, [25.6, 1.55, 7.7], [26, 0.85, 10.6], 44, 0]]),
   // k_face "Excuse me. That's my face." - Dad springs out; looking down: the face on the seat, annoyed
   fl('k_face', [[0, [26, 2.1, 8.8], [26, 0.62, 10.75], 44, 0], [1, [25.95, 1.85, 9.2], [26, 0.64, 10.75], 40, 0]]),
+  // l_enough "But Dad had enough. One morning, after his fifth burnt toast," - from behind Grandma: Dad on his stool over a stack of coal; the fifth lands
+  fl('l_enough', [[0, H(-3.45, 1.4, -2.35), H(-2.4, 1.0, -0.75), 46, 0], [1, H(-3.2, 1.3, -2.05), H(-2.4, 1.02, -0.8), 42, 0]]),
+  // l_walmart "he walked into the kitchen holding a brand-new toaster from Walmart." - low hero angle: he strides in and lifts it like a trophy
+  fl('l_walmart', [[0, H(-2.7, 1.0, -0.7), H(1.2, 1.3, 2.6), 48, 0], [1, H(-2.5, 0.75, -0.6), H(-0.2, 1.6, 1.15), 46, 0]]),
+  // m_mistake "Big mistake." - close on Grandma: the glare, smoke from her slots
+  fl('m_mistake', [[0, H(-2.0, 1.15, -0.72), H(-2.2, 1.06, -1.42), 40, 0], [1, H(-2.12, 1.1, -0.9), H(-2.2, 1.06, -1.42), 34, 0]]),
+  // n_flicker "The lights flickered." - wide from the living-room corner
+  fl('n_flicker', [[0, H(4.2, 2.2, -2.6), H(-1.5, 1.0, 0.4), 52, 0], [1, H(3.9, 2.1, -2.3), H(-1.5, 1.0, 0.5), 50, 0]]),
+  // n_roomba "The Roomba blocked the door." - floor level: Grandpa zooms in front of the front door
+  fl('n_roomba', [[0, H(-0.6, 0.45, 1.6), H(0.8, 0.15, 3.1), 46, 0], [1, H(-0.3, 0.4, 1.9), H(0.45, 0.12, 3.05), 42, 0]]),
+  // n_fridge "The fridge locked itself." - the chain + padlock snap on
+  fl('n_fridge', [[0, H(-3.85, 1.35, -1.55), H(-4.5, 1.15, -2.7), 44, 0], [1, H(-4.05, 1.25, -1.85), H(-4.5, 1.12, -2.7), 40, 0]]),
+  // n_couch "The couch ate his car keys." - Dad reaches; the cushion jaw opens; gulp
+  fl('n_couch', [[0, H(3.45, 1.25, 0.2), H(2.6, 0.6, 1.62), 48, 0], [1, H(3.3, 1.12, 0.4), H(2.6, 0.6, 1.62), 44, 0]]),
+  // o_turn "And the toaster slowly turned around." - over Dad's shoulder; the lights dim
+  fl('o_turn', [[0, H(-2.3, 1.35, 0.05), H(-2.2, 1.05, -1.42), 42, 0], [1, H(-2.25, 1.25, -0.35), H(-2.2, 1.05, -1.42), 36, 0]]),
+  // o_diapers "Gary. I changed your diapers. Well... your kids' diapers." - in on Grandma as she talks
+  fl('o_diapers', [[0, H(-2.05, 1.16, -0.7), H(-2.2, 1.06, -1.42), 40, 0], [0.6, H(-2.17, 1.12, -0.86), H(-2.2, 1.06, -1.42), 36, 0], [1, H(-2.15, 1.12, -0.86), H(-2.2, 1.06, -1.42), 36, 0]]),
+  // o_useless "You were useless."
+  fl('o_useless', [[0, H(-2.17, 1.11, -0.88), H(-2.2, 1.06, -1.42), 36, 0], [1, H(-2.19, 1.1, -0.96), H(-2.2, 1.06, -1.42), 33, 0]]),
+  // p_down "Dad put the new toaster down. Backed away." - side-on from the west
+  fl('p_down', [[0, H(-3.4, 1.55, -2.5), H(-1.6, 1.0, -0.6), 48, 0], [1, H(-3.2, 1.5, -2.25), H(-1.6, 1.0, -0.3), 46, 0]]),
+  // p_cereal "Ate cereal. For a month." - Dad spooning cereal; the boxes pile up; the calendar flips
+  fl('p_cereal', [[0, H(-2.3, 1.55, -3.0), H(-2.65, 1.02, -0.8), 50, 0], [1, H(-2.4, 1.45, -2.8), H(-2.7, 1.02, -0.85), 46, 0]]),
 ];
 const DONE = new Set(STAGED.flatMap((K) => ORDER.filter((n) => K[0].t <= R[n] + 1e-6 && K[K.length - 1].t > R[n] + 1e-3)));
 export const FLIGHTS: Key[][] = [...STAGED, ...ORDER.filter((n) => !DONE.has(n)).map(idle)].sort((a, b) => a[0].t - b[0].t);
@@ -102,7 +126,7 @@ const PT_DOF = 0;   // no lens blur: the user wants everything sharp
 /** PUNCH-INS (the user: "you can add jumps on camera but make it smooth"): on a big word the drone jumps 15% of the way to what it
  * looks at and zooms 10% in 0.2 s, on a smootherstep (C2: no snap, no shake). It holds to the cut; when the next shot is the same
  * flight (no cut) it eases back out in 0.4 s before that shot starts, so there is never a hidden jump. Times = the word (staging s). */
-const PUNCH: [string, number][] = [['b_burn', 8.62], ['d_again', 19.72], ['c_dog', 14.3], ['h_lawn', 42.82], ['i_park', 47.4], ['k_face', 60.6]];
+const PUNCH: [string, number][] = [['b_burn', 8.62], ['d_again', 19.72], ['c_dog', 14.3], ['h_lawn', 42.82], ['i_park', 47.4], ['k_face', 60.6], ['l_walmart', 67.05], ['o_useless', 79.69]];
 const PK = 0.15, PZ = 0.9, PIN = 0.2, POUT = 0.4;
 const S5 = (x: number) => { x = Math.min(1, Math.max(0, x)); return x * x * x * (x * (x * 6 - 15) + 10); };
 const shotEnd = (n: string) => { const i = ORDER.indexOf(n); return i + 1 < ORDER.length ? R[ORDER[i + 1]] : TOTAL / 30; };

@@ -12,6 +12,7 @@ import {envLevel} from '../../engine/kits/haunted/objects';
 import {KitchenA, TownA} from './beats_a';
 import {LivingC, KitchenD, LivingE, LivingF} from './beats_c';
 import {TownG} from './beats_g';
+import {KitchenL} from './beats_l';
 export {lip};
 
 export const AUDIO: {voice: string | null; bed: string | null} = {voice: 'haunted/voice_v2.wav', bed: null};
@@ -31,6 +32,7 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
   if (n.startsWith('e_')) return <LivingE t={t} shot={n} />;
   if (n.startsWith('f_')) return <LivingF t={t} shot={n} />;
   if (/^[g-k]_/.test(n)) return <TownG t={t} shot={n} cam={cam} />;
+  if (/^[l-p]_/.test(n)) return <KitchenL t={t} shot={n} />;
   return <World cam={cam} />;
 };
 export const SetAfter: React.FC<P> = ({f, cam, tod}) => { const t = f / 30, n = shotAt(f).name, inside = INSIDE.has(n), dusk = tod === 'hhdusk';
