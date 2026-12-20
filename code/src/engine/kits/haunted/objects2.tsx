@@ -105,8 +105,8 @@ export const Wagon: React.FC<WagonP> = ({p, ry = 0, t, scream = 0, flash = 0, br
       <mesh position={[s * 0.25, -0.12, 0.005]} material={amber}><boxGeometry args={[0.1, 0.06, 0.02]} /></mesh></group>)}
     <group position={[0, 0.62, L / 2 + 0.01]}>
       <mesh position={[0, 0.06 - m * 0.06, 0]} material={chrome}><boxGeometry args={[0.66, 0.06 + m * 0.02, 0.04]} /></mesh>
-      <mesh position={[0, 0.0 - m * 0.08, -0.005]}><boxGeometry args={[0.6, 0.1 + m * 0.22, 0.02]} /><meshStandardMaterial color={m > 0.05 ? '#2a0608' : '#1a1a1a'} roughness={0.6} /></mesh>
-      {Array.from({length: 6}, (_, i) => <mesh key={i} position={[-0.25 + i * 0.1, 0.0 - m * 0.08, 0.006]} material={chrome}><boxGeometry args={[0.012, 0.1 + m * 0.2, 0.012]} /></mesh>)}
+      <mesh position={[0, 0.0 - m * 0.13, -0.005]}><boxGeometry args={[0.6, 0.1 + m * 0.34, 0.02]} /><meshStandardMaterial color={m > 0.05 ? '#2a0608' : '#1a1a1a'} roughness={0.6} /></mesh>
+      {Array.from({length: 6}, (_, i) => <mesh key={i} position={[-0.25 + i * 0.1, 0.0 - m * 0.13, 0.006]} material={chrome}><boxGeometry args={[0.012, 0.1 + m * 0.32, 0.012]} /></mesh>)}
     </group>
     <mesh position={[0, 0.36, L / 2 + 0.06]} material={chrome}><boxGeometry args={[W + 0.06, 0.14, 0.12]} /></mesh>
     <mesh position={[0, 0.36, -L / 2 - 0.06]} material={chrome}><boxGeometry args={[W + 0.06, 0.14, 0.12]} /></mesh>
@@ -134,7 +134,7 @@ export const Grill: React.FC<GrillP> = ({p, ry = 0, t, face, lid = 0}) => {
       <mesh position={[0, 0, D / 2 - 0.02]} rotation-z={PI / 2} scale={[1, 1, 1.05]} material={steel}><cylinderGeometry args={[D / 2 - 0.02, D / 2 - 0.02, W, 40, 1, false, 0, PI]} /></mesh>
       {[-1, 1].map((s) => <mesh key={s} position={[s * W / 2, 0, D / 2 - 0.02]} rotation-y={s * PI / 2} material={black}><circleGeometry args={[D / 2 - 0.02, 32, 0, PI]} /></mesh>)}
       <mesh position={[0, 0.2, D - 0.03]} rotation-z={PI / 2} material={steel}><cylinderGeometry args={[0.016, 0.016, W - 0.2, 12]} /></mesh>
-      <Face f={{...face, seed: face.seed ?? 21}} w={0.36} p={[0, 0.12, D / 2 - 0.02 + (D / 2 - 0.02) * 0.82]} rx={-0.6} lidM={steel} />
+      <Face f={{...face, seed: face.seed ?? 21}} w={0.52} p={[0, 0.1, D / 2 - 0.02 + (D / 2 - 0.02) * 0.9]} rx={-0.4} lidM={steel} />
     </group>
   </group>;
 };
@@ -177,7 +177,7 @@ export const Chair: React.FC<ChairP> = ({p, ry = 0, t, face, squash = 0}) => {
     {/* the seat cushion with the face on it (looking up) */}
     <group position={[0, 0.51 - squash * 0.06, 0.06]} scale={[1, 1 - squash * 0.4, 1]}>
       <RBox smooth s={[W - 0.4, 0.14, D - 0.3]} r={0.06} p={[0, 0, 0]} m={lea} />
-      <Face f={{...face, seed: face.seed ?? 31}} w={0.32} p={[0, 0.071, 0.02]} rx={-PI / 2} lidM={lea} />
+      <Face f={{...face, seed: face.seed ?? 31}} w={0.34} p={[0, 0.131, 0.02]} rx={-PI / 2} lidM={lea} />
     </group>
     {[-1, 1].map((s) => [-1, 1].map((z) => <mesh key={s + ':' + z} position={[s * (W / 2 - 0.08), 0.03, z * (D / 2 - 0.08)]} material={std('#2a1a10', 0.4)}><cylinderGeometry args={[0.02, 0.025, 0.06, 12]} /></mesh>))}
   </group>;

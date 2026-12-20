@@ -20,7 +20,9 @@ const endOf = (n: string) => { const i = ORDER.indexOf(n); return i + 1 < ORDER.
 const fl = (n: string, ks: [number, V3, V3, number, number][]): Key[] => ks.map(([u, p, l, fov, roll]) => ({t: R[n] + u * (endOf(n) - R[n]), p, l, fov, roll}));
 /** a flight over a span of shots: keys at fractions u of [R[a], end of b] */
 const fl2 = (a: string, b: string, ks: [number, V3, V3, number, number][]): Key[] => ks.map(([u, p, l, fov, roll]) => ({t: R[a] + u * (endOf(b) - R[a]), p, l, fov, roll}));
-const H = (x: number, y: number, z: number): V3 => [6000 + x, y, z];   // Leo's house (kitchen + living room)
+const H = (x: number, y: number, z: number): V3 => [6000 + x, y, z];
+/** a flight with absolute key times (a cut inside a shot) */
+const fa = (ks: [number, V3, V3, number, number][]): Key[] => ks.map(([t, p, l, fov, roll]) => ({t, p, l, fov, roll}));   // Leo's house (kitchen + living room)
 /** a slow placeholder drone for shots not staged yet: one survey of Juniper Lane per shot (for checking the town) */
 const SURV: [V3, V3][] = [[[-40, 30, 60], [0, 2, -10]], [[-12, 6, 22], [-12, 4, -14]], [[30, 12, 30], [10, 3, -10]], [[-90, 20, 40], [-60, 3, -10]], [[60, 40, 80], [0, 0, 0]], [[0, 2.2, 9], [10, 1.5, -10]]];
 const idle = (n: string): Key[] => { const [p, l] = SURV[ORDER.indexOf(n) % SURV.length]; return fl(n, [[0, p, l, 50, 0], [1, [p[0] - 4, p[1] - 1, p[2] - 3], l, 48, 0]]); };
@@ -60,6 +62,32 @@ const STAGED: Key[][] = [
   fl('f_remote', [[0, H(2.55, 0.78, 1.0), H(2.32, 0.52, 1.7), 42, 0], [1, H(2.62, 0.82, 0.85), H(2.1, 0.55, 1.5), 44, 0]]),
   // f_hide "He's hiding from Grandpa." - low: Grandpa rolls past, Mr. Nibbles ducks, shaking
   fl('f_hide', [[0, H(3.3, 0.62, 0.95), H(2.3, 0.45, 1.4), 44, 0], [1, H(3.25, 0.58, 0.9), H(2.2, 0.45, 1.35), 42, 0]]),
+  // g_sale "In this town, garage sales are illegal." - low over the street up to the police tape round a garage-sale table; the old things look round
+  fl('g_sale', [[0, [1.3, 1.5, 4.6], [2.6, 0.95, 10.5], 44, 0], [0.55, [2.1, 1.3, 7.0], [2.6, 0.95, 10.5], 40, 0], [1, [2.5, 1.18, 8.4], [2.55, 0.92, 10.5], 36, 0]]),
+  // g_goodwill "Goodwill is basically a cemetery." - Second Chance Thrift: a slow glide past a woman laying a rose; rows of sad faces
+  fl('g_goodwill', [[0, [7003.2, 1.45, 2.0], [6998.4, 0.95, 0.2], 48, 0], [1, [7002.2, 1.25, 1.7], [6998.8, 0.9, 0.4], 44, 0]]),
+  // g_grill "And if your neighbor gets a new grill... you do NOT ask what happened to the old one." - close on the sweating uncle, pull back to reveal Leo + Dad
+  fa([[34.072, [-17.15, 1.3, 9.0], [-17.5, 1.08, 10.6], 42, 0], [35.65, [-17.3, 1.22, 9.35], [-17.5, 1.08, 10.6], 38, 0]]),
+  // (35.6, "you do NOT ask") a cut to over the neighbour's shoulder: Leo points, Dad clamps his mouth; the neighbour looks back at us, grinning
+  fa([[35.6, [-16.1, 2.6, 13.6], [-18.0, 0.85, 7.0], 44, 0], [38.008, [-16.25, 2.5, 13.2], [-18.1, 0.85, 7.0], 42, 0]]),
+  // h_hoa "The HOA president came back as a doorbell camera." - past Dad on the lawn, up the walk, under the porch, into the doorbell
+  fl('h_hoa', [[0, [-6.2, 1.9, -7.2], [-7.75, 1.5, -16], 46, 0], [0.6, [-7.5, 1.75, -13.2], [-7.75, 1.62, -16], 42, 0], [1, [-7.74, 1.66, -15.38], [-7.79, 1.64, -16], 40, 0]]),
+  // h_lawn "He still reports your lawn. Grass. Three inches. Violation." - close: the ticket prints out of his chin
+  fl('h_lawn', [[0, [-7.52, 1.6, -15.45], [-7.79, 1.59, -16], 38, 0], [1, [-7.69, 1.6, -15.5], [-7.79, 1.58, -16], 36, 0]]),
+  // i_alarm "Mr. Peterson next door came back as his own car alarm." - low on the wagon's face (headlight eyes, chrome brows)
+  fl('i_alarm', [[0, [5.0, 0.95, 0.2], [8.0, 0.8, -2.9], 44, 0], [1, [5.8, 0.85, -1.0], [7.8, 0.82, -2.9], 40, 0]]),
+  // i_park "Park badly, and he screams at you. All night." - from the road: a sedan parks crooked behind him, taps him - SCREAM
+  fl('i_park', [[0, [0.5, 1.3, -0.9], [8.5, 0.9, -2.7], 40, 0], [1, [1.3, 1.2, -1.1], [8.7, 0.92, -2.7], 38, 0]]),
+  // j_friday "Black Friday is a nightmare. Nobody wants a new TV." - Main Street: BLACK FRIDAY at TV & RADIO, empty; the clerk; a tumbleweed
+  fl('j_friday', [[0, [-61.5, 2.6, -10.0], [-70.5, 2.6, -14.0], 50, 0], [1, [-64.0, 2.0, -11.0], [-70.5, 2.2, -14.0], 48, 0]]),
+  // j_tv "What if Grandpa's in the old one?" - close on the old CRT left on the curb: an old man blinks in it
+  fl('j_tv', [[0, [-66.6, 0.9, -10.1], [-68.2, 0.65, -9.55], 42, 0], [1, [-67.35, 0.72, -9.85], [-68.2, 0.66, -9.6], 38, 0]]),
+  // k_furn "And nobody, NOBODY, buys used furniture." - down the sidewalk: people swerve round a yard sale
+  fl('k_furn', [[0, [26.7, 2.5, 14.3], [25.9, 0.7, 4.5], 50, 0], [1, [26.2, 2.3, 13.8], [26, 0.7, 4.5], 48, 0]]),
+  // k_chair "You sit on a nice leather chair at a yard sale, and it goes:" - Dad drops into the leather chair, blissful
+  fl('k_chair', [[0, [24.3, 1.7, 6.9], [25.8, 0.9, 10.3], 46, 0], [1, [25.6, 1.55, 7.7], [26, 0.85, 10.6], 44, 0]]),
+  // k_face "Excuse me. That's my face." - Dad springs out; looking down: the face on the seat, annoyed
+  fl('k_face', [[0, [26, 2.1, 8.8], [26, 0.62, 10.75], 44, 0], [1, [25.95, 1.85, 9.2], [26, 0.64, 10.75], 40, 0]]),
 ];
 const DONE = new Set(STAGED.flatMap((K) => ORDER.filter((n) => K[0].t <= R[n] + 1e-6 && K[K.length - 1].t > R[n] + 1e-3)));
 export const FLIGHTS: Key[][] = [...STAGED, ...ORDER.filter((n) => !DONE.has(n)).map(idle)].sort((a, b) => a[0].t - b[0].t);
@@ -74,7 +102,7 @@ const PT_DOF = 0;   // no lens blur: the user wants everything sharp
 /** PUNCH-INS (the user: "you can add jumps on camera but make it smooth"): on a big word the drone jumps 15% of the way to what it
  * looks at and zooms 10% in 0.2 s, on a smootherstep (C2: no snap, no shake). It holds to the cut; when the next shot is the same
  * flight (no cut) it eases back out in 0.4 s before that shot starts, so there is never a hidden jump. Times = the word (staging s). */
-const PUNCH: [string, number][] = [['b_burn', 8.62], ['d_again', 19.72], ['c_dog', 14.3]];
+const PUNCH: [string, number][] = [['b_burn', 8.62], ['d_again', 19.72], ['c_dog', 14.3], ['h_lawn', 42.82], ['i_park', 47.4], ['k_face', 60.6]];
 const PK = 0.15, PZ = 0.9, PIN = 0.2, POUT = 0.4;
 const S5 = (x: number) => { x = Math.min(1, Math.max(0, x)); return x * x * x * (x * (x * 6 - 15) + 10); };
 const shotEnd = (n: string) => { const i = ORDER.indexOf(n); return i + 1 < ORDER.length ? R[ORDER[i + 1]] : TOTAL / 30; };

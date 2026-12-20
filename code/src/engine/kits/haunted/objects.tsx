@@ -35,14 +35,14 @@ const q = (x: number, k = 250) => Math.round(x * k) / k;
 const ENVS = new WeakMap<object, THREE.Texture>();
 const ENVM: THREE.MeshStandardMaterial[] = [];
 let ENV_K = 1;
-const useEnv = () => { const gl = useThree((s) => s.gl); let e = ENVS.get(gl);
+export const useEnv = () => { const gl = useThree((s) => s.gl); let e = ENVS.get(gl);
   if (!e) { const pm = new THREE.PMREMGenerator(gl), room = new RoomEnvironment(); e = pm.fromScene(room, 0.035).texture; pm.dispose(); ENVS.set(gl, e); }
   return e; };
 /** a material that reflects the room (its reflection strength follows envLevel) */
-const emat = <T extends THREE.MeshStandardMaterial>(k: string, env: THREE.Texture, f: () => T, ei = 1) => mat(k, () => { const m = f(); m.envMap = env; m.userData.ei = ei; m.envMapIntensity = ei * ENV_K; ENVM.push(m); return m; });
+export const emat = <T extends THREE.MeshStandardMaterial>(k: string, env: THREE.Texture, f: () => T, ei = 1) => mat(k, () => { const m = f(); m.envMap = env; m.userData.ei = ei; m.envMapIntensity = ei * ENV_K; ENVM.push(m); return m; });
 /** reflection strength for every object material: 1 by day, low at night (call once per frame before the objects render) */
 export const envLevel = (k: number) => { if (k === ENV_K) return; ENV_K = k; for (const m of ENVM) m.envMapIntensity = (m.userData.ei as number) * k; };
-const phys = (o: THREE.MeshPhysicalMaterialParameters) => new THREE.MeshPhysicalMaterial(o);
+export const phys = (o: THREE.MeshPhysicalMaterialParameters) => new THREE.MeshPhysicalMaterial(o);
 
 /** a box with rounded edges (all 12), w x h x d, radius r */
 export const rbox = (w: number, h: number, d: number, r: number) => geo(`rb:${w}:${h}:${d}:${r}`, () => {

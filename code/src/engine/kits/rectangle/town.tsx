@@ -114,6 +114,7 @@ export function townMats() {
   if (_m) return _m; const base = mapleMats(), M: Record<string, THREE.Material> = {}, std = (o: THREE.MeshStandardMaterialParameters) => new THREE.MeshStandardMaterial({roughness: 0.85, metalness: 0, ...o});
   const X: Record<string, () => THREE.Material> = {
     lawn: () => std({map: lawnTex(), roughness: 0.95}), drive: () => std({color: '#6a6c6e', roughness: 0.8}),
+    headL: () => std({color: '#f4f2ea', emissive: '#fff4d8', emissiveIntensity: 0.25, roughness: 0.2}), tailL: () => std({color: '#a8141a', emissive: '#c81418', emissiveIntensity: 0.35, roughness: 0.3}), carGlass: () => std({color: '#1e2630', roughness: 0.08, metalness: 0.6}),
     lampGlass: () => std({color: '#fff1c8', emissive: '#ffd58a', emissiveIntensity: 3.2, roughness: 0.3}), iron: () => std({color: '#1e2420', roughness: 0.45, metalness: 0.6}),
     mailbox: () => std({color: '#2a2e34', roughness: 0.4, metalness: 0.5}), flag: () => std({color: '#c8261e', roughness: 0.5}),
     pumpkin: () => std({color: '#e0701a', roughness: 0.6}), stem: () => std({color: '#4a5a2a', roughness: 0.8}), hay: () => std({color: '#c8a85a', roughness: 1}),

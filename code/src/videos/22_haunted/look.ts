@@ -3,7 +3,7 @@
 import type {Tod} from '../../engine/look/look';
 import {SHOT_START} from './timeline';
 /** the shots outdoors (Willow Creek) */
-export const OUTSIDE = new Set(['a_town', 'g_sale', 'h_hoa', 'h_lawn', 'i_alarm', 'i_park']);
+export const OUTSIDE = new Set(['a_town', 'g_sale', 'g_grill', 'h_hoa', 'h_lawn', 'i_alarm', 'i_park', 'j_friday', 'j_tv', 'k_furn', 'k_chair', 'k_face']);
 const NIGHT = ['d_open', 'd_again'];
 export const NIGHTS = new Set(NIGHT);
 const DUSK = ['q_thanks', 'q_family', 'r_bump', 'r_calories', 's_carve', 't_count', 't_c1', 't_c2', 't_c3', 't_c4', 't_c5', 'u_wait'];

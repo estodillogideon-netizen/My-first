@@ -89,6 +89,8 @@ export function wcMats() {
     pumpkin: () => std({color: '#e8761a', roughness: 0.6}), stem: () => std({color: '#4a5a22', roughness: 0.8}), hay: () => std({color: '#d8b860', roughness: 1}),
     turkeyB: () => std({color: '#7a4a24', roughness: 0.55}), turkeyF: () => std({color: '#e8a030', roughness: 0.55}), turkeyR: () => std({color: '#c8281e', roughness: 0.5}), turkeyW: () => std({color: '#f4f0e8', roughness: 0.5}), turkeyK: () => std({color: '#141414', roughness: 0.4}),
     brickSign: () => std({color: '#8a3e2e', roughness: 0.9}),
+    // car lamps (they were missing: the fallback drew them magenta)
+    headL: () => std({color: '#f4f2ea', emissive: '#fff4d8', emissiveIntensity: 0.25, roughness: 0.2}), tailL: () => std({color: '#a8141a', emissive: '#c81418', emissiveIntensity: 0.35, roughness: 0.3}),
   };
   return (_wm = (key: string) => (M[key] ??= X[key]?.() ?? (HOUSE.has(key) ? H(key) : (key.includes(':') ? H(key) : T(key)))));
 }
@@ -150,9 +152,10 @@ export function wcTrees(): Tree[] {
   for (let i = 0; i < 40; i++) { const x = -118 + r() * 28, z = (r() < 0.5 ? -1 : 1) * (40 + r() * 38); add(x, z, 7.4 + r() * 1.5); }
   for (const s of [-1, 1]) for (let z = -38; z <= 40; z += 19) { if (s > 0 && Math.abs(z) < 12) continue; add(WC.ms.x + s * (WC.ms.road + 2.6), z + 6, 6.5 + r() * 1.2); }
   const lane = (t: Tree) => Math.abs(t.z) < 5.5 && ((t.x > -17 && t.x < -15.5) || (t.x > -15.5 && t.x < -14));   // the drone's way in to Leo's house (a_town)
-  const tower = (t: Tree) => Math.hypot(t.x + 84, t.z + 104) < 10;   // the water tower's clearing (mainstreet MS_TOWER)
+  const tower = (t: Tree) => Math.hypot(t.x + 84, t.z + 104) < 10;
+  const tvShop = (t: Tree) => t.x > -70 && t.x < -67 && t.z > -18 && t.z < -8;   // the maple in front of TV & RADIO (j_friday)   // the water tower's clearing (mainstreet MS_TOWER)
   const downtown = (t: Tree) => t.x > -120 && t.x < -26 && Math.abs(t.z) < 95 && !(Math.abs(t.x - (WC.ms.x + (t.x > WC.ms.x ? 1 : -1) * (WC.ms.road + 2.6))) < 0.1);
-  return (_wtrees = o.filter((t) => !(Math.hypot(t.x - WC.cul[0], t.z - WC.cul[2]) < WC.culR + 1.5) && !(downtown(t) && t.h > 9) && !tower(t) && !lane(t)));
+  return (_wtrees = o.filter((t) => !(Math.hypot(t.x - WC.cul[0], t.z - WC.cul[2]) < WC.culR + 1.5) && !(downtown(t) && t.h > 9) && !tower(t) && !lane(t) && !tvShop(t)));
 }
 
 function build() {
@@ -188,7 +191,7 @@ function build() {
     // autumn: pumpkins on the front step, a leaf pile, sometimes a hay bale or an inflatable turkey
     const ar = R(H.seed * 11 + 5); pumpkin(P, dx + 0.95, 0.5, -hd - 2.0, 1.0); pumpkin(P, dx + 1.25, 0.25, -hd - 2.45, 0.8); pumpkin(P, dx - 0.95, 0.5, -hd - 2.0, 0.9);
     leafPile(P, gx + (H.garage || 1) * -(4 + ar() * 3), -hd - 5 - ar() * 4, 1.6 + ar(), H.seed); if (ar() < 0.45) hayBale(P, dx - 1.6, -hd - 2.3);
-    if (main && ar() < 0.3 && !H.leo) turkey(P, dx - 4.5, -hd - 6.5);
+    if (main && ar() < 0.3 && !H.leo && H.id !== 'S10' && H.id !== 'S32') turkey(P, dx - 4.5, -hd - 6.5);   // (S10 / S32: the garage sale + the yard sale stand there)
     // backyard: privacy fence, pool / trampoline / swing set
     if (main) { const by = WC.front - WC.walk + 0; void by; const bz0 = hd, bz1 = hd + (38 - WC.front - H.d) + 2.5;
       for (const e of [-1, 1]) P('fenceP', wbox(0.08, 1.8, bz1 - bz0 - 0.5), e * (WC.pitch / 2 - 0.3), 0.9, (bz0 + bz1) / 2 + 0.25); P('fenceP', wbox(WC.pitch - 0.6, 1.8, 0.08), 0, 0.9, bz1);
