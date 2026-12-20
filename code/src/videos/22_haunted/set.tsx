@@ -12,7 +12,7 @@ import {KitchenA, TownA} from './beats_a';
 import {LivingC, KitchenD, LivingE, LivingF} from './beats_c';
 export {lip};
 
-export const AUDIO: {voice: string | null; bed: string | null} = {voice: 'haunted/voice_v1.wav', bed: null};
+export const AUDIO: {voice: string | null; bed: string | null} = {voice: 'haunted/voice_v2.wav', bed: null};
 export const useSetData = () => null;
 export const SSAA: Record<string, number> = {};
 type P = {d: unknown; f: number; st: Stage; cam: THREE.Vector3; vel: (THREE.Vector3 | null)[]; tod: Tod};

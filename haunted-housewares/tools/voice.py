@@ -22,8 +22,12 @@ PV_NIGHTSHIFT = 1.008   # Night Shift (2026-12-18): this Alex take 172.1 Hz raw 
 PV_TUESDAY = 0.964   # Tuesday (2026-12-15): this Alex take 184.9 Hz raw -> Snowmen 178.3 Hz   # 0.989 measured 183.6 Hz after processing -> 0.960
 import sys
 V = sys.argv[1] if len(sys.argv) > 1 else 'v1'
-AF = f'aresample=48000,asetrate={48000 * PV:.0f},aresample=48000,atempo={TEMPO / PV:.6f}' if V != 'plain' else f'aresample=48000,atempo={TEMPO}'
-subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f'{PUB}/narrator_raw.mp3', '-af', AF, '-ac', '1', '-ar', '48000', f'{PUB}/voice_full_{V}.wav'], check=True)
+# v2 (2026-12-20, user: "the voice is now different"): asetrate x0.925 dropped pitch AND formants together - measured (Praat median / log-LTAS
+# formant match against Snowmen voice_v1): v1 148.8 Hz with formants 20% too low (Search History 158.6 Hz, 4%). v2 = Praat "Change gender"
+# (tools/gender.py, PSOLA, no chorus): formant shift x1.10, pitch median 157 -> 158.3 Hz, formants within 2.3% of Snowmen; then only atempo 1.25.
+SRC = f'{PUB}/narrator_praat.wav' if V == 'v2' else f'{PUB}/narrator_raw.mp3'
+AF = f'aresample=48000,atempo={TEMPO}' if V in ('v2', 'plain') else f'aresample=48000,asetrate={48000 * PV:.0f},aresample=48000,atempo={TEMPO / PV:.6f}'
+subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', SRC, '-af', AF, '-ac', '1', '-ar', '48000', f'{PUB}/voice_full_{V}.wav'], check=True)
 w = wave.open(f'{PUB}/voice_full_{V}.wav'); sr = w.getframerate(); x = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32); w.close()
 al = [(re.sub(r'\(\d\)', '', a), b / TEMPO, c / TEMPO) for a, b, c in json.load(open(f'{ROOT}/haunted-housewares/voice_align_raw.json')) if not a.startswith('<') and a != '[NOISE]']
 lines = [l.strip() for l in open(f'{ROOT}/haunted-housewares/SCRIPT_align.txt').read().splitlines() if l.strip()]
