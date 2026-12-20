@@ -16,8 +16,10 @@ const PI = Math.PI;
 export const rnd = (i: number) => { const x = Math.sin(i * 91.7 + 17.3) * 43758.5453; return x - Math.floor(x); };
 
 // ------------------------------------------------------------------ layout
-export const WC = {road: 4.0, verge: 5.2, walk: 6.6, front: 16, back: 58, backRoad: 4, x0: -205, x1: 160, pitch: 22, cul: [172, 0, 0] as V3, culR: 13,
-  leo: -12};
+export const WC = {road: 4.0, verge: 5.2, walk: 6.6, front: 16, back: 58, backRoad: 4, x0: -54, x1: 160, pitch: 22, cul: [172, 0, 0] as V3, culR: 13,
+  leo: -12,
+  /** MAIN STREET (kits/haunted/mainstreet): along z at x = -60, half-width 6 (lane + parking), 4.5 m brick sidewalks; Juniper Lane tees into it */
+  ms: {x: -60, road: 6, walk: 4.5, z0: -62, z1: 62}};
 const SUN = ['#c8a050', '#8a3a2a', '#e8dcc8', '#5a6a7a', '#d8c8a8', '#7a5a3a', '#f4f1ea', '#a8b8a0', '#c87a4a', '#3e4e3e', '#b8a890', '#6a3a3a'];
 const SHUT = ['#1e2a1e', '#2a2a2e', '#4a1e1a', '#3a2a1a', '#2a3a4a'], ROOFS = ['#3a2e28', '#2e2a28', '#4a3a30', '#3a3a3e', '#5a4030'], DOORS = ['#6a1e1a', '#2a3a2a', '#1c2a44', '#c88a2a', '#3a2418', '#5a2a3a'];
 export const CARS = ['#d8d8d4', '#2a3a5a', '#8a1f1c', '#3a3a3e', '#e8e4dc', '#4a5a4a', '#b8b0a0', '#1e1e22', '#6a7a8a', '#c8a050'];
@@ -33,7 +35,7 @@ export function wcLots(): SLot[] {
       car: r() < 0.8 ? CARS[Math.floor(r() * CARS.length)] : null, tree: r() < 0.8, pumpkins: 0, garage: r() < 0.5 ? 1 : -1, pool: r() < 0.4, hoop: r() < 0.3, flag: r() < 0.35, ...extra});
     idx++; };
   // Oak Lane: both sides, fronts at |z| = 16 (north faces +z: ry = PI)
-  for (const s of [-1, 1] as const) for (let x = -100; x <= 140; x += WC.pitch) { const k = KINDS[Math.floor(rnd(x * 0.31 + s * 7) * KINDS.length)], [, d] = DIM[k], fz = s * WC.front;
+  for (const s of [-1, 1] as const) for (let x = -34 + WC.pitch; x <= 140; x += WC.pitch) { const k = KINDS[Math.floor(rnd(x * 0.31 + s * 7) * KINDS.length)], [, d] = DIM[k], fz = s * WC.front;
     add(`${s < 0 ? 'N' : 'S'}${x}`, k, x + (rnd(x + s) - 0.5) * 1.5, fz + s * d / 2, s < 0 ? PI : 0, fz, WC.front - WC.walk); }
   // Leo's house: the blue colonial (N, x -12); next door (N, x 10) the neighbour's ranch
   const leo = o.find((L) => L.id === 'N-12')!; Object.assign(leo, {kind: 'colonial', w: 16.6, d: 8, z: -WC.front - 4, wall: '#d8b45a', accent: '#2a3a2a', door: '#6a1e1a', roof: '#3a2e28', garage: 1, pool: true, hoop: true, flag: true, car: '#6a2a2a', leo: true, drive: 1});
@@ -43,7 +45,7 @@ export function wcLots(): SLot[] {
     add(`C${i}`, k, cx + Math.cos(ang) * rr, cz + Math.sin(ang) * rr, PI / 2 - ang, 0, 11.6, {}); });   // front faces the circle's centre
   // back streets: inner rows face out to them, outer rows face in
   for (const s of [-1, 1] as const) for (const [tag, fz, face] of [['bi', s * (WC.back - WC.backRoad - 7), 1], ['bo', s * (WC.back + WC.backRoad + 7), -1]] as [string, number, number][])
-    for (let x = -100; x <= 150; x += 19) { const k = KINDS[Math.floor(rnd(x * 0.7 + fz) * KINDS.length)], [, d] = DIM[k], dir = -Math.sign(fz) * face;   // face 1 = faces out (to the back street); dir = which way (z) the body lies from its front
+    for (let x = -24; x <= 150; x += 19) { const k = KINDS[Math.floor(rnd(x * 0.7 + fz) * KINDS.length)], [, d] = DIM[k], dir = -Math.sign(fz) * face;   // face 1 = faces out (to the back street); dir = which way (z) the body lies from its front
       add(`${tag}${s}${x}`, k, x + (rnd(x * 3 + fz) - 0.5) * 2, fz + dir * d / 2, dir > 0 ? 0 : PI, fz, 6, {pool: false, hoop: false, flag: false, car: rnd(x + fz) < 0.5 ? CARS[Math.floor(rnd(x * 2 + fz) * CARS.length)] : null}); }
   return (_wlots = o);
 }
@@ -137,13 +139,20 @@ export type Tree = {x: number; z: number; h: number; col: number; seed: number};
 let _wtrees: Tree[] | null = null;
 export function wcTrees(): Tree[] {
   if (_wtrees) return _wtrees; const o: Tree[] = [], r = R(91); let n = 0; const add = (x: number, z: number, h: number) => o.push({x, z, h, col: Math.floor(r() * 6), seed: n++ * 13 + 1});
-  for (const s of [-1, 1]) for (let x = WC.x0 + 70; x < 150; x += 15 + r() * 4) { add(x + r() * 2, s * (WC.road + 0.75 + 0.15), 8 + r() * 3); }   // the verge
+  for (const s of [-1, 1]) for (let x = -135; x < 150; x += 15 + r() * 4) { const xx = x + r() * 2, hh = 8 + r() * 3; if (xx > -44) add(xx, s * (WC.road + 0.75 + 0.15), hh); }   // the verge
   for (const L of wcLots()) { if (!L.tree || L.kind === 'school') continue; const out = Math.sign(L.fz) || 1;
     if (L.id.startsWith('N') || L.id.startsWith('S')) { add(L.x + (L.garage > 0 ? -1 : 1) * (L.w / 2 + 1.5), L.fz - out * (4 + r() * 4), 9 + r() * 4); if (r() < 0.6) add(L.x + (r() - 0.5) * L.w, L.fz + out * (L.d + 9 + r() * 3), 10 + r() * 4); }
     else if (r() < 0.6) add(L.x + (r() - 0.5) * L.w, L.fz + (L.z > L.fz ? 1 : -1) * (L.d + 3), 9 + r() * 4); }
   for (let i = 0; i < 640; i++) { const s = r() < 0.5 ? 1 : -1; add(-260 + r() * 520, s * (78 + r() * 90), 11 + r() * 7); }   // the woods
   for (let i = 0; i < 160; i++) { const s = r() < 0.5 ? 1 : -1; add(s < 0 ? -215 - r() * 60 : 192 + r() * 60, -76 + r() * 152, 11 + r() * 7); }
-  return (_wtrees = o.filter((t) => !(Math.hypot(t.x - WC.cul[0], t.z - WC.cul[2]) < WC.culR + 1.5)));
+  // Maple Falls downtown (Main Street, x = -60): woods west of it; a few street maples along its sidewalks
+  for (let i = 0; i < 260; i++) { const x = -275 + r() * 160, z = -78 + r() * 156; if (x > -125 && Math.abs(z + 22) < 9) continue; add(x, z, 10 + r() * 7); }
+  for (let i = 0; i < 40; i++) { const x = -118 + r() * 28, z = (r() < 0.5 ? -1 : 1) * (40 + r() * 38); add(x, z, 7.4 + r() * 1.5); }
+  for (const s of [-1, 1]) for (let z = -38; z <= 40; z += 19) { if (s > 0 && Math.abs(z) < 12) continue; add(WC.ms.x + s * (WC.ms.road + 2.6), z + 6, 6.5 + r() * 1.2); }
+  const lane = (t: Tree) => Math.abs(t.z) < 5.5 && ((t.x > -17 && t.x < -15.5) || (t.x > -15.5 && t.x < -14));   // the drone's way in to Leo's house (a_town)
+  const tower = (t: Tree) => Math.hypot(t.x + 84, t.z + 104) < 10;   // the water tower's clearing (mainstreet MS_TOWER)
+  const downtown = (t: Tree) => t.x > -120 && t.x < -26 && Math.abs(t.z) < 95 && !(Math.abs(t.x - (WC.ms.x + (t.x > WC.ms.x ? 1 : -1) * (WC.ms.road + 2.6))) < 0.1);
+  return (_wtrees = o.filter((t) => !(Math.hypot(t.x - WC.cul[0], t.z - WC.cul[2]) < WC.culR + 1.5) && !(downtown(t) && t.h > 9) && !tower(t) && !lane(t)));
 }
 
 function build() {
@@ -151,12 +160,12 @@ function build() {
   // Oak Lane: asphalt, centre line, curbs, verge, sidewalks; the cul-de-sac circle; the back streets
   bag.add('asphalt', wbox(LEN, 0.04, WC.road * 2), X0 + LEN / 2, 0.02, 0);
   for (let x = X0 + 2; x < X1 - 10; x += 7) bag.add('paintY', wbox(3.5, 0.01, 0.12), x, 0.045, 0);
-  for (const s of [-1, 1]) { bag.add('curbW', wbox(LEN, 0.15, 0.2), X0 + LEN / 2, 0.075, s * (WC.road + 0.1)); bag.add('walk', wbox(LEN, 0.08, WC.walk - WC.verge), X0 + LEN / 2, 0.05, s * (WC.verge + WC.walk) / 2); }
+  { const a = X0 + WC.ms.walk, L2 = X1 - a; for (const s of [-1, 1]) { bag.add('curbW', wbox(L2, 0.15, 0.2), a + L2 / 2, 0.075, s * (WC.road + 0.1)); bag.add('walk', wbox(L2, 0.08, WC.walk - WC.verge), a + L2 / 2, 0.05, s * (WC.verge + WC.walk) / 2); } }
   { const [cx, , cz] = WC.cul; bag.add('asphalt', new THREE.CylinderGeometry(WC.culR, WC.culR, 0.04, 48), cx, 0.021, cz); const ring = new THREE.TorusGeometry(WC.culR + 0.1, 0.1, 4, 64); ring.rotateX(PI / 2); bag.add('curbW', ring, cx, 0.08, cz);
     bag.add('lawn', new THREE.CylinderGeometry(4.5, 4.5, 0.12, 32), cx, 0.06, cz); bag.add('curbW', (() => { const g = new THREE.TorusGeometry(4.55, 0.1, 4, 40); g.rotateX(PI / 2); return g; })(), cx, 0.1, cz);
     for (let k = 0; k < 8; k++) { const a = k / 8 * 2 * PI; bag.add(k % 2 ? 'flowers' : 'flowersY', new THREE.IcosahedronGeometry(0.4, 1), cx + Math.cos(a) * 3.2, 0.3, cz + Math.sin(a) * 3.2); } }
-  for (const s of [-1, 1]) { bag.add('asphalt', wbox(300, 0.04, WC.backRoad * 2), 15, 0.02, s * WC.back); for (const e of [-1, 1]) bag.add('curbW', wbox(300, 0.15, 0.2), 15, 0.075, s * WC.back + e * (WC.backRoad + 0.1)); }
-  for (const xx of [-116, 154]) bag.add('asphalt', wbox(8, 0.042, WC.back * 2), xx, 0.021, 0);   // the two cross streets to the back streets
+  { const a = WC.ms.x + WC.ms.road, b = 165, L2 = b - a; for (const s of [-1, 1]) { bag.add('asphalt', wbox(L2, 0.04, WC.backRoad * 2), a + L2 / 2, 0.02, s * WC.back); for (const e of [-1, 1]) bag.add('curbW', wbox(L2 - 4.5, 0.15, 0.2), a + 4.5 + (L2 - 4.5) / 2, 0.075, s * WC.back + e * (WC.backRoad + 0.1)); } }
+  for (const xx of [154]) bag.add('asphalt', wbox(8, 0.042, WC.back * 2), xx, 0.021, 0);   // the two cross streets to the back streets
   // buildings
   for (const H of L) sBuilding(bag, labels, H);
   // yards
@@ -186,7 +195,7 @@ function build() {
       if (H.pool) pool(P, 0, (bz0 + bz1) / 2 + 0.6, 4.2, 7.5); else if (r() < 0.5) trampoline(bag, ...(lotW(H, 3 * (r() - 0.5), 0, (bz0 + bz1) / 2).filter((_, i) => i !== 1) as [number, number])); else swingSet(P, 0, (bz0 + bz1) / 2); } }
   // street lights, hydrants
   for (let x = X0 + 30; x < X1 - 14; x += 38) { const s = Math.round(x / 38) % 2 ? 1 : -1; streetLight(bag, x, s * (WC.verge - 0.3), s); }
-  for (const [x, s] of [[-80, 1], [18, -1], [96, 1], [-140, 1]] as [number, number][]) { bag.add('hydrant', cyl(0.15, 0.7, 10, 0.18), x, 0.42, s * 4.7); bag.add('hydrant', new THREE.SphereGeometry(0.16, 10, 6), x, 0.8, s * 4.7); }
+  for (const [x, s] of [[-30, 1], [18, -1], [96, 1]] as [number, number][]) { bag.add('hydrant', cyl(0.15, 0.7, 10, 0.18), x, 0.42, s * 4.7); bag.add('hydrant', new THREE.SphereGeometry(0.16, 10, 6), x, 0.8, s * 4.7); }
   for (const T of wcTrees()) tree(bag, T.x, T.z, T.h, T.seed);
   return {bag, labels};
 }

@@ -29,9 +29,9 @@ const STAGED: Key[][] = [
   // with it and swings left onto Dad's plate and his face, then settles on the two of them as she winks
   fl('a_toast', [[0, H(-2.15, 1.08, -0.86), H(-2.2, 1.03, -1.42), 42, 0], [0.22, H(-2.12, 1.18, -0.6), H(-2.3, 1.38, -1.45), 46, 0],
     [0.5, H(-2.1, 1.36, -0.15), H(-2.42, 1.2, -1.5), 48, 0], [1, H(-2.05, 1.45, 0.25), H(-2.36, 1.28, -1.6), 48, 0]]),
-  // a_town "You just come back... as something in your house." - the drone swoops out of the autumn sky over Juniper Lane (raking, a
+  // a_town "You just come back... as something in your house." - the drone flies down Maple Falls' Main Street (banner, theater, steeple ahead), turns right onto Juniper Lane (raking, a
   // leaf pile, leaves in the air) and glides down toward Leo's mustard colonial
-  fl('a_town', [[0, [-4, 38, 58], [-20, 0, -8], 52, 0], [0.45, [-8.5, 15, 22], [-14, 2.5, -12], 50, 0], [1, [-10.5, 5.6, 4.2], [-12, 4.4, -16], 46, 0]]),
+  fl('a_town', [[0, [-57.5, 13, 40], [-60, 6.5, -36], 54, 0], [0.4, [-55.5, 11, 10], [-32, 4.5, -8], 52, 0], [0.7, [-34, 8, 5.5], [-14, 3.6, -14], 49, 0], [1, [-10.5, 5.6, 4.2], [-12, 4.4, -16], 46, 0]]),
   // b_toaster "That toaster? That's Grandma." - an arc in to Grandma as she turns to camera, sweet, and hops
   fl('b_toaster', [[0, H(-1.5, 1.26, -0.5), H(-2.2, 1.06, -1.42), 44, 0], [1, H(-2.1, 1.13, -0.82), H(-2.2, 1.06, -1.42), 38, 0]]),
   // b_burn "She's been burning Dad's toast since twenty nineteen. On purpose." - from behind Dad (bread in, lever down) round to Grandma's

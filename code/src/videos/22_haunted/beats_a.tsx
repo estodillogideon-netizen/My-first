@@ -113,11 +113,15 @@ const Rake: React.FC<{p: V3; ry: number; tip: number}> = ({p, ry, tip}) => <grou
 export const TownA: React.FC<{t: number; cam: THREE.Vector3}> = ({t, cam}) => {
   const tt = t - R.a_town;
   // a neighbour raking (N-34 lawn), two kids taking turns jumping into a leaf pile (S-12 lawn)
-  const rx = -34, rz = -12.5, rake = Math.sin(tt * 4.2);
+  const rx = 32, rz = -12.5, rake = Math.sin(tt * 4.2);
   const raker: RobloxP = {who: FOLK[0], p: [rx, 0.05, rz], ry: 0.3, t, blink: true, expr: 'smile', lean: 0.2 + 0.08 * rake, hands: {l: [rx + 0.2 + 0.25 * rake, 1.0, rz + 0.45], r: [rx + 0.05 + 0.25 * rake, 0.75, rz + 0.75], k: 1, space: 'world'}};
   const kids = [0, 1].map((i) => { const ph = ((tt + i * 0.9) % 1.8) / 1.8, jump = Math.sin(cl(ph / 0.45) * PI), x = -18 + i * 1.4 + (ph < 0.45 ? ph / 0.45 * 0.8 : 0.8) * (i ? -1 : 1);
     return {who: FOLK[3 + i], p: [x, 0.05 + 0.6 * jump, 12.5] as V3, ry: PI + (i ? 0.6 : -0.6), t, blink: true, expr: 'laugh' as const, wave: jump, waveT: t, arms: {flex: 2.6 * jump, abd: 0.6, elbow: 0.2, k: jump}} as RobloxP; });
+  // Main Street shoppers: walkers on both sidewalks, a man carrying a pie, a couple at the theater
+  const MX = -60, shoppers: RobloxP[] = [[-8.2, 38, -1, 6], [-7.6, 26, 1, 7], [8.0, 30, -1, 8], [7.4, 18, 1, 9], [-8.4, 14, -1, 10], [8.3, -12, 1, 11], [-7.8, -20, -1, 1]].map(([dx, z0, dir, k], i) => {
+    const v = 1.25 + (i % 3) * 0.12, z = z0 - dir * v * tt; return {who: FOLK[k % FOLK.length], p: [MX + dx, 0.09, z] as V3, ry: dir > 0 ? PI : 0, t, walk: v * tt / 0.55, stride: 1, blink: true, expr: (i % 2 ? 'smile' : 'neutral') as 'smile' | 'neutral'}; });
   return <><World cam={cam} />
+    {shoppers.map((c, i) => <Roblox key={'m' + i} c={c} />)}
     <Roblox c={raker} /><Rake p={[rx + 0.2 + 0.25 * rake, 0.03, rz + 0.95]} ry={0.3} tip={0} />
     {kids.map((c, i) => <Roblox key={i} c={c} />)}
     <Leaves t={t} cam={cam} n={160} r={14} />

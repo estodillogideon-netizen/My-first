@@ -1,8 +1,9 @@
-// 22 HAUNTED HOUSEWARES: shared staging pieces - Willow Creek in Thanksgiving week, lip sync, camera fill.
+// 22 HAUNTED HOUSEWARES: shared staging pieces - Maple Falls in Thanksgiving week, lip sync, camera fill.
 import React from 'react';
 import * as THREE from 'three';
 import {WillowCreek, WcGround, WcCanopies, WcHills} from '../../engine/kits/haunted/town';
 import {MapleSky} from '../../engine/kits/rectangle/town';
+import {MainStreet} from '../../engine/kits/haunted/mainstreet';
 import {ENV, SHP} from './lips';
 import {Roblox, robloxPoint, sitHeight, type RobloxP, type RExpr} from '../../engine/chars/roblox';
 export {robloxPoint, sitHeight, Roblox};
@@ -15,9 +16,9 @@ export const lipIn = (t: number, t0: number, t1: number) => (t >= t0 && t <= t1 
 /** a chatting mouth for extras (not the voice): bursts of talk */
 export const chat = (t: number, seed: number) => { const s = Math.sin(t * 1.3 + seed * 2.1) > 0.15 ? 1 : 0; return s * (0.25 + 0.3 * Math.abs(Math.sin(t * 11 + seed))); };
 
-/** Willow Creek: sky, the suburb, leafy lawns, autumn canopies, hills */
+/** Maple Falls: sky, Main Street downtown, the Juniper Lane suburb, leafy lawns, autumn canopies, hills */
 export const World: React.FC<{cam: THREE.Vector3; mode?: 'morning' | 'day' | 'dusk'}> = ({cam, mode = 'day'}) =>
-  <><MapleSky mode={mode} cam={cam} /><WillowCreek /><WcGround /><WcCanopies /><WcHills /></>;
+  <><MapleSky mode={mode} cam={cam} /><WillowCreek /><MainStreet /><WcGround /><WcCanopies /><WcHills /></>;
 export const CamFill: React.FC<{cam: THREE.Vector3; k?: number; col?: string}> = ({cam, k = 1, col = '#f2ece2'}) => <pointLight position={[cam.x, cam.y + 2.5, cam.z]} intensity={2.2 * k} distance={14} decay={1.2} color={col} />;
 
 /** falling autumn leaves in a box round the camera (deterministic: each leaf drifts down, flutters and wraps) */
