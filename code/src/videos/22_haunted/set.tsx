@@ -7,7 +7,8 @@ import {shotAt} from '../../engine/core/clock';
 import {Motes} from '../../engine/kits/tuesday/props';
 import type {Stage} from './stage';
 import {World, CamFill, lip} from './common';
-import {INSIDE} from './look';
+import {INSIDE, NIGHTS} from './look';
+import {envLevel} from '../../engine/kits/haunted/objects';
 import {KitchenA, TownA} from './beats_a';
 import {LivingC, KitchenD, LivingE, LivingF} from './beats_c';
 export {lip};
@@ -19,6 +20,7 @@ type P = {d: unknown; f: number; st: Stage; cam: THREE.Vector3; vel: (THREE.Vect
 
 export const SetBefore: React.FC<P> = ({f, cam}) => {
   const t = f / 30, n = shotAt(f).name;
+  envLevel(NIGHTS.has(n) ? 0.22 : 1);   // object reflections: a dark kitchen reflects little
   switch (n) {
     case 'a_toast': case 'b_toaster': case 'b_burn': return <KitchenA t={t} />;
     case 'a_town': return <TownA t={t} cam={cam} />;

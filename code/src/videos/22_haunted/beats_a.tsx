@@ -7,7 +7,7 @@ import React from 'react';
 import * as THREE from 'three';
 import {robloxPoint, type RobloxP} from '../../engine/chars/roblox';
 import {LeoHouse, HS, hAt} from '../../engine/kits/haunted/house';
-import {Toaster, Roomba, Fridge, Couch, Smoke, type FaceP} from '../../engine/kits/haunted/objects';
+import {Toaster, Roomba, Fridge, Couch, Smoke, Toast, type FaceP} from '../../engine/kits/haunted/objects';
 import {std, Cy, Bx} from '../../engine/kits/searchhistory/rooms';
 import {DAD, FOLK} from './cast';
 import {SHOT_REAL as R} from './timeline';
@@ -33,11 +33,8 @@ const LEVER = (down: number): V3 => [TOASTER[0] - 0.164, TOASTER[1] + 0.012 + 0.
 /** a plate (white, a blue rim) */
 const Plate: React.FC<{p: V3}> = ({p}) => <group position={p}><Cy r={0.12} r2={0.1} h={0.014} p={[0, 0.007, 0]} m={std('#f6f4ee', 0.3)} seg={28} />
   <mesh position={[0, 0.0145, 0]} rotation-x={-PI / 2}><ringGeometry args={[0.1, 0.115, 32]} /><meshStandardMaterial color="#3a6ad8" roughness={0.4} /></mesh></group>;
-/** one slice of toast in the air or on the plate: burnt 0..1 */
-const Slice: React.FC<{p: V3; rot: [number, number, number]; burnt: number}> = ({p, rot, burnt}) => {
-  const col = new THREE.Color('#e8b878').lerp(new THREE.Color('#c8803a'), cl(burnt * 2)).lerp(new THREE.Color('#1a1210'), cl(burnt * 1.4 - 0.4));
-  return <group position={p} rotation={rot}><mesh castShadow><boxGeometry args={[0.13, 0.12, 0.016]} /><meshStandardMaterial color={col} roughness={0.95} /></mesh>
-    <mesh position={[0, 0.062, 0]} scale={[1, 0.6, 1]}><cylinderGeometry args={[0.066, 0.066, 0.017, 16, 1, false, -PI / 2, PI]} /><meshStandardMaterial color={col.clone().multiplyScalar(0.7)} roughness={0.95} /></mesh></group>; };
+/** one slice of toast in the air or on the plate: burnt 0..1 (the kit's realistic slice; its centre sits 0.014 m above the old box centre) */
+const Slice: React.FC<{p: V3; rot: [number, number, number]; burnt: number}> = ({p, rot, burnt}) => <group position={p} rotation={rot}><Toast p={[0, -0.012, 0]} burnt={burnt} /></group>;
 /** a slice launched from the toaster slot at t0 that lands flat on the plate at t0 + dur (one and a half flips), then a tiny bounce */
 const flyToast = (t: number, t0: number, dur: number, from: V3, to: V3, k: number): {p: V3; rot: [number, number, number]} => {
   const u = cl((t - t0) / dur), e = u, peak = 0.62;
@@ -46,7 +43,7 @@ const flyToast = (t: number, t0: number, dur: number, from: V3, to: V3, k: numbe
 };
 
 // ---------------------------------------------------------------- Grandma's face over the first 10 s
-const GRAN: Partial<FaceP> = {lashes: true, lip: '#b8384a', glasses: '#8a2a5a', catEye: true, blush: '#f08aa0', browCol: '#8a8a92', wrinkles: true};
+const GRAN: Partial<FaceP> = {iris: '#6a8aa8', shadow: '#a87092', lashes: true, lip: '#b8384a', glasses: '#8a2a5a', catEye: true, blush: '#f08aa0', browCol: '#8a8a92', wrinkles: true};
 const granFace = (t: number): FaceP => {
   // a_toast: smug from frame 0, the pop at 0.25 (eyes up with the toast), back to camera + wink-squint at "dies" (1.42)
   // b_toaster: sweet (big smile, eyes on the camera); b_burn: innocent, then the eyes slide to camera + smirk; "On purpose": brows up, grin

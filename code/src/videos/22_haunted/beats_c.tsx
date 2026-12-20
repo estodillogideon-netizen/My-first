@@ -24,9 +24,9 @@ const bell = (t: number, t0: number, a: number, b: number) => sm((t - t0) / a) *
 const lerp = (a: number, b: number, u: number) => a + (b - a) * cl(u);
 
 // ---------------------------------------------------------------- the relatives' faces (shared looks)
-const SUE: Partial<FaceP> = {lashes: true, shadow: '#5a8ad8', lip: '#e0507a', browCol: '#6a3a1a', blush: '#f08aa0'};
+const SUE: Partial<FaceP> = {iris: '#4a7a3a', lashes: true, shadow: '#5a8ad8', lip: '#e0507a', browCol: '#6a3a1a', blush: '#f08aa0'};
 const RICK: Partial<FaceP> = {browCol: '#3a2a1a', brows: 'bushy', mustache: '#4a3020'};
-const GRAN: Partial<FaceP> = {lashes: true, lip: '#b8384a', glasses: '#8a2a5a', catEye: true, blush: '#f08aa0', browCol: '#8a8a92', wrinkles: true};
+const GRAN: Partial<FaceP> = {iris: '#6a8aa8', shadow: '#a87092', lashes: true, lip: '#b8384a', glasses: '#8a2a5a', catEye: true, blush: '#f08aa0', browCol: '#8a8a92', wrinkles: true};
 const NIB: Partial<FaceP> = {browCol: '#c89060', brows: 'thin', blush: '#f0a0b0'};
 /** the props that always stand in the house (Grandma on the island, Sue in the corner, Rick facing the TV) when a shot doesn't animate them */
 const Home: React.FC<{t: number; night?: boolean; tvOn?: number; skip?: ('toaster' | 'fridge' | 'couch')[]}> = ({t, night = false, tvOn = 0, skip = []}) => <>
