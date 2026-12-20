@@ -39,7 +39,8 @@ export const DinnerQ: React.FC<{t: number; shot: string; dish?: {open: number; e
   // ---- Grandpa vs the table leg: a contact four times a second from q_family on
   const bumping = t >= R.q_family;
   const ph = bumping ? Math.abs(Math.sin((t - R.q_family) * PI * 4)) : 1;
-  const contact = bumping ? Math.pow(1 - ph, 6) : 0;
+  // a smooth ~60 ms pulse at each contact (a 1-frame spike read as a glitch at 120 fps)
+  const cyc = ((t - R.q_family) * 4) % 1, dHit = Math.min(cyc, 1 - cyc) * 0.25, contact = bumping ? Math.exp(-((dHit / 0.035) ** 2)) : 0;
   const rbP: V3 = bumping ? [LEG[0] + 0.035 + 0.17 + 0.1 * ph, 0, LEG[2]] : [LEG[0] + 0.6, 0, LEG[2] + 0.3];
   const jig = contact * (shot === 'r_bump' ? 1 : 0.5);
 

@@ -33,16 +33,18 @@ export const Sign: React.FC<{p: V3; ry?: number; lines: string[]; bg?: string; f
 export const Panel: React.FC<{p: V3; ry?: number; rx?: number; lines: string[]; bg?: string; fg?: string; w: number; h: number; glow?: number}> = ({p, ry = 0, rx = 0, lines, bg = '#1a1a1a', fg = '#f2d070', w, h, glow = 0}) => {
   const m = tm('panel:' + lines.join('|') + bg + fg + glow, () => signCanvas(lines, bg, fg, 1024, Math.max(64, Math.round(1024 * h / w))), 0.6, glow);
   return <mesh position={p} rotation={[rx, ry, 0]} material={m}><planeGeometry args={[w, h]} /></mesh>; };
-function tapeTex() { const W = 512, H = 32, [c, g] = cv(W, H); g.fillStyle = '#f2d020'; g.fillRect(0, 0, W, H); g.fillStyle = '#111'; g.font = 'bold 22px Arial'; g.textBaseline = 'middle';
-  for (let x = 6; x < W; x += 200) g.fillText('POLICE LINE  DO NOT CROSS', x, H / 2 + 1); return c; }
+function tapeTex() { const W = 1024, H = 32, [c, g] = cv(W, H); g.fillStyle = '#f2d020'; g.fillRect(0, 0, W, H); g.fillStyle = '#111'; g.font = 'bold 22px Arial'; g.textBaseline = 'middle';
+  for (let x = 12; x < W; x += 256) g.fillText(x % 512 < 256 ? 'POLICE LINE' : 'DO NOT CROSS', x, H / 2 + 1); return c; }
 /** police tape from a to b (a slight sag), 7 cm wide, both sides */
 export const Tape: React.FC<{a: V3; b: V3; sag?: number}> = ({a, b, sag = 0.06}) => {
-  const m = useMemo(() => mat('s2:tape', () => { const t = new THREE.CanvasTexture(tapeTex()); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; return new THREE.MeshStandardMaterial({map: t, roughness: 0.5, side: THREE.DoubleSide}); }), []);
+  const m = useMemo(() => mat('s2:tape', () => { const t = new THREE.CanvasTexture(tapeTex()); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; return new THREE.MeshStandardMaterial({map: t, roughness: 0.5, side: THREE.FrontSide}); }), []);
+  // the back face gets its own material + mirrored u so the print reads correctly from both sides
+  const mB = useMemo(() => mat('s2:tapeB', () => { const q = ((m as THREE.MeshStandardMaterial).map as THREE.Texture).clone(); q.needsUpdate = true; q.repeat.set(-1, 1); return new THREE.MeshStandardMaterial({map: q, roughness: 0.5, side: THREE.BackSide}); }), [m]);
   const g = useMemo(() => { const n = 16, L = Math.hypot(b[0] - a[0], b[2] - a[2]), pos: number[] = [], uv: number[] = [], idx: number[] = [];
     for (let i = 0; i <= n; i++) { const u = i / n, x = a[0] + (b[0] - a[0]) * u, z = a[2] + (b[2] - a[2]) * u, y = a[1] + (b[1] - a[1]) * u - sag * 4 * u * (1 - u);
-      pos.push(x, y + 0.035, z, x, y - 0.035, z); uv.push(u * L / 1.6, 1, u * L / 1.6, 0); if (i < n) idx.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2); }
+      pos.push(x, y + 0.035, z, x, y - 0.035, z); uv.push(u * L / 3.2, 1, u * L / 3.2, 0); if (i < n) idx.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2); }
     const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); G.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); G.setIndex(idx); G.computeVertexNormals(); return G; }, [a.join(), b.join(), sag]);
-  return <mesh geometry={g} material={m} />; };
+  return <><mesh geometry={g} material={m} /><mesh geometry={g} material={mB} /></>; };
 
 // ------------------------------------------------------------------ small faced housewares (the dead at the thrift store / the yard sale)
 export type OldKind = 'lamp' | 'kettle' | 'radio' | 'mixer' | 'fan' | 'phone' | 'clock' | 'iron';
@@ -119,7 +121,7 @@ export const Thrift: React.FC<{t: number; faces?: (i: number) => Partial<FaceP>}
     <Panel p={[0, 2.65, -d / 2 + 0.02]} lines={['SECOND CHANCE THRIFT']} bg="#2a4a3a" fg="#f2e8c8" w={3.6} h={0.42} />
     {[-1, 1].map((k) => <group key={k} position={[-w / 2 + 0.6, 0, k * 1.4]}><Cy r={0.012} h={1.4} p={[0, 0.7, -0.6]} m={std('#8a8e92', 0.3, 0.8)} /><Cy r={0.012} h={1.4} p={[0, 0.7, 0.6]} m={std('#8a8e92', 0.3, 0.8)} />
       <Cy r={0.012} h={1.2} rx={PI / 2} p={[0, 1.4, 0]} m={std('#8a8e92', 0.3, 0.8)} />
-      {Array.from({length: 9}, (_, i) => <Bx key={i} s={[0.4, 0.75, 0.03]} p={[0, 1.0, -0.5 + i * 0.125]} ry={PI / 2} m={std(['#8a3a2a', '#3a5a7a', '#c8a050', '#5a6a3a', '#7a4a6a'][(i + k) % 5], 0.9)} />)}</group>)}
+      {Array.from({length: 9}, (_, i) => <Bx key={i} s={[0.4, 0.7 + 0.06 * ((i * 7 + k) % 3), 0.03]} p={[0, 1.02 - 0.03 * ((i * 7 + k) % 3), -0.5 + i * 0.125]} ry={0.28} m={std(['#8a3a2a', '#3a5a7a', '#c8a050', '#5a6a3a', '#7a4a6a'][(i + k) % 5], 0.9)} />)}</group>)}
     {/* fluorescent tubes */}
     {[-2.5, 0, 2.5].map((x) => <group key={x}><Bx s={[1.3, 0.05, 0.14]} p={[x, h - 0.04, -0.6]} m={std('#f2f2f0', 0.4)} cast={false} />
       <mesh position={[x, h - 0.07, -0.6]}><boxGeometry args={[1.2, 0.02, 0.08]} /><meshStandardMaterial color="#f4f8ff" emissive="#eef4ff" emissiveIntensity={1.6} /></mesh></group>)}
