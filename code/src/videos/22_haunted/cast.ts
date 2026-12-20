@@ -10,6 +10,8 @@ export const DAD = L('dad_hh', {body: 'man', skin: '#e0aa84', face: {brow: '#3a2
   top: {kind: 'sweater', col: '#b02a24', col2: '#1a1414', col3: '#2a1a1a', print: 'checks'}, pants: {col: '#3a4a6a', weave: 'denim'}, shoes: {col: '#6a4a2a', slippers: true}});
 export const MOM = L('mom_hh', {body: 'woman', skin: '#e0aa84', face: {lashes: true, blush: true, brow: '#5a2a14', lip: '#b84a4a'} as any, hair: {color: '#8a3a1a', style: 'ponytail', tie: '#e8d8b8'},
   top: {kind: 'cardigan', col: '#b8582a', col2: '#f4ead8', col3: '#a84a1e'}, pants: {col: '#2a2a3a', weave: 'denim'}, shoes: {col: '#5a3a24', boots: true}});
+export const MOM_PJ = L('mompj_hh', {body: 'woman', skin: '#e0aa84', face: {lashes: true, blush: true, brow: '#5a2a14'} as any, hair: {color: '#8a3a1a', style: 'ponytail', tie: '#f0a0b8'},
+  top: {kind: 'robe', col: '#e8a0b8', col2: '#fff4f6', col3: '#d88aa4'}, shoes: {col: '#f4e8e0', slippers: true}});
 // ---- extras: neighbours + kids in autumn layers (FOLK[i])
 const SK = ['#f4cdb0', '#e8b48c', '#c98e68', '#8a5a3a', '#e0aa84', '#6a4028'], HC = ['#2a1a10', '#5a3418', '#c8a050', '#1a1008', '#a8442a', '#e8c878'];
 const TC = ['#3a5a3a', '#8a2a2a', '#c8901a', '#2a4a6a', '#6a3a5a', '#a8582a', '#4a4a52', '#e8d8b8'];

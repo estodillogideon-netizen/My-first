@@ -31,13 +31,35 @@ const STAGED: Key[][] = [
     [0.5, H(-2.1, 1.36, -0.15), H(-2.42, 1.2, -1.5), 48, 0], [1, H(-2.05, 1.45, 0.25), H(-2.36, 1.28, -1.6), 48, 0]]),
   // a_town "You just come back... as something in your house." - the drone swoops out of the autumn sky over Juniper Lane (raking, a
   // leaf pile, leaves in the air) and glides down toward Leo's mustard colonial
-  fl('a_town', [[0, [34, 34, 52], [-6, 2, -8], 52, 0], [0.45, [8, 17, 26], [-12, 3, -12], 50, 0], [1, [-7, 6.5, 7], [-12, 4.2, -16], 46, 0]]),
+  fl('a_town', [[0, [-4, 38, 58], [-20, 0, -8], 52, 0], [0.45, [-8.5, 15, 22], [-14, 2.5, -12], 50, 0], [1, [-10.5, 5.6, 4.2], [-12, 4.4, -16], 46, 0]]),
   // b_toaster "That toaster? That's Grandma." - an arc in to Grandma as she turns to camera, sweet, and hops
   fl('b_toaster', [[0, H(-1.5, 1.26, -0.5), H(-2.2, 1.06, -1.42), 44, 0], [1, H(-2.1, 1.13, -0.82), H(-2.2, 1.06, -1.42), 38, 0]]),
   // b_burn "She's been burning Dad's toast since twenty nineteen. On purpose." - from behind Dad (bread in, lever down) round to Grandma's
   // face as her eyes slide to us; punch in on "purpose" as the coal pops
   fl('b_burn', [[0, H(-1.25, 1.55, 0.3), H(-2.3, 1.2, -1.7), 48, 0], [0.4, H(-1.65, 1.38, -0.15), H(-2.25, 1.15, -1.55), 45, 0],
     [0.7, H(-2.0, 1.18, -0.6), H(-2.2, 1.07, -1.42), 42, 0], [1, H(-2.12, 1.12, -0.72), H(-2.2, 1.06, -1.42), 40, 0]]),
+  // c_roomba "Grandpa came back as the Roomba. He still drives around all day," - floor level, tracking beside him (cap, mustache, the sock)
+  fl('c_roomba', [[0, H(-0.05, 0.3, -0.38), H(0.5, 0.1, -1.0), 46, 0], [0.5, H(1.35, 0.34, -0.36), H(1.95, 0.1, -1.0), 44, 0], [1, H(2.75, 0.4, -0.34), H(3.3, 0.1, -1.0), 44, 0]]),
+  // c_corner "still gets stuck in corners," - low, into the corner by the TV; slow push
+  fl('c_corner', [[0, H(3.65, 0.6, -2.15), H(4.6, 0.1, -3.1), 46, 0], [1, H(3.95, 0.45, -2.45), H(4.6, 0.1, -3.1), 42, 0]]),
+  // c_dog "still yells at the dog." - low side-on: Grandpa rolls up to Biscuit and yells; the dog scoots back
+  fl('c_dog', [[0, H(2.5, 0.42, -0.3), H(2.3, 0.2, -1.2), 48, 0], [1, H(2.3, 0.38, -0.5), H(2.15, 0.2, -1.2), 44, 0]]),
+  // d_fridge "Mom's sister came back as the fridge." - dolly in to Aunt Sue's face on the freezer door
+  fl('d_fridge', [[0, H(-3.3, 1.5, -1.0), H(-4.5, 1.42, -2.7), 46, 0], [1, H(-3.85, 1.48, -1.65), H(-4.5, 1.44, -2.7), 42, 0]]),
+  // d_open "Open it after ten P.M. and she goes:" - night: Mom tiptoes in, the door opens, the light hits her
+  fl('d_open', [[0, H(-2.85, 1.45, -0.55), H(-3.9, 1.0, -1.6), 46, 0], [0.6, H(-3.35, 1.35, -0.95), H(-4.45, 1.15, -2.3), 46, 0], [1, H(-3.6, 1.25, -1.2), H(-4.5, 1.25, -2.5), 46, 0]]),
+  // d_again "Again, Linda? Really?" - low by Mom's shoulder looking up at Sue; punch on "Really?"
+  fl('d_again', [[0, H(-3.7, 1.05, -1.5), H(-4.5, 1.42, -2.7), 46, 0], [1, H(-3.85, 1.1, -1.7), H(-4.5, 1.45, -2.7), 42, 0]]),
+  // e_couch "Uncle Rick came back as the couch." - an arc over the coffee table to his sleepy face
+  fl('e_couch', [[0, H(1.5, 1.15, 0.0), H(2.6, 0.75, 1.85), 46, 0], [1, H(2.4, 0.98, 0.32), H(2.6, 0.72, 1.85), 42, 0]]),
+  // e_noticed "Honestly? Nobody noticed." - from the TV: Dad and Mom sitting on him; he yawns
+  fl('e_noticed', [[0, H(2.6, 1.2, -0.7), H(2.6, 0.85, 1.7), 48, 0], [1, H(2.6, 1.12, -0.45), H(2.6, 0.82, 1.7), 46, 0]]),
+  // e_1998 "He's been a couch since nineteen ninety eight." - slow push into the snoring face; the 1998 TV Guide on the arm
+  fl('e_1998', [[0, H(3.1, 1.0, 0.25), H(2.75, 0.72, 1.85), 44, 0], [1, H(2.75, 0.85, 1.02), H(2.62, 0.7, 1.88), 40, 0]]),
+  // f_remote "And the hamster is the TV remote. That's why it's always missing." - close on the cushions: ears + eyes peek; Leo hunting behind
+  fl('f_remote', [[0, H(2.55, 0.78, 1.0), H(2.32, 0.52, 1.7), 42, 0], [1, H(2.62, 0.82, 0.85), H(2.1, 0.55, 1.5), 44, 0]]),
+  // f_hide "He's hiding from Grandpa." - low: Grandpa rolls past, Mr. Nibbles ducks, shaking
+  fl('f_hide', [[0, H(3.3, 0.62, 0.95), H(2.3, 0.45, 1.4), 44, 0], [1, H(3.25, 0.58, 0.9), H(2.2, 0.45, 1.35), 42, 0]]),
 ];
 const DONE = new Set(STAGED.flatMap((K) => ORDER.filter((n) => K[0].t <= R[n] + 1e-6 && K[K.length - 1].t > R[n] + 1e-3)));
 export const FLIGHTS: Key[][] = [...STAGED, ...ORDER.filter((n) => !DONE.has(n)).map(idle)].sort((a, b) => a[0].t - b[0].t);
@@ -52,7 +74,7 @@ const PT_DOF = 0;   // no lens blur: the user wants everything sharp
 /** PUNCH-INS (the user: "you can add jumps on camera but make it smooth"): on a big word the drone jumps 15% of the way to what it
  * looks at and zooms 10% in 0.2 s, on a smootherstep (C2: no snap, no shake). It holds to the cut; when the next shot is the same
  * flight (no cut) it eases back out in 0.4 s before that shot starts, so there is never a hidden jump. Times = the word (staging s). */
-const PUNCH: [string, number][] = [['b_burn', 8.62]];
+const PUNCH: [string, number][] = [['b_burn', 8.62], ['d_again', 19.72], ['c_dog', 14.3]];
 const PK = 0.15, PZ = 0.9, PIN = 0.2, POUT = 0.4;
 const S5 = (x: number) => { x = Math.min(1, Math.max(0, x)); return x * x * x * (x * (x * 6 - 15) + 10); };
 const shotEnd = (n: string) => { const i = ORDER.indexOf(n); return i + 1 < ORDER.length ? R[ORDER[i + 1]] : TOTAL / 30; };

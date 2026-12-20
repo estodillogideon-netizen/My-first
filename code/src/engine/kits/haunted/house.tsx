@@ -36,7 +36,7 @@ function yardView(seed: number) { const W = 1024, H = 640, [c, g] = cv(W, H), r 
   for (let i = 0; i < 700; i++) { g.fillStyle = TC[Math.floor(r() * TC.length)]; g.beginPath(); g.ellipse(r() * W, 475 + r() * 170, 4 + r() * 4, 2 + r() * 2, r() * 3, 0, 7); g.fill(); }
   g.fillStyle = '#e8e0d0'; for (let x = 0; x < W; x += 36) { g.fillRect(x, 440, 26, 80); g.beginPath(); g.moveTo(x, 440); g.lineTo(x + 13, 428); g.lineTo(x + 26, 440); g.fill(); } g.fillRect(0, 460, W, 10); g.fillRect(0, 500, W, 10);   // white picket fence
   return c; }
-const viewM = (k: string, seed: number) => mat('hview:' + k, () => new THREE.MeshBasicMaterial({map: ctex('hview' + k, () => yardView(seed)), fog: false}));
+const viewM = (k: string, seed: number, night = false) => mat('hview:' + k + (night ? 'n' : ''), () => new THREE.MeshBasicMaterial({map: ctex('hview' + k, () => yardView(seed)), fog: false, color: night ? '#2a3a6a' : '#ffffff'}));
 function shaker(base: string) { const S = 256, [c, g] = cv(S, S); g.fillStyle = base; g.fillRect(0, 0, S, S); g.strokeStyle = 'rgba(0,0,0,0.14)'; g.lineWidth = 6; g.strokeRect(22, 22, S - 44, S - 44);
   g.strokeStyle = 'rgba(255,255,255,0.5)'; g.lineWidth = 2; g.strokeRect(28, 28, S - 56, S - 56); g.fillStyle = 'rgba(0,0,0,0.1)'; g.fillRect(0, 0, 3, S); return c; }
 const shakerM = () => mat('shaker', () => new THREE.MeshStandardMaterial({map: ctex('shaker', () => shaker('#f2f0ea')), roughness: 0.5}));
@@ -57,7 +57,7 @@ const UpperRun: React.FC<{cx: number; L: number; z: number}> = ({cx, L, z}) => {
     {Array.from({length: n}, (_, i) => <mesh key={i} position={[cx - L / 2 + dw * (i + 0.5), 1.92, z + 0.172]} material={sh}><planeGeometry args={[dw - 0.012, 0.72]} /></mesh>)}</group>; };
 
 /** Leo's kitchen + living room. `flick` 0..1 lights dip (the haunting), `tvOn` the TV glow, `morning` the sun through the window */
-export const LeoHouse: React.FC<{t: number; flick?: number; tvOn?: number; morning?: number; lights?: number; hideCouch?: boolean}> = ({t, flick = 0, tvOn = 0, morning = 1, lights = 1}) => {
+export const LeoHouse: React.FC<{t: number; flick?: number; tvOn?: number; morning?: number; lights?: number; hideCouch?: boolean; night?: boolean}> = ({t, flick = 0, tvOn = 0, morning = 1, lights = 1, night = false}) => {
   const {w, d, h} = HS, nz = -d / 2;
   const wall = useMemo(() => texM('hhwall', () => paint('#e8dcc4', 5), 3, 2, 0.95), []), floor = useMemo(() => texM('hhfloor', () => boards('#a8784a', 22), 4, 3, 0.55), []);
   const sub = useMemo(() => texM('hhsub', () => tiles('#f4f2ec', '#f4f2ec', 8, 'rgba(180,180,175,0.9)'), 6, 1, 0.2), []);
@@ -70,8 +70,8 @@ export const LeoHouse: React.FC<{t: number; flick?: number; tvOn?: number; morni
     {/* a shadow-casting lid over the room (the Shell's ceiling casts none: the sun leaked through it in blotches) */}
     <mesh position={[0, h + 0.06, 0]} rotation-x={PI / 2} castShadow><planeGeometry args={[w + 0.4, d + 0.4]} /><meshBasicMaterial colorWrite={false} depthWrite={false} side={THREE.DoubleSide} /></mesh>
     {/* the autumn yard in the windows (1.0 m out: in front of the Shell's own view at 1.4 m) */}
-    <mesh position={[HS.win.c, 1.6, nz - 1.0]} material={viewM('n', 3)}><planeGeometry args={[4.2, 2.6]} /></mesh>
-    <mesh position={[w / 2 + 1.0, 1.5, HS.winE.c]} rotation-y={-PI / 2} material={viewM('e', 8)}><planeGeometry args={[5.2, 3.2]} /></mesh>
+    <mesh position={[HS.win.c, 1.6, nz - 1.0]} material={viewM('n', 3, night)}><planeGeometry args={[4.2, 2.6]} /></mesh>
+    <mesh position={[w / 2 + 1.0, 1.5, HS.winE.c]} rotation-y={-PI / 2} material={viewM('e', 8, night)}><planeGeometry args={[5.2, 3.2]} /></mesh>
     {/* ---------------- KITCHEN */}
     <BaseRun cx={-2.85} L={2.9} z={nz + 0.3} />
     <mesh position={[-2.6, 1.22, nz + 0.012]} material={sub}><planeGeometry args={[3.3, 0.6]} /></mesh>
@@ -104,6 +104,7 @@ export const LeoHouse: React.FC<{t: number; flick?: number; tvOn?: number; morni
     <pointLight position={[HS.island[0], 1.8, HS.island[2]]} intensity={4.5 * L} distance={7} decay={1.4} color="#ffdca8" />
     {/* the sun through the north window onto the counter (morning) */}
     {morning > 0 && <spotLight position={[HS.win.c - 0.6, 3.2, nz - 2.2]} target-position={[HS.win.c + 0.6, 0.9, nz + 0.8]} angle={0.5} penumbra={0.7} intensity={14 * morning} distance={9} decay={1.3} color="#ffd8a0" />}
+    {night && <><pointLight position={[HS.win.c, 1.7, -d / 2 + 0.6]} intensity={1.2} distance={6} decay={1.5} color="#8aa0e8" /><pointLight position={[w / 2 - 0.6, 1.6, HS.winE.c]} intensity={1.0} distance={6} decay={1.5} color="#8aa0e8" /></>}
     {/* ---------------- LIVING ROOM */}
     <Rug p={[HS.coffee[0], 0.004, 0.9]} w={3.2} d={2.6} col="#8a5a3a" col2="#e8d8b8" />
     {/* TV on a low console (north wall) */}

@@ -44,6 +44,7 @@ export type FaceP = {
   mood?: number;             // -1 frown .. 0 flat .. 1 big smile
   smirk?: number;            // 0..1 the right corner up, the left flat (Grandma)
   open?: number;             // eyes 0 shut .. 1 open .. 1.4 wide (shock)
+  wink?: number;             // 0..1 the face's left eye (its x < 0 side as seen) shuts
   sleepy?: number;           // 0..1 heavy upper lids (Uncle Rick)
   gape?: number;             // 0..1 the mouth forced open (shock / eating)
   col?: string;              // eye white
@@ -82,16 +83,16 @@ export const Face: React.FC<{f: FaceP; w: number; p?: V3; rx?: number; ry?: numb
   const z = (k: number) => k * Math.max(0.0012, 0.006 * w) / w;   // layer k, in unit-face space
   const white = paintM(f.col ?? '#fbfaf6', 0.4, 0.06), ink = paintM('#141016', 0.35), lipM = paintM(f.lip ?? '#4a1418', 0.45), dark = paintM('#2a0a0e', 0.6), tongue = paintM('#d8506a', 0.5);
   const browM = paintM(f.browCol ?? '#2a1a10', 0.7), bushy = f.brows === 'bushy', eyeY = 0.12;
-  const eyes = [-1, 1].map((sx) => { const ex = sx * 0.21, ey = 0.12, s = Math.max(0.04, open), hl = sleepy * 0.6;
+  const eyes = [-1, 1].map((sx) => { const op = sx < 0 ? open * (1 - cl(f.wink ?? 0)) : open, ex = sx * 0.21, ey = 0.12, s = Math.max(0.04, op), hl = sleepy * 0.6;
     return <group key={sx} position={[ex, ey, 0]}>
       {f.shadow && <mesh geometry={ell(0.17, 0.12)} position={[0, 0.06, z(0.2)]} material={paintM(f.shadow, 0.6)} />}
       <mesh geometry={ell(0.12, 0.14)} scale={[1, s * (1 - hl * 0.55), 1]} position={[0, -hl * 0.04, z(1)]} material={white} />
-      {open > 0.15 && <><mesh geometry={disc(0.062)} scale={[1, Math.min(1, s * (1 - hl * 0.4) * 1.3), 1]} position={[lx * 0.045, ly * 0.05 * s - hl * 0.04, z(2)]} material={ink} />
+      {op > 0.15 && <><mesh geometry={disc(0.062)} scale={[1, Math.min(1, s * (1 - hl * 0.4) * 1.3), 1]} position={[lx * 0.045, ly * 0.05 * s - hl * 0.04, z(2)]} material={ink} />
         <mesh geometry={disc(0.02)} position={[lx * 0.045 + 0.022, ly * 0.05 * s + 0.024 - hl * 0.04, z(3)]} material={white} /></>}
       {/* heavy upper lid (sleepy) / the shut-eye line */}
       {hl > 0.01 && <mesh geometry={ell(0.13, 0.08)} position={[0, 0.1 - hl * 0.07, z(4)]} material={paintM(f.shadow ?? '#b89a80', 0.6)} />}
-      {open <= 0.15 && <mesh geometry={ring(0.105, 0.125, 24, PI * 1.1, PI * 0.8)} position={[0, 0.06, z(4)]} material={ink} />}
-      {f.lashes && open > 0.15 && [-0.7, -0.35, 0].map((a, i) => <mesh key={i} geometry={plane(0.016, 0.06)} position={[sx * (0.06 + i * 0.045), 0.13 * s + 0.02, z(4)]} rotation-z={sx * (a - 0.3)} material={ink} />)}
+      {op <= 0.15 && <mesh geometry={ring(0.105, 0.125, 24, PI * 1.1, PI * 0.8)} position={[0, 0.06, z(4)]} material={ink} />}
+      {f.lashes && op > 0.15 && [-0.7, -0.35, 0].map((a, i) => <mesh key={i} geometry={plane(0.016, 0.06)} position={[sx * (0.06 + i * 0.045), 0.13 * s + 0.02, z(4)]} rotation-z={sx * (a - 0.3)} material={ink} />)}
       {f.wrinkles && <><mesh geometry={ring(0.14, 0.152, 20, PI * 1.25, PI * 0.5)} position={[0, 0.0, z(1)]} material={paintM('#6a4a3a', 0.8)} />
         <mesh geometry={ring(0.16, 0.17, 20, sx < 0 ? PI * 0.85 : -PI * 0.05, PI * 0.2)} position={[0, 0.0, z(1)]} material={paintM('#6a4a3a', 0.8)} /></>}
     </group>; });
@@ -210,14 +211,14 @@ export const Roomba: React.FC<RoombaP> = ({p, ry = 0, t, talk = 0, look = [0, 0]
 
 // ------------------------------------------------------------------ FRIDGE (Aunt Sue, 1970s)
 export type FridgeP = {p: V3; ry?: number; t: number; face: FaceP; door?: number; freezer?: number; lock?: number; lean?: number; curlers?: boolean};
-/** door 0 shut .. 1 open (lower door, hinged on the left); freezer: the top door; lock 0..1 the chain + padlock appear */
+/** door 0 shut .. 1 open (lower door, hinged on the right); freezer: the top door; lock 0..1 the chain + padlock appear */
 export const Fridge: React.FC<FridgeP> = ({p, ry = 0, t, face, door = 0, freezer = 0, lock = 0, lean = 0, curlers = true}) => {
   const avo = std('#8a9238', 0.35, 0.05), chrome = std('#d8dce0', 0.15, 0.95), W = 0.8, H = 1.72, D = 0.7, dT = 0.06, splitY = 1.18;
   const mg = useMemo(() => mat('magnets', () => new THREE.MeshStandardMaterial({map: ctex('magnets', magnetsTex), transparent: true, alphaTest: 0.3, roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -2})), []);
   const inside = std('#f4f2e8', 0.5), lit = door > 0.02;
-  const doorG = (y0: number, y1: number, a: number, kids: React.ReactNode) => <group position={[-W / 2, 0, D / 2]} rotation-y={-a * 1.9}>
-    <group position={[W / 2, 0, 0]}><RBox s={[W, y1 - y0 - 0.012, dT]} r={0.025} p={[0, (y0 + y1) / 2, dT / 2]} m={avo} />
-      <Bx s={[0.035, (y1 - y0) * 0.55, 0.03]} p={[W / 2 - 0.07, (y0 + y1) / 2 + (y0 > 1 ? -0.05 : 0.15), dT + 0.03]} m={chrome} />{kids}</group></group>;
+  const doorG = (y0: number, y1: number, a: number, kids: React.ReactNode) => <group position={[W / 2, 0, D / 2]} rotation-y={a * 1.9}>
+    <group position={[-W / 2, 0, 0]}><RBox s={[W, y1 - y0 - 0.012, dT]} r={0.025} p={[0, (y0 + y1) / 2, dT / 2]} m={avo} />
+      <Bx s={[0.035, (y1 - y0) * 0.55, 0.03]} p={[-W / 2 + 0.07, (y0 + y1) / 2 + (y0 > 1 ? -0.05 : 0.15), dT + 0.03]} m={chrome} />{kids}</group></group>;
   return <group position={p} rotation-y={ry}><group rotation-z={lean}>
     {/* cabinet + rounded crown */}
     <RBox s={[W, H, D]} r={0.05} p={[0, H / 2 + 0.03, 0]} m={avo} />
@@ -275,13 +276,13 @@ export const Remote: React.FC<RemoteP> = ({p, ry = 0, rx = 0, t, face, wiggle = 
   return <group position={p} rotation={[rx, ry, 0]}>
     <RBox s={[W, H, L]} r={0.01} p={[0, H / 2, 0]} m={body} />
     {/* buttons: power, colour row, number pad, the big round D-pad */}
-    <Cy r={0.007} h={0.004} p={[0.016, H + 0.001, -0.085]} m={std('#c82a2a', 0.4)} seg={12} />
-    {BC.map((c, i) => <Bx key={c} s={[0.009, 0.004, 0.006]} p={[-0.018 + i * 0.012, H + 0.001, -0.06]} m={std(c, 0.4)} cast={false} />)}
-    {Array.from({length: 12}, (_, i) => <Bx key={i} s={[0.012, 0.004, 0.008]} p={[-0.016 + (i % 3) * 0.016, H + 0.001, -0.03 + Math.floor(i / 3) * 0.013]} m={std('#5a5a62', 0.5)} cast={false} />)}
-    <Cy r={0.016} h={0.004} p={[0, H + 0.001, 0.038]} m={std('#4a4a52', 0.4)} seg={20} />
+    <Cy r={0.006} h={0.004} p={[0.018, H + 0.001, -0.02]} m={std('#c82a2a', 0.4)} seg={12} />
+    {BC.map((c, i) => <Bx key={c} s={[0.009, 0.004, 0.006]} p={[-0.018 + i * 0.012, H + 0.001, -0.005]} m={std(c, 0.4)} cast={false} />)}
+    {Array.from({length: 12}, (_, i) => <Bx key={i} s={[0.012, 0.004, 0.008]} p={[-0.016 + (i % 3) * 0.016, H + 0.001, 0.012 + Math.floor(i / 3) * 0.012]} m={std('#5a5a62', 0.5)} cast={false} />)}
+    <Cy r={0.014} h={0.004} p={[0, H + 0.001, 0.078]} m={std('#4a4a52', 0.4)} seg={20} />
     {/* hamster: round ears at the top end, whiskers, the face on top looking up */}
     {[-1, 1].map((s) => <mesh key={s} position={[s * 0.022, H + 0.012, -L / 2 + 0.012]} rotation={[-0.3, 0, s * (0.3 + 0.12 * Math.sin(t * 9) * wiggle)]}><sphereGeometry args={[0.014, 12, 10]} /><meshStandardMaterial color="#d8a070" roughness={0.9} /></mesh>)}
-    <group position={[0, H + 0.0025, 0.075]} rotation-x={-PI / 2}>
+    <group position={[0, H + 0.0025, -0.065]} rotation-x={-PI / 2} rotation-z={PI}>
       <Face f={{...face, teeth: 'buck', seed: face.seed ?? 13, col: '#fbfaf6'}} w={0.05} />
       {[-1, 1].map((s) => [0.15, -0.15].map((a) => <mesh key={s + ':' + a} position={[s * 0.03, -0.004, 0.001]} rotation-z={s * a + (s < 0 ? PI : 0) + Math.sin(t * 11) * 0.06 * wiggle}><planeGeometry args={[0.03, 0.0012]} /><meshStandardMaterial color="#f2f0ea" /></mesh>))}
       <mesh position={[0, -0.002, 0.001]}><circleGeometry args={[0.004, 10]} /><meshStandardMaterial color="#e86a8a" /></mesh>

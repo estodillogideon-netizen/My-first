@@ -4,9 +4,10 @@ import type {Tod} from '../../engine/look/look';
 import {SHOT_START} from './timeline';
 /** the shots outdoors (Willow Creek) */
 export const OUTSIDE = new Set(['a_town', 'g_sale', 'h_hoa', 'h_lawn', 'i_alarm', 'i_park']);
+const NIGHT = ['d_open', 'd_again'];
 const DUSK = ['q_thanks', 'q_family', 'r_bump', 'r_calories', 's_carve', 't_count', 't_c1', 't_c2', 't_c3', 't_c4', 't_c5', 'u_wait'];
 export const INSIDE = new Set(Object.keys(SHOT_START).filter((k) => !OUTSIDE.has(k)));
-export const DAY: Record<string, Tod> = {...Object.fromEntries([...OUTSIDE].map((k) => [k, 'hhday' as Tod])), ...Object.fromEntries(DUSK.map((k) => [k, 'hhdusk' as Tod]))};
+export const DAY: Record<string, Tod> = {...Object.fromEntries([...OUTSIDE].map((k) => [k, 'hhday' as Tod])), ...Object.fromEntries(DUSK.map((k) => [k, 'hhdusk' as Tod])), ...Object.fromEntries(NIGHT.map((k) => [k, 'tunight' as Tod]))};
 export const todOf = (n: string): Tod => DAY[n] ?? 'hhin';
 export const TOD: [number, Tod][] = Object.keys(SHOT_START).sort((a, b) => SHOT_START[a] - SHOT_START[b]).map((k) => [SHOT_START[k] / 30, todOf(k)] as [number, Tod]);
 export const INTERIOR = {shots: [] as string[], centre: [0, 0] as [number, number], pool: [0, 0, 0] as [number, number, number],

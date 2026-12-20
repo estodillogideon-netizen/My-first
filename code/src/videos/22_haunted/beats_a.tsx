@@ -51,7 +51,7 @@ const granFace = (t: number): FaceP => {
   // a_toast: smug from frame 0, the pop at 0.25 (eyes up with the toast), back to camera + wink-squint at "dies" (1.42)
   // b_toaster: sweet (big smile, eyes on the camera); b_burn: innocent, then the eyes slide to camera + smirk; "On purpose": brows up, grin
   if (t < R.a_town) { const up = bell(t, 0.25, 0.25, 0.6);
-    return {...GRAN, t, mood: 0.35, smirk: 0.8, brow: 0.3 * up - 0.25 * sm((t - 1.35) / 0.15), look: [-0.6 * up, 0.9 * up], open: 1 - 0.55 * bell(t, 1.38, 0.12, 0.45), blink: false}; }
+    return {...GRAN, t, smirk: 0.8, brow: 0.3 * up - 0.25 * sm((t - 1.35) / 0.15), look: [-0.6 * up, 0.9 * up], wink: bell(t, 1.4, 0.1, 0.5), mood: 0.35 + 0.4 * bell(t, 1.4, 0.1, 0.5), blink: false}; }
   if (t < R.b_burn) { const s = sm((t - R.b_toaster - 0.15) / 0.3);
     return {...GRAN, t, mood: 0.2 + 0.8 * s, brow: 0.35 * s, look: [0, 0], open: 1.05}; }
   const slide = sm((t - 7.1) / 0.35), pop = sm((t - 8.45) / 0.12);
@@ -61,8 +61,8 @@ const granFace = (t: number): FaceP => {
 // ---------------------------------------------------------------- Dad in the kitchen
 const dadAt = (t: number): RobloxP => {
   const base: RobloxP = {who: DAD, p: DAD_K, ry: DAD_RY, t, blink: true, expr: 'neutral', idle: 0.6};
-  if (t < R.a_town) { const flinch = bell(t, 0.3, 0.15, 0.9);
-    return {...base, expr: t < 0.3 ? 'neutral' : t < 1.4 ? 'scared' : 'sad', lean: -0.18 * flinch, look: lookAt(DAD_K, DAD_RY, PLATE) * (1 - flinch) + 0.3 * flinch, nod: 0.25 - 0.3 * flinch,
+  if (t < R.a_town) { const flinch = bell(t, 0.5, 0.06, 0.6), see = bell(t, 0.27, 0.1, 0.3);
+    return {...base, expr: t < 0.27 ? 'neutral' : t < 0.5 ? 'wow' : t < 0.95 ? 'sleep' : 'sad', lean: -0.08 * see - 0.16 * flinch, look: lookAt(DAD_K, DAD_RY, PLATE) * sm((t - 1.0) / 0.4) * 0.6, nod: 0.2 - 0.3 * flinch - 0.15 * see + 0.15 * sm((t - 1.0) / 0.4),
       hands: {l: [0.34, 0.97 + 0.12 * flinch, 0.24], r: [-0.34, 0.97 + 0.12 * flinch, 0.24], k: 0.8, space: 'local'}}; }
   if (t < R.b_burn) return {...base, expr: 'sad', nod: 0.2, look: lookAt(DAD_K, DAD_RY, TOASTER) * 0.6, hands: {r: [-0.3, 1.2, 0.2], kr: 1, l: [0.34, 0.97, 0.22], kl: 0.8, space: 'local'}};
   // b_burn: bread in (6.15-6.35), lever down at 6.5, wait (sighs), the pop at 8.46 -> flinch, deadpan
@@ -84,7 +84,12 @@ export const KitchenA: React.FC<{t: number}> = ({t}) => {
   const turn = shot0 ? 0.25 * (1 - sm((t - 1.1) / 0.3)) : !burn ? -0.5 * (1 - sm((t - R.b_toaster) / 0.35)) : -0.35 + 0.35 * sm((t - 7.1) / 0.35);
   const slot = (z: number): V3 => [TOASTER[0], TOASTER[1] + 0.24, TOASTER[2] + z];
   const flying = shot0 && t > 0.25;
-  const f1 = flyToast(t, 0.27, 0.62, slot(-0.035), [PLATE[0], PLATE[1] + 0.01, PLATE[2]], 0), f2 = flyToast(t, 0.33, 0.62, slot(0.035), [PLATE[0] + 0.01, PLATE[1] + 0.01, PLATE[2] + 0.01], 1);
+  const hd = robloxPoint(dad, 'head'), face: V3 = [hd[0] + 0.02, hd[1] - 0.02, hd[2] + 0.24];
+  const f1 = t < 0.5 ? (() => { const u = cl((t - 0.27) / 0.23), from = slot(-0.035); return {p: [lerp(from[0], face[0], u), lerp(from[1], face[1], u) + 0.18 * 4 * u * (1 - u), lerp(from[2], face[2], u)] as V3, rot: [-2 * PI * u, 0, 0] as [number, number, number]}; })()
+    : t < 0.85 ? {p: [face[0], face[1] - 0.06 * sm((t - 0.5) / 0.35), face[2]] as V3, rot: [0, 0, 0.12 * sm((t - 0.5) / 0.35)] as [number, number, number]}
+    : (() => { const u = cl((t - 0.85) / 0.3), a: V3 = [face[0], face[1] - 0.06, face[2]], b: V3 = [PLATE[0], PLATE[1] + 0.01, PLATE[2]], land = t - 1.15, bo = land > 0 ? Math.abs(Math.sin(land * 14)) * Math.exp(-land * 9) * 0.03 : 0;
+      return {p: [lerp(a[0], b[0], u), lerp(a[1], b[1], u * u) + bo, lerp(a[2], b[2], u)] as V3, rot: [-PI / 2 * sm(u), 0, 0.12] as [number, number, number]}; })();
+  const f2 = flyToast(t, 0.33, 0.62, slot(0.035), [PLATE[0] + 0.01, PLATE[1] + 0.01, PLATE[2] + 0.01], 1);
   // b_burn: the new slices rise out of the slot at the pop and drop back (they stay in it, smoking)
   const om = 0.42, roomba: V3 = hAt(-2.05 + 1.25 * Math.sin(om * t), 0, -2.55 + 0.12 * Math.cos(om * t)), rr = Math.atan2(1.25 * Math.cos(om * t), -0.12 * Math.sin(om * t));
   return <>
@@ -93,7 +98,7 @@ export const KitchenA: React.FC<{t: number}> = ({t}) => {
       toast={toastIn} smoke={shot0 ? 0.6 * bell(t, 0.25, 0.1, 1.5) : burn ? sm((t - 8.0) / 0.4) : 0} squash={squash} hop={hop} turn={turn} />
     <Plate p={PLATE} />
     {flying ? <><Slice p={f1.p} rot={f1.rot} burnt={1} /><Slice p={f2.p} rot={f2.rot} burnt={1} /></> : !shot0 && <><Slice p={[PLATE[0], PLATE[1] + 0.022, PLATE[2]]} rot={[-PI / 2, 0, 0.1]} burnt={1} /><Slice p={[PLATE[0] + 0.01, PLATE[1] + 0.04, PLATE[2] + 0.01]} rot={[-PI / 2, 0, 0.4]} burnt={1} /></>}
-    {(flying || t < 0.27) && t > 0.9 && <Smoke t={t} k={0.5 * (1 - sm((t - 1.6) / 0.5))} p={[PLATE[0], PLATE[1] + 0.05, PLATE[2]]} n={5} />}
+    {flying && <Smoke t={t} k={0.55 * (1 - sm((t - 1.7) / 0.35))} p={[f1.p[0], f1.p[1] + 0.04, f1.p[2]]} n={5} />}
     {/* Dad (with the fresh bread in b_toaster) */}
     <Roblox c={dad} />
     {(t >= R.b_toaster && t < 6.25) && (() => { const h = robloxPoint(dad, 'handR'); return <Slice p={[h[0], h[1] + 0.05, h[2]]} rot={[0, DAD_RY, 0]} burnt={0} />; })()}

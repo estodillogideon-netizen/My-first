@@ -9,6 +9,7 @@ import type {Stage} from './stage';
 import {World, CamFill, lip} from './common';
 import {INSIDE} from './look';
 import {KitchenA, TownA} from './beats_a';
+import {LivingC, KitchenD, LivingE, LivingF} from './beats_c';
 export {lip};
 
 export const AUDIO: {voice: string | null; bed: string | null} = {voice: 'haunted/voice_v1.wav', bed: null};
@@ -22,6 +23,10 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
     case 'a_toast': case 'b_toaster': case 'b_burn': return <KitchenA t={t} />;
     case 'a_town': return <TownA t={t} cam={cam} />;
   }
+  if (n.startsWith('c_')) return <LivingC t={t} shot={n} />;
+  if (n.startsWith('d_')) return <KitchenD t={t} shot={n} />;
+  if (n.startsWith('e_')) return <LivingE t={t} shot={n} />;
+  if (n.startsWith('f_')) return <LivingF t={t} shot={n} />;
   return <World cam={cam} />;
 };
 export const SetAfter: React.FC<P> = ({f, cam, tod}) => { const t = f / 30, n = shotAt(f).name, inside = INSIDE.has(n), dusk = tod === 'hhdusk';
