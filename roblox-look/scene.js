@@ -69,21 +69,27 @@ function pantsTex(p) {
 // ------------------------------------------------------------------ face decals (classic Roblox style)
 function faceTex(f) {
   const [c, g] = cv(512, 512); g.clearRect(0, 0, 512, 512);
-  const ex = [170, 342], ey = 236;
+  const ex = [160, 352], ey = 240;
   // brows
-  g.strokeStyle = f.brow ?? '#1a1210'; g.lineCap = 'round'; g.lineWidth = 14;
+  g.strokeStyle = f.brow ?? '#1a1210'; g.lineCap = 'round'; g.lineWidth = 20;
   for (const k of [0, 1]) { const x = ex[k], s = k ? 1 : -1, b = f.brows ?? 'flat'; g.beginPath();
-    if (b === 'worried') { g.moveTo(x - 34 * s, 158); g.lineTo(x + 26 * s, 140); }
-    else if (b === 'angry') { g.moveTo(x - 34 * s, 140); g.lineTo(x + 26 * s, 162); }
-    else if (b === 'up') { g.moveTo(x - 32, 150); g.quadraticCurveTo(x, 128, x + 32, 150); }
-    else { g.moveTo(x - 30, 156); g.quadraticCurveTo(x, 146, x + 30, 156); }
+    if (b === 'worried') { g.moveTo(x - 30 * s, 150); g.lineTo(x + 28 * s, 128); }
+    else if (b === 'angry') { g.moveTo(x - 30 * s, 126); g.lineTo(x + 28 * s, 150); }
+    else if (b === 'up') { g.moveTo(x - 32, 140); g.quadraticCurveTo(x, 112, x + 32, 140); }
+    else { g.moveTo(x - 30, 146); g.quadraticCurveTo(x, 134, x + 30, 146); }
     g.stroke(); }
-  // eyes: tall black ovals with a shine
+  // eyes (house style): white eye, big coloured iris, pupil, two shines, a lid line on top
   for (const x of ex) {
-    if (f.lashes) { g.strokeStyle = '#111'; g.lineWidth = 7; g.beginPath(); g.moveTo(x - 24, ey - 34); g.lineTo(x - 38, ey - 46); g.moveTo(x + 24, ey - 34); g.lineTo(x + 38, ey - 46); g.stroke(); }
-    g.fillStyle = '#111'; g.beginPath(); g.ellipse(x, ey, f.eyeW ?? 34, f.eyeH ?? 56, 0, 0, 7); g.fill();
-    g.fillStyle = '#fff'; g.beginPath(); g.arc(x - 10, ey - 20, 14, 0, 7); g.fill(); g.beginPath(); g.arc(x + 11, ey + 18, 6, 0, 7); g.fill();
+    g.fillStyle = '#fff'; g.beginPath(); g.ellipse(x, ey, 50, 60, 0, 0, 7); g.fill();
+    g.strokeStyle = '#1a1414'; g.lineWidth = 6; g.stroke();
+    const lx = x + (f.look ?? 0) * 10;
+    g.fillStyle = f.iris ?? '#3a7ad8'; g.beginPath(); g.arc(lx, ey + 6, 36, 0, 7); g.fill();
+    g.fillStyle = '#0c0c10'; g.beginPath(); g.arc(lx, ey + 6, 19, 0, 7); g.fill();
+    g.fillStyle = '#fff'; g.beginPath(); g.arc(lx - 12, ey - 8, 12, 0, 7); g.fill(); g.beginPath(); g.arc(lx + 9, ey + 16, 4, 0, 7); g.fill();
+    if (f.lashes) { g.strokeStyle = '#1a1414'; g.lineWidth = 7; for (const k of [-1, 0, 1]) { g.beginPath(); g.moveTo(x + k * 22 + (x < 256 ? -6 : 6), ey - 44); g.lineTo(x + k * 28 + (x < 256 ? -14 : 14), ey - 62); g.stroke(); } }
+    if (f.lid) { g.fillStyle = f.skin ?? '#f2c7a2'; g.beginPath(); g.ellipse(x, ey - 30, 46, 30, 0, Math.PI, 0); g.fill(); g.strokeStyle = '#1a1414'; g.lineWidth = 6; g.beginPath(); g.moveTo(x - 40, ey - 30); g.lineTo(x + 40, ey - 30); g.stroke(); }
   }
+  g.strokeStyle = 'rgba(90,40,30,0.55)'; g.lineWidth = 7; g.lineCap = 'round'; g.beginPath(); g.moveTo(250, 300); g.quadraticCurveTo(262, 316, 250, 320); g.stroke();   // little nose
   if (f.blush) { g.fillStyle = 'rgba(240,110,120,0.35)'; for (const x of [122, 390]) { g.beginPath(); g.ellipse(x, 312, 34, 18, 0, 0, 7); g.fill(); } }
   if (f.sweat) { g.fillStyle = '#7ec8f0'; g.beginPath(); g.moveTo(430, 120); g.quadraticCurveTo(452, 168, 430, 176); g.quadraticCurveTo(408, 168, 430, 120); g.fill(); }
   // mouth
@@ -95,6 +101,8 @@ function faceTex(f) {
   } else if (m === 'grin') {
     g.fillStyle = '#c8222c'; g.beginPath(); g.moveTo(168, 340); g.quadraticCurveTo(256, 352, 344, 340); g.quadraticCurveTo(330, 438, 256, 440); g.quadraticCurveTo(182, 438, 168, 340); g.fill();
     g.save(); g.clip(); g.fillStyle = '#fff'; g.fillRect(160, 330, 200, 34); g.fillStyle = '#f07a8a'; g.beginPath(); g.ellipse(256, 438, 50, 26, 0, 0, 7); g.fill(); g.restore();
+  } else if (m === 'smirk') {
+    g.strokeStyle = '#2a1414'; g.lineWidth = 12; g.beginPath(); g.moveTo(206, 378); g.quadraticCurveTo(270, 392, 318, 352); g.stroke();
   } else if (m === 'worried') {
     g.strokeStyle = '#2a1414'; g.lineWidth = 12; g.beginPath(); g.moveTo(210, 392); g.quadraticCurveTo(256, 362, 302, 392); g.stroke();
   } else {
@@ -138,6 +146,39 @@ function ponytail(color, tie) {
   for (const s of [-1, 1]) blob(g, m, [s * 0.6, 0.05, 0.25], [0.13, 0.5, 0.16], [0, 0, s * -0.06]);
   const t = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.05, 8, 16), mat({color: tie})); t.position.set(0, 0.66, -0.66); g.add(t);
   for (let i = 0; i < 6; i++) blob(g, i % 2 ? hi : m, [Math.sin(i * 0.5) * 0.04, 0.56 - i * 0.2, -0.82 - Math.sin(i * 0.45) * 0.14], [0.24 - i * 0.02, 0.22, 0.22 - i * 0.015], [0, 0, 0]);
+  return g;
+}
+function highTop(color) {
+  const g = new THREE.Group(), m = mat({color, roughness: 0.85});
+  const fade = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16, 0, Math.PI * 2, 0, 1.6), mat({color: shade(color, 0.05), roughness: 0.95})); fade.scale.set(0.655, 0.5, 0.655); fade.position.set(0, 0.36, -0.02); fade.rotation.x = -0.35; g.add(fade);
+  const top = new THREE.Mesh(new RoundedBoxGeometry(1.08, 0.7, 1.0, 5, 0.3), m); top.position.set(0, 0.92, -0.02); g.add(top);
+  const line = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.3, 0.5), col(shade(color, 0.25))); line.position.set(-0.62, 0.42, 0.05); g.add(line);   // shaved part line
+  return g;
+}
+function pompadour(color, temple) {
+  const g = new THREE.Group(), m = mat({color, roughness: 0.45}), t = mat({color: temple, roughness: 0.6});
+  const cap = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16, 0, Math.PI * 2, 0, 1.7), m); cap.scale.set(0.69, 0.55, 0.7); cap.position.set(0, 0.36, -0.04); cap.rotation.x = -0.32; g.add(cap);
+  const wave = new THREE.Mesh(new THREE.CapsuleGeometry(0.32, 0.55, 8, 16), m); wave.rotation.z = Math.PI / 2; wave.position.set(0.04, 0.9, 0.3); wave.scale.set(1, 1, 0.9); g.add(wave);
+  const back = new THREE.Mesh(new THREE.SphereGeometry(0.62, 24, 16), m); back.scale.set(1.08, 0.6, 1.0); back.position.set(0, 0.8, -0.18); g.add(back);
+  for (const sx of [-1, 1]) { const s = new THREE.Mesh(new RoundedBoxGeometry(0.1, 0.42, 0.5, 2, 0.04), t); s.position.set(sx * 0.64, 0.32, -0.02); g.add(s); }
+  const part = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.03, 0.7), col(shade(color, 0.2))); part.position.set(-0.3, 1.01, -0.05); part.rotation.z = 0.35; g.add(part);
+  return g;
+}
+function spaceBuns(color) {
+  const g = new THREE.Group(), m = mat({color, roughness: 0.5});
+  const cap = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16, 0, Math.PI * 2, 0, 1.85), m); cap.scale.set(0.71, 0.58, 0.71); cap.position.set(0, 0.36, -0.03); cap.rotation.x = -0.2; g.add(cap);
+  const bangs = new THREE.Mesh(new RoundedBoxGeometry(1.12, 0.24, 0.16, 3, 0.07), m); bangs.position.set(0, 0.58, 0.56); g.add(bangs);   // blunt fringe
+  for (const sx of [-1, 1]) {
+    const b = new THREE.Mesh(new THREE.SphereGeometry(0.33, 24, 16), m); b.position.set(sx * 0.48, 1.02, -0.08); g.add(b);
+    const r = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.05, 8, 20), col('#fff2a0')); r.position.set(sx * 0.4, 0.86, -0.06); r.rotation.set(Math.PI / 2, 0, sx * 0.5); g.add(r);
+    const side = new THREE.Mesh(new RoundedBoxGeometry(0.16, 0.7, 0.3, 2, 0.06), m); side.position.set(sx * 0.62, 0.12, 0.28); g.add(side);
+  }
+  return g;
+}
+function mohawk(color) {
+  const g = new THREE.Group(), m = mat({color, roughness: 0.6});
+  const fuzz = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16, 0, Math.PI * 2, 0, 1.5), mat({color: shade(color, -0.12), roughness: 1})); fuzz.scale.set(0.645, 0.48, 0.645); fuzz.position.set(0, 0.36, -0.02); fuzz.rotation.x = -0.3; g.add(fuzz);
+  for (let i = 0; i < 6; i++) { const c = new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.62 - Math.abs(i - 2) * 0.05, 4), m); c.scale.x = 0.55; c.position.set(0, 0.9 + Math.sin(i / 5 * Math.PI) * 0.15, 0.5 - i * 0.22); c.rotation.x = -0.35 + i * 0.16; g.add(c); }
   return g;
 }
 function mailCap() {
@@ -302,16 +343,16 @@ for (let i = 0; i < 5; i++) { const c = new THREE.Mesh(new THREE.SphereGeometry(
 
 const SK = {light: '#f2c7a2', tan: '#e0a678', brown: '#9a6440'};
 const cast = [
-  {at: [0, 0, 4.2], ry: 0, skin: SK.light, top: {kind: 'hoodie', base: '#2e8a3c'}, pants: {base: '#8a8c90', denim: true, shoe: '#2a2a2e', sole: '#e8e8e8'}, hair: () => curly('#151515'),
-    face: {mouth: 'shock', brows: 'up', sweat: true}, pose: {aLz: 0.45, aRz: -0.45, aLx: -0.2, aRx: -0.2}},
-  {at: [-3.3, 0, 1.6], ry: 0.3, skin: SK.light, top: {kind: 'suit', base: '#1c2848'}, pants: {base: '#1c2848', shoe: '#141414'}, hair: () => swoop('#8e8e98'),
-    face: {mouth: 'grin', brows: 'up', stache: '#9a9aa2', blush: true}, pose: {aRz: -0.4, aRx: -0.3, aLz: 0.08, hz: -0.06}},
-  {at: [3.3, 0, 1.6], ry: -0.3, skin: SK.light, top: {kind: 'overall', base: '#7a52b8', sleeve: '#f6f4f0'}, pants: {base: '#4a78b8', denim: true, shoe: '#f4f4f4', sole: '#d84a6a'}, hair: () => ponytail('#e2662a', '#f6d24a'),
-    face: {mouth: 'smile', lashes: true, blush: true, brows: 'flat'}, pose: {aLz: 0.12, aRz: -0.35, aRx: -0.5, hz: 0.06}},
+  {at: [0, 0, 4.2], ry: 0, skin: SK.light, top: {kind: 'hoodie', base: '#2e8a3c'}, pants: {base: '#8a8c90', denim: true, shoe: '#2a2a2e', sole: '#e8e8e8'}, hair: () => highTop('#2a1a12'),
+    face: {mouth: 'shock', brows: 'up', sweat: true, iris: '#7a4a24'}, pose: {aLz: 0.45, aRz: -0.45, aLx: -0.2, aRx: -0.2}},
+  {at: [-3.3, 0, 1.6], ry: 0.3, skin: SK.light, top: {kind: 'suit', base: '#1c2848'}, pants: {base: '#1c2848', shoe: '#141414'}, hair: () => pompadour('#5a3a22', '#a8a8ae'),
+    face: {mouth: 'grin', brows: 'up', stache: '#5a3a22', iris: '#3a8a5a', brow: '#4a2e1a'}, pose: {aRz: -0.4, aRx: -0.3, aLz: 0.08, hz: -0.06}},
+  {at: [3.3, 0, 1.6], ry: -0.3, skin: SK.light, top: {kind: 'overall', base: '#7a52b8', sleeve: '#f6f4f0'}, pants: {base: '#4a78b8', denim: true, shoe: '#f4f4f4', sole: '#d84a6a'}, hair: () => spaceBuns('#f08ab8'),
+    face: {mouth: 'smirk', lashes: true, blush: true, brows: 'flat', iris: '#8a4ad8', brow: '#c45a8a'}, pose: {aLz: 0.12, aRz: -0.35, aRx: -0.5, hz: 0.06}},
   {at: [-2.0, 0, -4.5], ry: 0.35, skin: SK.brown, top: {kind: 'mail', base: '#86b0dc'}, pants: {base: '#1e2a44', shoe: '#141414'}, hair: () => mailCap(),
-    face: {mouth: 'worried', brows: 'worried'}, pose: {aLx: -0.4, aRx: 0.2}},
-  {at: [2.1, 0, -4.5], ry: -0.35, skin: SK.tan, top: {kind: 'track', base: '#d22828'}, pants: {base: '#d22828', stripe: true, shoe: '#f4f4f4'}, hair: () => ballCap('#d22828'),
-    face: {mouth: 'grin', brows: 'up'}, pose: {aLz: 2.8, aRz: -2.8}},
+    face: {mouth: 'worried', brows: 'worried', iris: '#5a3a1e', skin: '#9a6440'}, pose: {aLx: -0.4, aRx: 0.2}},
+  {at: [2.1, 0, -4.5], ry: -0.35, skin: SK.tan, top: {kind: 'track', base: '#d22828'}, pants: {base: '#d22828', stripe: true, shoe: '#f4f4f4'}, hair: () => mohawk('#f2c840'),
+    face: {mouth: 'grin', brows: 'up', iris: '#2a6ad8', brow: '#c8a030'}, pose: {aLz: 2.8, aRz: -2.8}},
 ];
 for (const o of cast) scene.add(avatar(o));
 
