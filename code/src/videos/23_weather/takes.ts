@@ -40,7 +40,7 @@ const STAGED: Key[][] = [
   // c_nippy "He said 'a little nippy,'" - Gary + the wall (A LITTLE NIPPY 31); a slow drift right
   fl('c_nippy', [[0, H(-1.9, 1.75, -0.5), H(-5.4, 1.85, -4.6), 46, 0], [1, H(-2.5, 1.72, -0.9), H(-5.5, 1.85, -4.6), 44, 0]]),
   // c_nose "and Grandma's nose froze to her coffee cup." - Grandma's porch: we push in as the frost sweeps over; she tugs the cup
-  fl('c_nose', [[0, [-71.6, 2.5, 8.2], [-73.9, 1.9, 11.75], 46, 0], [1, [-73.5, 2.05, 10.15], [-73.9, 2.0, 11.75], 38, 0]]),
+  fl('c_nose', [[0, [-74.6, 2.25, 9.3], [-73.9, 1.85, 11.7], 44, 0], [1, [-74.35, 1.95, 10.15], [-73.9, 1.8, 11.7], 38, 0]]),
 ];
 const DONE = new Set(STAGED.flatMap((K) => ORDER.filter((n) => K[0].t <= R[n] + 1e-6 && K[K.length - 1].t > R[n] + 1e-3)));
 export const FLIGHTS: Key[][] = [...STAGED, ...ORDER.filter((n) => !DONE.has(n)).map(idle)].sort((a, b) => a[0].t - b[0].t);

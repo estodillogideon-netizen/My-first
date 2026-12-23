@@ -50,7 +50,7 @@ export const StudioA: React.FC<{t: number}> = ({t}) => <>
 
 // ---------------------------------------------------------------- the wave on Main Street
 /** where the wave's foot is (world x) and how tall it is */
-export const waveA = (t: number) => { const u = t - R.a_wave; return {xf: 112 - 35.4 * Math.max(0, u), h: lerp(9, 22, sm(u / 0.8)), hb: lerp(1.0, 4.0, sm(u / 1.2))}; };
+export const waveA = (t: number) => { const u = t - R.a_wave; return {xf: 112 - 33 * Math.max(0, u), h: lerp(9, 22, sm(u / 0.8)), hb: lerp(1.0, 4.0, sm(u / 1.2))}; };
 type Runner = {who: string; x0: number; z: number; v: number; seed: number; kind?: 'chair' | 'dog'};
 const RUN: Runner[] = [
   {who: FOLK[0], x0: 34, z: -2.0, v: 5.6, seed: 1}, {who: FOLK[1], x0: 38, z: 1.6, v: 5.0, seed: 2}, {who: FOLK[4], x0: 44, z: -5.4, v: 4.6, seed: 3}, {who: FOLK[3], x0: 30, z: 5.2, v: 4.2, seed: 4},
@@ -101,7 +101,7 @@ const Frost: React.FC<{t: number; cup: V3; k: number}> = ({t, cup, k}) => { cons
 export const PorchC: React.FC<{t: number; cam: THREE.Vector3}> = ({t, cam}) => {
   const L = granLot(), p = GRAN_SIT(), ry = L.ry + PI, k = sm((t - FROST) / 0.5), tug = Math.max(0, Math.sin((t - 9.0) * 7)) * sm((t - 9.0) / 0.2), cs = Math.cos(ry), sn = Math.sin(ry);
   // the cup stuck to her nose (in front of the face, a little under the eyes), held by both hands; each tug she leans back and her head follows the cup
-  const g0: RobloxP = {who: GRANDMA, p, ry, t, sit: 1, sitFix: true, expr: k > 0.5 ? (tug > 0.3 ? 'angry' : 'worried') : 'smile', blink: true, idle: 0.6, lean: 0.14 * tug, nod: 0.1 + 0.1 * tug};
+  const g0: RobloxP = {who: GRANDMA, p, ry, t, sit: 1, sitFix: true, expr: k > 0.5 ? (tug > 0.3 ? 'angry' : 'scared') : 'smile', blink: true, idle: 0.6, lean: 0.14 * tug, nod: 0.1 + 0.1 * tug};
   const hp = robloxPoint(g0, 'head'), head: V3 = [hp[0] + sn * (0.2 + 0.04 * tug), hp[1] - 0.07, hp[2] + cs * (0.2 + 0.04 * tug)];
   // one hand on the cup's handle (her right = -x local), the other flaps at her side in alarm
   const gran: RobloxP = {...g0, hands: {r: [head[0] - cs * 0.095, head[1] - 0.02, head[2] + sn * 0.095], k: 1, kr: 1, kl: 0, space: 'world'}, arms: {flex: 0.4 + 0.5 * k * Math.max(0, Math.sin(t * 9)), abd: 0.35 + 0.3 * k, elbow: 1.0, k: 1}};
@@ -114,7 +114,7 @@ export const PorchC: React.FC<{t: number; cam: THREE.Vector3}> = ({t, cam}) => {
     <group position={head} rotation-y={ry}><Cy r={0.048} r2={0.052} h={0.1} p={[0, 0, 0]} m={std('#e83a4a', 0.4)} seg={18} /><mesh position={[0, 0.045, 0]} rotation-x={-PI / 2}><circleGeometry args={[0.044, 18]} /><meshStandardMaterial color={k > 0.6 ? '#c8a888' : '#5a3418'} roughness={0.2} /></mesh>
       <mesh position={[-0.06, 0, 0]} rotation-z={-PI / 2}><torusGeometry args={[0.025, 0.008, 6, 12, PI]} /><meshStandardMaterial color="#e83a4a" roughness={0.4} /></mesh></group>
     <Frost t={t} cup={head} k={k} />
-    <pointLight position={[p[0] + sn * 1.6, p[1] + 1.9, p[2] + cs * 1.6]} intensity={40} distance={6} decay={1.5} color="#fff4e4" />
+    <pointLight position={[p[0] + sn * 1.6, p[1] + 1.9, p[2] + cs * 1.6]} intensity={10} distance={6} decay={1.5} color="#fff4e4" />
     {/* the frost sweep: snowflakes swirling round the porch + rime on the rail */}
     {k > 0 && <Snow t={t} cam={new THREE.Vector3(p[0], p[1] + 1.4, p[2] + 0.5)} n={260} box={5} size={0.035} fall={0.5} wind={0.8} minD={0.3} op={0.9 * k} />}
     <Porch t={t} k={k} />
