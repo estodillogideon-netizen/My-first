@@ -105,7 +105,7 @@ function funnelTex() { const W = 512, H = 512, [c, g] = cv(W, H); g.fillStyle = 
 export const Tornado: React.FC<{p: V3; h: number; t: number; k?: number; lean?: number}> = ({p, h, t, k = 1, lean = 0.15}) => {
   const layers = useMemo(() => [0, 1, 2].map((L) => { const pts: THREE.Vector2[] = []; for (let i = 0; i <= 30; i++) { const u = i / 30; pts.push(new THREE.Vector2(h * (0.03 + 0.3 * u ** 2.2) * (1 + L * 0.12), u * h)); }
     const g = new THREE.LatheGeometry(pts, 40); const tx = wtex('funnel', funnelTex).clone(); tx.needsUpdate = true; tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.repeat.set(2 + L, 3);
-    return {g, m: new THREE.MeshStandardMaterial({map: tx, alphaMap: tx, transparent: true, opacity: 0.85 - L * 0.2, color: L ? '#7a7c82' : '#6a6c72', roughness: 1, side: THREE.DoubleSide, depthWrite: false})}; }), [h]);
+    return {g, m: new THREE.MeshStandardMaterial({map: tx, alphaMap: tx, transparent: true, opacity: 0.85 - L * 0.2, color: L ? '#a4a8b0' : '#8e9298', roughness: 1, side: THREE.DoubleSide, depthWrite: false})}; }), [h]);
   const deb = useMemo(() => { const im = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 0.4, 0.7), std('#5a4a3a', 0.9), 120); im.frustumCulled = false; return im; }, []);
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), P = new THREE.Vector3(), S = new THREE.Vector3();
   for (let i = 0; i < 120; i++) { const u = hash(i + 1), y = u * h * 0.8 * k, rr = h * (0.05 + 0.3 * u ** 2.2) * 1.3, a = hash(i + 3) * 6.28 + t * (3.5 - u * 2), s = 0.3 + hash(i + 5) * 1.2;

@@ -12,7 +12,7 @@ export const GARY_PJ = L('garypj_wm', {body: 'man', skin: '#e8b48c', face: {brow
   top: {kind: 'tee', col: '#f6f6f2', col2: '#c8261e', print: 'stars'}, pants: {col: '#3a5a8a', shorts: true}, shoes: {col: '#f4f4f0'}});
 export const BRIT = L('brit_wm', {body: 'woman', skin: '#f0c8a8', face: {lashes: true, blush: true, brow: '#a8783a', lip: '#d8386a'} as any, hair: {color: '#f2d27a', style: 'bob'},
   top: {kind: 'blazer', col: '#e86a9a', col2: '#ffffff', col3: '#c84a7a'}, pants: {col: '#f4f0ea'}, shoes: {col: '#e86a9a'}});
-export const KABOOM = L('kaboom_wm', {body: 'woman', skin: '#f0c8a8', face: {brow: '#1a1a1a', lip: '#5a1a3a'} as any, hair: {color: '#f2d27a', style: 'bob'},
+export const KABOOM = L('kaboom_wm', {body: 'woman', skin: '#f0c8a8', face: {lashes: true, blush: true, brow: '#a8783a', lip: '#d8386a'} as any, hair: {color: '#f2d27a', style: 'bob'},
   top: {kind: 'longcoat', col: '#f4f4f2', col2: '#1a1a1a', col3: '#6a2a9a'}, pants: {col: '#1a1a1e'}, shoes: {col: '#1a1a1e', boots: true}});
 export const GRANDMA = L('gran_wm', {body: 'oldw', skin: '#f0c8a8', face: {lashes: true, blush: true, wrinkles: true, brow: '#c8c8cc', lip: '#c8506a'} as any, hair: {color: '#cfd0d6', style: 'bun'},
   top: {kind: 'cardigan', col: '#b89ad8', col2: '#f8f4f8', col3: '#9a7ac0'}, pants: {col: '#6a6a7a'}, shoes: {col: '#f4f0ec', slippers: true}, glasses: '#8a6aa8', pearls: true});

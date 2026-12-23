@@ -111,7 +111,7 @@ const TvCam: React.FC<{p: V3; ry?: number; prompter?: 'end' | 'news' | null; tal
   <Bx s={[0.22, 0.16, 0.2]} p={[0.05, 1.7, 0.2]} m={M.frame()} />{tally && <Bx s={[0.06, 0.03, 0.03]} p={[0, 1.65, -0.36]} m={M.tally()} />}
   {[-1, 1].map((s) => <Cy key={s} r={0.02} h={0.6} p={[s * 0.25, 1.32, 0.55]} rx={1.2} m={M.camGrey()} />)}
   {prompter && <><Bx s={[0.7, 0.55, 0.06]} p={[0, 1.5, -0.95]} m={M.frame()} cast={false} />
-    <mesh position={[0, 1.5, -0.9]} rotation-y={PI} material={promptMat(prompter)}><planeGeometry args={[0.6, 0.38]} /></mesh>
+    <mesh position={[0, 1.5, -0.99]} rotation-y={PI} material={promptMat(prompter)}><planeGeometry args={[0.6, 0.38]} /></mesh>
     <mesh position={[0, 1.5, -1.0]} material={M.glass()}><planeGeometry args={[0.62, 0.42]} /></mesh></>}
 </group>;
 /** an anchor chair (tall back, chrome base) */

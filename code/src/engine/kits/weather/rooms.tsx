@@ -86,6 +86,7 @@ export const Dmv: React.FC<{t: number; serving?: string}> = ({t, serving = '001'
         <Board p={[0, 2.55, 0.22]} w={1.1} h={0.28} lines={['WINDOW ' + (i + 1)]} bg="#2a4a8a" fg="#ffffff" /><Bx s={[0.08, 1.4, 0.1]} p={[0.84, 1.8, 0.2]} m={std('#8a7a5a', 0.5)} /></group>)}
     </group>
     <group position={at(o, 0, 2.5, -D / 2 + 0.05)}><mesh material={sign}><planeGeometry args={[1.6, 0.5]} /></mesh></group>
+    <group position={at(o, 2.8, 2.45, D / 2 - 0.05)} rotation-y={PI}><Bx s={[1.7, 0.6, 0.06]} p={[0, 0, -0.04]} m={std('#1a1a1e', 0.4)} /><mesh material={sign}><planeGeometry args={[1.6, 0.5]} /></mesh></group>
     <group position={at(o, -5.2, 0, 1.2)}><Bx s={[0.35, 1.1, 0.3]} p={[0, 0.55, 0]} m={std('#c8283a', 0.4)} /><Board p={[0, 1.3, 0.16]} w={0.32} h={0.22} lines={['TAKE A', 'NUMBER']} bg="#f4f4f0" fg="#c8283a" /></group>
     <QueueRope pts={[at(o, -4.4, 0, 2.6), at(o, -1.5, 0, 2.6), at(o, 1.5, 0, 2.6), at(o, 4.2, 0, 2.6), at(o, 4.2, 0, 1.2), at(o, -4.4, 0, 1.2)]} />
     {/* plastic chairs at the back */}

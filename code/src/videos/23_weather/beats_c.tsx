@@ -25,12 +25,12 @@ import {PI, cl, sm, bell, lerp, hash, type V3} from './util';
 
 // ---------------------------------------------------------------- g_hero: outside Channel 4
 const HERO: V3 = [ST.x, 0.06, ST.z0 - 2.2];
-const FANS = Array.from({length: 14}, (_, i) => { const side = i % 2 ? 1 : -1, k = Math.floor(i / 2), x = ST.x + side * (1.0 + k * 0.75 + hash(i) * 0.3), z = ST.z0 - 4.6 - (k % 3) * 1.15 - hash(i + 3) * 0.4;
+const FANS = Array.from({length: 14}, (_, i) => { const side = i % 2 ? 1 : -1, k = Math.floor(i / 2), x = ST.x + side * (1.35 + k * 0.62 + hash(i) * 0.25), z = ST.z0 - 4.4 - (k % 3) * 1.05 - hash(i + 3) * 0.35;
   return {who: FOLK[(i * 3 + 1) % 20], p: [x, 0.06, z] as V3, ry: Math.atan2(HERO[0] - x, HERO[2] - z), seed: i}; });
 export const HeroG: React.FC<{t: number; cam: THREE.Vector3}> = ({t, cam}) => {
   const u = t - R.g_hero, pose = sm((u - 0.15) / 0.4), hp: RobloxP = {who: GARY, p: HERO, ry: PI, t, blink: true, idle: 0.4, expr: 'grin', nod: -0.12 * pose, lean: -0.08 * pose,
     hands: {l: [0.3, 0.98, 0.04], r: [-0.3, 0.98, 0.04], k: pose}, ...lipIn(t, -1, -1)};
-  const kid: RobloxP = {who: FOLK[3], p: [ST.x + 0.45, 0.06, ST.z0 - 6.9], ry: 0.1, t, blink: true, idle: 0.4, expr: 'grin', nod: -0.1, lean: -0.08, hands: {l: [0.24, 0.72, 0.03], r: [-0.24, 0.72, 0.03], k: sm((u - 0.5) / 0.3)}};
+  const kid: RobloxP = {who: FOLK[3], p: [ST.x - 1.05, 0.06, ST.z0 - 5.3], ry: 0.55, t, blink: true, idle: 0.4, expr: 'grin', nod: -0.1, lean: -0.08, hands: {l: [0.24, 0.72, 0.03], r: [-0.24, 0.72, 0.03], k: sm((u - 0.5) / 0.3)}};
   const kidNeck = robloxPoint(kid, 'chest');
   return <><World cam={cam} t={t} />
     <Roblox c={hp} />
@@ -107,7 +107,7 @@ export const ShookI: React.FC<{t: number; cam: THREE.Vector3}> = ({t, cam}) => {
 const SEAT: V3 = at(BARB, -1.4, 0, -1.2);
 export const BarberI: React.FC<{t: number}> = ({t}) => { const swipe = wS('eyebrow.') - 0.12, k = quakeK(t), j = 0.03 * k * Math.sin(t * 31), gone = t > swipe + 0.05;
   const cu: RobloxP = {who: gone ? CUST_NB : CUST, p: [SEAT[0], SEAT[1] + 0.06, SEAT[2]], ry: 0, t, blink: !gone, idle: 0.2, sit: 1, sitFix: true, expr: gone ? 'wow' : 'neutral', talk: gone ? 0.6 : 0, mouthShape: 'o',
-    look: j * 3, hands: {l: [0.2, 0.62, 0.32], r: [-0.2, 0.62, 0.32], k: 1}};
+    look: j * 3};
   const head = robloxPoint(cu, 'head'), sw = sm((t - swipe) / 0.12);
   // the barber stands at the customer's left (screen right of the camera that faces the customer), the clippers at the brow, then jerked across
   const bp: V3 = [SEAT[0] + 0.6, 0, SEAT[2] + 0.05], clip: V3 = [head[0] + lerp(0.2, -0.16, sw) + j, head[1] + 0.12 + j, head[2] + 0.28];
@@ -139,13 +139,15 @@ export const YogaI: React.FC<{t: number}> = ({t}) => { const k = quakeK(t), fl =
 
 // ---------------------------------------------------------------- i_cup: the only survivor
 const DINER = shopAt('SUNNY DINER');   // [-6, 0, 6.6]
-const TABLE: V3 = [DINER[0] + 0.4, 0.125, DINER[2] - 1.3];
+const TABLE: V3 = [DINER[0] + 0.4, 0.125, DINER[2] - 1.62];
 export const CupI: React.FC<{t: number; cam: THREE.Vector3}> = ({t, cam}) => { const glow = sm((t - R.i_cup - 0.2) / 0.5), sv = wS('survived.');
   return <><World cam={cam} t={t} />
     {/* the cafe table (standing), everything else knocked flat: chairs on their backs, plates in pieces, a tipped trash can, spilled coffee */}
     <group position={TABLE}><Cy r={0.4} h={0.04} p={[0, 0.74, 0]} m={std('#f4f4f0', 0.4)} seg={24} /><Cy r={0.04} h={0.72} p={[0, 0.37, 0]} m={std('#2a2a2e', 0.4, 0.6)} /><Cy r={0.25} h={0.03} p={[0, 0.02, 0]} m={std('#2a2a2e', 0.4, 0.6)} /></group>
     <StanleyCup p={[TABLE[0] + 0.05, TABLE[1] + 0.76, TABLE[2] + 0.02]} s={1.15} glow={glow} t={t} />
     {glow > 0.3 && <pointLight position={[TABLE[0], TABLE[1] + 1.6, TABLE[2] + 0.3]} intensity={2.5 * glow} distance={3} color="#fff2c0" />}
+    {/* daylight bounce off the street: the table sits at the awning's edge */}
+    <pointLight position={[TABLE[0] + 0.6, 1.4, TABLE[2] - 2.2]} intensity={4} distance={6} decay={1.3} color="#fff6ea" />
     <group position={[TABLE[0] - 0.9, TABLE[1] + 0.22, TABLE[2] + 0.2]} rotation={[-PI / 2, 0, 0.6]}><Chair p={[0, 0, 0]} ry={0} col="#2a8aa8" /></group>
     <group position={[TABLE[0] + 1.0, TABLE[1] + 0.22, TABLE[2] - 0.1]} rotation={[0, 0.4, PI / 2]}><Chair p={[0, 0, 0]} ry={0} col="#2a8aa8" /></group>
     {Array.from({length: 7}, (_, i) => <mesh key={i} position={[TABLE[0] - 0.5 + hash(i) * 1.2, TABLE[1] + 0.012, TABLE[2] - 0.5 + hash(i + 1) * 1.1]} rotation={[-PI / 2, 0, hash(i + 2) * 6]} material={std('#f8f8f4', 0.3)}>
@@ -163,10 +165,18 @@ const GJ: V3 = [DINER[0] + 3.2, 0.045, 0.3];
 const garyJ = (t: number): RobloxP => { const up = sm((t - R.j_look - 0.3) / 0.6), say = lipIn(t, wS('"Sorry,'), wE('Wendy."'));
   return {who: GARY, p: GJ, ry: -PI / 2, t, blink: true, idle: 0.4, expr: t > R.j_sorry - 0.2 ? 'worried' : 'neutral', nod: -0.62 * up, ...say, lean: -0.05 * up}; };
 /** a cloud drifting into the shape of a heart (two lobes + a point) */
-const HeartCloud: React.FC<{p: V3; s: number; t: number; k: number}> = ({p, s, t, k}) => <group position={p}>{[[-0.42, 0.2], [0.42, 0.2], [-0.62, 0.45], [0.62, 0.45], [-0.25, 0.55], [0.25, 0.55], [0, 0.05], [-0.25, -0.2], [0.25, -0.2], [0, -0.5]].map(([x, y], i) =>
-  <Cloud key={i} p={[x * s * (0.6 + 0.4 * k), y * s * (0.6 + 0.4 * k), 0]} s={s * (i < 6 ? 0.38 : 0.32)} seed={i + 50} col="#fbfcff" t={t} />)}</group>;
+/** a heart-shaped cloud: a soft puffy extruded heart (round bevel) with cloud puffs scalloped round its outline; grows in with k */
+const heartGeo = (() => { let g: THREE.ExtrudeGeometry | null = null; return () => g ??= (() => { const sh = new THREE.Shape(); sh.moveTo(0, -0.95);
+  sh.bezierCurveTo(-0.35, -0.6, -1.0, -0.25, -1.0, 0.25); sh.bezierCurveTo(-1.0, 0.7, -0.55, 0.95, -0.27, 0.95); sh.bezierCurveTo(-0.1, 0.95, 0, 0.82, 0, 0.62);
+  sh.bezierCurveTo(0, 0.82, 0.1, 0.95, 0.27, 0.95); sh.bezierCurveTo(0.55, 0.95, 1.0, 0.7, 1.0, 0.25); sh.bezierCurveTo(1.0, -0.25, 0.35, -0.6, 0, -0.95);
+  const e = new THREE.ExtrudeGeometry(sh, {depth: 0.2, bevelEnabled: true, bevelThickness: 0.22, bevelSize: 0.16, bevelSegments: 8, curveSegments: 40}); e.center(); e.computeVertexNormals(); return e; })(); })();
+const HEART_EDGE: [number, number][] = Array.from({length: 18}, (_, i) => { const a = i / 18 * 2 * PI, x = 16 * Math.sin(a) ** 3, y = 13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a); return [x / 17, y / 17 + 0.05]; });
+const HeartCloud: React.FC<{p: V3; s: number; t: number; k: number}> = ({p, s, t, k}) => { const m = React.useMemo(() => new THREE.MeshStandardMaterial({color: '#ffd4e2', roughness: 1, emissive: '#ffb8d0', emissiveIntensity: 0.42}), []);
+  const g = 0.55 + 0.45 * k;
+  return <group position={p} rotation-y={PI / 2} scale={s * g}><mesh geometry={heartGeo()} material={m} />
+    {HEART_EDGE.map(([x, y], i) => <mesh key={i} material={m} position={[x * 0.98, y * 0.98, 0.02 * Math.sin(i)]} scale={0.3 + 0.06 * Math.sin(i * 2.3 + t * 0.4)}><sphereGeometry args={[1, 18, 12]} /></mesh>)}</group>; };
 export const LookJ: React.FC<{t: number; cam: THREE.Vector3}> = ({t, cam}) => { const k = sm((t - R.j_look) / (R.j_who - R.j_look));
-  return <><World cam={cam} t={t} /><Roblox c={garyJ(t)} /><HeartCloud p={[GJ[0] - 75, 52, GJ[2] + 14 - 10 * k]} s={14} t={t} k={k} /></>; };
+  return <><World cam={cam} t={t} /><Roblox c={garyJ(t)} /><HeartCloud p={[GJ[0] - 46, 23, GJ[2] + 2 - 3 * k]} s={8} t={t} k={k} /></>; };
 const WHO = [{who: FOLK[1], x: -11.2, ry: 0.5}, {who: FOLK[6], x: -9.8, ry: -0.4}, {who: FOLK[12], x: -8.3, ry: 0.3}, {who: FOLK[17], x: -6.9, ry: -0.5}, {who: FOLK[9], x: -5.4, ry: 0.2}];
 export const WhoJ: React.FC<{t: number; cam: THREE.Vector3}> = ({t, cam}) => <><World cam={cam} t={t} /><Roblox c={{...garyJ(t), nod: -0.4}} />
   {WHO.map((w, i) => { const sh = bell(t, R.j_who + 0.35 + i * 0.12, 0.2, 0.6, 0.4), lk = Math.sin(t * 2.2 + i * 1.7) * 0.6;

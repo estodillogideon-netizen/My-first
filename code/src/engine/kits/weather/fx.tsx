@@ -19,7 +19,7 @@ export const softTex = () => (_soft ??= (() => { const [c, g] = cv(128, 128), gr
 let _puff: THREE.Texture | null = null;
 /** a lumpy cloud puff (several soft blobs) */
 export const puffTex = () => (_puff ??= (() => { const [c, g] = cv(256, 256); let s = 9; const r = () => ((s = (s * 16807 + 11) % 2147483647) / 2147483647);
-  for (let k = 0; k < 26; k++) { const x = 70 + r() * 116, y = 80 + r() * 100, rr = 30 + r() * 46, gr = g.createRadialGradient(x, y - rr * 0.3, 0, x, y, rr); gr.addColorStop(0, 'rgba(255,255,255,0.9)'); gr.addColorStop(0.6, 'rgba(250,250,255,0.5)'); gr.addColorStop(1, 'rgba(240,244,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 256, 256); }
+  for (let k = 0; k < 26; k++) { const x = 70 + r() * 116, y = 80 + r() * 100, rr = Math.min(30 + r() * 46, x - 4, 252 - x, y - 4, 252 - y), gr = g.createRadialGradient(x, y - rr * 0.3, 0, x, y, rr); gr.addColorStop(0, 'rgba(255,255,255,0.9)'); gr.addColorStop(0.6, 'rgba(250,250,255,0.5)'); gr.addColorStop(1, 'rgba(240,244,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 256, 256); }
   return ctex(c); })());
 
 // ------------------------------------------------------------------ the wave
@@ -134,7 +134,7 @@ export const Cloud: React.FC<{p: V3; s?: number; seed?: number; col?: string; op
   return <group position={p}>{parts.map((q, i) => <mesh key={i} material={m} position={[q.x + Math.sin(t * 0.3 + i) * 0.2, q.y, q.z]} scale={[1, 0.82, 1]}><sphereGeometry args={[q.r, 18, 12]} /></mesh>)}</group>;
 };
 /** a deck of storm clouds over [x0..x1] x [z0..z1] at height y (instanced puffs, slowly churning) */
-export const StormDeck: React.FC<{t: number; c: V3; r?: number; y?: number; n?: number; col?: string; op?: number}> = ({t, c, r = 260, y = 70, n = 340, col = '#4a505c', op = 0.95}) => {
+export const StormDeck: React.FC<{t: number; c: V3; r?: number; y?: number; n?: number; col?: string; op?: number}> = ({t, c, r = 260, y = 70, n = 340, col = '#646c7a', op = 0.95}) => {
   const o = useMemo(() => { const im = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 2), new THREE.MeshStandardMaterial({color: col, roughness: 1, flatShading: false, transparent: op < 1, opacity: op}), n); im.frustumCulled = false; im.castShadow = false; return im; }, [n, col, op]);
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), P = new THREE.Vector3();
   for (let i = 0; i < n; i++) { const a = hash(i) * 2 * PI + t * 0.02 * (hash(i + 4) - 0.5), d = Math.sqrt(hash(i + 1)) * r, s = 14 + hash(i + 2) * 22;

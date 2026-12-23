@@ -147,7 +147,7 @@ const playerAt = (p: Pl, t: number): RobloxP => { const u = t - LAUNCH - hash(p.
   if (u < 0) { const set = sm((t - R.f_team - 0.1) / 0.4);   // set in a three-point stance, then rock
     return {who: p.who, p: [p.x, 0.06, p.z], ry: p.ry, t, blink: true, idle: 0.3, expr: 'angry', lean: 0.55 * set, nod: -0.35 * set, legs: {l: [0.6 * set, 0.15, 1.0 * set], r: [0.3 * set, 0.15, 0.7 * set], k: set},
       body: {y: -0.22 * set}, arms: {flex: 0.9 * set, abd: 0.15, elbow: 0.3, k: set}}; }
-  const [dx, dz] = DIRS[p.dir], hz = 22 * Math.pow(u, 1.5) + 4 * u, up = 30 * u - 4.5 * u * u, sp = 5 + hash(p.seed + 3) * 4;
+  const [dx, dz] = DIRS[p.dir], hz = 7 * Math.pow(u, 1.5) + 2.5 * u, up = 19 * u - 4.2 * u * u, sp = 5 + hash(p.seed + 3) * 4;
   return {who: p.who, p: [p.x + dx * hz, 0.06 + up, p.z + dz * hz], ry: p.ry + u * 2, t, blink: false, idle: 0, expr: p.seed % 3 ? 'scared' : 'wow', talk: 0.8, mouthShape: 'o',
     arms: {flex: 2.6, abd: 0.7 + 0.4 * Math.sin(t * 14 + p.seed), elbow: 0.5, k: 1}, legs: {l: [0.6 + 0.5 * Math.sin(t * 15 + p.seed), 0.2, 0.8], r: [0.6 - 0.5 * Math.sin(t * 15 + p.seed), 0.2, 0.8], k: 1},
     body: {rx: u * sp * (p.seed % 2 ? 1 : -1), rz: u * 2.5}};

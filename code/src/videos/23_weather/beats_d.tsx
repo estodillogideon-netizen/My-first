@@ -12,8 +12,7 @@ import {Wave, Spray, softTex} from '../../engine/kits/weather/fx';
 import {SM, TACO, WH, WH_C, CarProp, LAKE_Y} from '../../engine/kits/weather/town';
 import {Board, FannyPack, JetSki, Volcano, wtex} from '../../engine/kits/weather/props';
 import {Dmv, DMV, at} from '../../engine/kits/weather/rooms';
-import {Gerald, WaterFoam, geraldHand, geraldHead, type GeraldP} from '../../engine/kits/weather/gerald';
-import {BigCup} from '../../engine/kits/nightshift/sets2';
+import {Gerald, WaterFoam, geraldHead, type GeraldP} from '../../engine/kits/weather/gerald';
 import {Chair} from '../../engine/kits/rectangle/rooms';
 import {std, glowM, Cy, Bx} from '../../engine/kits/searchhistory/rooms';
 import {GARY, BRIT, FOLK, FLORIDA, HOA} from './cast';
@@ -77,6 +76,10 @@ export const DmvK: React.FC<{t: number}> = ({t}) => { const serve = t > wS('Unde
   </>; };
 
 // ---------------------------------------------------------------- k_florida: on the crest
+/** a giant gas-station soda cup (red + white, lid, straw); p = the bottom centre */
+const SodaCup: React.FC<{p: V3; s?: number; ry?: number}> = ({p, s = 1, ry = 0}) => <group position={p} rotation-y={ry} scale={s}>
+  <Cy r={0.075} r2={0.1} h={0.34} p={[0, 0.17, 0]} m={std('#e8302a', 0.5)} seg={24} /><Cy r={0.087} r2={0.094} h={0.09} p={[0, 0.2, 0]} m={std('#f8f8f4', 0.5)} seg={24} />
+  <Cy r={0.104} r2={0.104} h={0.025} p={[0, 0.35, 0]} m={std('#f4f4f0', 0.35)} seg={24} /><Cy r={0.009} h={0.22} p={[0.02, 0.45, 0]} m={std('#f2c230', 0.4)} /></group>;
 export const FW = {x0: 66, v: 12.5, h: 19, hb: 4};
 export const fxf = (t: number) => FW.x0 - FW.v * (t - R.k_florida);
 const amp = (z: number, t: number) => 1 + 0.12 * Math.sin(z * 0.06 + t * 1.3) + 0.06 * Math.sin(z * 0.21 - t * 2.1) + 0.03 * Math.sin(z * 0.53 + t * 3.7);
@@ -94,7 +97,7 @@ export const FloridaK: React.FC<{t: number; cam: THREE.Vector3}> = ({t, cam}) =>
   return <><World cam={cam} t={t} lake={0.3} />
     <Wave t={t} xf={xf} h={FW.h} hb={FW.hb} /><Spray t={t} xf={xf} h={FW.h} n={500} />
     <JetSki p={J.p} ry={J.ry} rx={J.rx} rz={J.rz} />
-    <Roblox c={fm} /><BigCup p={[cup[0], cup[1] + 0.05, cup[2]]} s={0.9} />
+    <Roblox c={fm} /><SodaCup p={[cup[0], cup[1] - 0.12, cup[2]]} s={1.35} ry={J.ry} />
     {/* his wake: a white trail behind the jet ski */}
     {Array.from({length: 16}, (_, i) => { const tt = t - i * 0.06, j = jsAt(tt); return <sprite key={i} position={[j.p[0] + 0.2, j.p[1] - 0.15 + i * 0.03, j.p[2] + 0.4 + i * 0.05]} scale={[0.8 + i * 0.12, 0.5 + i * 0.08, 1]}>
       <spriteMaterial map={softTex()} color="#ffffff" transparent opacity={0.55 * (1 - i / 16)} depthWrite={false} /></sprite>; })}
@@ -130,10 +133,10 @@ export const DateL: React.FC<{t: number; cam: THREE.Vector3}> = ({t, cam}) => { 
   </>; };
 /** l_hoa: the HOA man measures it, writes, slaps the fine on the rock */
 export const HoaL: React.FC<{t: number; cam: THREE.Vector3}> = ({t, cam}) => { const slap = wS('tall.') - 0.25, wr = cl((t - R.l_hoa - 0.3) / 1.2), stuck = t > slap + 0.12;
-  const hp: V3 = [VOL[0] + VR * 0.98 + 1.1, LOT, VOL[2] + 0.9];
-  const c: RobloxP = {who: HOA, p: hp, ry: -PI / 2 - 0.2, t, blink: true, idle: 0.4, expr: stuck ? 'smile' : 'angry', nod: stuck ? -0.05 : 0.25, talk: t > wS('fined') && t < slap ? 0.3 * Math.abs(Math.sin(t * 10)) : 0,
+  const hp: V3 = [VOL[0] + 9.35, LOT, VOL[2] + 0.9];
+  const turn = sm((t - slap + 0.45) / 0.3), c: RobloxP = {who: HOA, p: hp, ry: lerp(2.35, 3 * PI / 2 - 0.15, turn), t, blink: true, idle: 0.4, expr: stuck ? 'smile' : 'angry', nod: stuck ? -0.05 : 0.25, talk: t > wS('fined') && t < slap ? 0.3 * Math.abs(Math.sin(t * 10)) : 0,
     hands: t < slap - 0.2 ? {l: [0.12, 1.12, 0.36], r: [-0.08, 1.15 + 0.04 * Math.sin(t * 14) * (wr < 1 ? 1 : 0), 0.4], k: 1} : {r: [-0.05, 1.45, 0.75 * sm((t - slap + 0.2) / 0.25)], l: [0.18, 1.0, 0.3], k: 1}};
-  const tk: V3 = [VOL[0] + VR * 0.91, LOT + 1.45, VOL[2] + 0.75];
+  const tk: V3 = [VOL[0] + 8.3, LOT + 1.45, VOL[2] + 0.75];
   return <><World cam={cam} t={t} /><Volcano p={VOL} r={VR} h={VH} t={t} grow={1} erupt={0.8} seed={3} />
     <Roblox c={c} />
     {/* the clipboard while writing; then the pink ticket on the rock */}
@@ -157,7 +160,7 @@ const Pour: React.FC<{c: V3; t: number; top: number; k: number}> = ({c, t, top, 
   for (let i = 0; i < 900; i++) { const a = hash(i) * 2 * PI, r = GH * (0.06 + 0.12 * hash(i + 1)), ph = (t * 0.6 + hash(i + 2)) % 1, y0 = top - GH * 0.05 - hash(i + 3) * GH * 0.35, y = y0 - ph * ph * 40;
     A.setXYZ(i, c[0] + Math.cos(a) * r * (1 + ph * 0.3), Math.max(LAKE_Y, y), c[2] + Math.sin(a) * r * 0.7 * (1 + ph * 0.3)); }
   A.needsUpdate = true; (o.material as THREE.PointsMaterial).opacity = 0.6 * k; return <primitive object={o} />; };
-const PEEPS = [{who: FOLK[0], p: [170, 0.1, -8] as V3}, {who: FOLK[5], p: [168, 0.1, 6] as V3}, {who: FOLK[9], p: [172, 0.1, 14] as V3}, {who: FOLK[14], p: [166, 0.1, -18] as V3}];
+const PEEPS = [{who: FOLK[0], p: [147.6, 0.08, -19.6] as V3}, {who: FOLK[5], p: [148.4, 0.08, -23.4] as V3}, {who: FOLK[9], p: [146.6, 0.08, -17.2] as V3}, {who: FOLK[14], p: [149.0, 0.08, -25.6] as V3}];
 export const RiseM: React.FC<{t: number; cam: THREE.Vector3}> = ({t, cam}) => { const y = riseY(t), g: GeraldP = {p: [LAKE_G[0], y, LAKE_G[2]], ry: -PI / 2, H: GH, t, smile: 1, nod: 0.1, armL: [0.3, 0.3, 0.6], armR: [0.3, 0.3, 0.6]};
   const wet = 1 - sm((t - RISE0 - 2.6) / 1.5);
   return <><World cam={cam} t={t} /><Gerald {...g} /><WaterFoam c={[LAKE_G[0], LAKE_Y, LAKE_G[2]]} r={GH * 0.22} t={t} k={sm((t - RISE0) / 0.3)} n={90} />
@@ -185,9 +188,8 @@ export const TacoM: React.FC<{t: number; cam: THREE.Vector3}> = ({t, cam}) => { 
 const GC: V3 = [WH_C[0], 0, -112];
 export const CostcoM: React.FC<{t: number; cam: THREE.Vector3}> = ({t, cam}) => { const b0 = wS('ate') - 0.05, bites = [b0, b0 + 0.45, b0 + 0.9], u = (t - b0) / 1.25;
   const chomp = Math.max(...bites.map((b) => bell(t, b, 0.08, 0.16))), s = Math.max(0, 1 - 0.28 * bites.filter((b) => t > b + 0.12).length - 0.16 * sm((t - bites[2] - 0.12) / 0.3));
-  const g: GeraldP = {p: GC, ry: 0, H: GH, t, talk: chomp, nod: 0.2, lean: 0.08, armL: [1.25, 0.18, 1.25], armR: [1.25, 0.18, 1.25], smile: 1};
-  const hl = geraldHand(g, 'L'), hr = geraldHand(g, 'R'), head = geraldHead(g), mid: V3 = [(hl[0] + hr[0]) / 2, (hl[1] + hr[1]) / 2 + 4, (hl[2] + hr[2]) / 2 + 8];
-  const near: V3 = [lerp(mid[0], head[0], sm(u) * 0.5), lerp(mid[1], head[1] - 6, sm(u) * 0.5), lerp(mid[2], head[2] + 10, sm(u) * 0.5)];
+  const g: GeraldP = {p: GC, ry: 0, H: GH, t, talk: chomp, nod: 0.12, lean: 0.06, armL: [1.0, 0.28, 1.45], armR: [1.0, 0.28, 1.45], smile: 1};
+  const head = geraldHead(g), near: V3 = [head[0], head[1] - GH * 0.075 - 2 * sm(u), head[2] + GH * 0.15 - 2.5 * sm(u)];
   return <><World cam={cam} t={t} wh={s > 0.02 ? {at: near, rot: [0.25, PI / 2, 0.15], s: 0.42 * s} : null} /><Gerald {...g} />
     {/* crumbs falling from the bites */}
     {t > b0 && Array.from({length: 30}, (_, i) => { const v = (t - b0 - hash(i) * 0.9); if (v < 0) return null; const x = head[0] + (hash(i + 1) - 0.5) * 10, z = head[2] + 8 + (hash(i + 2) - 0.5) * 6, y = head[1] - 8 - 4.9 * v * v * 3;
