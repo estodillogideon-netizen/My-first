@@ -318,7 +318,7 @@ put(fx, stab([50, 57, 62], 0.6, 0.2), Wd(r'Pitchforks', 71.5)); put(fx, whoosh(0
 for k, rx in enumerate([r'"GARY', r'FIX', r'THE', r'WEATHER']): chant(Wd(rx, 74.4), [50, 52, 53, 57][k], 0.85)
 crowd(T['n_mob'], T['o_kaboom'] + 0.5, 0.12)
 # ---- J (76.31 - 83.3): DR. KABOOM - thunder + a villain dun-dun-DUN; her villain march in D minor (96); a stab on Cape / Mask / Fanny pack; "Weird." bomp
-thunder(T['o_kaboom'] + 0.05, 0.8); dun3(Wd(r'Kaboom', 77.0), 38, 0.95)
+thunder(Wd(r'Kaboom', 77.0) - 0.15, 0.85); dun3(Wd(r'Kaboom', 77.0) + 0.1, 38, 0.95)
 K0 = Wd(r'Evil', 78.1) - 0.1; K1 = T['o_sick'] - 0.02
 tune(K0, K1, 60 / 96, SPOOK, pizz, 1.0, 0, BASS_TIP); bounce(K0, K1, 96, 0.7, (38, 38, 34, 33), block=True); chord([38, 45, 50, 53], K0, K1, 0.3, 0.4, 700, 0.35)
 put(fx, stab([50, 53, 57], 0.6, 0.2), Wd(r'Cape', 79.2)); put(fx, stab([51, 54, 58], 0.6, 0.2), Wd(r'Mask', 79.7)); put(fx, stab([52, 55, 59], 0.7, 0.25), Wd(r'Fanny', 80.4))

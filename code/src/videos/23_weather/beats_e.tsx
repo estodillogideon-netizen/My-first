@@ -61,7 +61,7 @@ const MobTools: React.FC<{m: Mob; c: RobloxP; t: number}> = ({m, c, t}) => {
   if (m.tool === 'blower') { const h = robloxPoint(c, 'handR'); return <LeafBlower p={h} ry={c.ry} t={t} blow={1} />; }
   const hl = robloxPoint(c, 'handL'), hr = robloxPoint(c, 'handR'), mid: V3 = [(hl[0] + hr[0]) / 2, (hl[1] + hr[1]) / 2, (hl[2] + hr[2]) / 2];
   if (m.tool === 'sign') return <Board p={[mid[0], mid[1] + 0.32, mid[2]]} ry={c.ry} w={0.95} h={0.55} lines={[m.sign]} bg="#f8f4e8" fg="#c8261e" />;
-  return <group position={[mid[0], mid[1] + 0.06, mid[2]]} rotation-y={c.ry}><Roomba p={[0, 0, 0]} rot={[0.4, 0, 0]} spin={t * 22} t={t} /></group>;
+  return <group position={[mid[0], mid[1] + 0.06, mid[2]]} rotation-y={c.ry}><group position={[0, 0.16, 0]} scale={2.3}><Roomba p={[0, 0, 0]} rot={[0.45, 0, 0]} spin={t * 22} t={t} /></group></group>;
 };
 const MobCrowd: React.FC<{t: number; base: V3; ry: number; march: number; pump: number; spread?: number; lookUp?: number; skip?: number}> = ({t, base, ry, march, pump, spread = 1, lookUp = 0}) => <>
   {MOB.map((m, i) => { const c = mobP(m, t, base, ry, march, pump * (i % 3 === 2 ? 0.8 : 1), spread, lookUp); return <React.Fragment key={i}><Roblox c={c} /><MobTools m={m} c={c} t={t} /></React.Fragment>; })}</>;
@@ -80,7 +80,7 @@ export const FixN: React.FC<{t: number; cam: THREE.Vector3}> = ({t, cam}) => <><
 
 // ---------------------------------------------------------------- Dr. Kaboom on the roof
 const KB_ROOF: V3 = [ST.x - 2, ST.h + 0.9, ST.z0 + 0.12];   // on the front parapet, left of the roof sign (the parapet hid her from the front)
-const KB_IN = wS('showed') - 0.05;
+const KB_IN = wS('Kaboom') - 0.12;   // the strike + reveal land on her name
 const kaboomR = (t: number): RobloxP => { const swirl = bell(t, wS('Cape.') - 0.1, 0.2, 0.5, 0.2), mask = bell(t, wS('Mask.') - 0.1, 0.15, 0.45, 0.25), pat = bell(t, wS('Fanny') - 0.05, 0.15, 0.5, 0.6);
   const evil = bell(t, wS('Evil') - 0.05, 0.2, 0.4, 0.4);
   return {who: KABOOM, p: KB_ROOF, ry: PI + 0.35 * swirl, t, blink: true, idle: 0.3, expr: evil > 0.3 ? 'laugh' : 'grin', talk: evil * 0.8, mouthShape: 'o', nod: -0.25 * evil + 0.05,
@@ -204,7 +204,7 @@ export const MaskS: React.FC<{t: number}> = ({t}) => { const k = kaboomHit(t), o
 export const TestU: React.FC<{t: number}> = ({t}) => { const show = sm((t - R.u_test - 0.2) / 0.5), point = bell(t, wS('test.') - 0.3, 0.2, 0.4, 0.6);
   const b = kaboomDesk(t, {ry: -0.45, expr: 'grin', blink: true, nod: -0.04, hands: {l: [0.18, 1.2 + 0.06 * point, 0.42], r: [-0.18, 1.18, 0.42], k: show}, talk: 0});
   const g = garyCower(t, {expr: 'sad', look: 0.6, lean: 0, ry: 0.45});
-  const hl = robloxPoint(b, 'handL'), hr = robloxPoint(b, 'handR'), mid: V3 = [(hl[0] + hr[0]) / 2, (hl[1] + hr[1]) / 2 + 0.12, (hl[2] + hr[2]) / 2], gh = robloxPoint(g, 'head'), tear = (t * 0.6) % 1;
+  const hl = robloxPoint(b, 'handL'), hr = robloxPoint(b, 'handR'), mid: V3 = [(hl[0] + hr[0]) / 2, (hl[1] + hr[1]) / 2 + 0.22, (hl[2] + hr[2]) / 2], gh = robloxPoint(g, 'head'), tear = (t * 0.6) % 1;
   return <><Studio screen="end" prompter="end" onAir /><Roblox c={g} /><KaboomDressed c={b} t={t} wind={0.4} mask={false} />
     {show > 0.05 && <group position={mid} rotation-y={b.ry}><Bx s={[0.34, 0.46, 0.015]} p={[0, 0, -0.012]} m={std('#8a5a30', 0.6)} /><Bx s={[0.12, 0.04, 0.03]} p={[0, 0.22, 0.0]} m={std('#c8c8cc', 0.3, 0.8)} />
       <Board p={[0, -0.01, 0.002]} w={0.3} h={0.4} lines={['GARY TESTS', 'FLOOD - PASS', 'VOLCANO - PASS', 'IGUANA - PASS', 'POWER: 100%']} bg="#fbfaf4" fg="#2a2a2a" /></group>}
@@ -222,7 +222,7 @@ export const WendyV: React.FC<{t: number; cam: THREE.Vector3}> = ({t, cam}) => {
   const bolts = scream ? [wS('"GET'), wS('AWAY'), wS('FROM'), wS('HER!"')] : [];
   return <><World cam={cam} t={t} sky="storm" /><StormDeck t={t} c={[160, 0, 0]} y={94} col={scream ? '#4e5462' : '#646c7a'} />
     <Rain t={t} cam={cam} n={scream ? 2200 : 1200} box={24} fall={16} op={scream ? 0.36 : 0.22} wind={scream ? 3 : 1} />
-    <WendyFace p={WEND} ry={WRY} s={WS * (0.85 + 0.15 * form)} t={t} mood={scream ? 'angry' : crush > 0.3 ? 'love' : 'happy'} dark={scream ? 0.75 * ang + 0.1 : lerp(0.55, 0.12, form)} talk={scream ? yell.talk ?? 0 : 0} look={[0, -0.5]} />
+    <WendyFace p={WEND} ry={WRY} s={WS * (0.85 + 0.15 * form)} t={t} mood={scream ? 'angry' : crush > 0.3 ? 'love' : 'happy'} dark={scream ? 0.75 * ang + 0.1 : lerp(0.55, 0.12, form)} talk={scream ? (t > wS('"GET') - 0.08 && t < wE('HER!"') + 0.3 ? Math.max(0.8, yell.talk ?? 0) : 0.12) : 0} look={[0, -0.5]} />
     <Roblox c={g} /><KaboomDressed c={b} t={t} wind={scream ? 1.6 : 0.8} mask={false} />
     {bolts.map((w, i) => <Strike key={i} t={t} t0={w} a={[WEND[0] - 25, 40 + 6 * i, WEND[2] + (i - 1.5) * 26]} b={[165 + i * 14, 0, (i - 1.5) * 18]} seed={41 + i} light={0.6} />)}</>; };
 

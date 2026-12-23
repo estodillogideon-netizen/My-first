@@ -39,8 +39,8 @@ const Float: React.FC<{x: number; t: number}> = ({x, t}) => <group position={[x,
   {Array.from({length: 18}, (_, i) => <Bx key={i} s={[5.2 / 18 + 0.01, 0.42, 2.46]} p={[-2.6 + (i + 0.5) * 5.2 / 18, 0.55, 0]} m={std(['#c8261e', '#f8f8f4', '#2a4a9a'][i % 3], 0.6)} />)}
   {Array.from({length: 30}, (_, i) => { const a = i / 30, x0 = a < 0.5 ? -2.55 + a * 2 * 5.1 : 2.55 - (a - 0.5) * 2 * 5.1, z0 = a < 0.5 ? 1.2 : -1.2;
     return <mesh key={i} position={[x0, 1.12, z0]} material={std(['#ff6a8a', '#f2c230', '#ffffff'][i % 3], 0.6)}><sphereGeometry args={[0.13, 10, 8]} /></mesh>; })}
-  <group position={[-1.2, 1.1, 0]}><Cy r={0.04} h={1.8} p={[0, 0.9, 0]} m={std('#c8c8cc', 0.3, 0.8)} /><Board p={[0, 1.9, 0]} ry={0} w={2.4} h={0.8} lines={['OUR HERO', 'GARY!']} bg="#f2c230" fg="#c8261e" />
-    <Board p={[0, 1.9, -0.01]} ry={PI} w={2.4} h={0.8} lines={['OUR HERO', 'GARY!']} bg="#f2c230" fg="#c8261e" /></group>
+  <group position={[-1.2, 1.1, 0]}><Cy r={0.04} h={1.8} p={[0, 0.9, 0]} m={std('#c8c8cc', 0.3, 0.8)} /><Board p={[0, 1.9, 0.06]} ry={0} w={2.4} h={0.8} lines={['OUR HERO', 'GARY!']} bg="#f2c230" fg="#c8261e" />
+    <Board p={[0, 1.9, -0.06]} ry={PI} w={2.4} h={0.8} lines={['OUR HERO', 'GARY!']} bg="#f2c230" fg="#c8261e" /></group>
   {/* balloons */}
   {[[2.2, 1.0], [2.4, -0.9], [-2.4, 1.0], [-2.3, -1.0]].map(([dx, dz], i) => <group key={i}><Cy r={0.006} h={1.4} p={[dx, 1.8, dz]} m={std('#f4f4f4', 0.6)} />
     <mesh position={[dx + 0.05 * Math.sin(t * 2 + i), 2.65, dz]} scale={[1, 1.2, 1]} material={std(['#c8261e', '#2a4a9a', '#f2c230', '#ff6a8a'][i], 0.25)}><sphereGeometry args={[0.28, 16, 12]} /></mesh></group>)}
@@ -67,21 +67,21 @@ const CHEER = Array.from({length: 10}, (_, i) => { const sd = i % 2 ? 1 : -1, k 
 export const ProposeX: React.FC<{t: number; cam: THREE.Vector3}> = ({t, cam}) => { const yes = t > R.x_yes, draw = cl((t - (wS('YES.') - 0.15)) / 0.55), blush = sm((t - wS('YES.')) / 0.4);
   const g = garyKneel(t, {expr: yes && draw > 0.5 ? 'laugh' : 'grin', talk: !yes ? lipIn(t, wS('proposed') - 0.05, wS('sky.') + 0.3).talk : 0.5 * blush});
   const hr = robloxPoint(g, 'handR');
-  return <><World cam={cam} t={t} /><Roblox c={g} /><RingBox p={[hr[0], hr[1] + 0.05, hr[2]]} ry={0} open={sm((t - R.x_propose - 0.2) / 0.3)} />
+  return <><World cam={cam} t={t} /><Roblox c={g} /><group position={[hr[0], hr[1] + 0.13, hr[2] + 0.04]} scale={2.6}><RingBox p={[0, 0, 0]} ry={0} open={sm((t - R.x_propose - 0.2) / 0.3)} /></group>
     <WendyFace p={SKYF} ry={PI} s={16} t={t} mood={yes ? 'love' : 'shy'} look={[0, -0.6]} />
-    {yes && <BoltWord word="YES" p={[SKYF[0], SKYF[1] + 12, SKYF[2] + 6]} ry={PI} s={5.5} draw={draw} k={1 - 0.3 * sm((t - wS('YES.') - 0.6) / 0.6)} seed={7} />}
+    {yes && <BoltWord word="YES" p={[SKYF[0], SKYF[1] + 13, SKYF[2] - 6]} ry={PI} s={6} draw={draw} k={1 - 0.3 * sm((t - wS('YES.') - 0.6) / 0.6)} seed={7} />}
     {yes && <pointLight position={[SKYF[0], SKYF[1] + 12, SKYF[2]]} intensity={60 * bell(t, wS('YES.') - 0.1, 0.05, 0.5)} distance={120} decay={1} color="#dfe8ff" />}
     {CHEER.map((q, i) => { const go = yes ? sm((t - wS('YES.') - 0.1 - i * 0.04) / 0.25) : 0; return <Roblox key={i} c={{who: q.who, p: [q.p[0], q.p[1] + go * Math.max(0, Math.sin(t * 9 + i)) * 0.18, q.p[2]], ry: 0.15 * (hash(i) - 0.5), t, blink: true, idle: 0.4,
       expr: yes ? 'laugh' : 'wow', talk: yes ? 0.6 : 0.2, mouthShape: 'o', nod: -0.35, arms: {flex: lerp(0.3, 2.7, go), abd: 0.3 + 0.2 * go, elbow: 0.3, k: 1}, hands: go > 0.02 ? undefined : {l: [0.15, 1.2, 0.3], r: [-0.15, 1.2, 0.3], k: 1 - go}}} />; })}</>; };
 
 // ---------------------------------------------------------------- the wedding at the gazebo
 const GZ = PARK.gazebo, DECK = 0.7;
-const GW: V3 = [GZ[0] - 0.75, DECK, GZ[2] + 0.2], BRIDE: V3 = [GZ[0] + 0.75, DECK + 1.45, GZ[2] + 0.2], OFFI: V3 = [GZ[0], DECK, GZ[2] + 1.9];
+const GW: V3 = [GZ[0] - 0.55, DECK, GZ[2] + 0.2], BRIDE: V3 = [GZ[0] + 0.58, DECK + 1.45, GZ[2] + 0.2], OFFI: V3 = [GZ[0], DECK, GZ[2] + 1.9];
 const SEATS = Array.from({length: 24}, (_, i) => { const row = Math.floor(i / 6), col = i % 6, side = col < 3 ? -1 : 1, k = col % 3;
   return {who: i % 7 === 3 ? GRANDMA : i < 20 ? FOLK[(i * 11 + 3) % 20] : YOGI[i - 20], p: [GZ[0] + side * (1.3 + k * 0.85), G0, GZ[2] - 6.2 - row * 1.25] as V3, seed: i}; });
 const Garland: React.FC = () => <>{Array.from({length: 40}, (_, i) => { const a = i / 40 * 2 * PI, r = 3.72; return <mesh key={i} position={[GZ[0] + Math.sin(a) * r, 3.35 - 0.12 * Math.abs(Math.sin(a * 4)), GZ[2] + Math.cos(a) * r]} material={std(['#ff6a8a', '#ffffff', '#ffb0c8'][i % 3], 0.6)}><sphereGeometry args={[0.14, 10, 8]} /></mesh>; })}</>;
 export const WeddingY: React.FC<{t: number; cam: THREE.Vector3; ring?: boolean}> = ({t, cam}) => { const vows = sm((t - R.y_bride - 0.2) / 0.4);
-  const g: RobloxP = {who: GARY, p: GW, ry: PI / 2 - 0.35, t, blink: true, idle: 0.35, expr: 'grin', look: 0.1, hands: {l: [0.12, 0.92, 0.2], r: [-0.12, 0.92, 0.2], k: 1}};
+  const g: RobloxP = {who: GARY, p: GW, ry: PI / 2 + 0.35, t, blink: true, idle: 0.35, expr: 'grin', look: 0.1, hands: {l: [0.12, 0.92, 0.2], r: [-0.12, 0.92, 0.2], k: 1}};
   return <><World cam={cam} t={t} /><Garland />
     <Roblox c={g} /><CloudBride p={BRIDE} ry={-PI / 2 - 0.55} t={t} mood={vows > 0.5 ? 'love' : 'happy'} />
     <Roblox c={{who: FOLK[12], p: OFFI, ry: PI, t, blink: true, idle: 0.35, expr: 'smile', hands: {l: [0.12, 1.08, 0.3], r: [-0.12, 1.08, 0.3], k: 1}, talk: t < R.y_gerald ? 0.25 * Math.abs(Math.sin(t * 6)) : 0}} />
@@ -121,7 +121,7 @@ function calCanvas() { const W = 512, H = 600, c = document.createElement('canva
   g.font = 'bold 30px Arial'; g.fillText("DON'T FORGET GARY", W / 2, 352); return c; }
 const GD: V3 = sAt(SP.garyDesk[0], SP.garyDesk[1], SP.garyDesk[2]);
 export const ForgotZ: React.FC<{t: number}> = ({t}) => { const cm = React.useMemo(() => new THREE.MeshStandardMaterial({map: wtex('wm_cal', calCanvas), roughness: 0.8}), []);
-  const bite = bell(t, R.z_forgot + 1.15, 0.15, 0.25, 0.1), chew = t > R.z_forgot + 1.3 ? 0.4 * Math.abs(Math.sin(t * 9)) : 0;
+  const bite = bell(t, R.z_forgot + 1.4, 0.15, 0.25, 0.1), chew = t > R.z_forgot + 1.55 ? 0.4 * Math.abs(Math.sin(t * 9)) : 0;
   const g: RobloxP = {who: GARY, p: GD, ry: 0.15, t, blink: true, idle: 0.4, expr: 'grin', talk: Math.max(bite, chew), mouthShape: 'o', hands: {r: [-0.06, lerp(1.25, 1.55, bite), lerp(0.35, 0.22, bite)], l: [0.25, 1.0, 0.25], k: 1}};
   const h = robloxPoint(g, 'handR');
   return <><Studio screen="perfect" prompter="news" onAir /><Roblox c={g} /><HotDog p={[h[0], h[1] + 0.05, h[2] + 0.02]} rot={[0, PI / 2, 0]} s={1.3} />
@@ -155,7 +155,8 @@ const Grill: React.FC<{t: number; ph: Phase}> = ({t, ph}) => { const j = jit(t, 
 /** the public pool next to the lawn - the volcano comes up in it */
 const POOL: V3 = [112.5, 0, 26];
 const Pool: React.FC<{t: number; v: number}> = ({t, v}) => <group position={POOL}>
-  <Bx s={[8.4, 0.12, 4.4]} p={[0, 0.06, 0]} m={std('#f0ece4', 0.7)} /><mesh position={[0, 0.1, 0]} rotation-x={-PI / 2} material={std('#3ab8d8', 0.05, 0.1)}><planeGeometry args={[7.6, 3.6]} /></mesh>
+  {[[0, 2.0, 8.4, 0.4], [0, -2.0, 8.4, 0.4], [-4.0, 0, 0.4, 3.6], [4.0, 0, 0.4, 3.6]].map(([x, z, w, d], i) => <Bx key={i} s={[w, 0.14, d]} p={[x, 0.07, z]} m={std('#f0ece4', 0.7)} />)}
+  <mesh position={[0, 0.115, 0]} rotation-x={-PI / 2} material={std('#3ab8d8', 0.05, 0.1)}><planeGeometry args={[7.6, 3.6]} /></mesh><Bx s={[7.6, 0.02, 3.6]} p={[0, 0.02, 0]} m={std('#2a7a9a', 0.6)} />
   <Bx s={[1.6, 0.06, 0.4]} p={[-4.6, 0.5, 0]} ry={PI / 2} m={std('#2a8ac8', 0.4)} />{[-0.25, 0.25].map((z) => <Cy key={z} r={0.025} h={1.0} p={[3.9, 0.5, z]} m={std('#c8c8cc', 0.3, 0.8)} />)}
   {[[-2, 0.8, '#ff6a3a'], [1.5, -1.0, '#f2c230'], [2.6, 1.1, '#3ad87a']].map(([x, z, col], i) => { const up = v * (1 - Math.exp(-(t - R.za_pool - 0.2) * 3)), fl = Math.max(0, Math.sin(cl((t - R.za_pool - 0.25) / 1.2) * PI));
     return <mesh key={i} position={[(x as number) * (1 + up * 0.6), 0.14 + fl * (3 + i) * v, (z as number) * (1 + up * 0.4)]} rotation={[PI / 2 + t * 2 * v * i, 0, t * v]} material={std(col as string, 0.3)}><torusGeometry args={[0.35, 0.13, 10, 22]} /></mesh>; })}
@@ -187,7 +188,7 @@ export const JulyZ: React.FC<{t: number; cam: THREE.Vector3}> = ({t, cam}) => { 
     {/* the firework rack */}
     <group position={RACK}><Bx s={[1.3, 0.5, 0.5]} p={[0, 0.25, 0]} m={std('#5a3a22', 0.8)} />{[0, 1, 2, 3, 4].map((i) => <Cy key={i} r={0.06} h={0.45} p={[-0.4 + i * 0.2, 0.7, 0]} m={std(['#c8261e', '#2a4a9a', '#f2c230'][i % 3], 0.5)} />)}</group>
     <Rockets t={t} />
-    <Fall t={t} t0={POP} kind="snowball" c={[BBQ[0], 0, BBQ[2] + 2]} r={9} n={220} dur={1.4} h={26} v={12} s={2.2} seed={5} />
+    <Fall t={t} t0={POP} kind="snowball" c={[BBQ[0] + 1, 0, BBQ[2] + 3.5]} r={7} n={200} dur={1.4} h={26} v={12} s={2.2} seed={5} />
     {t > R.zb_frozen && <FrozenGary t={t} />}
   </>; };
 // ---------------------------------------------------------------- frozen solid, holding a hot dog

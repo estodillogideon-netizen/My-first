@@ -120,16 +120,16 @@ const STAGED: Key[][] = [
   // n_fix '"GARY! FIX! THE! WEATHER!"' - from over the station doors down onto the chanting crowd
   fl('n_fix', [[0, [78, 4.6, 12.2], [78, 1.2, 5.5], 56, 0], [1, [78.3, 4.2, 11.6], [78, 1.3, 5.5], 52, 0]]),
   // o_kaboom "Then Dr. Kaboom showed up. Evil scientist." - behind the crowd, up at the roof: lightning, and she's there
-  fl('o_kaboom', [[0, [76.5, 2.6, 1.5], [76, 9.6, 16.1], 52, 0], [1, [77.0, 2.9, 2.6], [76, 10.5, 16.1], 50, 0]]),
+  fl('o_kaboom', [[0, [76.5, 2.6, 1.5], [76, 6.8, 16.1], 52, 0], [0.3, [76.6, 2.65, 1.8], [76, 8.6, 16.1], 52, 0], [1, [77.0, 2.9, 2.6], [76, 10.4, 16.1], 50, 0]]),
   // o_look "Cape. Mask. Fanny pack. Weird." - at roof height: full figure, the cape, the mask, then lingering on the fanny pack
-  fl('o_look', [[0, [76.4, 11.0, 11.6], [76, 10.8, 16.1], 40, 0], [0.28, [74.6, 11.2, 13.2], [76, 11.0, 16.1], 36, 0], [0.42, [75.9, 11.5, 14.4], [76, 11.42, 16.1], 28, 0],
-    [0.58, [76.0, 10.75, 14.6], [76, 10.68, 16.1], 28, 0], [0.8, [76.0, 10.72, 15.1], [76, 10.68, 16.1], 24, 0], [1, [76.0, 10.72, 15.2], [76, 10.68, 16.1], 23, 0]]),
+  fl('o_look', [[0, [76.4, 11.0, 11.6], [76.05, 10.8, 16.1], 40, 0], [0.28, [74.6, 11.2, 13.2], [76.05, 11.0, 16.1], 36, 0], [0.42, [75.95, 11.45, 13.9], [76.08, 11.38, 16.1], 30, 0],
+    [0.58, [76.0, 10.7, 13.2], [76.05, 10.55, 16.1], 34, 0], [0.8, [76.0, 10.66, 13.5], [76.05, 10.52, 16.1], 32, 0], [1, [76.0, 10.66, 13.6], [76.05, 10.52, 16.1], 31, 0]]),
   // o_sick "Brittany was out sick that day." - Gary alone; the push ends on her empty spot and the OUT SICK card
   fl('o_sick', [[0, H(0.0, 1.7, -0.6), H(0.0, 1.4, -4.25), 46, 0], [1, H(-0.02, 1.6, -1.3), H(0.0, 1.35, -4.25), 46, 0]]),
   // p_live "He took over Channel 4 and the whole town watched live." - from the studio cameras: Kaboom strides in and takes the desk
   fl('p_live', [[0, H(0.3, 1.65, 1.2), H(0.4, 1.5, -4.25), 44, 0], [1, H(0.45, 1.6, -0.6), H(0.5, 1.55, -4.25), 38, 0]]),
   // p_screens "Every TV. Every phone." - a rack of TVs on the sidewalk, then along to the people staring at their phones
-  fl('p_screens', [[0, [-5.9, 1.8, -3.9], [-8.0, 1.45, -6.15], 46, 0], [0.4, [-5.6, 1.8, -3.7], [-7.8, 1.45, -6.15], 44, 0], [0.8, [-1.4, 1.75, -2.0], [-1.3, 1.35, -5.1], 46, 0], [1, [-1.35, 1.7, -2.3], [-1.3, 1.35, -5.1], 44, 0]]),
+  fl('p_screens', [[0, [-5.9, 1.8, -3.9], [-8.0, 1.45, -6.15], 46, 0], [0.4, [-5.6, 1.8, -3.7], [-7.8, 1.45, -6.15], 44, 0], [0.62, [-3.4, 1.85, -6.15], [-2.2, 1.4, -4.7], 48, 0], [0.8, [-1.25, 1.85, -6.15], [-1.55, 1.38, -4.6], 50, 0], [1, [-1.3, 1.82, -6.05], [-1.55, 1.38, -4.6], 46, 0]]),
   // p_bingo "Grandma dropped her bingo card." - from under the TV, on Grandma; the card slips and falls
   fl('p_bingo', [[0, [7305.3, 1.45, -0.3], [7303.5, 1.1, 1.3], 44, 0], [1, [7305.0, 1.4, 0.0], [7303.55, 1.0, 1.3], 38, 0]]),
   // q_prompt "The teleprompter said: 'Tonight: ... THE END OF THE WORLD.'" - from behind Gary, long lens on the prompter glass
@@ -145,7 +145,7 @@ const STAGED: Key[][] = [
   // t_brit "It was Brittany." - a smooth punch-in on her face
   fl('t_brit', [[0, H(0.6, 1.6, -2.4), H(0.62, 1.55, -4.25), 36, 0], [0.45, H(0.62, 1.58, -3.0), H(0.62, 1.55, -4.25), 28, 0], [1, H(0.62, 1.58, -3.15), H(0.62, 1.55, -4.25), 26, 0]]),
   // u_test "She never loved Gary. She wanted his power. Every date was a test." - two-shot, then onto her clipboard of tests
-  fl('u_test', [[0, H(0.0, 1.62, -0.3), H(0.05, 1.45, -4.25), 44, 0], [0.6, H(0.25, 1.55, -1.9), H(0.45, 1.4, -3.95), 40, 0], [1, H(0.4, 1.5, -2.6), H(0.46, 1.42, -3.87), 34, 0]]),
+  fl('u_test', [[0, H(0.0, 1.62, -0.3), H(0.05, 1.45, -4.25), 44, 0], [0.6, H(0.25, 1.6, -1.9), H(0.42, 1.48, -3.95), 40, 0], [1, H(0.38, 1.58, -2.55), H(0.42, 1.52, -3.87), 36, 0]]),
   // v_wendy "And Wendy? Wendy was the weather. She had a crush on Gary." - low behind them on Main Street, up at the face in the storm
   fl('v_wendy', [[0, [72.0, 3.0, 1.4], [250, 32, 4], 58, 0], [1, [73.2, 2.6, 1.4], [250, 38, 4], 56, 0]]),
   // v_scream '"GET AWAY FROM HER!"' - the face, screaming, lightning on every word
@@ -157,25 +157,25 @@ const STAGED: Key[][] = [
   // w_pack "The fanny pack stayed." - low on the ground: it drops at Gary's feet; rising to his face
   fl('w_pack', [[0, [77.0, 0.35, -0.5], [77.4, 0.25, 1.05], 44, 0], [1, [76.9, 1.0, -1.2], [77.4, 1.1, 1.6], 50, 0]]),
   // x_parade "The town threw Gary a parade." - flying alongside the float down Main Street, confetti, everyone waving
-  fl('x_parade', [[0, [-9, 3.2, -4.6], [-13.5, 2.3, 0.4], 46, 0], [1, [-4.6, 3.0, -4.4], [-9.2, 2.3, 0.4], 46, 0]]),
+  fl('x_parade', [[0, [-10.6, 3.1, 4.3], [-13.6, 2.2, 0.4], 48, 0], [1, [-6.9, 2.9, 4.2], [-9.5, 2.2, 0.4], 46, 0]]),
   // x_propose "Gary proposed to the sky." - low behind Gary on one knee, the ring held up to a shy cloud face
-  fl('x_propose', [[0, [128.6, 0.8, 12.4], [127, 10, 40], 50, 0], [1, [128.3, 0.9, 12.8], [127, 14, 45], 50, 0]]),
+  fl('x_propose', [[0, [127.6, 0.75, 17.2], [127.0, 1.0, 14.2], 48, 0], [1, [127.5, 0.78, 16.8], [127.0, 1.05, 14.2], 44, 0]]),
   // x_yes "Lightning wrote: YES." - up at the sky: the bolt writes YES, the town cheers
-  fl('x_yes', [[0, [127.6, 1.0, 11.8], [127, 18, 55], 52, 0], [1, [127.4, 1.2, 11.2], [127, 21, 56], 56, 0]]),
+  fl('x_yes', [[0, [127.6, 1.0, 11.8], [127, 20, 50], 56, 0], [1, [127.4, 1.2, 11.2], [127, 23, 50], 58, 0]]),
   // y_wedding "The whole town came to the wedding." - wide drone over the gazebo, descending
   fl('y_wedding', [[0, [127, 12, 2], [127, 1.5, 24], 50, 0], [1, [127, 8.5, 6.5], [127, 1.8, 24], 50, 0]]),
   // y_bride "The bride wore a cloud." - down the aisle onto the altar: Gary and his cloud bride
-  fl('y_bride', [[0, [127, 2.2, 20.8], [127, 2.05, 26.2], 40, 0], [1, [127.1, 2.15, 22.0], [127, 2.05, 26.2], 34, 0]]),
+  fl('y_bride', [[0, [127, 2.1, 22.4], [127.06, 1.95, 26.3], 44, 0], [1, [127, 2.05, 23.2], [127.06, 1.95, 26.3], 40, 0]]),
   // y_gerald "Gerald was the ring bearer." - from the back rows, up at Gerald leaning in with the ring pillow
   fl('y_gerald', [[0, [113, 1.8, 9], [150, 36, 28], 64, 0], [1, [114, 2.2, 10], [150, 38, 28], 64, 0]]),
   // y_card "Brittany sent a gift card. From Canada." - she mails it, shivering; the camera swings to the sign
-  fl('y_card', [[0, [9005.0, 1.55, 0.3], [9003.2, 1.3, -2.2], 44, 0], [0.5, [9004.8, 1.6, 0.5], [9003.0, 1.35, -2.4], 44, 0], [0.85, [9004.4, 1.7, 1.2], [8997.5, 1.9, -5.5], 48, 0], [1, [9004.3, 1.7, 1.3], [8997.5, 1.9, -5.6], 48, 0]]),
+  fl('y_card', [[0, [9005.6, 1.5, -1.3], [9003.2, 1.35, -2.1], 44, 0], [0.5, [9005.5, 1.55, -1.1], [9003.1, 1.35, -2.2], 44, 0], [0.85, [9005.0, 1.7, 0.4], [8997.5, 1.9, -5.5], 48, 0], [1, [9004.9, 1.7, 0.5], [8997.5, 1.9, -5.6], 48, 0]]),
   // z_sun "Three perfect weeks of sunshine." - walking backward ahead of Gary and his cloud wife, a rainbow down the street
   fl('z_sun', [[0, [-6.8, 1.7, 0.4], [-10.5, 1.45, 1.0], 46, 0], [1, [-5.2, 1.7, 0.4], [-9.0, 1.45, 1.0], 46, 0]]),
   // z_forgot "Then Gary forgot their anniversary." - the calendar (JULY 4 circled), then Gary eating a hot dog, oblivious
-  fl('z_forgot', [[0, H(-1.75, 1.6, -2.9), H(-2.1, 1.55, -4.1), 30, 0], [0.45, H(-1.6, 1.6, -2.8), H(-2.0, 1.55, -4.1), 30, 0], [1, H(-0.7, 1.62, -2.2), H(-0.62, 1.55, -4.25), 38, 0]]),
+  fl('z_forgot', [[0, H(-1.45, 1.6, -1.6), H(-2.05, 1.55, -4.05), 40, 0], [0.3, H(-1.38, 1.6, -1.63), H(-2.02, 1.55, -4.05), 40, 0], [0.62, H(-0.66, 1.63, -1.85), H(-0.62, 1.5, -4.25), 40, 0], [1, H(-0.62, 1.62, -2.05), H(-0.62, 1.5, -4.25), 38, 0]]),
   // za_july "Fourth of July. The whole town at the barbecue." - drone dropping into the dusk barbecue
-  fl('za_july', [[0, [111, 11, 2], [119.5, 1, 17], 52, 0], [1, [114, 5, 7.5], [119.5, 1, 17], 52, 0]]),
+  fl('za_july', [[0, [113, 7, 6], [119.5, 1, 17], 52, 0], [1, [115.5, 3.6, 9.5], [119.5, 1, 17], 52, 0]]),
   // za_blizzard "Blizzard." - at a table: snow blasting sideways
   fl('za_blizzard', [[0, [121.8, 1.5, 13.2], [119.8, 1.0, 16.4], 46, 0], [1, [121.5, 1.45, 13.6], [119.8, 1.0, 16.4], 46, 0]]),
   // za_quake "Earthquake." - low by the grill: tables, plates and hot dogs jumping (the camera stays still)
@@ -183,7 +183,7 @@ const STAGED: Key[][] = [
   // za_pool "A volcano in the pool." - the pool: the volcano comes up, the floaties fly
   fl('za_pool', [[0, [108.5, 4.2, 19.5], [112.5, 1.4, 26], 50, 0], [1, [109, 3.8, 20.5], [112.5, 1.6, 26], 50, 0]]),
   // za_fire "Uncle Rick's fireworks shot snowballs." - behind Uncle Rick: the rockets go up... and snowballs rain down
-  fl('za_fire', [[0, [119.6, 1.1, 20.0], [122.5, 2.6, 25], 54, 0], [0.3, [119.7, 1.15, 20.2], [122.5, 8, 25], 56, 0], [0.6, [119.8, 1.2, 20.4], [121, 14, 22], 58, 0], [1, [119.8, 1.4, 20.2], [119.5, 1.4, 17], 54, 0]]),
+  fl('za_fire', [[0, [124.6, 1.55, 22.0], [122.2, 1.25, 24.15], 52, 0], [0.25, [124.6, 1.55, 22.05], [122.25, 1.3, 24.2], 52, 0], [0.42, [124.7, 1.55, 22.0], [122.8, 10, 25.2], 56, 0], [0.6, [124.7, 1.55, 21.9], [122, 14, 24], 58, 0], [1, [124.6, 1.6, 21.7], [119.5, 1.2, 17.5], 54, 0]]),
   // zb_turn "Everyone slowly turned to Gary." - over Gary's shoulder: every head turns to him
   fl('zb_turn', [[0, [117.3, 1.8, 9.4], [119.5, 1.2, 16], 46, 0], [1, [117.5, 1.75, 9.8], [119.5, 1.25, 16], 42, 0]]),
   // zb_frozen "Frozen solid. Holding a hot dog." - a slow orbit round the ice block
@@ -193,7 +193,7 @@ const STAGED: Key[][] = [
   // zc_me "Oh, and me? I'm Gerald." - Gerald in the lake, waving at us
   fl('zc_me', [[0, [210, 40, -34], [300, 56, 0], 40, 0], [1, [214, 44, -30], [300, 58, 0], 40, 0]]),
   // zc_gerald "Wendy's my mom. So... hi, Dad." - close with the tiny phone, then pulling back wide over the lake, mom in the sky
-  fl('zc_gerald', [[0, [232, 60, -18], [298, 62, 0], 32, 0], [0.45, [230, 60, -18], [296, 64, 0], 30, 0], [1, [150, 22, -70], [290, 52, 10], 50, 0]]),
+  fl('zc_gerald', [[0, [218, 56, -26], [298, 67, 0], 38, 0], [0.45, [220, 56, -24], [296, 67, 0], 36, 0], [1, [150, 22, -70], [290, 52, 10], 50, 0]]),
 ];
 const DONE = new Set(STAGED.flatMap((K) => ORDER.filter((n) => K[0].t <= R[n] + 1e-6 && K[K.length - 1].t > R[n] + 1e-3)));
 export const FLIGHTS: Key[][] = [...STAGED, ...ORDER.filter((n) => !DONE.has(n)).map(idle)].sort((a, b) => a[0].t - b[0].t);
