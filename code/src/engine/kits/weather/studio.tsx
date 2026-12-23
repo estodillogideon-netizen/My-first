@@ -12,7 +12,7 @@ const PI = Math.PI;
 export const STU: V3 = [6000, 0, 0];
 export const sAt = (x: number, y: number, z: number): V3 => [STU[0] + x, y, STU[2] + z];
 /** studio places (local metres) */
-export const SP = {desk: [0, 0, -3.2] as V3, garySeat: [-1.1, 0, -4.0] as V3, britSeat: [1.1, 0, -4.0] as V3, wall: [-6.4, 0, -5.4] as V3, wallRy: 0.55, wallW: 6, wallH: 3.4, wallY: 2.3,
+export const SP = {desk: [0, 0, -3.2] as V3, garyDesk: [-0.62, 0.14, -4.25] as V3, britDesk: [0.62, 0.14, -4.25] as V3, deskY: 1.08, deskZ: -3.7, garySeat: [-1.1, 0, -4.0] as V3, britSeat: [1.1, 0, -4.0] as V3, wall: [-6.4, 0, -5.4] as V3, wallRy: 0.55, wallW: 6, wallH: 3.4, wallY: 2.3,
   garyWall: [-4.9, 0, -3.9] as V3, cams: [[-3.6, 0, 5.2], [0, 0, 6.0], [3.6, 0, 5.2]] as V3[], prompter: [0, 1.55, 5.5] as V3, back: -7.6};
 const ctex = (c: HTMLCanvasElement) => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
 const TX = new Map<string, THREE.Texture>();
@@ -84,6 +84,11 @@ function promptTex(kind: 'end' | 'news') { const [c, g] = cv(1024, 640); g.fillS
 export const promptMat = (kind: 'end' | 'news') => mat('prompt:' + kind, () => new THREE.MeshBasicMaterial({map: tex('prompt:' + kind, () => promptTex(kind)), toneMapped: false}));
 
 // ------------------------------------------------------------------ pieces
+/** the desk top: a ring segment (outer 3.52, inner 2.95) facing the cameras, 0.06 thick */
+let _dtg: THREE.BufferGeometry | null = null;
+const deskTopGeo = () => (_dtg ??= (() => { const sh = new THREE.Shape(), a0 = -PI / 2 - 0.52, a1 = -PI / 2 + 0.52;
+  sh.absarc(0, 0, 3.52, a0, a1, false); sh.absarc(0, 0, 2.95, a1, a0, true); sh.closePath();
+  const g = new THREE.ExtrudeGeometry(sh, {depth: 0.06, bevelEnabled: false, curveSegments: 40}); g.rotateX(-PI / 2); return g; })());
 const M = {
   floor: () => mat('stuFloor', () => { const t = ctex(floorTex()); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1.4, 1.4); return new THREE.MeshPhysicalMaterial({map: t, roughness: 0.18, metalness: 0.2, clearcoat: 0.8, clearcoatRoughness: 0.12}); }),
   desk: () => mat('stuDesk', () => new THREE.MeshStandardMaterial({map: tex('desk', deskTex), roughness: 0.25, metalness: 0.2, emissive: '#ffffff', emissiveMap: tex('desk', deskTex), emissiveIntensity: 0.18})),
@@ -119,7 +124,7 @@ const KeySpot: React.FC<{p: [number, number, number]; at: [number, number, numbe
   return <><primitive object={t} position={at} /><spotLight position={p} target={t} angle={0.5} penumbra={0.9} intensity={18} distance={14} decay={1.3} color="#fff2e4" /></>;
 };
 /** the studio. screen = what the weather wall shows; prompter = text on the centre camera; onAir = the sign lit; sky = the backdrop lit */
-export const Studio: React.FC<{screen?: Screen; prompter?: 'end' | 'news' | null; onAir?: boolean; chairs?: boolean}> = ({screen = 'logo', prompter = 'news', onAir = true, chairs = true}) => {
+export const Studio: React.FC<{screen?: Screen; prompter?: 'end' | 'news' | null; onAir?: boolean; chairs?: boolean}> = ({screen = 'logo', prompter = 'news', onAir = true, chairs = false}) => {
   const fl = useMemo(() => M.floor(), []), W = 26, D = 20;
   return <group position={STU}>
     <mesh rotation-x={-PI / 2} position={[0, 0, 0]} material={fl} receiveShadow><planeGeometry args={[W, D]} /></mesh>
@@ -131,10 +136,13 @@ export const Studio: React.FC<{screen?: Screen; prompter?: 'end' | 'news' | null
     {Array.from({length: 9}, (_, i) => { const a = (i - 4) * 0.13, r = 12, x = Math.sin(a) * r, z = SP.back + (1 - Math.cos(a)) * r * 0.9;
       return <group key={i} position={[x, 0, z]} rotation-y={-a}><mesh position={[0, 3.3, 0]} material={skyPanel(i)}><planeGeometry args={[1.58, 4.6]} /></mesh><Bx s={[1.6, 0.25, 0.2]} p={[0, 0.9, -0.05]} m={M.frame()} /><Bx s={[1.6, 0.25, 0.2]} p={[0, 5.7, -0.05]} m={M.frame()} /></group>; })}
     {/* news desk: a curved front panel (logo), the white top, the riser */}
-    <group position={SP.desk}><mesh position={[0, 0.55, 0.3]} material={M.desk()} castShadow receiveShadow><cylinderGeometry args={[3.2, 3.0, 1.1, 40, 1, true, PI - 0.62, 1.24]} /></mesh>
-      <mesh position={[0, 1.12, -0.2]} material={M.deskTop()} castShadow receiveShadow><cylinderGeometry args={[3.35, 3.35, 0.06, 40, 1, false, PI - 0.66, 1.32]} /></mesh>
-      <Bx s={[4.2, 0.03, 1.2]} p={[0, 1.08, -0.65]} m={M.deskTop()} /><Bx s={[6.8, 0.14, 3.6]} p={[0, 0.07, -0.6]} m={M.chair()} />
-      {[-1.1, 1.1].map((x) => <group key={x}><Bx s={[0.5, 0.32, 0.03]} p={[x, 1.32, -0.2]} rx={-0.25} m={M.frame()} /><Bx s={[0.22, 0.008, 0.3]} p={[x + 0.35, 1.155, -0.4]} m={std('#f4f4f0', 0.8)} /></group>)}</group>
+    <group position={SP.desk}><Bx s={[6.8, 0.14, 3.6]} p={[0, 0.07, -0.6]} m={M.chair()} />
+      <mesh position={[0, 0.6, -3.65]} material={M.desk()} castShadow receiveShadow><cylinderGeometry args={[3.45, 3.35, 0.92, 48, 1, true, -0.5, 1.0]} /></mesh>
+      <mesh position={[0, 1.02, -3.65]} geometry={deskTopGeo()} material={M.deskTop()} castShadow receiveShadow />
+      <mesh position={[0, 0.16, -3.65]} geometry={deskTopGeo()} material={M.frame()} />
+      {[-0.62, 0.62].map((x) => <group key={x}><Bx s={[0.3, 0.008, 0.22]} p={[x * 1.05, 1.085, -0.48]} ry={x * -0.15} m={std('#f4f4f0', 0.8)} /><Bx s={[0.34, 0.012, 0.24]} p={[x * 1.45, 1.087, -0.42]} ry={x * 0.2} m={M.frame()} /></group>)}
+      {/* a glowing strip along the top edge of the front panel */}
+      <mesh position={[0, 0.98, -3.65]} material={glowM('#5a9aff', 1.6)}><cylinderGeometry args={[3.462, 3.462, 0.03, 48, 1, true, -0.5, 1.0]} /></mesh></group>
     {chairs && <><Chair p={SP.garySeat} ry={PI} /><Chair p={SP.britSeat} ry={PI} /></>}
     {/* the weather wall */}
     <group position={SP.wall} rotation-y={SP.wallRy}><mesh position={[0, SP.wallY, 0]} material={screenMat(screen)}><planeGeometry args={[SP.wallW, SP.wallH]} /></mesh>

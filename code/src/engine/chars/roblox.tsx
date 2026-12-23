@@ -104,7 +104,8 @@ function fab(base: string, kind: Weave, rep = 1, bump = 0.012, rough?: number) {
 
 // ---------------------------------------------------------------- faces
 type FaceO = {lashes?: boolean; mustache?: string; blush?: boolean; freckles?: boolean; brow?: string; lip?: string; skin?: string;
-  beard?: string; wrinkles?: boolean; browW?: number; eyeK?: number; closed?: boolean; mouth?: number};
+  beard?: string; wrinkles?: boolean; browW?: number; eyeK?: number; closed?: boolean; mouth?: number;
+  browSkip?: 'l' | 'r'};   // 2026-12-23 (23_weather): one brow shaved off (l = image left)
 /** canvas (pre-transform) point -> head-local position on the face decal (used to place glasses etc.) */
 const FACE_T = (px: number, py: number) => [256 + (px - 256) * 1.22, 250 + (py - 262) * 1.22];
 function faceTex(expr: RExpr, o: FaceO) {
@@ -161,7 +162,7 @@ function faceTex(expr: RExpr, o: FaceO) {
     }
     // ---- brows: short, tapered; tilt per expression (+ = inner end up)
     g.fillStyle = o.brow || ink;
-    for (const x of ex) { const s = x < 256 ? -1 : 1;
+    for (const x of ex) { const s = x < 256 ? -1 : 1; if (o.browSkip === (s < 0 ? 'l' : 'r')) continue;
       if (OLD) { const lift = expr === 'wow' ? -10 : 0; g.save(); g.translate(x + s * 2, ey - 44 + lift); g.rotate(s * -0.12);
         g.beginPath(); g.moveTo(-20, 4); g.quadraticCurveTo(0, -9, 20, 2); g.quadraticCurveTo(0, -2, -20, 4); g.lineWidth = 6.5 * (o.browW ?? 1); g.strokeStyle = o.brow || ink; g.stroke(); g.restore(); continue; }
       const P: Record<string, [number, number, number]> = {wink: [2, -0.08, 6.5], worried: [-10, 0.36, 6.5], trance: [-6, 0.1, 5.5], sleep: [4, 0.02, 6], neutral: [0, -0.05, 6.5], scared: [-14, 0.34, 6.5], angry: [8, -0.5, 9], sad: [-4, 0.4, 6.5]};

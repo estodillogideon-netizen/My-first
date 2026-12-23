@@ -36,3 +36,19 @@ export const FOLK: string[] = Array.from({length: 20}, (_, i) => L('folk_wm' + i
 /** football: the SHARKS (red jerseys) */
 export const PLAYER: string[] = Array.from({length: 6}, (_, i) => L('player_wm' + i, {body: 'teen', skin: SK[(i * 3) % SK.length], face: {brow: HC[i % HC.length]}, hair: {color: HC[i % HC.length], style: 'buzz'},
   top: {kind: 'tee', col: '#c8261e', col2: '#ffffff', print: 'stripes'}, pants: {col: '#f4f4f0'}, shoes: {col: '#1a1a1a'}, hat: {kind: 'cap', col: '#c8261e'}}));
+/** the away team (blue) and the referee (black + white stripes) */
+export const AWAY: string[] = Array.from({length: 6}, (_, i) => L('away_wm' + i, {body: 'teen', skin: SK[(i * 5 + 2) % SK.length], face: {brow: HC[(i + 3) % HC.length]}, hair: {color: HC[(i + 3) % HC.length], style: 'short'},
+  top: {kind: 'tee', col: '#2a5ad8', col2: '#f4f4f0', print: 'stripes'}, pants: {col: '#f4f0e0'}, shoes: {col: '#f4f4f0'}, hat: {kind: 'cap', col: '#2a5ad8'}}));
+export const REF = L('ref_wm', {body: 'man', skin: '#e0aa84', face: {brow: '#5a3a1a', mustache: '#5a3a1a'}, hair: {color: '#5a3a1a', style: 'recede'},
+  top: {kind: 'tee', col: '#f4f4f0', col2: '#1a1a1a', print: 'stripes'}, pants: {col: '#1a1a1e'}, shoes: {col: '#1a1a1a'}, hat: {kind: 'cap', col: '#1a1a1a'}});
+/** the Burger Barn worker (red visor tee) */
+export const WORKER = L('worker_wm', {body: 'teen', skin: '#c98e68', face: {brow: '#2a1a10'}, hair: {color: '#2a1a10', style: 'curly'},
+  top: {kind: 'tee', col: '#c8261e', col2: '#f8e858'}, pants: {col: '#2a2a2e'}, shoes: {col: '#1a1a1a'}, hat: {kind: 'cap', col: '#f8e858'}});
+/** the barber's customer (and the same man with one eyebrow shaved off) */
+const CUSTL = {body: 'man', skin: '#f0c8a8', face: {brow: '#3a2414', browW: 1.6}, hair: {color: '#3a2414', style: 'short'}, top: {kind: 'tee', col: '#3a8ad8', col2: '#f4f0e4'}, pants: {col: '#3a5a8a'}, shoes: {col: '#f4f4f0'}} as const;
+export const CUST = L('cust_wm', CUSTL as any);
+export const CUST_NB = L('custnb_wm', {...CUSTL, face: {...CUSTL.face, browSkip: 'r'}} as any);
+/** yoga: the instructor + students in leggings and tanks */
+export const YOGI: string[] = Array.from({length: 7}, (_, i) => L('yogi_wm' + i, {body: (['woman', 'man', 'woman', 'oldw', 'woman', 'man', 'teen'] as const)[i], skin: SK[(i * 3 + 1) % SK.length], face: {brow: HC[(i + 2) % HC.length], lashes: i % 2 === 0} as any,
+  hair: {color: HC[(i + 2) % HC.length], style: (['ponytail', 'buzz', 'bun', 'bun', 'long', 'short', 'ponytail'] as const)[i]}, top: {kind: 'tee', col: ['#a87ac8', '#3aa87a', '#e86a9a', '#f4f0e4', '#2ab8c8', '#f08a3a', '#e83a4a'][i], col2: '#f4f0e4'},
+  pants: {col: ['#2a2a3e', '#3a3a42', '#5a3a6a', '#6a6a7a', '#1e2e4a', '#2a2a2e', '#3a5a8a'][i]}, shoes: {col: SK[(i * 3 + 1) % SK.length]}} as any));

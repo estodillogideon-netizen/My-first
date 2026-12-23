@@ -291,14 +291,17 @@ function station(bag: Bag, labels: Label[]) {
   put('mastR', new THREE.CylinderGeometry(0.12, 0.2, 6, 8), mx, H + 3, mz); put('beacon', new THREE.SphereGeometry(0.35, 10, 8), mx, H + 6.2, mz); put('beacon', new THREE.SphereGeometry(0.25, 8, 6), mx, H * 0.5, mz + 1.2);
 }
 /** a big-box store: tilt-up walls, a coloured band with the sign, entrance vestibule, carts corral, the parking lot with lines + lamp masts */
-function bigBox(bag: Bag, labels: Label[], B: {x0: number; x1: number; zf: number; zb: number; h: number}, sign: string, col: [string, string, string], ry0 = 0) {
-  void ry0; const x = (B.x0 + B.x1) / 2, w = B.x1 - B.x0, d = B.zf - B.zb, zc = (B.zf + B.zb) / 2, put: Put = (k, g, px, py, pz, ry = 0) => bag.add(k, g, px, py, pz, ry);
+function bigBox(bag: Bag, labels: Label[], B: {x0: number; x1: number; zf: number; zb: number; h: number}, sign: string, col: [string, string, string], part: 'all' | 'lot' | 'box' = 'all') {
+  const x = (B.x0 + B.x1) / 2, w = B.x1 - B.x0, d = B.zf - B.zb, zc = (B.zf + B.zb) / 2, put: Put = (k, g, px, py, pz, ry = 0) => bag.add(k, g, px, py, pz, ry);
+  if (part !== 'lot') {
   put('boxWall', wbox(w, B.h, d), x, B.h / 2, zc); put('paint:' + col[0], wbox(w + 0.2, 2.6, 0.3), x, B.h - 1.6, B.zf + 0.1);
   labels.push({tex: bigSign(sign, col[0], col[1], col[2]), w: w * 0.62, h: w * 0.62 * 320 / 2048, p: [x, B.h - 1.6, B.zf + 0.27], ry: 0});
   put('paint:' + col[0], wbox(12, B.h + 1.6, 3), x, (B.h + 1.6) / 2, B.zf + 1.4); put('stationGlass', wbox(9, 3.2, 0.1), x, 1.7, B.zf + 2.95);
   labels.push({tex: bigSign(sign.split(' ')[0], col[0], col[1], col[2]), w: 10, h: 10 * 320 / 2048, p: [x, B.h - 0.5, B.zf + 2.96], ry: 0});
   for (let k = 0; k < 6; k++) put('boxWall2', wbox(0.4, B.h, 0.4), B.x0 + 4 + k * (w - 8) / 5, B.h / 2, B.zf + 0.2);
   put('tar', wbox(w - 0.4, 0.1, d - 0.4), x, B.h + 0.02, zc); for (let k = 0; k < 4; k++) put('metal', wbox(3, 1.4, 2.4), B.x0 + 8 + k * (w - 16) / 3, B.h + 0.7, zc - 3);
+  }
+  if (part === 'box') return;
   // the lot
   const lz0 = -SS.walk - 0.2, lz1 = B.zf - 0.2; put('lot', wbox(w + 16, 0.05, lz0 - lz1), x, 0.03, (lz0 + lz1) / 2);
   for (const zr of [lz1 + 6, lz0 - 8]) for (let xx = B.x0 - 6; xx <= B.x1 + 6; xx += 3) put('paintW', wbox(0.1, 0.01, 4.6), xx, 0.065, zr);
@@ -317,6 +320,11 @@ function tacoShack(bag: Bag, labels: Label[]) {
 /** the high-school stadium: turf field + track, home + away bleachers, four light towers, a scoreboard */
 function stadium(bag: Bag, labels: Label[]) {
   const [cx, , cz] = STADIUM.c, {w, l} = STADIUM; bag.add('track', wbox(w + 16, 0.06, l + 20), cx, 0.03, cz);
+  // (2026-12-23) the turf: mowing bands every 10 yards, white yard lines, sidelines, end zones
+  for (let k = 0; k < 10; k++) bag.add(k % 2 ? 'paint:#3a8e3c' : 'paint:#44a046', wbox(w, 0.012, l / 10), cx, 0.066, cz - l / 2 + (k + 0.5) * l / 10);
+  for (const s of [-1, 1]) bag.add('paint:#c8261e', wbox(w, 0.013, 9), cx, 0.067, cz + s * (l / 2 + 4.5));
+  for (let k = 0; k <= 10; k++) bag.add('paintW', wbox(w, 0.01, 0.16), cx, 0.078, cz - l / 2 + k * l / 10);
+  for (const s of [-1, 1]) bag.add('paintW', wbox(0.2, 0.01, l + 18), cx + s * w / 2, 0.078, cz);
   bag.add('fence', wbox(w + 18, 1.1, 0.06), cx, 0.55, cz - l / 2 - 10.5); bag.add('fence', wbox(w + 18, 1.1, 0.06), cx, 0.55, cz + l / 2 + 10.5);
   for (const s of [-1, 1]) { for (let k = 0; k < 10; k++) bag.add(k % 2 ? 'bleach' : 'paint:#2a3a6a', wbox(1.0, 0.5, l * 0.7), cx + s * (w / 2 + 9 + k * 0.9), 0.25 + k * 0.5, cz);
     bag.add('iron', wbox(0.1, 1.2, l * 0.7), cx + s * (w / 2 + 18.6), 5.6, cz); bag.add('paint:#2a3a6a', wbox(4, 3.5, 8), cx + s * (w / 2 + 21), 6.5, cz); }
@@ -375,8 +383,8 @@ function build() {
   for (const [x, s] of [[-39, 1], [39, -1], [-110, -1], [120, 1], [-64, 1]] as [number, 1 | -1][]) { bag.add('hydrant', new THREE.CylinderGeometry(0.15, 0.18, 0.7, 10), x, 0.42, s * 4.95); bag.add('hydrant', new THREE.SphereGeometry(0.16, 10, 6), x, 0.8, s * 4.95); }
   for (const [x, s, c] of [[-33, 1, 0], [-21, 1, 1], [3, 1, 2], [27, 1, 3], [-27, -1, 4], [-9, -1, 5], [15, -1, 6], [33, -1, 7]] as [number, 1 | -1, number][]) car(bag, x, s * 3.35, s > 0 ? PI / 2 : -PI / 2, CARS[c], c + 40);
   bag.add('path', wbox(1.6, 0.05, 14), PARK.gazebo[0], 0.03, 15.5); gazebo(bag, PARK.gazebo);
-  station(bag, labels); bigBox(bag, labels, WH, 'WAREHOUSE CLUB', ['#c8261e', '#ffffff', '#1a3a8a']); bigBox(bag, labels, SM, 'SUPERMART', ['#1a5ab8', '#f8d040', '#f8d040']);
-  tacoShack(bag, labels); stadium(bag, labels); beach(bag); waterTower(bag, labels, WATER_TOWER);
+  station(bag, labels); bigBox(bag, labels, WH, 'WAREHOUSE CLUB', ['#c8261e', '#ffffff', '#1a3a8a'], 'lot'); bigBox(bag, labels, SM, 'SUPERMART', ['#1a5ab8', '#f8d040', '#f8d040']);
+  // (2026-12-23) the WAREHOUSE CLUB building and the TACO SHACK are their own pieces (WarehouseBox / TacoShackProp): Gerald eats one and steps on the other stadium(bag, labels); beach(bag); waterTower(bag, labels, WATER_TOWER);
   for (const T of sunnyTrees()) trunk(bag, T);
   return {bag, labels};
 }
@@ -436,6 +444,20 @@ export const CarProp: React.FC<{x: number; y?: number; z: number; ry: number; co
   const o = useMemo(() => { const bag = new Bag(); car(bag, 0, 0, 0, col, seed); return meshesOf(bag, [], sunnyMats()); }, [col, seed]);
   return <group position={[x, y, z]} rotation={[roll, ry, tip]}>{o.map((m, i) => <primitive key={i} object={m} />)}</group>;
 };
+/** the WAREHOUSE CLUB building (without its lot) - its own piece so it can be picked up and eaten. pivot = the box's base centre;
+ *  at = where that base centre goes, rot = [rx, ry, rz], s = uniform scale. Default: standing where it was built. */
+export const WH_C: V3 = [(WH.x0 + WH.x1) / 2, 0, (WH.zf + WH.zb) / 2];
+let _whObjs: THREE.Object3D[] | null = null;
+export const WarehouseBox: React.FC<{at?: V3; rot?: V3; s?: number}> = ({at = WH_C, rot = [0, 0, 0], s = 1}) => {
+  const o = useMemo(() => (_whObjs ??= (() => { const bag = new Bag(), labels: Label[] = []; bigBox(bag, labels, WH, 'WAREHOUSE CLUB', ['#c8261e', '#ffffff', '#1a3a8a'], 'box'); const ms = meshesOf(bag, labels, sunnyMats());
+    ms.forEach((m) => m.position.sub(new THREE.Vector3(...WH_C))); return ms; })()), []);
+  return s <= 0.001 ? null : <group position={at} rotation={rot} scale={s}>{o.map((m, i) => <primitive key={i} object={m} />)}</group>; };
+/** the TACO SHACK on its own; squash 0..1 flattens it (a giant foot) */
+let _tacoObjs: THREE.Object3D[] | null = null;
+export const TacoShackProp: React.FC<{squash?: number}> = ({squash = 0}) => {
+  const o = useMemo(() => (_tacoObjs ??= (() => { const bag = new Bag(), labels: Label[] = []; tacoShack(bag, labels); const ms = meshesOf(bag, labels, sunnyMats()); ms.forEach((m) => m.position.sub(new THREE.Vector3(TACO[0], 0, TACO[2]))); return ms; })()), []);
+  const k = Math.min(1, Math.max(0, squash));
+  return <group position={[TACO[0], 0, TACO[2]]} scale={[1 + 0.35 * k, Math.max(0.06, 1 - 0.94 * k), 1 + 0.3 * k]}>{o.map((m, i) => <primitive key={i} object={m} />)}</group>; };
 /** the QUAKE lots, each its own group about its footprint centre. shake(id) -> [dx, dy, rz, rx] (metres / radians); squash = vertical bounce scale */
 const LOTO: Record<string, THREE.Object3D[]> = {};
 export const QuakeLots: React.FC<{shake?: (id: string) => [number, number, number, number]}> = ({shake}) => <>{[...QUAKE].map((id) => {
