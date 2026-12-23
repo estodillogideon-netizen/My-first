@@ -131,7 +131,7 @@ export const LiveP: React.FC<{t: number}> = ({t}) => { const k = kaboomDesk(t);
 // ---------------------------------------------------------------- every TV, every phone (sidewalk outside the HARDWARE store)
 const TVR: V3 = [-8, 0.125, -6.15];
 const WATCH = [{who: FOLK[2], x: -8.8}, {who: FOLK[11], x: -7.9}, {who: FOLK[15], x: -7.0}];
-const PHONES = [{who: FOLK[4], x: -2.6}, {who: FOLK[8], x: -1.75}, {who: FOLK[13], x: -0.9}, {who: FOLK[18], x: -0.05}];
+const PHONES = [{who: FOLK[4], x: -5.6}, {who: FOLK[8], x: -4.75}, {who: FOLK[13], x: -3.9}, {who: FOLK[18], x: -3.05}];
 export const ScreensP: React.FC<{t: number; cam: THREE.Vector3}> = ({t, cam}) => <><StormWorld t={t} cam={cam} c={[-5, 0, 0]} rain={0.6} />
   {/* a sale rack of TVs under the awning, all showing Kaboom */}
   <group position={TVR}><Bx s={[2.7, 0.06, 0.5]} p={[0, 0.7, 0]} m={std('#3a3a40', 0.5, 0.4)} /><Bx s={[2.7, 0.06, 0.5]} p={[0, 1.45, 0]} m={std('#3a3a40', 0.5, 0.4)} />
@@ -139,9 +139,12 @@ export const ScreensP: React.FC<{t: number; cam: THREE.Vector3}> = ({t, cam}) =>
     {[[-0.85, 1.05], [0, 1.05], [0.85, 1.05], [-0.85, 1.8], [0, 1.8], [0.85, 1.8]].map(([x, y], i) => <FlatTV key={i} p={[x, y, 0.05]} w={0.78} />)}
     <Board p={[0, 2.35, 0.1]} w={1.4} h={0.3} lines={['TV SALE']} bg="#f2c230" fg="#c8261e" /></group>
   {WATCH.map((w, i) => <Roblox key={i} c={{who: w.who, p: [w.x, 0.125, -4.95], ry: PI + (i - 1) * 0.15, t, blink: true, idle: 0.3, expr: 'wow', talk: 0.3, mouthShape: 'o', nod: -0.05}} />)}
-  {PHONES.map((w, i) => { const c: RobloxP = {who: w.who, p: [w.x, 0.125, -5.35 + (i % 2) * 0.25], ry: (i % 2 ? 0.12 : -0.1), t, blink: true, idle: 0.3, expr: i % 2 ? 'wow' : 'scared', nod: 0.22,
-    hands: {l: [0.06, 1.38, 0.36], r: [-0.06, 1.36, 0.36], k: 1}}; const h = robloxPoint(c, 'handL'), hr = robloxPoint(c, 'handR');
-    return <React.Fragment key={i}><Roblox c={c} /><KPhone p={[(h[0] + hr[0]) / 2, (h[1] + hr[1]) / 2 + 0.07, (h[2] + hr[2]) / 2]} rot={[-0.35, c.ry + PI, 0]} s={1.6} /></React.Fragment>; })}
+  {PHONES.map((w, i) => { const c: RobloxP = {who: w.who, p: [w.x, 0.125, -5.35 + (i % 2) * 0.25], ry: (i % 2 ? 0.12 : -0.1), t, blink: true, idle: 0.3, expr: i % 2 ? 'wow' : 'scared', nod: 0.14,
+    talk: 0.3, mouthShape: 'o', hands: {l: [0.07, 1.2, 0.34], r: [-0.07, 1.18, 0.34], k: 1}};
+    const h = robloxPoint(c, 'handL'), hr = robloxPoint(c, 'handR'), ph: V3 = [(h[0] + hr[0]) / 2, (h[1] + hr[1]) / 2 + 0.07, (h[2] + hr[2]) / 2];
+    // everyone staring down at the phone in their hands; the screen glow lights their faces
+    return <React.Fragment key={i}><Roblox c={c} /><group position={ph} rotation={[0, c.ry + PI, 0]}><KPhone p={[0, 0, 0]} rot={[-0.75, 0, 0]} s={1.6} /></group>
+      <pointLight position={[ph[0], ph[1] + 0.12, ph[2] - 0.05]} color="#b9a4ff" intensity={0.9} distance={0.9} decay={2} /></React.Fragment>; })}
 </>;
 
 // ---------------------------------------------------------------- bingo: Grandma drops her card

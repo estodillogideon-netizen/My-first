@@ -129,7 +129,7 @@ const STAGED: Key[][] = [
   // p_live "He took over Channel 4 and the whole town watched live." - from the studio cameras: Kaboom strides in and takes the desk
   fl('p_live', [[0, H(0.3, 1.65, 1.2), H(0.4, 1.5, -4.25), 44, 0], [1, H(0.45, 1.6, -0.6), H(0.5, 1.55, -4.25), 38, 0]]),
   // p_screens "Every TV. Every phone." - a rack of TVs on the sidewalk, then along to the people staring at their phones
-  fl('p_screens', [[0, [-5.9, 1.8, -3.9], [-8.0, 1.45, -6.15], 46, 0], [0.4, [-5.6, 1.8, -3.7], [-7.8, 1.45, -6.15], 44, 0], [0.62, [-3.4, 1.85, -6.15], [-2.2, 1.4, -4.7], 48, 0], [0.8, [-1.25, 1.85, -6.15], [-1.55, 1.38, -4.6], 50, 0], [1, [-1.3, 1.82, -6.05], [-1.55, 1.38, -4.6], 46, 0]]),
+  fl('p_screens', [[0, [-5.9, 1.8, -3.9], [-8.0, 1.45, -6.15], 46, 0], [0.4, [-5.6, 1.8, -3.7], [-7.8, 1.45, -6.15], 44, 0], [0.5, [-5.5, 1.76, -3.5], [-7.6, 1.45, -6.1], 44, 0], [0.72, [-5.3, 1.65, -2.8], [-4.6, 1.55, -5.2], 52, 0], [1, [-4.45, 1.62, -2.8], [-4.4, 1.58, -5.2], 54, 0]]),
   // p_bingo "Grandma dropped her bingo card." - from under the TV, on Grandma; the card slips and falls
   fl('p_bingo', [[0, [7305.3, 1.45, -0.3], [7303.5, 1.1, 1.3], 44, 0], [1, [7305.0, 1.4, 0.0], [7303.55, 1.0, 1.3], 38, 0]]),
   // q_prompt "The teleprompter said: 'Tonight: ... THE END OF THE WORLD.'" - from behind Gary, long lens on the prompter glass
