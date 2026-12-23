@@ -117,14 +117,19 @@ function turfTex() { const S = 1024, [c, g] = cv(S, S); for (let k = 0; k < 20; 
   g.fillStyle = '#c8261e'; g.fillRect(30, 30, S - 60, 60); g.fillRect(30, S - 90, S - 60, 60); g.fillStyle = '#ffffff'; g.font = 'bold 44px Arial'; g.fillText('SHARKS', S / 2, 76); g.fillText('SHARKS', S / 2, S - 44);
   return ctex(c); }
 function skyTex(mode: SkyMode) {
-  const W = 2048, H = 1024, [c, g] = cv(W, H), r = R(41), grd = g.createLinearGradient(0, 0, 0, H / 2);
+  const W = mode === 'day' ? 4096 : 2048, H = W / 2, [c, g] = cv(W, H), r = R(41), grd = g.createLinearGradient(0, 0, 0, H / 2);
   const C: Record<SkyMode, [number, string][]> = {day: [[0, '#2a6ac8'], [0.55, '#6aa8e8'], [1, '#cfe4f4']], storm: [[0, '#2a3038'], [0.6, '#4a5260'], [1, '#6a727e']],
     dusk: [[0, '#1a2a5a'], [0.5, '#4a4a8a'], [0.8, '#e88a6a'], [1, '#f8c08a']], snow: [[0, '#8a96a8'], [0.6, '#b8c0cc'], [1, '#dce2ea']], night: [[0, '#050814'], [0.6, '#0e1630'], [1, '#22304e']]};
   for (const [k, col] of C[mode]) grd.addColorStop(k, col); g.fillStyle = grd; g.fillRect(0, 0, W, H / 2); g.fillStyle = C[mode][C[mode].length - 1][1]; g.fillRect(0, H / 2, W, H / 2);
-  if (mode === 'day') { for (let i = 0; i < 26; i++) { const cx = r() * W, cy = H * (0.12 + r() * 0.3), s = 40 + r() * 70; g.filter = 'blur(6px)';
-      for (let k = 0; k < 9; k++) { const gx = cx + (r() - 0.5) * s * 3, gy = cy + (r() - 0.6) * s * 0.6, rr = s * (0.5 + r() * 0.6), gr = g.createRadialGradient(gx, gy - rr * 0.3, 0, gx, gy, rr);
-        gr.addColorStop(0, 'rgba(255,255,255,0.95)'); gr.addColorStop(0.7, 'rgba(240,244,250,0.75)'); gr.addColorStop(1, 'rgba(220,230,245,0)'); g.fillStyle = gr; g.beginPath(); g.arc(gx, gy, rr, 0, 7); g.fill(); } }
-    g.filter = 'none'; }
+  if (mode === 'day') for (let i = 0; i < 34; i++) {   // 2026-12-23: real cumulus (no blur filter: the old blurred blobs read as soft white smudges up close)
+    const cx = r() * W, base = H * (0.2 + r() * 0.24), wd = (60 + r() * 150) * (W / 2048) * (1 - (base / H - 0.2) * 1.4), n = 14 + Math.floor(r() * 16);
+    g.save(); g.beginPath(); g.rect(cx - wd * 2, 0, wd * 4, base + wd * 0.04); g.clip();   // flat base
+    const P: [number, number, number][] = []; for (let k = 0; k < n; k++) { const u = (r() - 0.5) * 2, rr = wd * (0.22 + 0.3 * (1 - Math.abs(u)) * (0.6 + r() * 0.6)); P.push([cx + u * wd, base - rr * (0.35 + r() * 0.5), rr]); }
+    P.sort((a, b) => a[1] - b[1]);
+    for (const [x, y, rr] of P) { const gr = g.createRadialGradient(x - rr * 0.25, y - rr * 0.45, rr * 0.05, x, y, rr);
+      gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.55, '#f4f6fa'); gr.addColorStop(0.85, '#dfe6f0'); gr.addColorStop(1, 'rgba(214,224,238,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, rr, 0, 7); g.fill(); }
+    const sh = g.createLinearGradient(0, base - wd * 0.35, 0, base); sh.addColorStop(0, 'rgba(150,165,190,0)'); sh.addColorStop(1, 'rgba(150,165,190,0.45)');
+    g.globalCompositeOperation = 'source-atop'; g.fillStyle = sh; g.fillRect(cx - wd * 2, base - wd * 0.35, wd * 4, wd * 0.4); g.globalCompositeOperation = 'source-over'; g.restore(); }
   if (mode === 'storm' || mode === 'snow') { g.filter = 'blur(26px)'; for (let i = 0; i < 90; i++) { const y = H * (0.04 + r() * 0.44); g.fillStyle = mode === 'storm' ? `rgba(30,34,42,${0.3 + r() * 0.4})` : `rgba(240,244,250,${0.25 + r() * 0.3})`;
     g.beginPath(); g.ellipse(r() * W, y, 120 + r() * 260, 30 + r() * 50, 0, 0, 7); g.fill(); } g.filter = 'none'; }
   if (mode === 'dusk' || mode === 'night') for (let i = 0; i < (mode === 'night' ? 1600 : 300); i++) { const y = r() * H * 0.45; g.fillStyle = `rgba(255,255,255,${(0.2 + r() * 0.7) * (1 - y / (H * 0.5)) * (mode === 'dusk' ? 0.4 : 1)})`; g.fillRect(r() * W, y, 1.3, 1.3); }

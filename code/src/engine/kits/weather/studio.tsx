@@ -71,7 +71,7 @@ function skylineTex() { const W = 2048, H = 640, [c, g] = cv(W, H), gr = g.creat
   g.fillStyle = '#1a1e3a'; g.beginPath(); g.moveTo(0, H * 0.66); for (let x = 0; x <= W; x += 64) g.lineTo(x, H * (0.6 + 0.05 * Math.sin(x * 0.004))); g.lineTo(W, H); g.lineTo(0, H); g.fill();
   for (let x = 20; x < W * 0.62; x += 40 + r() * 50) { const h = 60 + r() * 150, w = 30 + r() * 50; g.fillStyle = '#20264a'; g.fillRect(x, H * 0.7 - h, w, h + 40); g.fillStyle = 'rgba(255,220,140,0.85)'; for (let y = H * 0.7 - h + 10; y < H * 0.7; y += 16) for (let xx = x + 5; xx < x + w - 6; xx += 12) if (r() < 0.45) g.fillRect(xx, y, 6, 8); }
   g.fillStyle = 'rgba(255,200,150,0.35)'; g.fillRect(W * 0.62, H * 0.72, W * 0.38, H * 0.04); g.fillStyle = '#c8261e'; g.fillRect(W * 0.48, H * 0.18, 8, H * 0.52); return c; }
-function floorTex() { const S = 1024, [c, g] = cv(S, S); g.fillStyle = '#1a2030'; g.fillRect(0, 0, S, S); g.strokeStyle = 'rgba(120,150,220,0.25)'; g.lineWidth = 3; for (let k = 0; k <= 8; k++) { g.beginPath(); g.moveTo(k * S / 8, 0); g.lineTo(k * S / 8, S); g.stroke(); g.beginPath(); g.moveTo(0, k * S / 8); g.lineTo(S, k * S / 8); g.stroke(); }
+function floorTex() { const S = 1024, [c, g] = cv(S, S); g.fillStyle = '#34466e'; g.fillRect(0, 0, S, S); g.strokeStyle = 'rgba(150,185,255,0.45)'; g.lineWidth = 3; for (let k = 0; k <= 8; k++) { g.beginPath(); g.moveTo(k * S / 8, 0); g.lineTo(k * S / 8, S); g.stroke(); g.beginPath(); g.moveTo(0, k * S / 8); g.lineTo(S, k * S / 8); g.stroke(); }
   g.strokeStyle = 'rgba(80,140,255,0.55)'; g.lineWidth = 16; g.beginPath(); g.arc(S / 2, S / 2, 300, 0, 7); g.stroke(); g.fillStyle = 'rgba(80,140,255,0.35)'; g.font = 'bold 420px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('4', S / 2, S / 2 + 20); return c; }
 function deskTex() { const W = 1024, H = 256, [c, g] = cv(W, H), gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#2a5ad8'); gr.addColorStop(1, '#0e2a7a'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
   g.fillStyle = 'rgba(255,255,255,0.12)'; for (let k = 0; k < 10; k++) g.fillRect(k * 110, 0, 40, H); g.fillStyle = '#ffffff'; g.beginPath(); g.arc(W / 2 - 150, H / 2, 80, 0, 7); g.fill(); g.fillStyle = '#c8261e'; g.font = 'bold 130px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('4', W / 2 - 150, H / 2 + 6);
@@ -89,7 +89,7 @@ const M = {
   desk: () => mat('stuDesk', () => new THREE.MeshStandardMaterial({map: tex('desk', deskTex), roughness: 0.25, metalness: 0.2, emissive: '#ffffff', emissiveMap: tex('desk', deskTex), emissiveIntensity: 0.18})),
   deskTop: () => mat('stuDeskTop', () => new THREE.MeshPhysicalMaterial({color: '#f4f6fa', roughness: 0.15, clearcoat: 1, clearcoatRoughness: 0.05})),
   sky: () => mat('stuSky', () => new THREE.MeshStandardMaterial({map: tex('sky', skylineTex), emissive: '#ffffff', emissiveMap: tex('sky', skylineTex), emissiveIntensity: 0.85, roughness: 0.6})),
-  curtain: () => mat('stuCurtain', () => new THREE.MeshStandardMaterial({color: '#14161e', roughness: 0.95})),
+  curtain: () => mat('stuCurtain', () => new THREE.MeshStandardMaterial({color: '#2c3a78', roughness: 0.92})),
   truss: () => std('#2a2c32', 0.4, 0.7), lens: () => glowM('#fff6e0', 2.4), cam: () => std('#1e2024', 0.45, 0.5), camGrey: () => std('#5a5e66', 0.4, 0.6), tally: () => glowM('#ff2010', 3),
   glass: () => mat('stuGlass', () => new THREE.MeshPhysicalMaterial({color: '#9aa8b8', roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.25})),
   onAir: () => mat('stuOnAir', () => new THREE.MeshStandardMaterial({map: tex('onair', onAirTex), emissive: '#ffffff', emissiveMap: tex('onair', onAirTex), emissiveIntensity: 1.6})),
@@ -113,6 +113,11 @@ const TvCam: React.FC<{p: V3; ry?: number; prompter?: 'end' | 'news' | null; tal
 const Chair: React.FC<{p: V3; ry?: number}> = ({p, ry = 0}) => <group position={p} rotation-y={ry}><Cy r={0.32} h={0.04} p={[0, 0.02, 0]} m={M.camGrey()} seg={5} /><Cy r={0.04} h={0.55} p={[0, 0.3, 0]} m={M.camGrey()} />
   <Bx s={[0.56, 0.1, 0.52]} p={[0, 0.62, 0]} m={M.chairSeat()} /><Bx s={[0.54, 0.7, 0.08]} p={[0, 1.0, 0.24]} m={M.chair()} /></group>;
 
+/** a soft key spot aimed at a point (its target lives in the scene, inside the studio group, so it aims in studio space) */
+const KeySpot: React.FC<{p: [number, number, number]; at: [number, number, number]}> = ({p, at}) => {
+  const t = useMemo(() => new THREE.Object3D(), []);
+  return <><primitive object={t} position={at} /><spotLight position={p} target={t} angle={0.5} penumbra={0.9} intensity={18} distance={14} decay={1.3} color="#fff2e4" /></>;
+};
 /** the studio. screen = what the weather wall shows; prompter = text on the centre camera; onAir = the sign lit; sky = the backdrop lit */
 export const Studio: React.FC<{screen?: Screen; prompter?: 'end' | 'news' | null; onAir?: boolean; chairs?: boolean}> = ({screen = 'logo', prompter = 'news', onAir = true, chairs = true}) => {
   const fl = useMemo(() => M.floor(), []), W = 26, D = 20;
@@ -137,8 +142,17 @@ export const Studio: React.FC<{screen?: Screen; prompter?: 'end' | 'news' | null
     {/* lighting grid + fresnels */}
     {[-4, 0, 4].map((z) => <Bx key={z} s={[W - 2, 0.25, 0.25]} p={[0, 6.4, z]} m={M.truss()} cast={false} />)}
     {[-8, -4, 0, 4, 8].map((x) => [-4, 0, 4].map((z) => <group key={x + ',' + z} position={[x, 6.1, z]} rotation-x={z > 0 ? -0.6 : 0.6}><Cy r={0.22} r2={0.18} h={0.5} p={[0, 0, 0]} m={M.truss()} /><mesh position={[0, -0.26, 0]} rotation-x={PI / 2} material={M.lens()}><circleGeometry args={[0.17, 16]} /></mesh></group>))}
-    <pointLight position={[0, 5.5, 2]} intensity={14} distance={20} decay={1.4} color="#fff4e8" /><pointLight position={[-5, 5, -2]} intensity={7} distance={14} decay={1.4} color="#e8f0ff" />
-    <pointLight position={[4, 5, -3]} intensity={6} distance={14} decay={1.4} color="#fff0e0" /><pointLight position={[0, 3.2, -6.4]} intensity={5} distance={9} decay={1.6} color="#ff9ab8" />
+    <pointLight position={[0, 5.5, 2]} intensity={24} distance={24} decay={1.3} color="#fff4e8" /><pointLight position={[-5, 5, -2]} intensity={13} distance={16} decay={1.3} color="#e8f0ff" />
+    <pointLight position={[4, 5, -3]} intensity={16} distance={16} decay={1.3} color="#fff0e0" /><pointLight position={[0, 3.2, -6.4]} intensity={9} distance={10} decay={1.5} color="#ff9ab8" />
+    {/* key + fill on the weather-wall spot (Gary's face), a cool back rim, and light on the curtains so nothing goes black */}
+    <KeySpot p={[SP.garyWall[0] + 2.6, 4.2, SP.garyWall[2] + 3.4]} at={[SP.garyWall[0], 1.6, SP.garyWall[2]]} />
+    <pointLight position={[SP.garyWall[0] - 2.2, 2.2, SP.garyWall[2] + 2.4]} intensity={4} distance={8} decay={1.4} color="#e8f0ff" />
+    <pointLight position={[SP.garyWall[0] - 0.6, 3.6, SP.garyWall[2] - 1.4]} intensity={7} distance={6} decay={1.5} color="#bcd4ff" />
+    {[-1, 1].map((s) => <pointLight key={'c' + s} position={[s * 9, 4.5, 0]} intensity={14} distance={14} decay={1.3} color="#9ab4ff" />)}
+    <pointLight position={[0, 4.5, 7.5]} intensity={14} distance={14} decay={1.3} color="#9ab4ff" />
+    {/* LED strips round the floor edge */}
+    {[-1, 1].map((s) => <mesh key={'l' + s} position={[s * (W / 2 - 0.9), 0.03, 0]} material={glowM('#5a9aff', 2.2)}><boxGeometry args={[0.06, 0.04, D - 2]} /></mesh>)}
+    <mesh position={[0, 0.03, D / 2 - 0.9]} material={glowM('#5a9aff', 2.2)}><boxGeometry args={[W - 2, 0.04, 0.06]} /></mesh>
     {/* cameras */}
     {SP.cams.map((p, i) => <TvCam key={i} p={p} ry={i === 0 ? -0.35 : i === 2 ? 0.35 : 0} prompter={i === 1 ? prompter : null} tally={i === 1} />)}
     {/* ON AIR sign over the back-left curtain */}

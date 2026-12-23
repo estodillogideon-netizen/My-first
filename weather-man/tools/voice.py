@@ -77,15 +77,52 @@ EXTRA = {seq('it', 'was', 'brittany'): 0.45,     # Weather Man (2026-12-22): sma
          seq('oh', 'and', 'me'): 0.4,
          seq('so', 'hi', 'dad'): 0.15}
 for k, v in EXTRA.items(): print('pause', round(v, 2), 'before', words[k][0], '(line', words[k][3], ')')
-newW = []
+# v3 (2026-12-23, user: "the voice its not clearly hear the word like 'the weather'"): the aligner's word edges were sometimes early/late, so a cut
+# between runs threw away real speech (9 cuts, e.g. 0.28 s of "the weatherman", 0.21 s of "TSUNAMI / In", 0.77 s round "lightning").
+# Now every run's edges come from the SOUND: extend each run outward while the 10 ms energy is above SIL (noise floor ~17, speech median ~1260),
+# stopping only after 60 ms of real silence. Only true silence is ever removed; runs whose real silence is <= GAP stay joined as recorded.
+SIL, QUIET = 90.0, 6
+hop = sr // 100; E = np.sqrt(np.mean(x[:len(x) // hop * hop].reshape(-1, hop) ** 2, 1))
+def speech_end(t, lim):    # last loud frame at/after t (before lim)
+    i, q, last = int(t * 100), 0, int(t * 100)
+    while i < min(len(E), int(lim * 100)):
+        if E[i] >= SIL: last, q = i, 0
+        else:
+            q += 1
+            if q >= QUIET: break
+        i += 1
+    return (last + 1) / 100
+def speech_start(t, lim):  # first loud frame at/before t (after lim)
+    i, q, first = int(t * 100), 0, int(t * 100)
+    while i > max(0, int(lim * 100)):
+        if E[i] >= SIL: first, q = i, 0
+        else:
+            q += 1
+            if q >= QUIET: break
+        i -= 1
+    return first / 100
+edges = []
 for j, (a, b) in enumerate(runs):
-    s0 = max(0.0, words[a][1] - 0.04); s1 = words[b - 1][2] + 0.05
-    if j: g = EXTRA.get(a, GAP) if words[a][1] - words[a - 1][2] > GAP else GAP; out.append(np.zeros(int(g * sr), np.float32)); cur += g
+    lo = words[runs[j - 1][1] - 1][2] if j else 0.0; hi = words[runs[j + 1][0]][1] if j + 1 < len(runs) else len(x) / sr
+    s0 = max(lo, speech_start(words[a][1], lo) - 0.03); s1 = min(hi, max(words[b - 1][2], speech_end(words[b - 1][2], hi)) + 0.04)
+    edges.append([s0, s1])
+for j in range(1, len(edges)):   # never overlap
+    if edges[j][0] < edges[j - 1][1]: m = (edges[j][0] + edges[j - 1][1]) / 2; edges[j - 1][1] = m; edges[j][0] = m
+# merge runs whose real silence is short (keep the audio exactly as recorded), unless a comic beat is wanted there
+blocks = []
+for j, (a, b) in enumerate(runs):
+    if blocks and runs[j][0] not in EXTRA and edges[j][0] - blocks[-1][3] <= GAP: blocks[-1][1] = b; blocks[-1][3] = edges[j][1]
+    else: blocks.append([a, b, edges[j][0], edges[j][1]])
+newW = []
+for j, (a, b, s0, s1) in enumerate(blocks):
+    if j: g = EXTRA.get(a, GAP); out.append(np.zeros(int(g * sr), np.float32)); cur += g
     off = cur - s0
     for q in range(a, b): newW.append([words[q][0], round(words[q][1] + off, 3), round(words[q][2] + off, 3), words[q][3]])
     seg = piece(s0, s1); out.append(seg); cur += len(seg) / sr
+print('blocks', len(blocks))
 y = np.concatenate(out + [np.zeros(int(TAIL * sr), np.float32)])
-o = wave.open(f'{PUB}/voice_{V}.wav', 'wb'); o.setnchannels(1); o.setsampwidth(2); o.setframerate(sr); o.writeframes(np.clip(y, -32768, 32767).astype(np.int16).tobytes()); o.close()
+OUTV = os.environ.get('OUTV', V)
+o = wave.open(f'{PUB}/voice_{OUTV}.wav', 'wb'); o.setnchannels(1); o.setsampwidth(2); o.setframerate(sr); o.writeframes(np.clip(y, -32768, 32767).astype(np.int16).tobytes()); o.close()
 END = round(len(y) / sr, 3)
 json.dump({'words': newW, 'end': END}, open(f'{ROOT}/weather-man/words.json', 'w'))
 gaps = [newW[k][1] - newW[k - 1][2] for k in range(1, len(newW))]

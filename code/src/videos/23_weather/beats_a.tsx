@@ -12,14 +12,17 @@ import {Wave, Spray, Snow, Rainbow, softTex} from '../../engine/kits/weather/fx'
 import {granLot, lotW, CarProp} from '../../engine/kits/weather/town';
 import {std, Cy, Bx} from '../../engine/kits/searchhistory/rooms';
 import {GARY, GRANDMA, FOLK, CREW} from './cast';
-import {SHOT_REAL as R} from './timeline';
+import {SHOT_REAL as R, WORDS} from './timeline';
+/** start / end time of the n-th spoken word w (exact token as in WORDS) - every beat follows the real voice */
+const wI = (w: string, n = 1) => { let c = 0; for (const x of WORDS) if (x[0] === w && ++c === n) return x; throw new Error('word ' + w); };
+const wS = (w: string, n = 1) => wI(w, n)[1], wE = (w: string, n = 1) => wI(w, n)[2];
 import {Roblox, World, lipIn, robloxPoint, type RobloxP} from './common';
 import {PI, cl, sm, bell, lerp, hash, type V3} from './util';
 
 // ---------------------------------------------------------------- Gary in the studio
 export const GARY_AT: V3 = sAt(SP.garyWall[0], 0, SP.garyWall[2]);
 const GARY_RY = 0.42;
-const SNEEZE = 0.36;
+const SNEEZE = wS('TSUNAMI!"') + 0.1;
 /** Gary over block A-C (studio shots) */
 export const garyA = (t: number): RobloxP => {
   const base: RobloxP = {who: GARY, p: GARY_AT, ry: GARY_RY, t, blink: true, expr: 'smile', idle: 0.7, sitFix: true};
@@ -28,7 +31,7 @@ export const garyA = (t: number): RobloxP => {
       look: -0.5 * after, arms: {flex: 0.35 * ah + 0.9 * hit, abd: 0.2 + 0.15 * hit, elbow: 1.2 + 0.6 * hit, k: 1}, blink: false}; }
   if (t < R.c_nippy) { const turn = sm((t - R.b_gary - 0.05) / 0.35), guns = bell(t, R.b_gary + 0.6, 0.18, 0.4, 0.6);
     return {...base, expr: 'grin', look: lerp(-0.5, 0, turn), arms: {flex: 0.2 + 1.2 * guns, abd: 0.18 + 0.1 * guns, elbow: 0.4 + 0.3 * guns, k: 1}, nod: -0.06 * guns, tilt: 0.1 * Math.sin(t * 3) * turn}; }
-  const g = bell(t, R.c_nippy + 0.25, 0.25, 0.4, 0.5), say = lipIn(t, 7.29, 8.13);
+  const g = bell(t, R.c_nippy + 0.25, 0.25, 0.4, 0.5), say = lipIn(t, wS('"a'), wE('nippy,"'));
   return {...base, expr: 'smile', ...say, look: -0.55 * g, hands: {l: [0.55 + 0.3 * g, 1.35 + 0.35 * g, 0.25 + 0.2 * g], k: 0.95 * g, kl: 1, kr: 0}, arms: {flex: 0.35, abd: 0.15, elbow: 1.2, k: 1 - g * 0.5}};
 };
 const screenOf = (t: number): Screen => (t < SNEEZE + 0.04 ? 'sunny' : t < R.a_wave ? 'tsunami' : t < R.c_nippy ? 'sunny' : 'nippy');
@@ -50,7 +53,7 @@ export const StudioA: React.FC<{t: number}> = ({t}) => <>
 
 // ---------------------------------------------------------------- the wave on Main Street
 /** where the wave's foot is (world x) and how tall it is */
-export const waveA = (t: number) => { const u = t - R.a_wave; return {xf: 112 - 33 * Math.max(0, u), h: lerp(9, 22, sm(u / 0.8)), hb: lerp(1.0, 4.0, sm(u / 1.2))}; };
+export const waveA = (t: number) => { const u = t - R.a_wave; return {xf: 112 - (142 / (R.b_gary - R.a_wave)) * Math.max(0, u), h: lerp(9, 22, sm(u / 0.8)), hb: lerp(1.0, 4.0, sm(u / 1.2))}; };
 type Runner = {who: string; x0: number; z: number; v: number; seed: number; kind?: 'chair' | 'dog'};
 const RUN: Runner[] = [
   {who: FOLK[0], x0: 34, z: -2.0, v: 5.6, seed: 1}, {who: FOLK[1], x0: 38, z: 1.6, v: 5.0, seed: 2}, {who: FOLK[4], x0: 44, z: -5.4, v: 4.6, seed: 3}, {who: FOLK[3], x0: 30, z: 5.2, v: 4.2, seed: 4},
@@ -90,7 +93,7 @@ const LawnChairMan: React.FC<{t: number; xf: number; hb: number}> = ({t, xf, hb}
 
 // ---------------------------------------------------------------- Grandma's porch
 export const GRAN_SIT = (): V3 => { const L = granLot(); return lotW(L, -L.w / 2 + 3.6, 0.6, -L.d / 2 - 1.25); };
-const FROST = 8.3;   // "and" - the frost sweeps in
+const FROST = wS("Grandma's") - 0.15;   // "and" - the frost sweeps in
 /** frost: icicles on the cup + her nose, a white rime, breath puffs */
 const Frost: React.FC<{t: number; cup: V3; k: number}> = ({t, cup, k}) => { const ice = React.useMemo(() => new THREE.MeshPhysicalMaterial({color: '#dff4ff', roughness: 0.08, transmission: 0.4, thickness: 0.1, clearcoat: 1}), []);
   const rime = React.useMemo(() => new THREE.MeshStandardMaterial({color: '#f4fbff', roughness: 0.9, transparent: true, opacity: 0.85}), []), puff = React.useMemo(() => new THREE.SpriteMaterial({map: softTex(), color: '#ffffff', transparent: true, depthWrite: false}), []);
@@ -99,7 +102,7 @@ const Frost: React.FC<{t: number; cup: V3; k: number}> = ({t, cup, k}) => { cons
     <mesh material={rime} position={[0, 0.01, 0]}><cylinderGeometry args={[0.052, 0.046, 0.11, 14]} /></mesh>
     <sprite material={puff} position={[0.04 + 0.08 * br, 0.03 + 0.06 * br, 0.06]} scale={[0.08 + 0.12 * br, 0.08 + 0.12 * br, 1]} /></group>; };
 export const PorchC: React.FC<{t: number; cam: THREE.Vector3}> = ({t, cam}) => {
-  const L = granLot(), p = GRAN_SIT(), ry = L.ry + PI, k = sm((t - FROST) / 0.5), tug = Math.max(0, Math.sin((t - 9.0) * 7)) * sm((t - 9.0) / 0.2), cs = Math.cos(ry), sn = Math.sin(ry);
+  const L = granLot(), p = GRAN_SIT(), ry = L.ry + PI, k = sm((t - FROST) / 0.5), TUG = wS('froze'), tug = Math.max(0, Math.sin((t - TUG) * 7)) * sm((t - TUG) / 0.2), cs = Math.cos(ry), sn = Math.sin(ry);
   // the cup stuck to her nose (in front of the face, a little under the eyes), held by both hands; each tug she leans back and her head follows the cup
   const g0: RobloxP = {who: GRANDMA, p, ry, t, sit: 1, sitFix: true, expr: k > 0.5 ? (tug > 0.3 ? 'angry' : 'scared') : 'smile', blink: true, idle: 0.6, lean: 0.14 * tug, nod: 0.1 + 0.1 * tug};
   const hp = robloxPoint(g0, 'head'), head: V3 = [hp[0] + sn * (0.2 + 0.04 * tug), hp[1] - 0.07, hp[2] + cs * (0.2 + 0.04 * tug)];
@@ -114,7 +117,8 @@ export const PorchC: React.FC<{t: number; cam: THREE.Vector3}> = ({t, cam}) => {
     <group position={head} rotation-y={ry}><Cy r={0.048} r2={0.052} h={0.1} p={[0, 0, 0]} m={std('#e83a4a', 0.4)} seg={18} /><mesh position={[0, 0.045, 0]} rotation-x={-PI / 2}><circleGeometry args={[0.044, 18]} /><meshStandardMaterial color={k > 0.6 ? '#c8a888' : '#5a3418'} roughness={0.2} /></mesh>
       <mesh position={[-0.06, 0, 0]} rotation-z={-PI / 2}><torusGeometry args={[0.025, 0.008, 6, 12, PI]} /><meshStandardMaterial color="#e83a4a" roughness={0.4} /></mesh></group>
     <Frost t={t} cup={head} k={k} />
-    <pointLight position={[p[0] + sn * 1.6, p[1] + 1.9, p[2] + cs * 1.6]} intensity={10} distance={6} decay={1.5} color="#fff4e4" />
+    {/* bounce off the sunny lawn into the shaded porch: low and in front, so it lights her face more than the top of her hair */}
+    <pointLight position={[p[0] + sn * 1.3, p[1] + 1.25, p[2] + cs * 1.3]} intensity={7} distance={4} decay={1.6} color="#fff0dc" />
     {/* the frost sweep: snowflakes swirling round the porch + rime on the rail */}
     {k > 0 && <Snow t={t} cam={new THREE.Vector3(p[0], p[1] + 1.4, p[2] + 0.5)} n={260} box={5} size={0.035} fall={0.5} wind={0.8} minD={0.3} op={0.9 * k} />}
     <Porch t={t} k={k} />
